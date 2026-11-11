@@ -1,0 +1,19 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Local Swiss-Prot / MMseqs2 reference caches (>300 MB)
+round2/.natural_build/
+round2/.natural_sprot_cache.fasta
+
+# Agent / tool directories
+.agents/
+.claude/
+.gemini/

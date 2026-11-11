@@ -1,0 +1,1221 @@
+=== Running ProteinMPNN (v_48_030) protocol=base temps='0.3 0.5' bb_noise=0.0 on 600 monomers ===
+----------------------------------------
+chain_id_jsonl is NOT loaded
+----------------------------------------
+fixed_positions_jsonl is NOT loaded
+----------------------------------------
+pssm_jsonl is NOT loaded
+----------------------------------------
+omit_AA_jsonl is NOT loaded
+----------------------------------------
+bias_AA_jsonl is NOT loaded
+----------------------------------------
+tied_positions_jsonl is NOT loaded
+----------------------------------------
+bias by residue dictionary is not loaded, or not provided
+----------------------------------------
+discarded {'bad_chars': 0, 'too_long': 0, 'bad_seq_length': 0}
+----------------------------------------
+Number of edges: 48
+Training noise level: 0.3A
+Generating sequences for: O52380
+8 sequences of length 161 generated in 0.7837 seconds
+Generating sequences for: Q9SGS4
+8 sequences of length 302 generated in 1.3028 seconds
+Generating sequences for: O14198
+8 sequences of length 207 generated in 0.8712 seconds
+Generating sequences for: P43870
+8 sequences of length 300 generated in 1.2779 seconds
+Generating sequences for: Q01783
+8 sequences of length 72 generated in 0.3105 seconds
+Generating sequences for: Q6UXE8
+8 sequences of length 466 generated in 2.0149 seconds
+Generating sequences for: P9WMS5
+8 sequences of length 217 generated in 0.9235 seconds
+Generating sequences for: Q6CQC4
+8 sequences of length 299 generated in 1.2775 seconds
+Generating sequences for: Q12157
+8 sequences of length 165 generated in 0.7011 seconds
+Generating sequences for: Q9PPG2
+8 sequences of length 264 generated in 1.1229 seconds
+Generating sequences for: P9WLG7
+8 sequences of length 196 generated in 0.831 seconds
+Generating sequences for: Q93VH1
+8 sequences of length 280 generated in 1.1754 seconds
+Generating sequences for: C0H3Q4
+8 sequences of length 87 generated in 0.3722 seconds
+Generating sequences for: P46204
+8 sequences of length 161 generated in 0.7074 seconds
+Generating sequences for: Q9HFF2
+8 sequences of length 218 generated in 0.9316 seconds
+Generating sequences for: P9WLF1
+8 sequences of length 301 generated in 1.2812 seconds
+Generating sequences for: Q6ICI0
+8 sequences of length 200 generated in 0.8429 seconds
+Generating sequences for: A9H9B7
+8 sequences of length 393 generated in 1.6801 seconds
+Generating sequences for: Q8LET2
+8 sequences of length 222 generated in 0.9475 seconds
+Generating sequences for: O17389
+8 sequences of length 151 generated in 0.6358 seconds
+Generating sequences for: O84807
+8 sequences of length 112 generated in 0.4762 seconds
+Generating sequences for: Q55185
+8 sequences of length 246 generated in 1.0475 seconds
+Generating sequences for: Q9LFQ0
+8 sequences of length 434 generated in 1.8731 seconds
+Generating sequences for: A5LHG2
+8 sequences of length 108 generated in 0.4788 seconds
+Generating sequences for: Q6CEU0
+8 sequences of length 148 generated in 0.6402 seconds
+Generating sequences for: Q08370
+8 sequences of length 375 generated in 1.6083 seconds
+Generating sequences for: Q6MG53
+8 sequences of length 194 generated in 0.8195 seconds
+Generating sequences for: Q5AEI2
+8 sequences of length 177 generated in 0.7487 seconds
+Generating sequences for: Q9A458
+8 sequences of length 96 generated in 0.4116 seconds
+Generating sequences for: Q9LNX4
+8 sequences of length 82 generated in 0.3551 seconds
+Generating sequences for: Q75DC6
+8 sequences of length 240 generated in 1.0245 seconds
+Generating sequences for: Q8ZM27
+8 sequences of length 126 generated in 0.541 seconds
+Generating sequences for: P33376
+8 sequences of length 283 generated in 1.2441 seconds
+Generating sequences for: Q2CEE2
+8 sequences of length 206 generated in 0.8862 seconds
+Generating sequences for: Q93VR9
+8 sequences of length 326 generated in 1.3891 seconds
+Generating sequences for: P39808
+8 sequences of length 160 generated in 0.6792 seconds
+Generating sequences for: Q9CLN9
+8 sequences of length 108 generated in 0.4648 seconds
+Generating sequences for: Q7V5F9
+8 sequences of length 201 generated in 0.8466 seconds
+Generating sequences for: P37490
+8 sequences of length 145 generated in 0.6179 seconds
+Generating sequences for: Q7XTY9
+8 sequences of length 312 generated in 1.3846 seconds
+Generating sequences for: P46850
+8 sequences of length 408 generated in 1.7944 seconds
+Generating sequences for: Q37374
+8 sequences of length 329 generated in 1.4075 seconds
+Generating sequences for: P17044
+8 sequences of length 409 generated in 1.7699 seconds
+Generating sequences for: E4PKG3
+8 sequences of length 390 generated in 1.6529 seconds
+Generating sequences for: Q02240
+8 sequences of length 140 generated in 0.5956 seconds
+Generating sequences for: P13461
+8 sequences of length 147 generated in 0.6276 seconds
+Generating sequences for: Q9CQ35
+8 sequences of length 332 generated in 1.4232 seconds
+Generating sequences for: O34812
+8 sequences of length 339 generated in 1.4523 seconds
+Generating sequences for: P04214
+8 sequences of length 136 generated in 0.5864 seconds
+Generating sequences for: Q48454
+8 sequences of length 373 generated in 1.6068 seconds
+Generating sequences for: A0QQ71
+8 sequences of length 321 generated in 1.378 seconds
+Generating sequences for: Q9D7X1
+8 sequences of length 259 generated in 1.0917 seconds
+Generating sequences for: P32711
+8 sequences of length 127 generated in 0.5412 seconds
+Generating sequences for: P09750
+8 sequences of length 433 generated in 1.8771 seconds
+Generating sequences for: Q1LWG3
+8 sequences of length 116 generated in 0.4946 seconds
+Generating sequences for: P87148
+8 sequences of length 293 generated in 1.2475 seconds
+Generating sequences for: A5FAX4
+8 sequences of length 190 generated in 0.8133 seconds
+Generating sequences for: P01402
+8 sequences of length 57 generated in 0.254 seconds
+Generating sequences for: A0A0B2XGM8
+8 sequences of length 109 generated in 0.4686 seconds
+Generating sequences for: P91994
+8 sequences of length 283 generated in 1.1934 seconds
+Generating sequences for: D4AM78
+8 sequences of length 371 generated in 1.5905 seconds
+Generating sequences for: P90835
+8 sequences of length 146 generated in 0.6465 seconds
+Generating sequences for: Q09296
+8 sequences of length 459 generated in 2.0211 seconds
+Generating sequences for: O14109
+8 sequences of length 238 generated in 1.0115 seconds
+Generating sequences for: Q46582
+8 sequences of length 78 generated in 0.3385 seconds
+Generating sequences for: Q5UAP4
+8 sequences of length 306 generated in 1.3224 seconds
+Generating sequences for: Q9FYD3
+8 sequences of length 320 generated in 1.377 seconds
+Generating sequences for: O60077
+8 sequences of length 492 generated in 2.1271 seconds
+Generating sequences for: Q58804
+8 sequences of length 268 generated in 1.1479 seconds
+Generating sequences for: Q5JH72
+8 sequences of length 64 generated in 0.282 seconds
+Generating sequences for: O88823
+8 sequences of length 146 generated in 0.6221 seconds
+Generating sequences for: Q5MNH2
+8 sequences of length 256 generated in 1.0999 seconds
+Generating sequences for: O42273
+8 sequences of length 440 generated in 1.9061 seconds
+Generating sequences for: Q3ZZU1
+8 sequences of length 169 generated in 0.715 seconds
+Generating sequences for: Q60320
+8 sequences of length 276 generated in 1.1737 seconds
+Generating sequences for: O08542
+8 sequences of length 206 generated in 0.8729 seconds
+Generating sequences for: Q9YF79
+8 sequences of length 110 generated in 0.4713 seconds
+Generating sequences for: Q9TY03
+8 sequences of length 136 generated in 0.6138 seconds
+Generating sequences for: O74460
+8 sequences of length 206 generated in 0.8915 seconds
+Generating sequences for: Q9KQ40
+8 sequences of length 484 generated in 2.0899 seconds
+Generating sequences for: O81323
+8 sequences of length 228 generated in 0.9704 seconds
+Generating sequences for: E6RM71
+8 sequences of length 352 generated in 1.5144 seconds
+Generating sequences for: Q8Y8H0
+8 sequences of length 379 generated in 1.6318 seconds
+Generating sequences for: O31649
+8 sequences of length 131 generated in 0.5567 seconds
+Generating sequences for: Q8VWQ5
+8 sequences of length 173 generated in 0.7374 seconds
+Generating sequences for: Q4WLW7
+8 sequences of length 418 generated in 1.8121 seconds
+Generating sequences for: O34454
+8 sequences of length 205 generated in 0.8637 seconds
+Generating sequences for: O06638
+8 sequences of length 135 generated in 0.5745 seconds
+Generating sequences for: Q3Z0M5
+8 sequences of length 283 generated in 1.1989 seconds
+Generating sequences for: Q54ZT0
+8 sequences of length 237 generated in 1.0135 seconds
+Generating sequences for: P94691
+8 sequences of length 140 generated in 0.5993 seconds
+Generating sequences for: Q83AC1
+8 sequences of length 144 generated in 0.6321 seconds
+Generating sequences for: Q21XD7
+8 sequences of length 338 generated in 1.4716 seconds
+Generating sequences for: Q8Z5U4
+8 sequences of length 131 generated in 0.5809 seconds
+Generating sequences for: O06733
+8 sequences of length 212 generated in 0.9168 seconds
+Generating sequences for: K7WDC8
+8 sequences of length 297 generated in 1.2768 seconds
+Generating sequences for: P05552
+8 sequences of length 262 generated in 1.1075 seconds
+Generating sequences for: Q57827
+8 sequences of length 245 generated in 1.0466 seconds
+Generating sequences for: Q9HDV5
+8 sequences of length 153 generated in 0.6747 seconds
+Generating sequences for: Q6DGU5
+8 sequences of length 405 generated in 1.7887 seconds
+Generating sequences for: Q45544
+8 sequences of length 235 generated in 1.0582 seconds
+Generating sequences for: O07458
+8 sequences of length 175 generated in 0.7592 seconds
+Generating sequences for: L0E307
+8 sequences of length 436 generated in 1.9774 seconds
+Generating sequences for: Q9GYS1
+8 sequences of length 459 generated in 2.0207 seconds
+Generating sequences for: Q5B0Y2
+8 sequences of length 496 generated in 2.1331 seconds
+Generating sequences for: Q9Z3Q6
+8 sequences of length 314 generated in 1.3412 seconds
+Generating sequences for: Q7MGT8
+8 sequences of length 98 generated in 0.4402 seconds
+Generating sequences for: A1SNL3
+8 sequences of length 146 generated in 0.6653 seconds
+Generating sequences for: B2HDP8
+8 sequences of length 390 generated in 1.6946 seconds
+Generating sequences for: P36064
+8 sequences of length 111 generated in 0.4768 seconds
+Generating sequences for: P50110
+8 sequences of length 327 generated in 1.4546 seconds
+Generating sequences for: Q54Y27
+8 sequences of length 366 generated in 1.5879 seconds
+Generating sequences for: Q0VCH3
+8 sequences of length 121 generated in 0.5191 seconds
+Generating sequences for: D9U2B5
+8 sequences of length 72 generated in 0.3129 seconds
+Generating sequences for: Q9HQJ0
+8 sequences of length 60 generated in 0.2631 seconds
+Generating sequences for: P9WMU3
+8 sequences of length 274 generated in 1.1602 seconds
+Generating sequences for: Q5XIT1
+8 sequences of length 281 generated in 1.1909 seconds
+Generating sequences for: Q9I3P8
+8 sequences of length 429 generated in 1.9243 seconds
+Generating sequences for: P72673
+8 sequences of length 101 generated in 0.4419 seconds
+Generating sequences for: Q5V231
+8 sequences of length 127 generated in 0.5618 seconds
+Generating sequences for: O29565
+8 sequences of length 313 generated in 1.3596 seconds
+Generating sequences for: Q11125
+8 sequences of length 389 generated in 1.7331 seconds
+Generating sequences for: P87238
+8 sequences of length 215 generated in 0.9232 seconds
+Generating sequences for: Q0WRJ7
+8 sequences of length 242 generated in 1.0716 seconds
+Generating sequences for: O09111
+8 sequences of length 151 generated in 0.6462 seconds
+Generating sequences for: Q9FKI4
+8 sequences of length 192 generated in 0.8202 seconds
+Generating sequences for: P37217
+8 sequences of length 199 generated in 0.8438 seconds
+Generating sequences for: Q9UUJ7
+8 sequences of length 205 generated in 0.907 seconds
+Generating sequences for: Q03055
+8 sequences of length 408 generated in 1.7972 seconds
+Generating sequences for: Q9C5C4
+8 sequences of length 440 generated in 1.9064 seconds
+Generating sequences for: Q9US45
+8 sequences of length 216 generated in 0.9177 seconds
+Generating sequences for: Q944A6
+8 sequences of length 487 generated in 2.2185 seconds
+Generating sequences for: Q54UR9
+8 sequences of length 107 generated in 0.4679 seconds
+Generating sequences for: P80386
+8 sequences of length 270 generated in 1.1482 seconds
+Generating sequences for: P24500
+8 sequences of length 129 generated in 0.5483 seconds
+Generating sequences for: Q9RSS1
+8 sequences of length 274 generated in 1.1647 seconds
+Generating sequences for: Q12508
+8 sequences of length 421 generated in 1.885 seconds
+Generating sequences for: Q7ZU45
+8 sequences of length 486 generated in 2.1344 seconds
+Generating sequences for: O34664
+8 sequences of length 214 generated in 0.9365 seconds
+Generating sequences for: P0AB64
+8 sequences of length 83 generated in 0.3662 seconds
+Generating sequences for: B7FXW1
+8 sequences of length 348 generated in 1.4964 seconds
+Generating sequences for: Q8EQQ9
+8 sequences of length 74 generated in 0.335 seconds
+Generating sequences for: O50499
+8 sequences of length 469 generated in 2.071 seconds
+Generating sequences for: B7F8P5
+8 sequences of length 171 generated in 0.7323 seconds
+Generating sequences for: P0AEV3
+8 sequences of length 337 generated in 1.4346 seconds
+Generating sequences for: P0A437
+8 sequences of length 94 generated in 0.4047 seconds
+Generating sequences for: Q711S8
+8 sequences of length 204 generated in 0.8641 seconds
+Generating sequences for: P05057
+8 sequences of length 253 generated in 1.0798 seconds
+Generating sequences for: Q1HPV1
+8 sequences of length 259 generated in 1.0993 seconds
+Generating sequences for: Q9SVS0
+8 sequences of length 472 generated in 2.1407 seconds
+Generating sequences for: O60024
+8 sequences of length 322 generated in 1.3943 seconds
+Generating sequences for: O76242
+8 sequences of length 110 generated in 0.4953 seconds
+Generating sequences for: P55432
+8 sequences of length 103 generated in 0.4515 seconds
+Generating sequences for: P0DQE9
+8 sequences of length 107 generated in 0.4818 seconds
+Generating sequences for: P56411
+8 sequences of length 128 generated in 0.5527 seconds
+Generating sequences for: Q8PUR2
+8 sequences of length 408 generated in 1.763 seconds
+Generating sequences for: Q83FK5
+8 sequences of length 351 generated in 1.5073 seconds
+Generating sequences for: Q9BKS0
+8 sequences of length 116 generated in 0.4979 seconds
+Generating sequences for: Q27049
+8 sequences of length 160 generated in 0.7085 seconds
+Generating sequences for: Q6F4N1
+8 sequences of length 267 generated in 1.1492 seconds
+Generating sequences for: Q9SJI9
+8 sequences of length 241 generated in 1.0314 seconds
+Generating sequences for: Q8X614
+8 sequences of length 458 generated in 2.0533 seconds
+Generating sequences for: Q6MDK5
+8 sequences of length 92 generated in 0.4014 seconds
+Generating sequences for: P45905
+8 sequences of length 85 generated in 0.368 seconds
+Generating sequences for: Q8S8H3
+8 sequences of length 78 generated in 0.3408 seconds
+Generating sequences for: Q7N2E0
+8 sequences of length 307 generated in 1.3569 seconds
+Generating sequences for: Q09006
+8 sequences of length 145 generated in 0.6325 seconds
+Generating sequences for: P75919
+8 sequences of length 473 generated in 2.0621 seconds
+Generating sequences for: F4ZCI3
+8 sequences of length 379 generated in 1.6312 seconds
+Generating sequences for: Q19267
+8 sequences of length 356 generated in 1.589 seconds
+Generating sequences for: Q9ZDX6
+8 sequences of length 157 generated in 0.6782 seconds
+Generating sequences for: P55540
+8 sequences of length 447 generated in 1.9428 seconds
+Generating sequences for: P21660
+8 sequences of length 147 generated in 0.6543 seconds
+Generating sequences for: Q0VGK4
+8 sequences of length 314 generated in 1.3603 seconds
+Generating sequences for: Q4J894
+8 sequences of length 292 generated in 1.259 seconds
+Generating sequences for: Q5DT21
+8 sequences of length 86 generated in 0.378 seconds
+Generating sequences for: Q942F8
+8 sequences of length 148 generated in 0.6623 seconds
+Generating sequences for: Q4WQ82
+8 sequences of length 439 generated in 1.9886 seconds
+Generating sequences for: O14189
+8 sequences of length 444 generated in 1.9596 seconds
+Generating sequences for: P36618
+8 sequences of length 299 generated in 1.2982 seconds
+Generating sequences for: Q9C1X0
+8 sequences of length 297 generated in 1.2802 seconds
+Generating sequences for: P10713
+8 sequences of length 86 generated in 0.3761 seconds
+Generating sequences for: Q7ZVW1
+8 sequences of length 401 generated in 1.727 seconds
+Generating sequences for: A6UQT5
+8 sequences of length 330 generated in 1.4241 seconds
+Generating sequences for: Q58343
+8 sequences of length 238 generated in 1.0222 seconds
+Generating sequences for: P0CR67
+8 sequences of length 272 generated in 1.1572 seconds
+Generating sequences for: Q3E7A8
+8 sequences of length 72 generated in 0.3197 seconds
+Generating sequences for: O67861
+8 sequences of length 168 generated in 0.7461 seconds
+Generating sequences for: Q28F36
+8 sequences of length 90 generated in 0.3961 seconds
+Generating sequences for: Q3Z0A4
+8 sequences of length 274 generated in 1.1673 seconds
+Generating sequences for: Q57899
+8 sequences of length 410 generated in 1.8601 seconds
+Generating sequences for: Q95JI3
+8 sequences of length 396 generated in 1.7134 seconds
+Generating sequences for: Q06542
+8 sequences of length 283 generated in 1.2039 seconds
+Generating sequences for: O29069
+8 sequences of length 447 generated in 1.9525 seconds
+Generating sequences for: Q641Z7
+8 sequences of length 445 generated in 1.9436 seconds
+Generating sequences for: P0DKS7
+8 sequences of length 129 generated in 0.5544 seconds
+Generating sequences for: P64684
+8 sequences of length 256 generated in 1.1018 seconds
+Generating sequences for: Q9FMV4
+8 sequences of length 189 generated in 0.8189 seconds
+Generating sequences for: P69958
+8 sequences of length 95 generated in 0.412 seconds
+Generating sequences for: Q84WV9
+8 sequences of length 320 generated in 1.3818 seconds
+Generating sequences for: Q59647
+8 sequences of length 466 generated in 2.0305 seconds
+Generating sequences for: O84005
+8 sequences of length 100 generated in 0.4324 seconds
+Generating sequences for: P15006
+8 sequences of length 348 generated in 1.5051 seconds
+Generating sequences for: O94586
+8 sequences of length 133 generated in 0.5954 seconds
+Generating sequences for: Q27828
+8 sequences of length 462 generated in 2.0348 seconds
+Generating sequences for: P26178
+8 sequences of length 497 generated in 2.1654 seconds
+Generating sequences for: P9WQF9
+8 sequences of length 386 generated in 1.661 seconds
+Generating sequences for: P29295
+8 sequences of length 494 generated in 2.1631 seconds
+Generating sequences for: P70843
+8 sequences of length 246 generated in 1.0558 seconds
+Generating sequences for: P0A3U5
+8 sequences of length 240 generated in 1.0291 seconds
+Generating sequences for: Q51465
+8 sequences of length 323 generated in 1.4531 seconds
+Generating sequences for: P9WHN9
+8 sequences of length 326 generated in 1.4343 seconds
+Generating sequences for: P25734
+8 sequences of length 360 generated in 1.561 seconds
+Generating sequences for: O31829
+8 sequences of length 97 generated in 0.4464 seconds
+Generating sequences for: Q834D2
+8 sequences of length 72 generated in 0.3178 seconds
+Generating sequences for: Q03702
+8 sequences of length 353 generated in 1.5197 seconds
+Generating sequences for: Q5A4H9
+8 sequences of length 434 generated in 1.8841 seconds
+Generating sequences for: Q6GN91
+8 sequences of length 499 generated in 2.1862 seconds
+Generating sequences for: Q52813
+8 sequences of length 400 generated in 1.721 seconds
+Generating sequences for: P32911
+8 sequences of length 108 generated in 0.4679 seconds
+Generating sequences for: Q872C6
+8 sequences of length 364 generated in 1.5772 seconds
+Generating sequences for: O05156
+8 sequences of length 362 generated in 1.564 seconds
+Generating sequences for: Q56991
+8 sequences of length 279 generated in 1.19 seconds
+Generating sequences for: Q6CIS0
+8 sequences of length 164 generated in 0.7051 seconds
+Generating sequences for: P9WNI3
+8 sequences of length 98 generated in 0.4265 seconds
+Generating sequences for: Q54JH6
+8 sequences of length 379 generated in 1.6352 seconds
+Generating sequences for: P55429
+8 sequences of length 251 generated in 1.117 seconds
+Generating sequences for: Q9JMT6
+8 sequences of length 187 generated in 0.8171 seconds
+Generating sequences for: P96994
+8 sequences of length 491 generated in 2.1568 seconds
+Generating sequences for: T2KN80
+8 sequences of length 272 generated in 1.1588 seconds
+Generating sequences for: Q09839
+8 sequences of length 361 generated in 1.5624 seconds
+Generating sequences for: H2K893
+8 sequences of length 422 generated in 1.8344 seconds
+Generating sequences for: A1R037
+8 sequences of length 163 generated in 0.6938 seconds
+Generating sequences for: O76745
+8 sequences of length 302 generated in 1.3025 seconds
+Generating sequences for: P57743
+8 sequences of length 89 generated in 0.4031 seconds
+Generating sequences for: O06662
+8 sequences of length 132 generated in 0.5747 seconds
+Generating sequences for: Q54J44
+8 sequences of length 208 generated in 0.8915 seconds
+Generating sequences for: A4VIH8
+8 sequences of length 356 generated in 1.5232 seconds
+Generating sequences for: Q9UTD8
+8 sequences of length 373 generated in 1.669 seconds
+Generating sequences for: P82853
+8 sequences of length 70 generated in 0.3158 seconds
+Generating sequences for: Q7N8B1
+8 sequences of length 408 generated in 1.8396 seconds
+Generating sequences for: P37534
+8 sequences of length 64 generated in 0.3018 seconds
+Generating sequences for: C0H439
+8 sequences of length 83 generated in 0.3687 seconds
+Generating sequences for: Q4L2X9
+8 sequences of length 234 generated in 1.0056 seconds
+Generating sequences for: P0AD70
+8 sequences of length 385 generated in 1.7127 seconds
+Generating sequences for: O67235
+8 sequences of length 226 generated in 0.984 seconds
+Generating sequences for: P0AAT5
+8 sequences of length 415 generated in 1.8641 seconds
+Generating sequences for: P18103
+8 sequences of length 181 generated in 0.7897 seconds
+Generating sequences for: P49306
+8 sequences of length 293 generated in 1.2558 seconds
+Generating sequences for: Q8VQX6
+8 sequences of length 187 generated in 0.803 seconds
+Generating sequences for: Q4UJJ2
+8 sequences of length 63 generated in 0.2895 seconds
+Generating sequences for: Q9UTI6
+8 sequences of length 365 generated in 1.6579 seconds
+Generating sequences for: O34789
+8 sequences of length 323 generated in 1.4149 seconds
+Generating sequences for: P24809
+8 sequences of length 120 generated in 0.5143 seconds
+Generating sequences for: A0A1X9WEP1
+8 sequences of length 280 generated in 1.2365 seconds
+Generating sequences for: B0B9A0
+8 sequences of length 401 generated in 1.7456 seconds
+Generating sequences for: Q32S00
+8 sequences of length 111 generated in 0.5031 seconds
+Generating sequences for: P9WM87
+8 sequences of length 289 generated in 1.3042 seconds
+Generating sequences for: Q7M730
+8 sequences of length 228 generated in 0.9951 seconds
+Generating sequences for: Q46835
+8 sequences of length 136 generated in 0.5826 seconds
+Generating sequences for: P26515
+8 sequences of length 335 generated in 1.4467 seconds
+Generating sequences for: P25906
+8 sequences of length 286 generated in 1.2274 seconds
+Generating sequences for: P09792
+8 sequences of length 211 generated in 0.9013 seconds
+Generating sequences for: A8AAJ4
+8 sequences of length 64 generated in 0.2834 seconds
+Generating sequences for: G3X9C2
+8 sequences of length 266 generated in 1.1256 seconds
+Generating sequences for: Q54M25
+8 sequences of length 145 generated in 0.6187 seconds
+Generating sequences for: P47505
+8 sequences of length 291 generated in 1.2516 seconds
+Generating sequences for: C3YZ59
+8 sequences of length 265 generated in 1.1718 seconds
+Generating sequences for: Q60305
+8 sequences of length 140 generated in 0.6107 seconds
+Generating sequences for: O66665
+8 sequences of length 171 generated in 0.7335 seconds
+Generating sequences for: P56724
+8 sequences of length 119 generated in 0.509 seconds
+Generating sequences for: F1M625
+8 sequences of length 366 generated in 1.5641 seconds
+Generating sequences for: Q96ID5
+8 sequences of length 467 generated in 2.0366 seconds
+Generating sequences for: C4R0B5
+8 sequences of length 190 generated in 0.8182 seconds
+Generating sequences for: Q9BRT2
+8 sequences of length 126 generated in 0.5586 seconds
+Generating sequences for: P12380
+8 sequences of length 241 generated in 1.0459 seconds
+Generating sequences for: Q6C0U0
+8 sequences of length 326 generated in 1.4508 seconds
+Generating sequences for: O61063
+8 sequences of length 217 generated in 0.9394 seconds
+Generating sequences for: Q44848
+8 sequences of length 486 generated in 2.1895 seconds
+Generating sequences for: P20507
+8 sequences of length 377 generated in 1.6402 seconds
+Generating sequences for: Q9LDC0
+8 sequences of length 365 generated in 1.627 seconds
+Generating sequences for: Q9C2M6
+8 sequences of length 282 generated in 1.2259 seconds
+Generating sequences for: O29002
+8 sequences of length 169 generated in 0.7542 seconds
+Generating sequences for: Q4P2Y1
+8 sequences of length 315 generated in 1.3801 seconds
+Generating sequences for: P0AGH2
+8 sequences of length 374 generated in 1.6841 seconds
+Generating sequences for: Q3B298
+8 sequences of length 163 generated in 0.7109 seconds
+Generating sequences for: Q6R4R6
+8 sequences of length 148 generated in 0.6591 seconds
+Generating sequences for: Q3A2E6
+8 sequences of length 175 generated in 0.7627 seconds
+Generating sequences for: Q971I2
+8 sequences of length 88 generated in 0.3959 seconds
+Generating sequences for: P9WLW7
+8 sequences of length 299 generated in 1.3526 seconds
+Generating sequences for: P09779
+8 sequences of length 295 generated in 1.2822 seconds
+Generating sequences for: Q43844
+8 sequences of length 213 generated in 0.9506 seconds
+Generating sequences for: Q58168
+8 sequences of length 159 generated in 0.6868 seconds
+Generating sequences for: O94276
+8 sequences of length 215 generated in 0.9192 seconds
+Generating sequences for: B2VEK6
+8 sequences of length 441 generated in 1.9032 seconds
+Generating sequences for: Q9DCB3
+8 sequences of length 190 generated in 0.8126 seconds
+Generating sequences for: P74921
+8 sequences of length 273 generated in 1.1615 seconds
+Generating sequences for: A1JNG6
+8 sequences of length 148 generated in 0.6248 seconds
+Generating sequences for: A0A140NCB4
+8 sequences of length 262 generated in 1.1139 seconds
+Generating sequences for: Q0JGM8
+8 sequences of length 148 generated in 0.625 seconds
+Generating sequences for: A0A0H3CCX2
+8 sequences of length 179 generated in 0.7643 seconds
+Generating sequences for: Q05947
+8 sequences of length 369 generated in 1.6395 seconds
+Generating sequences for: F6S9E6
+8 sequences of length 449 generated in 1.9806 seconds
+Generating sequences for: O34306
+8 sequences of length 104 generated in 0.4674 seconds
+Generating sequences for: B2USL4
+8 sequences of length 329 generated in 1.436 seconds
+Generating sequences for: Q03EY3
+8 sequences of length 370 generated in 1.5918 seconds
+Generating sequences for: O64818
+8 sequences of length 78 generated in 0.3395 seconds
+Generating sequences for: P45613
+8 sequences of length 336 generated in 1.4959 seconds
+Generating sequences for: P06966
+8 sequences of length 135 generated in 0.5883 seconds
+Generating sequences for: O32097
+8 sequences of length 78 generated in 0.3351 seconds
+Generating sequences for: I3R9Z2
+8 sequences of length 154 generated in 0.6527 seconds
+Generating sequences for: O53451
+8 sequences of length 106 generated in 0.4537 seconds
+Generating sequences for: P57183
+8 sequences of length 133 generated in 0.5695 seconds
+Generating sequences for: O14009
+8 sequences of length 355 generated in 1.5229 seconds
+Generating sequences for: Q8XM19
+8 sequences of length 187 generated in 0.8018 seconds
+Generating sequences for: O31698
+8 sequences of length 147 generated in 0.6263 seconds
+Generating sequences for: P46017
+8 sequences of length 289 generated in 1.2322 seconds
+Generating sequences for: Q08909
+8 sequences of length 290 generated in 1.2299 seconds
+Generating sequences for: Q9ZE55
+8 sequences of length 334 generated in 1.4388 seconds
+Generating sequences for: Q9KKZ4
+8 sequences of length 339 generated in 1.4528 seconds
+Generating sequences for: Q54LJ3
+8 sequences of length 478 generated in 2.0666 seconds
+Generating sequences for: B1YCT7
+8 sequences of length 187 generated in 0.8007 seconds
+Generating sequences for: Q2HQ46
+8 sequences of length 151 generated in 0.6461 seconds
+Generating sequences for: Q28CZ7
+8 sequences of length 411 generated in 1.8392 seconds
+Generating sequences for: P33700
+8 sequences of length 342 generated in 1.4888 seconds
+Generating sequences for: P27096
+8 sequences of length 145 generated in 0.6444 seconds
+Generating sequences for: Q86KR9
+8 sequences of length 284 generated in 1.2335 seconds
+Generating sequences for: O82012
+8 sequences of length 154 generated in 0.6563 seconds
+Generating sequences for: P15025
+8 sequences of length 390 generated in 1.6757 seconds
+Generating sequences for: P34944
+8 sequences of length 195 generated in 0.8242 seconds
+Generating sequences for: O19902
+8 sequences of length 84 generated in 0.3633 seconds
+Generating sequences for: P42300
+8 sequences of length 109 generated in 0.4684 seconds
+Generating sequences for: Q9LUG7
+8 sequences of length 152 generated in 0.6502 seconds
+Generating sequences for: P20262
+8 sequences of length 487 generated in 2.1025 seconds
+Generating sequences for: Q20052
+8 sequences of length 135 generated in 0.5749 seconds
+Generating sequences for: B4KTH6
+8 sequences of length 236 generated in 1.0061 seconds
+Generating sequences for: O27713
+8 sequences of length 59 generated in 0.2601 seconds
+Generating sequences for: A1T903
+8 sequences of length 75 generated in 0.3262 seconds
+Generating sequences for: Q28CA0
+8 sequences of length 329 generated in 1.4094 seconds
+Generating sequences for: Q9KU21
+8 sequences of length 241 generated in 1.0287 seconds
+Generating sequences for: Q8VCX2
+8 sequences of length 364 generated in 1.5701 seconds
+Generating sequences for: P44754
+8 sequences of length 131 generated in 0.5645 seconds
+Generating sequences for: P47923
+8 sequences of length 230 generated in 0.9766 seconds
+Generating sequences for: Q8X487
+8 sequences of length 242 generated in 1.0287 seconds
+Generating sequences for: Q9LPT6
+8 sequences of length 208 generated in 0.8894 seconds
+Generating sequences for: B0VXM6
+8 sequences of length 294 generated in 1.2596 seconds
+Generating sequences for: P71451
+8 sequences of length 297 generated in 1.2712 seconds
+Generating sequences for: Q6ABA0
+8 sequences of length 107 generated in 0.461 seconds
+Generating sequences for: O34414
+8 sequences of length 226 generated in 0.9614 seconds
+Generating sequences for: Q96LB9
+8 sequences of length 341 generated in 1.5237 seconds
+Generating sequences for: A0A345BJN4
+8 sequences of length 423 generated in 1.8593 seconds
+Generating sequences for: Q6CLU6
+8 sequences of length 156 generated in 0.6604 seconds
+Generating sequences for: C0H3V3
+8 sequences of length 54 generated in 0.2387 seconds
+Generating sequences for: P86971
+8 sequences of length 86 generated in 0.3741 seconds
+Generating sequences for: P0AF85
+8 sequences of length 91 generated in 0.389 seconds
+Generating sequences for: Q6MQY9
+8 sequences of length 205 generated in 0.8745 seconds
+Generating sequences for: Q58844
+8 sequences of length 370 generated in 1.6446 seconds
+Generating sequences for: Q14AE4
+8 sequences of length 130 generated in 0.5668 seconds
+Generating sequences for: Q01664
+8 sequences of length 338 generated in 1.4513 seconds
+Generating sequences for: Q79FU0
+8 sequences of length 457 generated in 1.9647 seconds
+Generating sequences for: Q8LGU7
+8 sequences of length 280 generated in 1.1846 seconds
+Generating sequences for: O87944
+8 sequences of length 74 generated in 0.3364 seconds
+Generating sequences for: Q60340
+8 sequences of length 230 generated in 1.0005 seconds
+Generating sequences for: P32135
+8 sequences of length 421 generated in 1.9027 seconds
+Generating sequences for: P79886
+8 sequences of length 105 generated in 0.4636 seconds
+Generating sequences for: P11899
+8 sequences of length 87 generated in 0.3712 seconds
+Generating sequences for: Q9V968
+8 sequences of length 218 generated in 0.9245 seconds
+Generating sequences for: Q24FH8
+8 sequences of length 145 generated in 0.6208 seconds
+Generating sequences for: P0A1M9
+8 sequences of length 342 generated in 1.4617 seconds
+Generating sequences for: Q57594
+8 sequences of length 425 generated in 1.8368 seconds
+Generating sequences for: Q54WD3
+8 sequences of length 410 generated in 1.7726 seconds
+Generating sequences for: B3GSH5
+8 sequences of length 432 generated in 1.8533 seconds
+Generating sequences for: O67292
+8 sequences of length 259 generated in 1.0928 seconds
+Generating sequences for: P27126
+8 sequences of length 311 generated in 1.3318 seconds
+Generating sequences for: Q84XB6
+8 sequences of length 148 generated in 0.6341 seconds
+Generating sequences for: P04390
+8 sequences of length 245 generated in 1.0371 seconds
+Generating sequences for: Q8CCX5
+8 sequences of length 294 generated in 1.2591 seconds
+Generating sequences for: Q58678
+8 sequences of length 352 generated in 1.5129 seconds
+Generating sequences for: O31982
+8 sequences of length 367 generated in 1.6315 seconds
+Generating sequences for: P43960
+8 sequences of length 86 generated in 0.3794 seconds
+Generating sequences for: P76090
+8 sequences of length 201 generated in 0.8556 seconds
+Generating sequences for: B1JKT9
+8 sequences of length 486 generated in 2.1869 seconds
+Generating sequences for: Q86IY1
+8 sequences of length 108 generated in 0.4842 seconds
+Generating sequences for: Q9BZY9
+8 sequences of length 425 generated in 1.9318 seconds
+Generating sequences for: Q9KV38
+8 sequences of length 312 generated in 1.3576 seconds
+Generating sequences for: P29963
+8 sequences of length 52 generated in 0.2335 seconds
+Generating sequences for: P75115
+8 sequences of length 425 generated in 1.9066 seconds
+Generating sequences for: P08889
+8 sequences of length 82 generated in 0.3617 seconds
+Generating sequences for: P23898
+8 sequences of length 154 generated in 0.6839 seconds
+Generating sequences for: P46007
+8 sequences of length 171 generated in 0.7447 seconds
+Generating sequences for: P12174
+8 sequences of length 370 generated in 1.5929 seconds
+Generating sequences for: Q21551
+8 sequences of length 169 generated in 0.7244 seconds
+Generating sequences for: Q45478
+8 sequences of length 124 generated in 0.5296 seconds
+Generating sequences for: P47336
+8 sequences of length 208 generated in 0.8805 seconds
+Generating sequences for: Q6CUD5
+8 sequences of length 189 generated in 0.8013 seconds
+Generating sequences for: Q9V4K2
+8 sequences of length 427 generated in 1.8557 seconds
+Generating sequences for: O74333
+8 sequences of length 183 generated in 0.7865 seconds
+Generating sequences for: P0CF18
+8 sequences of length 432 generated in 1.951 seconds
+Generating sequences for: P0A920
+8 sequences of length 171 generated in 0.7391 seconds
+Generating sequences for: Q5PXT2
+8 sequences of length 363 generated in 1.6282 seconds
+Generating sequences for: P54446
+8 sequences of length 54 generated in 0.2634 seconds
+Generating sequences for: P01869
+8 sequences of length 393 generated in 1.7217 seconds
+Generating sequences for: Q6C8H7
+8 sequences of length 455 generated in 1.9779 seconds
+Generating sequences for: P44053
+8 sequences of length 129 generated in 0.5536 seconds
+Generating sequences for: Q09926
+8 sequences of length 171 generated in 0.731 seconds
+Generating sequences for: Q8TYB5
+8 sequences of length 244 generated in 1.0851 seconds
+Generating sequences for: Q61017
+8 sequences of length 69 generated in 0.3084 seconds
+Generating sequences for: Q65CX5
+8 sequences of length 424 generated in 1.8422 seconds
+Generating sequences for: Q971B8
+8 sequences of length 191 generated in 0.846 seconds
+Generating sequences for: Q9UNA3
+8 sequences of length 340 generated in 1.4824 seconds
+Generating sequences for: Q8XIY6
+8 sequences of length 214 generated in 0.9109 seconds
+Generating sequences for: P54561
+8 sequences of length 112 generated in 0.4805 seconds
+Generating sequences for: P39365
+8 sequences of length 437 generated in 1.9633 seconds
+Generating sequences for: O67275
+8 sequences of length 400 generated in 1.7406 seconds
+Generating sequences for: O69729
+8 sequences of length 475 generated in 2.0612 seconds
+Generating sequences for: P64754
+8 sequences of length 87 generated in 0.3755 seconds
+Generating sequences for: Q9US52
+8 sequences of length 118 generated in 0.5038 seconds
+Generating sequences for: B6HLP5
+8 sequences of length 500 generated in 2.1726 seconds
+Generating sequences for: O34817
+8 sequences of length 243 generated in 1.0383 seconds
+Generating sequences for: P30643
+8 sequences of length 371 generated in 1.6 seconds
+Generating sequences for: Q7S7Z6
+8 sequences of length 285 generated in 1.2097 seconds
+Generating sequences for: C1CTN0
+8 sequences of length 308 generated in 1.32 seconds
+Generating sequences for: G2TRU3
+8 sequences of length 69 generated in 0.3041 seconds
+Generating sequences for: P34294
+8 sequences of length 408 generated in 1.7668 seconds
+Generating sequences for: O53509
+8 sequences of length 146 generated in 0.622 seconds
+Generating sequences for: P18410
+8 sequences of length 259 generated in 1.1457 seconds
+Generating sequences for: O14235
+8 sequences of length 348 generated in 1.5103 seconds
+Generating sequences for: P12660
+8 sequences of length 120 generated in 0.5139 seconds
+Generating sequences for: Q57860
+8 sequences of length 237 generated in 1.0149 seconds
+Generating sequences for: P58935
+8 sequences of length 384 generated in 1.6587 seconds
+Generating sequences for: O28815
+8 sequences of length 105 generated in 0.453 seconds
+Generating sequences for: Q10SY9
+8 sequences of length 472 generated in 2.0418 seconds
+Generating sequences for: P25600
+8 sequences of length 308 generated in 1.3219 seconds
+Generating sequences for: D6MZJ6
+8 sequences of length 483 generated in 2.1184 seconds
+Generating sequences for: Q9FPH0
+8 sequences of length 376 generated in 1.6169 seconds
+Generating sequences for: Q2TAP9
+8 sequences of length 312 generated in 1.3285 seconds
+Generating sequences for: Q9D8B1
+8 sequences of length 238 generated in 1.0167 seconds
+Generating sequences for: P9WGR3
+8 sequences of length 249 generated in 1.0746 seconds
+Generating sequences for: P45423
+8 sequences of length 375 generated in 1.6169 seconds
+Generating sequences for: G5EDE5
+8 sequences of length 408 generated in 1.7636 seconds
+Generating sequences for: Q60278
+8 sequences of length 211 generated in 0.9351 seconds
+Generating sequences for: Q941D3
+8 sequences of length 239 generated in 1.0425 seconds
+Generating sequences for: P32782
+8 sequences of length 426 generated in 1.8521 seconds
+Generating sequences for: Q0AQF4
+8 sequences of length 69 generated in 0.3055 seconds
+Generating sequences for: Q47278
+8 sequences of length 340 generated in 1.4598 seconds
+Generating sequences for: Q9QXJ4
+8 sequences of length 243 generated in 1.0409 seconds
+Generating sequences for: P08337
+8 sequences of length 129 generated in 0.5523 seconds
+Generating sequences for: Q86H31
+8 sequences of length 303 generated in 1.2988 seconds
+Generating sequences for: A0Q2B3
+8 sequences of length 411 generated in 1.7926 seconds
+Generating sequences for: Q8CPK5
+8 sequences of length 464 generated in 2.0136 seconds
+Generating sequences for: O94740
+8 sequences of length 466 generated in 2.0139 seconds
+Generating sequences for: Q9VMQ7
+8 sequences of length 437 generated in 1.976 seconds
+Generating sequences for: P16095
+8 sequences of length 454 generated in 2.004 seconds
+Generating sequences for: P81321
+8 sequences of length 138 generated in 0.5833 seconds
+Generating sequences for: Q9NBW4
+8 sequences of length 101 generated in 0.4344 seconds
+Generating sequences for: P54944
+8 sequences of length 121 generated in 0.5145 seconds
+Generating sequences for: Q9U239
+8 sequences of length 128 generated in 0.5459 seconds
+Generating sequences for: P01077
+8 sequences of length 131 generated in 0.5552 seconds
+Generating sequences for: P30177
+8 sequences of length 320 generated in 1.3648 seconds
+Generating sequences for: P10463
+8 sequences of length 189 generated in 0.8043 seconds
+Generating sequences for: Q10K62
+8 sequences of length 330 generated in 1.4155 seconds
+Generating sequences for: O66402
+8 sequences of length 317 generated in 1.4035 seconds
+Generating sequences for: B3CSS8
+8 sequences of length 181 generated in 0.7881 seconds
+Generating sequences for: Q8DR55
+8 sequences of length 464 generated in 2.0955 seconds
+Generating sequences for: O34341
+8 sequences of length 267 generated in 1.1496 seconds
+Generating sequences for: Q2V3L6
+8 sequences of length 301 generated in 1.2936 seconds
+Generating sequences for: O43003
+8 sequences of length 162 generated in 0.7191 seconds
+Generating sequences for: P43628
+8 sequences of length 341 generated in 1.4967 seconds
+Generating sequences for: G1UBD1
+8 sequences of length 414 generated in 1.7908 seconds
+Generating sequences for: Q9JKC0
+8 sequences of length 119 generated in 0.5043 seconds
+Generating sequences for: P37516
+8 sequences of length 126 generated in 0.5354 seconds
+Generating sequences for: Q8N0N3
+8 sequences of length 366 generated in 1.5703 seconds
+Generating sequences for: Q57867
+8 sequences of length 103 generated in 0.4442 seconds
+Generating sequences for: P77214
+8 sequences of length 110 generated in 0.4903 seconds
+Generating sequences for: Q963C3
+8 sequences of length 67 generated in 0.3031 seconds
+Generating sequences for: Q7T3C3
+8 sequences of length 150 generated in 0.6384 seconds
+Generating sequences for: Q8RYE9
+8 sequences of length 245 generated in 1.0484 seconds
+Generating sequences for: P0CAY8
+8 sequences of length 71 generated in 0.3089 seconds
+Generating sequences for: Q9ZFU7
+8 sequences of length 350 generated in 1.5048 seconds
+Generating sequences for: P16966
+8 sequences of length 177 generated in 0.7515 seconds
+Generating sequences for: B8XH01
+8 sequences of length 98 generated in 0.4434 seconds
+Generating sequences for: Q54JN2
+8 sequences of length 68 generated in 0.3012 seconds
+Generating sequences for: C6Y4D0
+8 sequences of length 87 generated in 0.3919 seconds
+Generating sequences for: Q6C749
+8 sequences of length 315 generated in 1.3646 seconds
+Generating sequences for: Q55BU8
+8 sequences of length 233 generated in 0.9859 seconds
+Generating sequences for: P06626
+8 sequences of length 229 generated in 0.9727 seconds
+Generating sequences for: Q12404
+8 sequences of length 318 generated in 1.368 seconds
+Generating sequences for: Q837K0
+8 sequences of length 369 generated in 1.6516 seconds
+Generating sequences for: P37726
+8 sequences of length 326 generated in 1.4158 seconds
+Generating sequences for: Q8G6J4
+8 sequences of length 221 generated in 0.9472 seconds
+Generating sequences for: Q9QYZ4
+8 sequences of length 484 generated in 2.0862 seconds
+Generating sequences for: O06730
+8 sequences of length 220 generated in 0.9281 seconds
+Generating sequences for: P73053
+8 sequences of length 215 generated in 0.9151 seconds
+Generating sequences for: B4PKZ7
+8 sequences of length 319 generated in 1.3593 seconds
+Generating sequences for: Q8CDT7
+8 sequences of length 208 generated in 0.8842 seconds
+Generating sequences for: Q05635
+8 sequences of length 350 generated in 1.5029 seconds
+Generating sequences for: D4GYH2
+8 sequences of length 295 generated in 1.267 seconds
+Generating sequences for: Q988D0
+8 sequences of length 234 generated in 1.0354 seconds
+Generating sequences for: P64998
+8 sequences of length 282 generated in 1.2205 seconds
+Generating sequences for: P18355
+8 sequences of length 75 generated in 0.3364 seconds
+Generating sequences for: P65054
+8 sequences of length 147 generated in 0.6331 seconds
+Generating sequences for: Q47CX0
+8 sequences of length 282 generated in 1.2097 seconds
+Generating sequences for: O34546
+8 sequences of length 397 generated in 1.7077 seconds
+Generating sequences for: Q57765
+8 sequences of length 224 generated in 0.9532 seconds
+Generating sequences for: Q08021
+8 sequences of length 167 generated in 0.7085 seconds
+Generating sequences for: Q8GYA8
+8 sequences of length 215 generated in 0.914 seconds
+Generating sequences for: Q0SJK7
+8 sequences of length 368 generated in 1.5779 seconds
+Generating sequences for: Q8RDV6
+8 sequences of length 103 generated in 0.4441 seconds
+Generating sequences for: Q9LEV3
+8 sequences of length 206 generated in 0.879 seconds
+Generating sequences for: P36224
+8 sequences of length 373 generated in 1.6049 seconds
+Generating sequences for: P32400
+8 sequences of length 264 generated in 1.1104 seconds
+Generating sequences for: Q9HDX5
+8 sequences of length 266 generated in 1.1248 seconds
+Generating sequences for: Q12144
+8 sequences of length 273 generated in 1.1969 seconds
+Generating sequences for: A1CH02
+8 sequences of length 435 generated in 1.9199 seconds
+Generating sequences for: A8MRP4
+8 sequences of length 115 generated in 0.4928 seconds
+Generating sequences for: Q9VT70
+8 sequences of length 317 generated in 1.3615 seconds
+Generating sequences for: P24617
+8 sequences of length 278 generated in 1.1818 seconds
+Generating sequences for: O59716
+8 sequences of length 153 generated in 0.6546 seconds
+Generating sequences for: Q8K1T1
+8 sequences of length 297 generated in 1.2718 seconds
+Generating sequences for: Q6P4K5
+8 sequences of length 393 generated in 1.6717 seconds
+Generating sequences for: Q8TXI3
+8 sequences of length 451 generated in 1.9595 seconds
+Generating sequences for: Q6P5G6
+8 sequences of length 467 generated in 2.0851 seconds
+Generating sequences for: P41109
+8 sequences of length 282 generated in 1.2198 seconds
+Generating sequences for: Q9AAA6
+8 sequences of length 168 generated in 0.7424 seconds
+Generating sequences for: T2KN67
+8 sequences of length 395 generated in 1.7061 seconds
+Generating sequences for: Q9US51
+8 sequences of length 366 generated in 1.5747 seconds
+Generating sequences for: Q4R0J7
+8 sequences of length 349 generated in 1.4968 seconds
+Generating sequences for: Q7SGY6
+8 sequences of length 166 generated in 0.714 seconds
+Generating sequences for: Q8VY74
+8 sequences of length 333 generated in 1.4305 seconds
+Generating sequences for: Q10333
+8 sequences of length 238 generated in 1.0234 seconds
+Generating sequences for: Q9FLI0
+8 sequences of length 204 generated in 0.8719 seconds
+Generating sequences for: P16944
+8 sequences of length 315 generated in 1.3558 seconds
+Generating sequences for: O52197
+8 sequences of length 388 generated in 1.6696 seconds
+Generating sequences for: Q32LJ3
+8 sequences of length 174 generated in 0.7424 seconds
+Generating sequences for: O07548
+8 sequences of length 206 generated in 0.8707 seconds
+Generating sequences for: P17424
+8 sequences of length 319 generated in 1.365 seconds
+Generating sequences for: Q2UPB4
+8 sequences of length 334 generated in 1.4295 seconds
+Generating sequences for: O83078
+8 sequences of length 238 generated in 1.0201 seconds
+Generating sequences for: Q8TDU5
+8 sequences of length 208 generated in 0.9273 seconds
+Generating sequences for: F2Z6D2
+8 sequences of length 374 generated in 1.6216 seconds
+Generating sequences for: C5FRS7
+8 sequences of length 365 generated in 1.5622 seconds
+Generating sequences for: P32980
+8 sequences of length 248 generated in 1.0524 seconds
+Generating sequences for: Q92R45
+8 sequences of length 241 generated in 1.0325 seconds
+Generating sequences for: Q06252
+8 sequences of length 201 generated in 0.849 seconds
+Generating sequences for: Q51658
+8 sequences of length 387 generated in 1.6576 seconds
+Generating sequences for: Q8LEK2
+8 sequences of length 186 generated in 0.825 seconds
+Generating sequences for: O74972
+8 sequences of length 113 generated in 0.4919 seconds
+Generating sequences for: A3MWN4
+8 sequences of length 113 generated in 0.4827 seconds
+Generating sequences for: O51063
+8 sequences of length 490 generated in 2.14 seconds
+Generating sequences for: P83528
+8 sequences of length 122 generated in 0.5189 seconds
+Generating sequences for: Q91Y55
+8 sequences of length 235 generated in 1.0045 seconds
+Generating sequences for: Q68FS2
+8 sequences of length 406 generated in 1.7329 seconds
+Generating sequences for: Q83HF9
+8 sequences of length 240 generated in 1.0244 seconds
+Generating sequences for: P55605
+8 sequences of length 196 generated in 0.8287 seconds
+Generating sequences for: P38790
+8 sequences of length 280 generated in 1.1892 seconds
+Generating sequences for: P0C6Q5
+8 sequences of length 338 generated in 1.5025 seconds
+Generating sequences for: P93758
+8 sequences of length 274 generated in 1.1883 seconds
+Generating sequences for: P60322
+8 sequences of length 136 generated in 0.6135 seconds
+Generating sequences for: A7MCT6
+8 sequences of length 385 generated in 1.6685 seconds
+Generating sequences for: O84367
+8 sequences of length 431 generated in 1.8698 seconds
+Generating sequences for: P55703
+8 sequences of length 188 generated in 0.8003 seconds
+Generating sequences for: C3PLX7
+8 sequences of length 445 generated in 1.9302 seconds
+Generating sequences for: O94440
+8 sequences of length 269 generated in 1.19 seconds
+Generating sequences for: Q9PMJ7
+8 sequences of length 113 generated in 0.4906 seconds
+Generating sequences for: Q55BX3
+8 sequences of length 326 generated in 1.3944 seconds
+Generating sequences for: Q9HQM3
+8 sequences of length 292 generated in 1.2428 seconds
+Generating sequences for: A8WN62
+8 sequences of length 424 generated in 1.8373 seconds
+Generating sequences for: P0CM83
+8 sequences of length 300 generated in 1.3412 seconds
+Generating sequences for: Q9PK39
+8 sequences of length 353 generated in 1.545 seconds
+Generating sequences for: Q9VVS4
+8 sequences of length 176 generated in 0.777 seconds
+Generating sequences for: O74648
+8 sequences of length 246 generated in 1.0988 seconds
+Generating sequences for: Q52374
+8 sequences of length 238 generated in 1.0337 seconds
+Generating sequences for: B3ER80
+8 sequences of length 97 generated in 0.4364 seconds
+Generating sequences for: A7SMW7
+8 sequences of length 456 generated in 2.015 seconds
+Generating sequences for: Q6NQJ8
+8 sequences of length 491 generated in 2.1409 seconds
+Generating sequences for: P39759
+8 sequences of length 277 generated in 1.1921 seconds
+Generating sequences for: P10355
+8 sequences of length 254 generated in 1.0852 seconds
+Generating sequences for: P39966
+8 sequences of length 464 generated in 2.0175 seconds
+Generating sequences for: Q3A3G8
+8 sequences of length 264 generated in 1.1226 seconds
+Generating sequences for: Q9FGC9
+8 sequences of length 162 generated in 0.6914 seconds
+Generating sequences for: Q2JQT6
+8 sequences of length 288 generated in 1.2302 seconds
+Generating sequences for: O29496
+8 sequences of length 171 generated in 0.7298 seconds
+Generating sequences for: Q58888
+8 sequences of length 231 generated in 0.9899 seconds
+Generating sequences for: P16548
+8 sequences of length 52 generated in 0.2337 seconds
+Generating sequences for: Q9S7H4
+8 sequences of length 265 generated in 1.1256 seconds
+Generating sequences for: Q86CR6
+8 sequences of length 124 generated in 0.5574 seconds
+Generating sequences for: Q7LXL5
+8 sequences of length 233 generated in 1.0173 seconds
+Generating sequences for: Q4P0H0
+8 sequences of length 172 generated in 0.7348 seconds
+Generating sequences for: P50358
+8 sequences of length 125 generated in 0.5368 seconds
+Generating sequences for: Q8NQE4
+8 sequences of length 105 generated in 0.4556 seconds
+Generating sequences for: B6YWC1
+8 sequences of length 289 generated in 1.241 seconds
+Generating sequences for: P40465
+8 sequences of length 213 generated in 0.9134 seconds
+Generating sequences for: Q18060
+8 sequences of length 91 generated in 0.3926 seconds
+Generating sequences for: Q9P7Q6
+8 sequences of length 306 generated in 1.311 seconds
+Generating sequences for: P72238
+8 sequences of length 165 generated in 0.7001 seconds
+Generating sequences for: O74531
+8 sequences of length 361 generated in 1.5445 seconds
+Generating sequences for: D4GU63
+8 sequences of length 307 generated in 1.3124 seconds
+Generating sequences for: Q10423
+8 sequences of length 258 generated in 1.0952 seconds
+Generating sequences for: Q1MTR7
+8 sequences of length 286 generated in 1.2636 seconds
+Generating sequences for: P0AF24
+8 sequences of length 250 generated in 1.1162 seconds
+[DONE] Saved 200 ProteinMPNN sequences to /home/shan/plm_gen/sequences_pilot/mpnn_v030.fasta in 732.5s

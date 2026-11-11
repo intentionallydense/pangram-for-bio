@@ -1,0 +1,16 @@
+=== Running ProtGPT2 primed-on-natural (frac=0.15, T=1.0) over 2000 natural seeds ===
+[ProtGPT2-primed] accepted 19/200 (33.7s)
+[ProtGPT2-primed] accepted 30/200 (41.2s)
+[ProtGPT2-primed] accepted 46/200 (48.7s)
+[ProtGPT2-primed] accepted 66/200 (56.5s)
+[ProtGPT2-primed] accepted 78/200 (64.2s)
+[ProtGPT2-primed] accepted 91/200 (72.0s)
+[ProtGPT2-primed] accepted 110/200 (79.2s)
+[ProtGPT2-primed] accepted 123/200 (86.3s)
+[ProtGPT2-primed] accepted 141/200 (93.5s)
+[ProtGPT2-primed] accepted 159/200 (100.8s)
+[ProtGPT2-primed] accepted 180/200 (108.4s)
+[ProtGPT2-primed] accepted 200/200 (115.9s)
+[ProtGPT2-primed] accepted 217/200 (124.0s)
+[ProtGPT2-primed] accepted 233/200 (131.9s)
+[DONE] Saved 200 primed ProtGPT2 sequences to /home/shan/plm_gen/sequences_pilot/pg2_primed.fasta in 131.9s

@@ -1,0 +1,6 @@
+=== Running ESM-IF1 (esm_if1_gvp4_t16_142M_UR50) protocol=base temps=[0.6, 0.8] on 600 monomers ===
+/home/shan/plm_gen/envs/evodiff_env/lib/python3.10/site-packages/esm/pretrained.py:215: UserWarning: Regression weights not found, predicting contacts will not produce correct results.
+  warnings.warn(
+[ESM-IF1] Loaded 600 clean coordinate tensors.
+[ESM-IF1] Progress: 159/600 designs (25.9s)
+[DONE] Saved 200 ESM-IF1 sequences to /home/shan/plm_gen/sequences_pilot/if1_t68.fasta in 42.6s

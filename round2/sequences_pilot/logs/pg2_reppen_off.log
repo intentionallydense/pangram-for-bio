@@ -1,0 +1,17 @@
+=== Running ProtGPT2 (nferruz/ProtGPT2, T=1.0 top_k=950 top_p=1.0 rep=1.0) ===
+[ProtGPT2] EOS pool: 57/760 (dropped_non_eos=1, mem_filtered=0, 30.6s)
+[ProtGPT2] EOS pool: 109/760 (dropped_non_eos=4, mem_filtered=0, 39.6s)
+[ProtGPT2] EOS pool: 163/760 (dropped_non_eos=7, mem_filtered=0, 48.4s)
+[ProtGPT2] EOS pool: 215/760 (dropped_non_eos=10, mem_filtered=0, 57.2s)
+[ProtGPT2] EOS pool: 265/760 (dropped_non_eos=14, mem_filtered=0, 66.0s)
+[ProtGPT2] EOS pool: 317/760 (dropped_non_eos=18, mem_filtered=0, 74.7s)
+[ProtGPT2] EOS pool: 375/760 (dropped_non_eos=22, mem_filtered=0, 83.5s)
+[ProtGPT2] EOS pool: 429/760 (dropped_non_eos=26, mem_filtered=0, 92.3s)
+[ProtGPT2] EOS pool: 483/760 (dropped_non_eos=30, mem_filtered=0, 101.4s)
+[ProtGPT2] EOS pool: 535/760 (dropped_non_eos=36, mem_filtered=0, 110.1s)
+[ProtGPT2] EOS pool: 589/760 (dropped_non_eos=41, mem_filtered=0, 119.0s)
+[ProtGPT2] EOS pool: 644/760 (dropped_non_eos=45, mem_filtered=0, 127.8s)
+[ProtGPT2] EOS pool: 699/760 (dropped_non_eos=49, mem_filtered=0, 136.5s)
+[ProtGPT2] EOS pool: 754/760 (dropped_non_eos=51, mem_filtered=0, 145.3s)
+[ProtGPT2] EOS pool: 807/760 (dropped_non_eos=57, mem_filtered=0, 154.0s)
+[DONE] Saved 200 ProtGPT2 sequences to /home/shan/plm_gen/sequences_pilot/pg2_reppen_off.fasta in 154.0s

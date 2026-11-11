@@ -1,0 +1,148 @@
+====================================================================================================
+ESM-2 LINEAR PROBE: DE-CONFOUNDED SYNTHETIC vs NATURAL & LEAVE-ONE-MODEL-OUT STUDY
+====================================================================================================
+
+Model: esm2_t33_650M_UR50D (1280-dim embeddings)
+Classifier: Logistic Regression (L2, C=1.0, 5-fold stratified CV, strictly disjoint train/test)
+Natural Pool: 3000 quality-filtered sequences ({'Pre2021_InDist': 1000, 'Post2021_Temporal': 1000, 'DarkMatter_Metagenomic': 1000})
+Symmetric N/C Trimming: strips first 10 N-term and last 5 C-term residues on BOTH Natural & Synthetic
+Residualized Mode: projects out [20-AA composition + length + log_length + L2_norm] inside each CV fold
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+1. PER-MODEL BINARY (5-fold CV vs Pooled Stratified Natural Pool)
+────────────────────────────────────────────────────────────────────────────────────────────────────
+Model               N |  Full (1..L) AUROC | Trimmed (N-10,C-5) AUROC | Trim + AA/Norm-Residualized
+----------------------------------------------------------------------------------------------------
+esm3_condtrack    200 | 0.991±0.006 (0.96) | 0.992±0.006 (0.95)     | 0.616±0.036 (Acc 0.562)
+esm3_fewsteps     200 | 0.980±0.006 (0.93) | 0.979±0.005 (0.93)     | 0.601±0.090 (Acc 0.562)
+esm3_t710         200 | 0.984±0.006 (0.95) | 0.980±0.006 (0.94)     | 0.652±0.076 (Acc 0.600)
+evo_base          200 | 0.966±0.027 (0.91) | 0.967±0.027 (0.91)     | 0.635±0.054 (Acc 0.603)
+evo_order_entropy   200 | 0.935±0.025 (0.87) | 0.930±0.024 (0.87)     | 0.619±0.039 (Acc 0.577)
+evo_scaffold      200 | 0.885±0.054 (0.81) | 0.882±0.054 (0.81)     | 0.837±0.075 (Acc 0.772)
+evo_temp08        200 | 0.921±0.022 (0.85) | 0.917±0.021 (0.85)     | 0.564±0.067 (Acc 0.552)
+if1_partial       200 | 0.909±0.019 (0.83) | 0.902±0.021 (0.84)     | 0.660±0.046 (Acc 0.578)
+if1_t68           200 | 0.939±0.021 (0.86) | 0.930±0.024 (0.84)     | 0.622±0.076 (Acc 0.588)
+mpnn_bbnoise      200 | 0.995±0.003 (0.97) | 0.994±0.003 (0.97)     | 0.698±0.015 (Acc 0.630)
+mpnn_partial      200 | 0.937±0.037 (0.85) | 0.933±0.035 (0.85)     | 0.759±0.041 (Acc 0.700)
+mpnn_t35          200 | 0.996±0.004 (0.98) | 0.996±0.004 (0.97)     | 0.694±0.035 (Acc 0.633)
+mpnn_v002         200 | 0.990±0.007 (0.95) | 0.989±0.007 (0.95)     | 0.647±0.076 (Acc 0.610)
+mpnn_v030         200 | 0.999±0.001 (0.98) | 0.999±0.001 (0.98)     | 0.622±0.036 (Acc 0.595)
+pg2_base          200 | 0.903±0.027 (0.82) | 0.900±0.027 (0.81)     | 0.799±0.044 (Acc 0.727)
+pg2_fulldist      200 | 0.873±0.050 (0.79) | 0.872±0.051 (0.79)     | 0.759±0.066 (Acc 0.720)
+pg2_primed        200 | 0.862±0.046 (0.76) | 0.861±0.045 (0.77)     | 0.785±0.061 (Acc 0.713)
+pg2_reppen_off    200 | 0.933±0.026 (0.86) | 0.934±0.023 (0.87)     | 0.845±0.026 (Acc 0.775)
+sap_iter          200 | 0.932±0.012 (0.86) | 0.925±0.014 (0.85)     | 0.788±0.052 (Acc 0.708)
+sap_t68           200 | 0.952±0.009 (0.90) | 0.951±0.007 (0.90)     | 0.805±0.035 (Acc 0.718)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+2. NATURAL STRATUM ABLATION (Trimmed N-10/C-5 Embeddings: Per-Model AUROC vs Each Natural Stratum)
+   - Pre2021_InDist        : Swiss-Prot <30% ID, disjoint from all synthetic conditioning templates
+   - Post2021_Temporal     : Created >=2021-06 (post-ESM-2 training cutoff), <25% ID to Pre-2021 Swiss-Prot
+   - DarkMatter_Metagenomic: Post-2023 uncultured/MAG unannotated proteins, <25% ID to Swiss-Prot
+────────────────────────────────────────────────────────────────────────────────────────────────────
+Model           | Pre2021_InDist           | Post2021_Temporal        | DarkMatter_Metagenomic  
+------------------------------------------------------------------------------------------------
+esm3_condtrack  | 0.974±0.009 (Acc 0.90)   | 0.992±0.004 (Acc 0.94)   | 0.999±0.001 (Acc 0.98)  
+esm3_fewsteps   | 0.974±0.017 (Acc 0.92)   | 0.993±0.005 (Acc 0.95)   | 0.998±0.002 (Acc 0.97)  
+esm3_t710       | 0.976±0.011 (Acc 0.91)   | 0.984±0.006 (Acc 0.95)   | 0.997±0.002 (Acc 0.97)  
+evo_base        | 0.978±0.019 (Acc 0.93)   | 0.972±0.011 (Acc 0.93)   | 0.912±0.029 (Acc 0.86)  
+evo_order_entropy | 0.963±0.015 (Acc 0.92)   | 0.970±0.009 (Acc 0.93)   | 0.904±0.034 (Acc 0.86)  
+evo_scaffold    | 0.915±0.029 (Acc 0.83)   | 0.931±0.037 (Acc 0.86)   | 0.920±0.015 (Acc 0.84)  
+evo_temp08      | 0.967±0.005 (Acc 0.89)   | 0.975±0.017 (Acc 0.94)   | 0.923±0.014 (Acc 0.85)  
+if1_partial     | 0.882±0.029 (Acc 0.81)   | 0.938±0.011 (Acc 0.86)   | 0.948±0.020 (Acc 0.88)  
+if1_t68         | 0.964±0.011 (Acc 0.91)   | 0.957±0.013 (Acc 0.88)   | 0.958±0.019 (Acc 0.90)  
+mpnn_bbnoise    | 0.999±0.001 (Acc 0.98)   | 0.999±0.002 (Acc 0.98)   | 0.999±0.002 (Acc 0.99)  
+mpnn_partial    | 0.949±0.023 (Acc 0.87)   | 0.951±0.034 (Acc 0.87)   | 0.980±0.009 (Acc 0.92)  
+mpnn_t35        | 0.998±0.001 (Acc 0.98)   | 0.998±0.002 (Acc 0.98)   | 0.998±0.002 (Acc 0.98)  
+mpnn_v002       | 0.996±0.003 (Acc 0.98)   | 0.996±0.003 (Acc 0.97)   | 0.998±0.002 (Acc 0.98)  
+mpnn_v030       | 0.999±0.001 (Acc 0.98)   | 0.998±0.001 (Acc 0.97)   | 1.000±0.000 (Acc 0.99)  
+pg2_base        | 0.929±0.022 (Acc 0.84)   | 0.939±0.007 (Acc 0.86)   | 0.858±0.051 (Acc 0.77)  
+pg2_fulldist    | 0.950±0.014 (Acc 0.86)   | 0.967±0.009 (Acc 0.89)   | 0.883±0.037 (Acc 0.80)  
+pg2_primed      | 0.874±0.019 (Acc 0.80)   | 0.903±0.024 (Acc 0.84)   | 0.924±0.012 (Acc 0.85)  
+pg2_reppen_off  | 0.935±0.013 (Acc 0.85)   | 0.962±0.010 (Acc 0.89)   | 0.911±0.027 (Acc 0.82)  
+sap_iter        | 0.935±0.017 (Acc 0.86)   | 0.961±0.015 (Acc 0.89)   | 0.981±0.008 (Acc 0.93)  
+sap_t68         | 0.953±0.023 (Acc 0.87)   | 0.968±0.010 (Acc 0.92)   | 0.984±0.009 (Acc 0.94)  
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+2b. ESM-2 PRETRAINING MEMORIZATION TEST (Train Probe on Pre2021_InDist ONLY -> Test on Unseen Natural Strata)
+    Asks: Does a probe trained against Pre-2021 Swiss-Prot falsely flag unseen Post-2021 or Dark-Matter naturals as synthetic?
+────────────────────────────────────────────────────────────────────────────────────────────────────
+Model           |  InDist Test AUROC | Post2021_Temporal AUROC (Spec.) | DarkMatter_Metagenomic AUROC (Spec.)
+----------------------------------------------------------------------------------------------------
+esm3_condtrack  |                nan |         nan (Nat Spec 98.6%) |         nan (Nat Spec 99.1%)
+esm3_fewsteps   |                nan |         nan (Nat Spec 98.2%) |         nan (Nat Spec 97.5%)
+esm3_t710       |                nan |         nan (Nat Spec 98.6%) |         nan (Nat Spec 98.9%)
+evo_base        |                nan |         nan (Nat Spec 93.8%) |         nan (Nat Spec 79.8%)
+evo_order_entropy |                nan |         nan (Nat Spec 93.6%) |         nan (Nat Spec 80.3%)
+evo_scaffold    |                nan |         nan (Nat Spec 89.4%) |         nan (Nat Spec 72.5%)
+evo_temp08      |                nan |         nan (Nat Spec 96.1%) |         nan (Nat Spec 83.8%)
+if1_partial     |                nan |         nan (Nat Spec 92.1%) |         nan (Nat Spec 85.5%)
+if1_t68         |                nan |         nan (Nat Spec 94.3%) |         nan (Nat Spec 86.6%)
+mpnn_bbnoise    |                nan |         nan (Nat Spec 98.7%) |         nan (Nat Spec 97.9%)
+mpnn_partial    |                nan |         nan (Nat Spec 92.5%) |         nan (Nat Spec 88.4%)
+mpnn_t35        |                nan |         nan (Nat Spec 98.2%) |         nan (Nat Spec 97.8%)
+mpnn_v002       |                nan |         nan (Nat Spec 97.4%) |         nan (Nat Spec 97.1%)
+mpnn_v030       |                nan |         nan (Nat Spec 97.9%) |         nan (Nat Spec 97.9%)
+pg2_base        |                nan |         nan (Nat Spec 92.9%) |         nan (Nat Spec 68.1%)
+pg2_fulldist    |                nan |         nan (Nat Spec 92.4%) |         nan (Nat Spec 66.9%)
+pg2_primed      |                nan |         nan (Nat Spec 90.5%) |         nan (Nat Spec 75.8%)
+pg2_reppen_off  |                nan |         nan (Nat Spec 92.9%) |         nan (Nat Spec 74.1%)
+sap_iter        |                nan |         nan (Nat Spec 96.1%) |         nan (Nat Spec 93.4%)
+sap_t68         |                nan |         nan (Nat Spec 95.0%) |         nan (Nat Spec 92.4%)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+3. POOLED BINARY: All Synthetic Models (equally weighted) vs Stratified Natural (5-fold CV)
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  Full Embeddings (1..L)                 : AUROC 0.886±0.010  Acc 0.797±0.018
+  Symmetric N/C-Trimmed (N-10, C-5)        : AUROC 0.880±0.008  Acc 0.795±0.008
+  Trimmed + AA/Length/Norm Residualized  : AUROC 0.781±0.009  Acc 0.713±0.010
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+4. DE-CONFOUNDED LEAVE-ONE-MODEL-OUT (5-fold CV over disjoint natural splits, 50:50 balanced train & test)
+────────────────────────────────────────────────────────────────────────────────────────────────────
+Held-out model  |   Full (1..L) LOMO | Trimmed (N-10,C-5) LOMO | Trim + AA/Norm-Residualized LOMO
+----------------------------------------------------------------------------------------------------
+esm3_condtrack  | 0.916±0.011 (0.84) | 0.909±0.014 (0.84)     | 0.709±0.022 (Acc 0.651)
+esm3_fewsteps   | 0.916±0.011 (0.84) | 0.913±0.012 (0.84)     | 0.716±0.018 (Acc 0.665)
+esm3_t710       | 0.914±0.012 (0.85) | 0.911±0.015 (0.84)     | 0.710±0.019 (Acc 0.661)
+evo_base        | 0.805±0.019 (0.74) | 0.804±0.023 (0.72)     | 0.746±0.016 (Acc 0.692)
+evo_order_entropy | 0.808±0.019 (0.73) | 0.804±0.029 (0.73)     | 0.728±0.013 (Acc 0.675)
+evo_scaffold    | 0.764±0.014 (0.65) | 0.766±0.020 (0.66)     | 0.717±0.017 (Acc 0.663)
+evo_temp08      | 0.843±0.018 (0.77) | 0.841±0.021 (0.76)     | 0.699±0.023 (Acc 0.643)
+if1_partial     | 0.793±0.014 (0.71) | 0.783±0.014 (0.71)     | 0.659±0.021 (Acc 0.614)
+if1_t68         | 0.885±0.019 (0.81) | 0.875±0.017 (0.80)     | 0.732±0.013 (Acc 0.680)
+mpnn_bbnoise    | 0.970±0.007 (0.88) | 0.969±0.010 (0.88)     | 0.801±0.017 (Acc 0.741)
+mpnn_partial    | 0.813±0.022 (0.73) | 0.802±0.026 (0.72)     | 0.694±0.018 (Acc 0.641)
+mpnn_t35        | 0.972±0.008 (0.89) | 0.970±0.010 (0.89)     | 0.805±0.015 (Acc 0.755)
+mpnn_v002       | 0.948±0.016 (0.87) | 0.942±0.016 (0.86)     | 0.769±0.017 (Acc 0.724)
+mpnn_v030       | 0.978±0.006 (0.89) | 0.973±0.008 (0.88)     | 0.807±0.018 (Acc 0.759)
+pg2_base        | 0.816±0.022 (0.74) | 0.814±0.022 (0.73)     | 0.746±0.016 (Acc 0.684)
+pg2_fulldist    | 0.803±0.016 (0.71) | 0.792±0.019 (0.70)     | 0.734±0.024 (Acc 0.685)
+pg2_primed      | 0.797±0.021 (0.72) | 0.795±0.024 (0.71)     | 0.725±0.024 (Acc 0.684)
+pg2_reppen_off  | 0.834±0.021 (0.75) | 0.828±0.023 (0.74)     | 0.740±0.016 (Acc 0.689)
+sap_iter        | 0.850±0.013 (0.78) | 0.840±0.016 (0.76)     | 0.714±0.022 (Acc 0.671)
+sap_t68         | 0.904±0.014 (0.83) | 0.896±0.016 (0.82)     | 0.796±0.020 (Acc 0.749)
+
+====================================================================================================
+RANKING: most natural-like -> most distinguishable (De-confounded Symmetric N/C-Trimmed ESM-2 AUROC)
+====================================================================================================
+  1. pg2_primed        AUROC 0.861±0.045  ->  strongly distinguishable
+  2. pg2_fulldist      AUROC 0.872±0.051  ->  strongly distinguishable
+  3. evo_scaffold      AUROC 0.882±0.054  ->  strongly distinguishable
+  4. pg2_base          AUROC 0.900±0.027  ->  strongly distinguishable
+  5. if1_partial       AUROC 0.902±0.021  ->  strongly distinguishable
+  6. evo_temp08        AUROC 0.917±0.021  ->  strongly distinguishable
+  7. sap_iter          AUROC 0.925±0.014  ->  strongly distinguishable
+  8. evo_order_entropy  AUROC 0.930±0.024  ->  strongly distinguishable
+  9. if1_t68           AUROC 0.930±0.024  ->  strongly distinguishable
+  10. mpnn_partial      AUROC 0.933±0.035  ->  strongly distinguishable
+  11. pg2_reppen_off    AUROC 0.934±0.023  ->  strongly distinguishable
+  12. sap_t68           AUROC 0.951±0.007  ->  trivially distinguishable
+  13. evo_base          AUROC 0.967±0.027  ->  trivially distinguishable
+  14. esm3_fewsteps     AUROC 0.979±0.005  ->  trivially distinguishable
+  15. esm3_t710         AUROC 0.980±0.006  ->  trivially distinguishable
+  16. mpnn_v002         AUROC 0.989±0.007  ->  trivially distinguishable
+  17. esm3_condtrack    AUROC 0.992±0.006  ->  trivially distinguishable
+  18. mpnn_bbnoise      AUROC 0.994±0.003  ->  trivially distinguishable
+  19. mpnn_t35          AUROC 0.996±0.004  ->  trivially distinguishable
+  20. mpnn_v030         AUROC 0.999±0.001  ->  trivially distinguishable

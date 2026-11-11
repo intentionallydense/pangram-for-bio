@@ -1,0 +1,16 @@
+=== Running EvoDiff (oa_dm_640M) protocol=base order=entropy T=1.0 -> 200 seqs ===
+[EvoDiff] accepted 16/200 (memorized_filtered=0, elapsed=27.2s)
+[EvoDiff] accepted 31/200 (memorized_filtered=0, elapsed=33.0s)
+[EvoDiff] accepted 47/200 (memorized_filtered=0, elapsed=39.9s)
+[EvoDiff] accepted 63/200 (memorized_filtered=0, elapsed=47.7s)
+[EvoDiff] accepted 79/200 (memorized_filtered=0, elapsed=56.2s)
+[EvoDiff] accepted 95/200 (memorized_filtered=0, elapsed=65.7s)
+[EvoDiff] accepted 111/200 (memorized_filtered=0, elapsed=74.8s)
+[EvoDiff] accepted 127/200 (memorized_filtered=0, elapsed=86.3s)
+[EvoDiff] accepted 143/200 (memorized_filtered=0, elapsed=97.8s)
+[EvoDiff] accepted 159/200 (memorized_filtered=0, elapsed=110.4s)
+[EvoDiff] accepted 175/200 (memorized_filtered=0, elapsed=124.5s)
+[EvoDiff] accepted 191/200 (memorized_filtered=0, elapsed=139.9s)
+[EvoDiff] accepted 199/200 (memorized_filtered=0, elapsed=148.7s)
+[EvoDiff] accepted 200/200 (memorized_filtered=0, elapsed=150.1s)
+[DONE] Saved 200 EvoDiff sequences to /home/shan/plm_gen/sequences_pilot/evo_order_entropy.fasta in 150.2s

@@ -1,0 +1,182 @@
+
+========================================================================
+DPLM  (1000 seqs, DPLM.fasta)
+  length: min 60  med 165  max 285  mean 169.9
+  header len=: declared med 165, 0/1000 mismatch actual
+  target_L values: {'60': 64, '75': 64, '90': 64, '105': 64, '120': 64, '135': 64, '150': 64, '165': 64, '180': 64, '195': 64, '210': 63, '225': 64, '240': 64, '255': 64, '270': 64, '285': 41}
+  exact dup sequences within file: 0 distinct (0 redundant copies, 0.0% distinct-dup rate)
+  composition: A8.2% C0.9% D5.0% E9.9% F3.3% G4.3% H1.3% I4.6% K9.5% L8.0% M1.4% N4.4% P6.9% Q3.5% R8.5% S7.4% T5.3% V4.5% W0.8% Y2.4%
+    biggest |Δ| vs natural: K +0.037, R +0.034, E +0.032, G -0.026
+  alphabet coverage: 20/20 AAs  [PANGRAM]
+  sequences using all 20 AAs individually: 156/1000
+  start with M: 903/1000 (90%)
+  longest homopolymer run: 56; seqs with run>=10: 74
+  per-seq Shannon entropy (bits/aa): p5 2.76 med 3.54 min 2.12
+  header model: {'dplm_150m': 1000}
+
+========================================================================
+ESM-3_Open  (1000 seqs, ESM-3_Open.fasta)
+  length: min 59  med 130  max 240  mean 137.6
+  header len=: declared med 130, 0/1000 mismatch actual
+  target_L values: {'60': 64, '70': 64, '80': 64, '90': 64, '100': 64, '110': 64, '120': 64, '130': 64, '140': 64, '150': 64, '160': 64, '175': 64, '190': 64, '205': 64, '220': 64, '240': 40}
+  exact dup sequences within file: 0 distinct (0 redundant copies, 0.0% distinct-dup rate)
+  composition: A68.8% C0.0% D0.5% E1.7% F0.2% G3.0% H0.0% I0.6% K0.8% L17.7% M0.4% N0.1% P0.5% Q0.2% R1.9% S1.6% T0.5% V1.4% W0.0% Y0.1%
+    biggest |Δ| vs natural: A +0.609, L +0.076, V -0.055, I -0.053
+  alphabet coverage: 20/20 AAs  [PANGRAM]
+  sequences using all 20 AAs individually: 0/1000
+  start with M: 462/1000 (46%)
+  longest homopolymer run: 220; seqs with run>=10: 893
+  per-seq Shannon entropy (bits/aa): p5 0.25 med 0.66 min -0.00
+  header model: {'esm3_sm_open_v1': 1000}
+
+========================================================================
+ESM-IF1  (1000 seqs, ESM-IF1.fasta)
+  length: min 46  med 76  max 147  mean 79.0
+  header len=: declared med 76, 0/1000 mismatch actual
+  exact dup sequences within file: 0 distinct (0 redundant copies, 0.0% distinct-dup rate)
+  composition: A8.3% C1.1% D6.2% E9.5% F3.8% G8.1% H0.6% I4.7% K8.9% L7.8% M1.6% N3.6% P4.3% Q2.4% R3.7% S4.5% T9.3% V7.4% W1.0% Y3.2%
+    biggest |Δ| vs natural: T +0.037, K +0.031, E +0.028, S -0.024
+  alphabet coverage: 20/20 AAs  [PANGRAM]
+  sequences using all 20 AAs individually: 11/1000
+  start with M: 330/1000 (33%)
+  longest homopolymer run: 16; seqs with run>=10: 1
+  per-seq Shannon entropy (bits/aa): p5 3.13 med 3.72 min 2.58
+  header pdb: 18 distinct values
+  header T: {'0.3': 344, '0.5': 323, '0.7': 333}
+  header rec: 63 distinct, min 0.130 med 0.450 max 0.990
+  header model: {'esm_if1_142M': 1000}
+
+========================================================================
+EvoDiff  (1000 seqs, EvoDiff.fasta)
+  length: min 60  med 150  max 240  mean 146.4
+  header len=: declared med 150, 0/1000 mismatch actual
+  target_L values: {'60': 80, '75': 80, '90': 80, '105': 80, '120': 80, '135': 80, '150': 80, '165': 80, '180': 80, '195': 80, '210': 80, '225': 80, '240': 40}
+  exact dup sequences within file: 0 distinct (0 redundant copies, 0.0% distinct-dup rate)
+  composition: A9.0% C1.6% D5.3% E6.1% F3.9% G7.0% H2.2% I5.2% K5.2% L9.7% M2.4% N3.6% P5.1% Q3.8% R6.7% S7.0% T5.4% V6.5% W1.5% Y2.8%
+    biggest |Δ| vs natural: R +0.016, A +0.011, I -0.007, N -0.007
+  alphabet coverage: 20/20 AAs  [PANGRAM]
+  sequences using all 20 AAs individually: 459/1000
+  start with M: 878/1000 (88%)
+  longest homopolymer run: 13; seqs with run>=10: 1
+  per-seq Shannon entropy (bits/aa): p5 3.64 med 3.98 min 2.78
+  header model: {'EvoDiff_oa_dm_38M': 1000}
+
+========================================================================
+ProGen2  (1000 seqs, ProGen2.fasta)
+  length: min 85  med 200  max 201  mean 199.5
+  header len=: declared med 200, 0/1000 mismatch actual
+  exact dup sequences within file: 0 distinct (0 redundant copies, 0.0% distinct-dup rate)
+  composition: A10.4% C0.4% D5.8% E6.7% F3.1% G7.1% H1.5% I4.7% K4.9% L9.7% M0.9% N4.1% P5.5% Q4.1% R6.1% S9.3% T6.9% V6.4% W0.3% Y1.8%
+    biggest |Δ| vs natural: A +0.025, S +0.024, M -0.015, Y -0.013
+  alphabet coverage: 20/20 AAs  [PANGRAM]
+  sequences using all 20 AAs individually: 105/1000
+  start with M: 838/1000 (84%)
+  longest homopolymer run: 91; seqs with run>=10: 20
+  per-seq Shannon entropy (bits/aa): p5 3.22 med 3.82 min 1.32
+  header model: {'progen2-small_151M': 1000}
+  header dir: {'N2C': 1000}
+
+========================================================================
+ProtGPT2  (1000 seqs, ProtGPT2.fasta)
+  length: min 66  med 360  max 452  mean 302.5
+  header len=: declared med 360, 0/1000 mismatch actual
+  exact dup sequences within file: 0 distinct (0 redundant copies, 0.0% distinct-dup rate)
+  composition: A10.2% C1.5% D5.2% E6.0% F3.4% G7.5% H2.0% I4.9% K4.8% L9.2% M1.7% N3.6% P6.4% Q3.5% R6.9% S7.6% T5.6% V6.0% W1.4% Y2.6%
+    biggest |Δ| vs natural: A +0.023, R +0.018, P +0.016, K -0.010
+  alphabet coverage: 20/20 AAs  [PANGRAM]
+  sequences using all 20 AAs individually: 591/1000
+  start with M: 968/1000 (97%)
+  longest homopolymer run: 20; seqs with run>=10: 17
+  per-seq Shannon entropy (bits/aa): p5 3.39 med 3.91 min 2.68
+  header prompt: {'<|endoftext|>': 1000}
+
+========================================================================
+ProtMamba  (1000 seqs, ProtMamba.fasta)
+  length: min 56  med 88  max 180  mean 119.2
+  header len=: declared med 88, 0/1000 mismatch actual
+  exact dup sequences within file: 0 distinct (0 redundant copies, 0.0% distinct-dup rate)
+  composition: A12.3% C0.0% D7.1% E8.3% F2.4% G7.7% H0.9% I4.7% K8.9% L6.5% M1.4% N3.9% P4.2% Q2.8% R1.9% S6.9% T9.2% V7.2% W1.2% Y2.5%
+    biggest |Δ| vs natural: A +0.044, T +0.036, L -0.036, R -0.032
+  alphabet coverage: 20/20 AAs  [PANGRAM]
+  sequences using all 20 AAs individually: 6/1000
+  start with M: 23/1000 (2%)
+  longest homopolymer run: 13; seqs with run>=10: 4
+  per-seq Shannon entropy (bits/aa): p5 3.22 med 3.81 min 2.20
+  header model: {'ProtMamba-Long-foundation': 1000}
+  header ctx: 15 distinct values
+
+========================================================================
+ProteinMPNN  (1000 seqs, ProteinMPNN.fasta)
+  length: min 20  med 86  max 750  mean 121.5
+  header len=: declared med 86, 0/1000 mismatch actual
+  exact dup sequences within file: 0 distinct (0 redundant copies, 0.0% distinct-dup rate)
+  composition: A11.1% C0.8% D5.2% E9.0% F3.3% G7.8% H0.8% I5.2% K7.6% L8.8% M0.9% N3.3% P5.6% Q1.0% R3.6% S3.9% T9.1% V8.7% W0.9% Y3.6%
+    biggest |Δ| vs natural: T +0.035, A +0.032, S -0.030, Q -0.024
+  alphabet coverage: 20/20 AAs  [PANGRAM]
+  sequences using all 20 AAs individually: 32/1000
+  start with M: 265/1000 (26%)
+  longest homopolymer run: 10; seqs with run>=10: 2
+  per-seq Shannon entropy (bits/aa): p5 2.90 med 3.61 min 2.55
+  header pdb: 17 distinct values
+  header T: {'0.2,': 510, '0.3,': 490}
+  header score: 907 distinct values
+  header seq_recovery: 222 distinct, min 0.118 med 0.480 max 0.682
+
+========================================================================
+RITA  (1000 seqs, RITA.fasta)
+  length: min 51  med 161  max 161  mean 147.3
+  header len=: declared med 161, 0/1000 mismatch actual
+  exact dup sequences within file: 0 distinct (0 redundant copies, 0.0% distinct-dup rate)
+  composition: A8.9% C1.4% D5.5% E5.9% F4.1% G7.0% H2.4% I5.7% K4.8% L9.5% M2.6% N3.8% P5.0% Q3.8% R6.0% S6.7% T5.4% V6.9% W1.4% Y3.1%
+    biggest |Δ| vs natural: K -0.010, A +0.010, R +0.009, E -0.008
+  alphabet coverage: 20/20 AAs  [PANGRAM]
+  sequences using all 20 AAs individually: 534/1000
+  start with M: 1000/1000 (100%)
+  longest homopolymer run: 9; seqs with run>=10: 0
+  per-seq Shannon entropy (bits/aa): p5 3.75 med 4.01 min 3.48
+  header model: {'RITA_m_300M': 1000}
+
+========================================================================
+Saprot  (1000 seqs, Saprot.fasta)
+  length: min 46  med 58  max 158  mean 73.7
+  header len=: declared med 58, 0/1000 mismatch actual
+  exact dup sequences within file: 0 distinct (0 redundant copies, 0.0% distinct-dup rate)
+  composition: A9.1% C0.9% D5.3% E12.6% F3.9% G6.3% H0.9% I4.1% K11.3% L8.3% M2.1% N3.4% P4.3% Q3.3% R3.1% S4.4% T5.2% V5.2% W1.4% Y4.8%
+    biggest |Δ| vs natural: E +0.059, K +0.055, S -0.025, R -0.020
+  alphabet coverage: 20/20 AAs  [PANGRAM]
+  sequences using all 20 AAs individually: 85/1000
+  start with M: 495/1000 (50%)
+  longest homopolymer run: 7; seqs with run>=10: 0
+  per-seq Shannon entropy (bits/aa): p5 3.50 med 3.83 min 3.25
+  header T: {'0.3': 336, '0.5': 335, '0.8': 329}
+  header rec: 56 distinct, min 0.070 med 0.440 max 0.750
+  header model: {'SaProt_650M_AF2_IF': 1000}
+
+========================================================================
+ZymCTRL  (1000 seqs, ZymCTRL.fasta)
+  length: min 70  med 200  max 200  mean 197.7
+  header len=: declared med 200, 0/1000 mismatch actual
+  exact dup sequences within file: 0 distinct (0 redundant copies, 0.0% distinct-dup rate)
+  composition: A10.2% C1.4% D5.7% E5.7% F3.3% G8.8% H2.2% I5.3% K4.4% L9.2% M2.0% N3.6% P5.1% Q3.3% R5.4% S6.7% T6.2% V7.9% W0.9% Y2.6%
+    biggest |Δ| vs natural: A +0.023, G +0.019, K -0.014, V +0.010
+  alphabet coverage: 20/20 AAs  [PANGRAM]
+  sequences using all 20 AAs individually: 658/1000
+  start with M: 958/1000 (96%)
+  longest homopolymer run: 11; seqs with run>=10: 1
+  per-seq Shannon entropy (bits/aa): p5 3.49 med 4.03 min 3.09
+  header EC: 20 distinct values
+
+========================================================================
+CROSS-FILE DUPLICATES
+  none
+
+========================================================================
+PANGRAM SUMMARY: 11/11 files cover all 20 AAs
+  DPLM✓, ESM-3_Open✓, ESM-IF1✓, EvoDiff✓, ProGen2✓, ProtGPT2✓, ProtMamba✓, ProteinMPNN✓, RITA✓, Saprot✓, ZymCTRL✓
+
+========================================================================
+PROBLEMS (severity order)
+  [MED     ] DPLM: 74 seqs have homopolymer run >= 10
+  [MED     ] ESM-3_Open: 893 seqs have homopolymer run >= 10
+  [MED     ] ESM-3_Open: lowest-entropy seq -0.00 bits/aa (min 59 aa) — low complexity
+  [MED     ] ProGen2: lowest-entropy seq 1.32 bits/aa (min 85 aa) — low complexity

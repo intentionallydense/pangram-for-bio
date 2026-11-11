@@ -1,0 +1,15 @@
+=== Running EvoDiff (oa_dm_640M) protocol=scaffold order=random T=1.0 -> 200 seqs ===
+[EvoDiff] scaffold accepted 16/200 (mem=0, 233.2s)
+[EvoDiff] scaffold accepted 32/200 (mem=0, 407.2s)
+[EvoDiff] scaffold accepted 48/200 (mem=0, 605.0s)
+[EvoDiff] scaffold accepted 64/200 (mem=0, 793.3s)
+[EvoDiff] scaffold accepted 80/200 (mem=0, 988.9s)
+[EvoDiff] scaffold accepted 96/200 (mem=0, 1149.9s)
+[EvoDiff] scaffold accepted 112/200 (mem=0, 1343.7s)
+[EvoDiff] scaffold accepted 128/200 (mem=0, 1508.1s)
+[EvoDiff] scaffold accepted 144/200 (mem=0, 1678.5s)
+[EvoDiff] scaffold accepted 160/200 (mem=0, 1836.2s)
+[EvoDiff] scaffold accepted 176/200 (mem=0, 2010.9s)
+[EvoDiff] scaffold accepted 192/200 (mem=0, 2228.4s)
+[EvoDiff] scaffold accepted 207/200 (mem=0, 2434.6s)
+[DONE] Saved 200 EvoDiff sequences to /home/shan/plm_gen/sequences_pilot/evo_scaffold.fasta in 2434.6s

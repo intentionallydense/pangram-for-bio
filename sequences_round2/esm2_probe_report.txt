@@ -1,0 +1,78 @@
+====================================================================================================
+ESM-2 LINEAR PROBE: DE-CONFOUNDED SYNTHETIC vs NATURAL & LEAVE-ONE-MODEL-OUT STUDY
+====================================================================================================
+
+Model: esm2_t33_650M_UR50D (1280-dim embeddings)
+Classifier: Logistic Regression (L2, C=1.0, 5-fold stratified CV, strictly disjoint train/test)
+Natural Pool: 3000 quality-filtered sequences ({'Pre2021_InDist': 1000, 'Post2021_Temporal': 1000, 'DarkMatter_Metagenomic': 1000})
+Symmetric N/C Trimming: strips first 10 N-term and last 5 C-term residues on BOTH Natural & Synthetic
+Residualized Mode: projects out [20-AA composition + length + log_length + L2_norm] inside each CV fold
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+1. PER-MODEL BINARY (5-fold CV vs Pooled Stratified Natural Pool)
+────────────────────────────────────────────────────────────────────────────────────────────────────
+Model               N |  Full (1..L) AUROC | Trimmed (N-10,C-5) AUROC | Trim + AA/Norm-Residualized
+----------------------------------------------------------------------------------------------------
+ESM-3_Open        889 | 0.996±0.001 (0.97) | 0.995±0.001 (0.97)     | 0.653±0.032 (Acc 0.610)
+ESM-IF1          1000 | 0.963±0.004 (0.89) | 0.961±0.004 (0.89)     | 0.700±0.036 (Acc 0.649)
+EvoDiff          1000 | 0.940±0.009 (0.87) | 0.941±0.011 (0.87)     | 0.681±0.033 (Acc 0.648)
+ProtGPT2         1000 | 0.939±0.006 (0.86) | 0.938±0.006 (0.86)     | 0.879±0.010 (Acc 0.800)
+ProteinMPNN      1000 | 0.999±0.000 (0.99) | 0.999±0.000 (0.99)     | 0.667±0.042 (Acc 0.627)
+Saprot           1000 | 0.984±0.004 (0.94) | 0.983±0.003 (0.93)     | 0.744±0.016 (Acc 0.686)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+2. NATURAL STRATUM ABLATION (Trimmed N-10/C-5 Embeddings: Per-Model AUROC vs Each Natural Stratum)
+   - Pre2021_InDist        : Swiss-Prot <30% ID, disjoint from all synthetic conditioning templates
+   - Post2021_Temporal     : Created >=2021-06 (post-ESM-2 training cutoff), <25% ID to Pre-2021 Swiss-Prot
+   - DarkMatter_Metagenomic: Post-2023 uncultured/MAG unannotated proteins, <25% ID to Swiss-Prot
+────────────────────────────────────────────────────────────────────────────────────────────────────
+Model           | Pre2021_InDist           | Post2021_Temporal        | DarkMatter_Metagenomic  
+------------------------------------------------------------------------------------------------
+ESM-3_Open      | 0.992±0.003 (Acc 0.96)   | 0.997±0.002 (Acc 0.98)   | 1.000±0.000 (Acc 0.99)  
+ESM-IF1         | 0.954±0.010 (Acc 0.88)   | 0.981±0.002 (Acc 0.93)   | 0.987±0.005 (Acc 0.94)  
+EvoDiff         | 0.965±0.009 (Acc 0.92)   | 0.970±0.007 (Acc 0.92)   | 0.906±0.009 (Acc 0.84)  
+ProtGPT2        | 0.948±0.004 (Acc 0.88)   | 0.971±0.005 (Acc 0.91)   | 0.929±0.007 (Acc 0.84)  
+ProteinMPNN     | 0.998±0.001 (Acc 0.98)   | 0.998±0.001 (Acc 0.99)   | 0.999±0.000 (Acc 0.99)  
+Saprot          | 0.975±0.004 (Acc 0.92)   | 0.990±0.002 (Acc 0.96)   | 0.992±0.001 (Acc 0.96)  
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+2b. ESM-2 PRETRAINING MEMORIZATION TEST (Train Probe on Pre2021_InDist ONLY -> Test on Unseen Natural Strata)
+    Asks: Does a probe trained against Pre-2021 Swiss-Prot falsely flag unseen Post-2021 or Dark-Matter naturals as synthetic?
+────────────────────────────────────────────────────────────────────────────────────────────────────
+Model           |  InDist Test AUROC | Post2021_Temporal AUROC (Spec.) | DarkMatter_Metagenomic AUROC (Spec.)
+----------------------------------------------------------------------------------------------------
+ESM-3_Open      |              0.996 |       0.996 (Nat Spec 96.8%) |       0.997 (Nat Spec 97.3%)
+ESM-IF1         |              0.944 |       0.959 (Nat Spec 88.5%) |       0.929 (Nat Spec 81.5%)
+EvoDiff         |              0.963 |       0.951 (Nat Spec 85.6%) |       0.835 (Nat Spec 53.7%)
+ProtGPT2        |              0.954 |       0.943 (Nat Spec 85.5%) |       0.821 (Nat Spec 52.6%)
+ProteinMPNN     |              1.000 |       0.999 (Nat Spec 96.5%) |       0.998 (Nat Spec 96.1%)
+Saprot          |              0.970 |       0.985 (Nat Spec 93.5%) |       0.973 (Nat Spec 87.7%)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+3. POOLED BINARY: All Synthetic Models (equally weighted) vs Stratified Natural (5-fold CV)
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  Full Embeddings (1..L)                 : AUROC 0.913±0.004  Acc 0.822±0.006
+  Symmetric N/C-Trimmed (N-10, C-5)        : AUROC 0.908±0.004  Acc 0.822±0.005
+  Trimmed + AA/Length/Norm Residualized  : AUROC 0.780±0.016  Acc 0.711±0.011
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+4. DE-CONFOUNDED LEAVE-ONE-MODEL-OUT (5-fold CV over disjoint natural splits, 50:50 balanced train & test)
+────────────────────────────────────────────────────────────────────────────────────────────────────
+Held-out model  |   Full (1..L) LOMO | Trimmed (N-10,C-5) LOMO | Trim + AA/Norm-Residualized LOMO
+----------------------------------------------------------------------------------------------------
+ESM-3_Open      | 0.896±0.004 (0.81) | 0.892±0.007 (0.81)     | 0.701±0.020 (Acc 0.648)
+ESM-IF1         | 0.861±0.005 (0.77) | 0.856±0.006 (0.77)     | 0.678±0.012 (Acc 0.613)
+EvoDiff         | 0.745±0.020 (0.61) | 0.736±0.023 (0.60)     | 0.694±0.013 (Acc 0.634)
+ProtGPT2        | 0.786±0.012 (0.69) | 0.778±0.011 (0.68)     | 0.666±0.020 (Acc 0.612)
+ProteinMPNN     | 0.969±0.004 (0.89) | 0.967±0.006 (0.88)     | 0.790±0.016 (Acc 0.716)
+Saprot          | 0.899±0.006 (0.81) | 0.895±0.009 (0.81)     | 0.783±0.009 (Acc 0.712)
+
+====================================================================================================
+RANKING: most natural-like -> most distinguishable (De-confounded Symmetric N/C-Trimmed ESM-2 AUROC)
+====================================================================================================
+  1. ProtGPT2          AUROC 0.938±0.006  ->  strongly distinguishable
+  2. EvoDiff           AUROC 0.941±0.011  ->  strongly distinguishable
+  3. ESM-IF1           AUROC 0.961±0.004  ->  trivially distinguishable
+  4. Saprot            AUROC 0.983±0.003  ->  trivially distinguishable
+  5. ESM-3_Open        AUROC 0.995±0.001  ->  trivially distinguishable
+  6. ProteinMPNN       AUROC 0.999±0.000  ->  trivially distinguishable

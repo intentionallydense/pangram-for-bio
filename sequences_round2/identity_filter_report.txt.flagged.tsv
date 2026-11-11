@@ -1,0 +1,1121 @@
+model	length	near_nat_id	qcov	best_natural_target	synthetic_header
+ESM-IF1	281	0.795	0.99	Q9YB24	ESM-IF1_0396 model=esm_if1_142M pdb=AF-Q9YB24 T=0.5 rec=0.79 len=281
+ESM-IF1	323	0.785	0.98	P0A1E4	ESM-IF1_0499 model=esm_if1_142M pdb=AF-P0A1E3 T=0.7 rec=0.77 len=323
+Saprot	259	0.768	0.88	P62425	Saprot_0624 model=SaProt_650M_AF2_IF pdb=AF-O13672 chain=AF-O13672_A T=0.3 rec=0.57 len=259
+ESM-3_Open	240	0.766	1.00	Q8R7Y7	ESM-3_Open_0675 model=esm3_sm_open_v1 pdb=AF-Q8R7Y7 steps=64 T=0.7 rec=0.77 target_L=240 len=240
+ESM-IF1	110	0.764	0.81	Q8IUE6	ESM-IF1_0097 model=esm_if1_142M pdb=AF-Q9XG56 T=0.3 rec=0.46 len=110
+Saprot	200	0.760	0.85	Q5JQF8	Saprot_0161 model=SaProt_650M_AF2_IF pdb=AF-Q5JQF8 chain=AF-Q5JQF8_A T=0.3 rec=0.66 len=200
+ESM-3_Open	370	0.756	1.00	Q79FP0	ESM-3_Open_0089 model=esm3_sm_open_v1 pdb=AF-Q79FP0 steps=64 T=0.5 rec=0.76 target_L=370 len=370
+ESM-IF1	333	0.753	1.00	Q58218	ESM-IF1_0506 model=esm_if1_142M pdb=AF-Q58218 T=0.5 rec=0.75 len=333
+Saprot	82	0.746	0.92	Q67JV2	Saprot_0275 model=SaProt_650M_AF2_IF pdb=AF-Q85FV4 chain=AF-Q85FV4_A T=0.5 rec=0.37 len=82
+ESM-IF1	421	0.745	1.00	Q8KHE4	ESM-IF1_0490 model=esm_if1_142M pdb=AF-Q8KHE4 T=0.3 rec=0.75 len=421
+ESM-IF1	208	0.740	1.00	Q58345	ESM-IF1_0515 model=esm_if1_142M pdb=AF-Q58345 T=0.3 rec=0.74 len=208
+ESM-IF1	281	0.740	1.00	Q0HMB2	ESM-IF1_0542 model=esm_if1_142M pdb=AF-Q0HRH5 T=0.5 rec=0.74 len=281
+ESM-IF1	226	0.738	1.00	Q6MT55	ESM-IF1_0117 model=esm_if1_142M pdb=AF-Q6MT55 T=0.3 rec=0.74 len=226
+ESM-IF1	245	0.736	0.99	O28497	ESM-IF1_0298 model=esm_if1_142M pdb=AF-O28497 T=0.7 rec=0.73 len=245
+ESM-IF1	335	0.735	0.99	Q5SL28	ESM-IF1_0482 model=esm_if1_142M pdb=AF-Q5SL28 T=0.3 rec=0.73 len=335
+ESM-3_Open	148	0.734	0.86	P11734	ESM-3_Open_0541 model=esm3_sm_open_v1 pdb=AF-P11734 steps=64 T=0.5 rec=0.66 target_L=148 len=148
+EvoDiff	112	0.732	1.00	Q02211	EvoDiff_0368 model=EvoDiff_oa_dm_640M target_L=112 len=112
+ESM-3_Open	260	0.731	0.97	Q51481	ESM-3_Open_0241 model=esm3_sm_open_v1 pdb=AF-Q51481 steps=64 T=0.5 rec=0.72 target_L=260 len=260
+ESM-IF1	475	0.731	1.00	A4SIG6	ESM-IF1_0737 model=esm_if1_142M pdb=AF-A4SIG6 T=0.3 rec=0.73 len=475
+ESM-3_Open	262	0.730	0.95	P67203	ESM-3_Open_0104 model=esm3_sm_open_v1 pdb=AF-P9WGX1 steps=64 T=0.8 rec=0.70 target_L=262 len=262
+ESM-IF1	359	0.730	0.98	Q1MSE5	ESM-IF1_0743 model=esm_if1_142M pdb=AF-Q1MSE5 T=0.7 rec=0.72 len=359
+ESM-IF1	294	0.730	1.00	Q92RN9	ESM-IF1_0772 model=esm_if1_142M pdb=AF-Q92RN9 T=0.5 rec=0.73 len=294
+ESM-IF1	370	0.730	0.99	Q9M1J6	ESM-IF1_0982 model=esm_if1_142M pdb=AF-Q9M1J6 T=0.3 rec=0.72 len=370
+ESM-IF1	332	0.729	0.99	B7UYS5	ESM-IF1_0894 model=esm_if1_142M pdb=AF-Q9HZK0 T=0.7 rec=0.72 len=332
+ESM-IF1	275	0.728	0.99	O86309	ESM-IF1_0110 model=esm_if1_142M pdb=AF-O86309 T=0.7 rec=0.72 len=275
+Saprot	370	0.728	0.96	Q08DA5	Saprot_0896 model=SaProt_650M_AF2_IF pdb=AF-Q8R2W9 chain=AF-Q8R2W9_A T=0.5 rec=0.69 len=370
+ESM-IF1	238	0.727	0.99	Q7V0Y7	ESM-IF1_0002 model=esm_if1_142M pdb=AF-Q7V0Y7 T=0.5 rec=0.72 len=238
+Saprot	212	0.726	1.00	P42558	Saprot_0972 model=SaProt_650M_AF2_IF pdb=AF-P33519 chain=AF-P33519_A T=0.8 rec=0.58 len=212
+ESM-IF1	210	0.725	0.99	Q7WG77	ESM-IF1_0348 model=esm_if1_142M pdb=AF-Q7VU72 T=0.7 rec=0.72 len=210
+ESM-IF1	415	0.721	0.99	Q92RJ3	ESM-IF1_0251 model=esm_if1_142M pdb=AF-Q92RJ3 T=0.5 rec=0.71 len=415
+Saprot	312	0.721	1.00	B4T769	Saprot_0726 model=SaProt_650M_AF2_IF pdb=AF-P48364 chain=AF-P48364_A T=0.3 rec=0.66 len=312
+ESM-IF1	255	0.720	0.98	Q9YES5	ESM-IF1_0044 model=esm_if1_142M pdb=AF-Q9YES5 T=0.3 rec=0.71 len=255
+ESM-IF1	240	0.720	0.98	Q05115	ESM-IF1_0613 model=esm_if1_142M pdb=AF-Q05115 T=0.3 rec=0.71 len=240
+ESM-IF1	136	0.719	0.97	O58010	ESM-IF1_0582 model=esm_if1_142M pdb=AF-O58010 T=0.7 rec=0.70 len=136
+ESM-3_Open	329	0.717	1.00	A0LFF8	ESM-3_Open_0410 model=esm3_sm_open_v1 pdb=AF-A0LFF8 steps=64 T=0.7 rec=0.72 target_L=329 len=329
+ESM-3_Open	201	0.716	1.00	O34943	ESM-3_Open_0102 model=esm3_sm_open_v1 pdb=AF-O34943 steps=64 T=0.7 rec=0.72 target_L=201 len=201
+ESM-3_Open	181	0.716	0.90	P56861	ESM-3_Open_0371 model=esm3_sm_open_v1 pdb=AF-C1CVW7 steps=64 T=0.7 rec=0.67 target_L=181 len=181
+ESM-IF1	364	0.714	0.82	A0A0U3BRC5	ESM-IF1_0807 model=esm_if1_142M pdb=AF-A0A0U3BRC5 T=0.5 rec=0.60 len=364
+ESM-3_Open	129	0.713	1.00	P67122	ESM-3_Open_0134 model=esm3_sm_open_v1 pdb=AF-P67122 steps=64 T=0.8 rec=0.71 target_L=129 len=129
+ESM-IF1	348	0.713	0.92	P0AFK9	ESM-IF1_0230 model=esm_if1_142M pdb=AF-P0AFL0 T=0.3 rec=0.66 len=348
+ESM-3_Open	430	0.710	0.96	P96664	ESM-3_Open_0820 model=esm3_sm_open_v1 pdb=AF-P96664 steps=64 T=0.7 rec=0.69 target_L=430 len=430
+ESM-3_Open	279	0.709	1.00	Q5YWV1	ESM-3_Open_0365 model=esm3_sm_open_v1 pdb=AF-Q5YWV1 steps=64 T=0.7 rec=0.71 target_L=279 len=279
+ESM-IF1	458	0.709	0.98	P08159	ESM-IF1_0073 model=esm_if1_142M pdb=AF-P08159 T=0.5 rec=0.70 len=458
+ESM-IF1	304	0.709	1.00	Q978F3	ESM-IF1_0803 model=esm_if1_142M pdb=AF-Q978F3 T=0.3 rec=0.71 len=304
+ESM-3_Open	257	0.707	1.00	O26314	ESM-3_Open_0078 model=esm3_sm_open_v1 pdb=AF-O26314 steps=64 T=0.8 rec=0.70 target_L=257 len=257
+ESM-3_Open	99	0.707	1.00	O27255	ESM-3_Open_0317 model=esm3_sm_open_v1 pdb=AF-O27255 steps=64 T=0.5 rec=0.71 target_L=99 len=99
+ESM-3_Open	134	0.706	0.99	Q3IZP4	ESM-3_Open_0795 model=esm3_sm_open_v1 pdb=AF-Q3IZP4 steps=64 T=0.5 rec=0.70 target_L=134 len=134
+ESM-IF1	472	0.706	0.95	P0AEE0	ESM-IF1_0261 model=esm_if1_142M pdb=AF-P0AED9 T=0.3 rec=0.68 len=472
+ESM-3_Open	348	0.704	1.00	P81535	ESM-3_Open_0755 model=esm3_sm_open_v1 pdb=AF-P81535 steps=64 T=0.5 rec=0.70 target_L=348 len=348
+ESM-3_Open	263	0.703	1.00	O34782	ESM-3_Open_0085 model=esm3_sm_open_v1 pdb=AF-O34782 steps=64 T=0.7 rec=0.70 target_L=263 len=263
+ESM-IF1	298	0.703	1.00	Q98QQ2	ESM-IF1_0061 model=esm_if1_142M pdb=AF-Q98QQ2 T=0.3 rec=0.70 len=298
+ESM-IF1	352	0.703	0.97	P60967	ESM-IF1_0577 model=esm_if1_142M pdb=AF-P60967 T=0.3 rec=0.68 len=352
+ESM-IF1	155	0.701	0.99	Q8ZW37	ESM-IF1_0118 model=esm_if1_142M pdb=AF-Q8ZW37 T=0.3 rec=0.70 len=155
+ESM-3_Open	371	0.700	1.00	P54542	ESM-3_Open_0326 model=esm3_sm_open_v1 pdb=AF-P54542 steps=64 T=0.8 rec=0.70 target_L=371 len=371
+ESM-IF1	214	0.700	0.97	Q3A3A8	ESM-IF1_0160 model=esm_if1_142M pdb=AF-Q3A3A8 T=0.3 rec=0.68 len=214
+ESM-IF1	193	0.700	0.88	P54178	ESM-IF1_0405 model=esm_if1_142M pdb=AF-P54178 T=0.3 rec=0.62 len=193
+ESM-IF1	326	0.699	1.00	Q5JDU3	ESM-IF1_0525 model=esm_if1_142M pdb=AF-Q5JDU3 T=0.7 rec=0.70 len=326
+ESM-3_Open	211	0.698	0.85	Q2L1Z2	ESM-3_Open_0244 model=esm3_sm_open_v1 pdb=AF-Q7VT94 steps=64 T=0.8 rec=0.65 target_L=211 len=211
+ESM-3_Open	156	0.698	1.00	O34598	ESM-3_Open_0729 model=esm3_sm_open_v1 pdb=AF-O34598 steps=64 T=0.7 rec=0.70 target_L=156 len=156
+ESM-IF1	370	0.698	0.98	P9WL22	ESM-IF1_0227 model=esm_if1_142M pdb=AF-P68916 T=0.3 rec=0.68 len=370
+Saprot	401	0.697	0.83	Q96UF2	Saprot_0279 model=SaProt_650M_AF2_IF pdb=AF-P19866 chain=AF-P19866_A T=0.3 rec=0.49 len=401
+ESM-IF1	451	0.694	0.97	Q63X54	ESM-IF1_0377 model=esm_if1_142M pdb=AF-Q63X54 T=0.3 rec=0.68 len=451
+ESM-IF1	312	0.693	0.98	A4QEI7	ESM-IF1_0503 model=esm_if1_142M pdb=AF-Q8NQ38 T=0.7 rec=0.69 len=312
+ESM-IF1	259	0.693	1.00	P29785	ESM-IF1_0963 model=esm_if1_142M pdb=AF-P29785 T=0.5 rec=0.69 len=259
+Saprot	432	0.693	0.97	Q5RF05	Saprot_0042 model=SaProt_650M_AF2_IF pdb=AF-Q54QI4 chain=AF-Q54QI4_A T=0.5 rec=0.62 len=432
+ESM-3_Open	96	0.692	0.95	O07434	ESM-3_Open_0289 model=esm3_sm_open_v1 pdb=AF-O07434 steps=64 T=0.8 rec=0.67 target_L=96 len=96
+ESM-3_Open	166	0.692	1.00	P21158	ESM-3_Open_0741 model=esm3_sm_open_v1 pdb=AF-P21158 steps=64 T=0.7 rec=0.69 target_L=166 len=166
+ESM-3_Open	132	0.689	0.90	P0C291	ESM-3_Open_0242 model=esm3_sm_open_v1 pdb=AF-P0C291 steps=64 T=0.8 rec=0.63 target_L=132 len=132
+ESM-IF1	348	0.689	1.00	Q9I4X1	ESM-IF1_0268 model=esm_if1_142M pdb=AF-Q9I4X1 T=0.3 rec=0.69 len=348
+ESM-IF1	240	0.689	0.99	B1WUL8	ESM-IF1_0321 model=esm_if1_142M pdb=AF-B1WUL8 T=0.3 rec=0.68 len=240
+ESM-IF1	238	0.689	1.00	Q9RBP4	ESM-IF1_0944 model=esm_if1_142M pdb=AF-Q9RBP4 T=0.3 rec=0.69 len=238
+ESM-IF1	444	0.688	1.00	Q58376	ESM-IF1_0649 model=esm_if1_142M pdb=AF-Q58376 T=0.5 rec=0.69 len=444
+ESM-IF1	423	0.687	1.00	Q2SRN2	ESM-IF1_0130 model=esm_if1_142M pdb=AF-Q2SRN2 T=0.3 rec=0.69 len=423
+ESM-IF1	150	0.687	0.98	P78594	ESM-IF1_0800 model=esm_if1_142M pdb=AF-P78594 T=0.3 rec=0.67 len=150
+ESM-IF1	168	0.687	0.97	P43269	ESM-IF1_0835 model=esm_if1_142M pdb=AF-P43269 T=0.3 rec=0.67 len=168
+ESM-IF1	251	0.685	0.98	P9WGR4	ESM-IF1_0004 model=esm_if1_142M pdb=AF-P9WGR5 T=0.5 rec=0.67 len=251
+ESM-IF1	337	0.685	0.94	Q8NJQ5	ESM-IF1_0601 model=esm_if1_142M pdb=AF-Q8NJQ5 T=0.7 rec=0.65 len=337
+ESM-IF1	356	0.685	1.00	A5VA37	ESM-IF1_0641 model=esm_if1_142M pdb=AF-A5VA37 T=0.5 rec=0.69 len=356
+ESM-IF1	220	0.684	0.99	D7CWZ0	ESM-IF1_0010 model=esm_if1_142M pdb=AF-D7CWZ0 T=0.5 rec=0.68 len=220
+ESM-IF1	318	0.684	0.94	P39325	ESM-IF1_0037 model=esm_if1_142M pdb=AF-P39325 T=0.3 rec=0.64 len=318
+ESM-IF1	421	0.684	0.99	H8L902	ESM-IF1_0634 model=esm_if1_142M pdb=AF-H8L902 T=0.3 rec=0.68 len=421
+ESM-IF1	359	0.683	0.95	Q00216	ESM-IF1_0980 model=esm_if1_142M pdb=AF-Q00216 T=0.5 rec=0.65 len=359
+ESM-3_Open	111	0.681	0.99	P08579	ESM-3_Open_0384 model=esm3_sm_open_v1 pdb=AF-Q7LL14 steps=64 T=0.5 rec=0.54 target_L=111 len=111
+ESM-3_Open	96	0.681	0.92	Q2RHY2	ESM-3_Open_0393 model=esm3_sm_open_v1 pdb=AF-Q87JD1 steps=64 T=0.5 rec=0.55 target_L=96 len=96
+ESM-IF1	392	0.681	1.00	P80861	ESM-IF1_0215 model=esm_if1_142M pdb=AF-P80861 T=0.5 rec=0.68 len=392
+Saprot	110	0.681	0.80	Q91312	Saprot_0750 model=SaProt_650M_AF2_IF pdb=AF-P34328 chain=AF-P34328_A T=0.3 rec=0.38 len=110
+ESM-3_Open	154	0.680	0.95	P32091	ESM-3_Open_0645 model=esm3_sm_open_v1 pdb=AF-P32091 steps=64 T=0.7 rec=0.66 target_L=154 len=154
+ESM-IF1	301	0.680	0.87	Q06702	ESM-IF1_0274 model=esm_if1_142M pdb=AF-Q06702 T=0.5 rec=0.60 len=301
+ESM-IF1	53	0.680	0.89	P08002	ESM-IF1_0659 model=esm_if1_142M pdb=AF-P08002 T=0.5 rec=0.60 len=53
+ESM-IF1	394	0.679	0.88	Q10088	ESM-IF1_0231 model=esm_if1_142M pdb=AF-Q10088 T=0.3 rec=0.61 len=394
+ESM-IF1	387	0.678	0.97	Q00718	ESM-IF1_0323 model=esm_if1_142M pdb=AF-Q00718 T=0.3 rec=0.66 len=387
+ESM-IF1	121	0.678	0.95	Q58143	ESM-IF1_0830 model=esm_if1_142M pdb=AF-Q58143 T=0.5 rec=0.64 len=121
+ESM-IF1	412	0.678	0.99	Q9F464	ESM-IF1_0920 model=esm_if1_142M pdb=AF-Q9F464 T=0.3 rec=0.67 len=412
+ESM-3_Open	63	0.677	0.94	P86888	ESM-3_Open_0265 model=esm3_sm_open_v1 pdb=AF-C0HLQ1 steps=63 T=0.7 rec=0.63 target_L=63 len=63
+ESM-3_Open	101	0.677	0.89	P31726	ESM-3_Open_0420 model=esm3_sm_open_v1 pdb=AF-Q945Q1 steps=64 T=0.8 rec=0.55 target_L=101 len=101
+ESM-3_Open	412	0.677	1.00	Q9HH00	ESM-3_Open_0641 model=esm3_sm_open_v1 pdb=AF-Q7LYW5 steps=64 T=0.5 rec=0.68 target_L=412 len=412
+ESM-3_Open	292	0.677	0.93	P14230	ESM-3_Open_0811 model=esm3_sm_open_v1 pdb=AF-P14230 steps=64 T=0.5 rec=0.63 target_L=292 len=292
+ESM-IF1	477	0.677	0.99	O26801	ESM-IF1_0166 model=esm_if1_142M pdb=AF-O26801 T=0.5 rec=0.67 len=477
+ESM-3_Open	353	0.676	0.98	O33194	ESM-3_Open_0324 model=esm3_sm_open_v1 pdb=AF-O33194 steps=64 T=0.8 rec=0.67 target_L=353 len=353
+ESM-3_Open	399	0.676	0.85	Q69XQ6	ESM-3_Open_0378 model=esm3_sm_open_v1 pdb=AF-Q69XQ6 steps=64 T=1.0 rec=0.60 target_L=399 len=399
+ESM-3_Open	495	0.676	1.00	P63406	ESM-3_Open_0612 model=esm3_sm_open_v1 pdb=AF-P9WQH9 steps=64 T=0.8 rec=0.67 target_L=495 len=495
+ESM-IF1	296	0.676	0.98	Q9ZUH5	ESM-IF1_0558 model=esm_if1_142M pdb=AF-Q9ZUH5 T=0.5 rec=0.67 len=296
+ESM-IF1	246	0.676	0.95	P08761	ESM-IF1_0656 model=esm_if1_142M pdb=AF-P08761 T=0.5 rec=0.65 len=246
+ESM-3_Open	265	0.675	1.00	Q08385	ESM-3_Open_0010 model=esm3_sm_open_v1 pdb=AF-Q08385 steps=64 T=0.7 rec=0.68 target_L=265 len=265
+ESM-IF1	455	0.675	0.98	B2KZE7	ESM-IF1_0522 model=esm_if1_142M pdb=AF-B2KZE7 T=0.3 rec=0.66 len=455
+ESM-3_Open	476	0.673	0.98	Q02211	ESM-3_Open_0670 model=esm3_sm_open_v1 pdb=AF-Q02766 steps=64 T=0.5 rec=0.51 target_L=476 len=476
+ESM-IF1	365	0.673	1.00	Q0P9C7	ESM-IF1_0009 model=esm_if1_142M pdb=AF-Q0P9C7 T=0.3 rec=0.67 len=365
+ESM-IF1	367	0.673	1.00	A5UK38	ESM-IF1_0552 model=esm_if1_142M pdb=AF-A5UK38 T=0.3 rec=0.67 len=367
+ESM-IF1	200	0.673	0.98	Q58102	ESM-IF1_0754 model=esm_if1_142M pdb=AF-Q58102 T=0.5 rec=0.66 len=200
+Saprot	96	0.673	0.96	Q8VYI0	Saprot_0931 model=SaProt_650M_AF2_IF pdb=AF-Q5RCP3 chain=AF-Q5RCP3_A T=0.3 rec=0.66 len=96
+ESM-IF1	356	0.672	0.90	Q4J711	ESM-IF1_0423 model=esm_if1_142M pdb=AF-Q4J711 T=0.5 rec=0.62 len=356
+ESM-IF1	426	0.671	0.90	Q5JJ64	ESM-IF1_0581 model=esm_if1_142M pdb=AF-Q5JJ64 T=0.3 rec=0.61 len=426
+ESM-IF1	297	0.670	0.99	P40471	ESM-IF1_0654 model=esm_if1_142M pdb=AF-P40471 T=0.3 rec=0.66 len=297
+ESM-IF1	91	0.670	0.90	P82291	ESM-IF1_0858 model=esm_if1_142M pdb=AF-P82291 T=0.5 rec=0.60 len=91
+ESM-IF1	384	0.670	0.98	Q7CH99	ESM-IF1_0923 model=esm_if1_142M pdb=AF-Q7CH99 T=0.7 rec=0.66 len=384
+ESM-3_Open	110	0.669	0.96	Q966X9	ESM-3_Open_0533 model=esm3_sm_open_v1 pdb=AF-Q966X9 steps=64 T=0.8 rec=0.65 target_L=110 len=110
+ESM-3_Open	373	0.669	1.00	O53181	ESM-3_Open_0749 model=esm3_sm_open_v1 pdb=AF-O53181 steps=64 T=0.7 rec=0.67 target_L=373 len=373
+ESM-IF1	118	0.669	1.00	P46362	ESM-IF1_0342 model=esm_if1_142M pdb=AF-P46362 T=0.5 rec=0.67 len=118
+ESM-3_Open	258	0.668	0.91	P0AC06	ESM-3_Open_0503 model=esm3_sm_open_v1 pdb=AF-P34200 steps=64 T=0.7 rec=0.64 target_L=258 len=258
+ESM-IF1	219	0.668	0.99	Q11SW8	ESM-IF1_0048 model=esm_if1_142M pdb=AF-Q11SW8 T=0.7 rec=0.66 len=219
+ESM-IF1	362	0.668	1.00	A7TH23	ESM-IF1_0151 model=esm_if1_142M pdb=AF-A7TH23 T=0.3 rec=0.67 len=362
+ESM-IF1	232	0.668	0.97	Q6PBF6	ESM-IF1_0752 model=esm_if1_142M pdb=AF-Q6PBF6 T=0.3 rec=0.65 len=232
+Saprot	473	0.668	1.00	A5ENA7	Saprot_0457 model=SaProt_650M_AF2_IF pdb=AF-Q89HP6 chain=AF-Q89HP6_A T=0.5 rec=0.65 len=473
+ESM-IF1	319	0.667	0.92	Q59967	ESM-IF1_0373 model=esm_if1_142M pdb=AF-Q59967 T=0.3 rec=0.62 len=319
+ESM-IF1	54	0.666	0.94	P80059	ESM-IF1_0019 model=esm_if1_142M pdb=AF-P80059 T=0.7 rec=0.63 len=54
+ESM-IF1	62	0.666	0.92	P10831	ESM-IF1_0702 model=esm_if1_142M pdb=AF-P10832 T=0.7 rec=0.61 len=62
+ESM-IF1	424	0.665	1.00	F9USS9	ESM-IF1_0985 model=esm_if1_142M pdb=AF-F9USS9 T=0.5 rec=0.67 len=424
+ESM-IF1	251	0.664	1.00	Q0STX5	ESM-IF1_0379 model=esm_if1_142M pdb=AF-Q0STX5 T=0.5 rec=0.66 len=251
+ESM-IF1	83	0.662	0.96	Q55DC6	ESM-IF1_0845 model=esm_if1_142M pdb=AF-Q55DC6 T=0.3 rec=0.64 len=83
+ESM-3_Open	448	0.661	0.97	P74409	ESM-3_Open_0014 model=esm3_sm_open_v1 pdb=AF-P74409 steps=64 T=0.5 rec=0.65 target_L=448 len=448
+ESM-IF1	153	0.661	0.87	P76394	ESM-IF1_0191 model=esm_if1_142M pdb=AF-P76394 T=0.5 rec=0.59 len=153
+ESM-IF1	427	0.661	0.94	Q9URY5	ESM-IF1_0493 model=esm_if1_142M pdb=AF-Q9URY5 T=0.5 rec=0.63 len=427
+ESM-3_Open	230	0.660	1.00	Q58871	ESM-3_Open_0584 model=esm3_sm_open_v1 pdb=AF-Q58871 steps=64 T=0.8 rec=0.66 target_L=230 len=230
+ESM-IF1	316	0.660	0.92	Q8G6I4	ESM-IF1_0148 model=esm_if1_142M pdb=AF-B7GPE4 T=0.7 rec=0.62 len=316
+ESM-IF1	382	0.660	0.95	P42094	ESM-IF1_0570 model=esm_if1_142M pdb=AF-P42094 T=0.7 rec=0.63 len=382
+ESM-IF1	249	0.660	0.92	F7J1C8	ESM-IF1_0750 model=esm_if1_142M pdb=AF-F7J1C8 T=0.3 rec=0.61 len=249
+Saprot	299	0.660	0.97	O81027	Saprot_0667 model=SaProt_650M_AF2_IF pdb=AF-O34873 chain=AF-O34873_A T=0.5 rec=0.53 len=299
+ESM-3_Open	50	0.659	0.94	Q9YFY7	ESM-3_Open_0133 model=esm3_sm_open_v1 pdb=AF-Q9YFY7 steps=50 T=0.5 rec=0.62 target_L=50 len=50
+ESM-3_Open	296	0.659	0.97	Q56953	ESM-3_Open_0673 model=esm3_sm_open_v1 pdb=AF-Q56953 steps=64 T=0.7 rec=0.64 target_L=296 len=296
+ESM-IF1	254	0.659	0.88	P26918	ESM-IF1_0074 model=esm_if1_142M pdb=AF-P26918 T=0.3 rec=0.59 len=254
+ESM-IF1	252	0.659	0.91	P37734	ESM-IF1_0418 model=esm_if1_142M pdb=AF-P37734 T=0.5 rec=0.61 len=252
+ESM-IF1	109	0.659	0.86	A2X635	ESM-IF1_0945 model=esm_if1_142M pdb=AF-Q6YVX4 T=0.5 rec=0.57 len=109
+ESM-IF1	342	0.658	0.99	E1V7W0	ESM-IF1_0489 model=esm_if1_142M pdb=AF-E1V7W0 T=0.7 rec=0.65 len=342
+ESM-IF1	115	0.657	0.96	O67133	ESM-IF1_0439 model=esm_if1_142M pdb=AF-O67133 T=0.5 rec=0.63 len=115
+ESM-3_Open	175	0.656	0.90	Q82DL8	ESM-3_Open_0256 model=esm3_sm_open_v1 pdb=AF-B1W3X4 steps=64 T=0.8 rec=0.61 target_L=175 len=175
+ESM-3_Open	355	0.656	1.00	B4SK51	ESM-3_Open_0454 model=esm3_sm_open_v1 pdb=AF-B2FPH5 steps=64 T=0.8 rec=0.65 target_L=355 len=355
+ESM-IF1	95	0.655	0.92	Q5SJV1	ESM-IF1_0794 model=esm_if1_142M pdb=AF-Q5SJV1 T=0.3 rec=0.60 len=95
+ESM-IF1	428	0.654	0.95	A5U6W6	ESM-IF1_0034 model=esm_if1_142M pdb=AF-P9WFR1 T=0.3 rec=0.62 len=428
+ESM-IF1	379	0.654	0.97	A1A048	ESM-IF1_0146 model=esm_if1_142M pdb=AF-A1A048 T=0.3 rec=0.63 len=379
+ESM-IF1	127	0.654	0.89	Q9V0X3	ESM-IF1_0311 model=esm_if1_142M pdb=AF-Q9V0X3 T=0.3 rec=0.59 len=127
+ESM-IF1	193	0.654	0.84	P0A669	ESM-IF1_0729 model=esm_if1_142M pdb=AF-P9WNF5 T=0.5 rec=0.58 len=193
+ESM-3_Open	79	0.653	0.99	P02634	ESM-3_Open_0332 model=esm3_sm_open_v1 pdb=AF-P02634 steps=64 T=0.8 rec=0.65 target_L=79 len=79
+ESM-IF1	246	0.653	0.83	O01916	ESM-IF1_0179 model=esm_if1_142M pdb=AF-O01916 T=0.3 rec=0.57 len=246
+ESM-3_Open	262	0.652	1.00	P43334	ESM-3_Open_0451 model=esm3_sm_open_v1 pdb=AF-P43334 steps=64 T=0.7 rec=0.65 target_L=262 len=262
+ESM-IF1	288	0.652	1.00	P55818	ESM-IF1_0297 model=esm_if1_142M pdb=AF-P55818 T=0.7 rec=0.65 len=288
+ESM-IF1	243	0.652	1.00	Q9R0M5	ESM-IF1_0811 model=esm_if1_142M pdb=AF-Q9R0M5 T=0.7 rec=0.65 len=243
+ESM-3_Open	89	0.651	1.00	O07555	ESM-3_Open_0143 model=esm3_sm_open_v1 pdb=AF-O07555 steps=64 T=0.8 rec=0.65 target_L=89 len=89
+ESM-3_Open	125	0.651	0.90	C5BE34	ESM-3_Open_0561 model=esm3_sm_open_v1 pdb=AF-P28836 steps=64 T=0.8 rec=0.50 target_L=125 len=125
+ESM-IF1	307	0.651	0.94	P73962	ESM-IF1_0367 model=esm_if1_142M pdb=AF-P73962 T=0.5 rec=0.62 len=307
+ESM-3_Open	412	0.650	0.94	A4YVK9	ESM-3_Open_0426 model=esm3_sm_open_v1 pdb=AF-P29916 steps=64 T=0.8 rec=0.59 target_L=412 len=412
+ESM-IF1	270	0.650	0.98	P45454	ESM-IF1_0089 model=esm_if1_142M pdb=AF-P45454 T=0.5 rec=0.64 len=270
+ESM-IF1	289	0.650	1.00	D4GP28	ESM-IF1_0113 model=esm_if1_142M pdb=AF-D4GP28 T=0.3 rec=0.65 len=289
+ESM-IF1	244	0.650	0.94	Q48248	ESM-IF1_0640 model=esm_if1_142M pdb=AF-Q48248 T=0.3 rec=0.61 len=244
+ESM-3_Open	380	0.649	0.98	O34992	ESM-3_Open_0204 model=esm3_sm_open_v1 pdb=AF-O34992 steps=64 T=0.5 rec=0.64 target_L=380 len=380
+ESM-3_Open	105	0.649	0.92	P42351	ESM-3_Open_0416 model=esm3_sm_open_v1 pdb=AF-P42351 steps=64 T=0.7 rec=0.61 target_L=105 len=105
+ESM-3_Open	154	0.649	1.00	B0KAI3	ESM-3_Open_0799 model=esm3_sm_open_v1 pdb=AF-Q9Z733 steps=64 T=0.7 rec=0.49 target_L=154 len=154
+ESM-IF1	452	0.649	1.00	A0A2V5HCN7	ESM-IF1_0771 model=esm_if1_142M pdb=AF-A0A2V5HCN7 T=0.7 rec=0.65 len=452
+ESM-3_Open	231	0.648	0.81	P40232	ESM-3_Open_0781 model=esm3_sm_open_v1 pdb=AF-P40232 steps=64 T=1.0 rec=0.56 target_L=231 len=231
+ESM-IF1	315	0.648	0.93	Q92I71	ESM-IF1_0082 model=esm_if1_142M pdb=AF-Q92I71 T=0.5 rec=0.62 len=315
+ESM-IF1	440	0.648	0.98	Q9LCB4	ESM-IF1_0415 model=esm_if1_142M pdb=AF-Q9LCB4 T=0.5 rec=0.64 len=440
+ESM-IF1	216	0.648	1.00	B1IT10	ESM-IF1_0676 model=esm_if1_142M pdb=AF-Q3YUF2 T=0.5 rec=0.65 len=216
+ESM-3_Open	197	0.647	0.86	C5D324	ESM-3_Open_0149 model=esm3_sm_open_v1 pdb=AF-Q04EX9 steps=64 T=0.5 rec=0.56 target_L=197 len=197
+ESM-IF1	319	0.647	1.00	O28277	ESM-IF1_0262 model=esm_if1_142M pdb=AF-O28277 T=0.7 rec=0.65 len=319
+ESM-IF1	490	0.647	1.00	Q9VWR2	ESM-IF1_0296 model=esm_if1_142M pdb=AF-Q9VWR2 T=0.5 rec=0.64 len=490
+ESM-3_Open	247	0.646	0.95	A0QSC0	ESM-3_Open_0266 model=esm3_sm_open_v1 pdb=AF-A0QSC0 steps=64 T=0.8 rec=0.62 target_L=247 len=247
+ESM-IF1	331	0.646	0.93	Q9HU18	ESM-IF1_0069 model=esm_if1_142M pdb=AF-Q9HU18 T=0.3 rec=0.61 len=331
+ESM-IF1	261	0.645	0.95	Q7NQK7	ESM-IF1_0054 model=esm_if1_142M pdb=AF-Q7NQK7 T=0.3 rec=0.61 len=261
+ESM-IF1	129	0.645	0.98	A9A817	ESM-IF1_0366 model=esm_if1_142M pdb=AF-A6VIS0 T=0.3 rec=0.61 len=129
+ESM-3_Open	118	0.644	1.00	P37507	ESM-3_Open_0485 model=esm3_sm_open_v1 pdb=AF-P37507 steps=64 T=0.7 rec=0.64 target_L=118 len=118
+ESM-IF1	434	0.644	0.86	Q9V297	ESM-IF1_0697 model=esm_if1_142M pdb=AF-P58300 T=0.5 rec=0.61 len=434
+ESM-IF1	346	0.644	1.00	B1I1C5	ESM-IF1_0993 model=esm_if1_142M pdb=AF-B1I1C5 T=0.3 rec=0.64 len=346
+ESM-3_Open	498	0.643	0.99	P46794	ESM-3_Open_0226 model=esm3_sm_open_v1 pdb=AF-P46794 steps=64 T=0.7 rec=0.63 target_L=498 len=498
+ESM-3_Open	207	0.643	0.84	A8MUV8	ESM-3_Open_0826 model=esm3_sm_open_v1 pdb=AF-P52743 steps=64 T=0.9 rec=0.48 target_L=207 len=207
+ESM-IF1	104	0.643	0.97	Q57773	ESM-IF1_0957 model=esm_if1_142M pdb=AF-Q57773 T=0.5 rec=0.62 len=104
+ESM-3_Open	350	0.642	0.99	P9WKX6	ESM-3_Open_0236 model=esm3_sm_open_v1 pdb=AF-P9WKX7 steps=64 T=0.5 rec=0.64 target_L=350 len=350
+ESM-3_Open	301	0.642	0.83	Q9I6Z1	ESM-3_Open_0444 model=esm3_sm_open_v1 pdb=AF-Q5LSN8 steps=64 T=0.8 rec=0.61 target_L=301 len=301
+ESM-IF1	340	0.641	0.95	Q89B32	ESM-IF1_0084 model=esm_if1_142M pdb=AF-Q89B32 T=0.3 rec=0.61 len=340
+ESM-IF1	299	0.641	0.97	Q56072	ESM-IF1_0221 model=esm_if1_142M pdb=AF-Q56072 T=0.5 rec=0.62 len=299
+ESM-IF1	485	0.641	0.98	Q5AKA5	ESM-IF1_0805 model=esm_if1_142M pdb=AF-Q5AKA5 T=0.3 rec=0.63 len=485
+ESM-IF1	317	0.641	0.92	O32436	ESM-IF1_0913 model=esm_if1_142M pdb=AF-O32436 T=0.5 rec=0.60 len=317
+ESM-3_Open	288	0.640	0.96	P9WFY2	ESM-3_Open_0264 model=esm3_sm_open_v1 pdb=AF-P59968 steps=64 T=0.8 rec=0.62 target_L=288 len=288
+ESM-3_Open	150	0.640	1.00	P40868	ESM-3_Open_0356 model=esm3_sm_open_v1 pdb=AF-P40868 steps=64 T=0.7 rec=0.64 target_L=150 len=150
+ESM-IF1	295	0.640	1.00	Q5LTB1	ESM-IF1_0371 model=esm_if1_142M pdb=AF-Q5LTB1 T=0.3 rec=0.64 len=295
+Saprot	137	0.640	0.81	Q63ZK1	Saprot_0602 model=SaProt_650M_AF2_IF pdb=AF-Q2KHZ4 chain=AF-Q2KHZ4_A T=0.3 rec=0.47 len=137
+ESM-3_Open	409	0.639	1.00	Q18KI6	ESM-3_Open_0127 model=esm3_sm_open_v1 pdb=AF-Q18KI6 steps=64 T=0.7 rec=0.64 target_L=409 len=409
+ESM-3_Open	147	0.639	1.00	O27970	ESM-3_Open_0190 model=esm3_sm_open_v1 pdb=AF-O27970 steps=64 T=0.7 rec=0.64 target_L=147 len=147
+ESM-3_Open	467	0.639	0.90	Q8R1K4	ESM-3_Open_0457 model=esm3_sm_open_v1 pdb=AF-Q8R1K4 steps=64 T=0.8 rec=0.59 target_L=467 len=467
+ESM-IF1	500	0.639	1.00	O25869	ESM-IF1_0240 model=esm_if1_142M pdb=AF-O25869 T=0.5 rec=0.64 len=500
+ESM-IF1	325	0.639	0.99	Q9FLY0	ESM-IF1_0841 model=esm_if1_142M pdb=AF-Q9FLY0 T=0.3 rec=0.63 len=325
+ESM-IF1	204	0.638	0.97	A0AEM5	ESM-IF1_0369 model=esm_if1_142M pdb=AF-A0AEM5 T=0.5 rec=0.63 len=204
+ESM-IF1	372	0.638	0.97	Q9UT09	ESM-IF1_0661 model=esm_if1_142M pdb=AF-Q9UT09 T=0.5 rec=0.62 len=372
+ESM-IF1	411	0.638	0.98	Q5PNE6	ESM-IF1_0795 model=esm_if1_142M pdb=AF-Q93IM6 T=0.7 rec=0.63 len=411
+ESM-3_Open	461	0.637	1.00	Q02PG5	ESM-3_Open_0355 model=esm3_sm_open_v1 pdb=AF-Q02PG5 steps=64 T=0.7 rec=0.64 target_L=461 len=461
+ESM-3_Open	276	0.637	1.00	P0A4F9	ESM-3_Open_0706 model=esm3_sm_open_v1 pdb=AF-P0A4F8 steps=64 T=0.5 rec=0.64 target_L=276 len=276
+ESM-IF1	199	0.637	0.86	P0DC90	ESM-IF1_0319 model=esm_if1_142M pdb=AF-P0DC91 T=0.5 rec=0.56 len=199
+ESM-IF1	444	0.637	0.99	Q6AB02	ESM-IF1_0374 model=esm_if1_142M pdb=AF-Q6AB02 T=0.3 rec=0.63 len=444
+ESM-IF1	461	0.637	0.93	P30199	ESM-IF1_0436 model=esm_if1_142M pdb=AF-P30199 T=0.7 rec=0.60 len=461
+ESM-IF1	388	0.637	0.99	P24575	ESM-IF1_0812 model=esm_if1_142M pdb=AF-P24575 T=0.3 rec=0.63 len=388
+ESM-IF1	480	0.637	0.82	O22145	ESM-IF1_0859 model=esm_if1_142M pdb=AF-O22145 T=0.3 rec=0.53 len=480
+ESM-3_Open	312	0.636	1.00	P59014	ESM-3_Open_0345 model=esm3_sm_open_v1 pdb=AF-P59014 steps=64 T=0.7 rec=0.63 target_L=312 len=312
+ESM-3_Open	464	0.636	0.97	Q9D7Q1	ESM-3_Open_0697 model=esm3_sm_open_v1 pdb=AF-Q9D7Q1 steps=64 T=0.5 rec=0.62 target_L=464 len=464
+ESM-3_Open	379	0.636	0.99	Q84MD8	ESM-3_Open_0704 model=esm3_sm_open_v1 pdb=AF-Q84MD8 steps=64 T=0.5 rec=0.63 target_L=379 len=379
+ESM-IF1	271	0.636	0.98	P9WLG4	ESM-IF1_0611 model=esm_if1_142M pdb=AF-P9WLG5 T=0.7 rec=0.63 len=271
+ESM-IF1	267	0.636	0.98	Q9D099	ESM-IF1_0787 model=esm_if1_142M pdb=AF-Q9D099 T=0.3 rec=0.62 len=267
+ESM-IF1	342	0.636	1.00	Q9ZJQ0	ESM-IF1_0927 model=esm_if1_142M pdb=AF-O25893 T=0.5 rec=0.62 len=342
+ESM-IF1	329	0.636	0.99	Q9K7G2	ESM-IF1_0939 model=esm_if1_142M pdb=AF-Q9K7G2 T=0.5 rec=0.63 len=329
+Saprot	143	0.636	0.84	C0ZHP0	Saprot_0055 model=SaProt_650M_AF2_IF pdb=AF-Q9HKV1 chain=AF-Q9HKV1_A T=0.3 rec=0.48 len=143
+ESM-3_Open	365	0.635	0.93	Q47YC2	ESM-3_Open_0677 model=esm3_sm_open_v1 pdb=AF-Q47YC2 steps=64 T=0.8 rec=0.60 target_L=365 len=365
+ESM-IF1	330	0.635	0.96	P74436	ESM-IF1_0331 model=esm_if1_142M pdb=AF-P74436 T=0.3 rec=0.62 len=330
+ESM-IF1	303	0.635	0.99	Q6WG18	ESM-IF1_0340 model=esm_if1_142M pdb=AF-Q6WG18 T=0.3 rec=0.63 len=303
+ESM-3_Open	282	0.634	1.00	Q0UEY4	ESM-3_Open_0097 model=esm3_sm_open_v1 pdb=AF-Q0UEY4 steps=64 T=0.8 rec=0.63 target_L=282 len=282
+ESM-3_Open	361	0.633	0.92	P22907	ESM-3_Open_0084 model=esm3_sm_open_v1 pdb=AF-P19356 steps=64 T=0.7 rec=0.59 target_L=361 len=361
+ESM-3_Open	164	0.633	0.98	P9WLR4	ESM-3_Open_0808 model=esm3_sm_open_v1 pdb=AF-P9WLR5 steps=64 T=0.7 rec=0.62 target_L=164 len=164
+ESM-IF1	477	0.633	0.98	Q9UJX0	ESM-IF1_0219 model=esm_if1_142M pdb=AF-Q9UJX0 T=0.3 rec=0.62 len=477
+ESM-IF1	104	0.633	0.97	C4LCV3	ESM-IF1_0322 model=esm_if1_142M pdb=AF-C4LCV3 T=0.7 rec=0.62 len=104
+ESM-IF1	310	0.633	0.84	P9WLD6	ESM-IF1_0508 model=esm_if1_142M pdb=AF-P64982 T=0.3 rec=0.54 len=310
+ESM-IF1	194	0.633	0.98	P94548	ESM-IF1_0580 model=esm_if1_142M pdb=AF-P94548 T=0.3 rec=0.62 len=194
+ESM-IF1	250	0.633	0.90	O25001	ESM-IF1_0843 model=esm_if1_142M pdb=AF-O25001 T=0.3 rec=0.57 len=250
+ESM-3_Open	108	0.632	0.81	Q3C2C4	ESM-3_Open_0306 model=esm3_sm_open_v1 pdb=AF-P02617 steps=64 T=0.7 rec=0.62 target_L=108 len=108
+ESM-3_Open	174	0.632	1.00	P45862	ESM-3_Open_0803 model=esm3_sm_open_v1 pdb=AF-P45862 steps=64 T=0.8 rec=0.63 target_L=174 len=174
+ESM-IF1	226	0.632	1.00	Q09893	ESM-IF1_0005 model=esm_if1_142M pdb=AF-Q09893 T=0.7 rec=0.63 len=226
+ESM-IF1	347	0.632	0.99	O53565	ESM-IF1_0111 model=esm_if1_142M pdb=AF-O53565 T=0.3 rec=0.63 len=347
+ESM-IF1	371	0.632	1.00	A0R5M7	ESM-IF1_0670 model=esm_if1_142M pdb=AF-A0R5M7 T=0.7 rec=0.63 len=371
+ESM-IF1	119	0.632	0.98	Q9PLD7	ESM-IF1_0926 model=esm_if1_142M pdb=AF-Q9PLD7 T=0.5 rec=0.62 len=119
+ESM-IF1	297	0.632	1.00	Q0TUZ0	ESM-IF1_0930 model=esm_if1_142M pdb=AF-Q0TUZ0 T=0.7 rec=0.63 len=297
+ESM-IF1	170	0.632	0.98	Q8ZQ51	ESM-IF1_0940 model=esm_if1_142M pdb=AF-Q8ZQ51 T=0.3 rec=0.62 len=170
+ESM-3_Open	211	0.631	0.86	Q8DVU8	ESM-3_Open_0810 model=esm3_sm_open_v1 pdb=AF-Q8DVU8 steps=64 T=1.0 rec=0.58 target_L=211 len=211
+ESM-3_Open	300	0.630	0.98	Q58493	ESM-3_Open_0643 model=esm3_sm_open_v1 pdb=AF-Q58493 steps=64 T=0.7 rec=0.62 target_L=300 len=300
+ESM-IF1	291	0.630	0.94	G2QND5	ESM-IF1_0376 model=esm_if1_142M pdb=AF-G2QND5 T=0.5 rec=0.59 len=291
+ESM-IF1	171	0.630	0.98	Q51417	ESM-IF1_0470 model=esm_if1_142M pdb=AF-Q51417 T=0.3 rec=0.63 len=171
+ESM-IF1	185	0.630	0.81	P54441	ESM-IF1_0690 model=esm_if1_142M pdb=AF-P54441 T=0.3 rec=0.55 len=185
+ESM-IF1	119	0.630	0.84	P0A4K0	ESM-IF1_0822 model=esm_if1_142M pdb=AF-P0A4K1 T=0.7 rec=0.55 len=119
+ESM-3_Open	283	0.629	0.93	Q5KUD7	ESM-3_Open_0708 model=esm3_sm_open_v1 pdb=AF-Q5KUD7 steps=64 T=0.7 rec=0.60 target_L=283 len=283
+ESM-3_Open	318	0.629	0.97	P39128	ESM-3_Open_0876 model=esm3_sm_open_v1 pdb=AF-P39128 steps=64 T=0.5 rec=0.62 target_L=318 len=318
+ESM-IF1	402	0.629	0.98	P17560	ESM-IF1_0023 model=esm_if1_142M pdb=AF-P17560 T=0.5 rec=0.62 len=402
+ESM-IF1	213	0.629	1.00	P0A101	ESM-IF1_0033 model=esm_if1_142M pdb=AF-P0A102 T=0.7 rec=0.63 len=213
+ESM-IF1	237	0.629	0.99	B0R753	ESM-IF1_0042 model=esm_if1_142M pdb=AF-Q9HNE5 T=0.7 rec=0.62 len=237
+ESM-IF1	276	0.629	1.00	A9CKY2	ESM-IF1_0163 model=esm_if1_142M pdb=AF-B9JPK6 T=0.3 rec=0.63 len=276
+ESM-IF1	284	0.629	0.94	Q04299	ESM-IF1_0172 model=esm_if1_142M pdb=AF-Q04299 T=0.3 rec=0.59 len=284
+ESM-3_Open	134	0.628	0.98	P54720	ESM-3_Open_0235 model=esm3_sm_open_v1 pdb=AF-P54720 steps=64 T=0.8 rec=0.62 target_L=134 len=134
+ESM-IF1	298	0.628	0.96	Q17949	ESM-IF1_0152 model=esm_if1_142M pdb=AF-Q17949 T=0.7 rec=0.60 len=298
+ESM-IF1	163	0.628	0.86	P13430	ESM-IF1_0462 model=esm_if1_142M pdb=AF-P13430 T=0.5 rec=0.54 len=163
+ESM-IF1	124	0.628	0.98	Q9X0H1	ESM-IF1_0856 model=esm_if1_142M pdb=AF-Q9X0H1 T=0.7 rec=0.61 len=124
+ESM-3_Open	301	0.627	1.00	P24859	ESM-3_Open_0505 model=esm3_sm_open_v1 pdb=AF-P24859 steps=64 T=0.7 rec=0.63 target_L=301 len=301
+ESM-3_Open	344	0.627	1.00	P38115	ESM-3_Open_0771 model=esm3_sm_open_v1 pdb=AF-P38115 steps=64 T=0.5 rec=0.63 target_L=344 len=344
+ESM-IF1	128	0.627	0.85	P02270	ESM-IF1_0535 model=esm_if1_142M pdb=AF-Q8SSG3 T=0.5 rec=0.32 len=128
+ESM-IF1	133	0.627	0.97	Q8Y6I2	ESM-IF1_0733 model=esm_if1_142M pdb=AF-Q8Y6I2 T=0.3 rec=0.61 len=133
+ESM-3_Open	496	0.626	1.00	Q92NF5	ESM-3_Open_0112 model=esm3_sm_open_v1 pdb=AF-Q92NF5 steps=64 T=0.7 rec=0.62 target_L=496 len=496
+ESM-IF1	226	0.626	0.85	Q6NLA5	ESM-IF1_0531 model=esm_if1_142M pdb=AF-Q6NLA5 T=0.5 rec=0.54 len=226
+ESM-IF1	226	0.626	1.00	O26311	ESM-IF1_0823 model=esm_if1_142M pdb=AF-O26311 T=0.5 rec=0.62 len=226
+ESM-3_Open	259	0.625	1.00	Q58096	ESM-3_Open_0128 model=esm3_sm_open_v1 pdb=AF-Q58096 steps=64 T=0.8 rec=0.63 target_L=259 len=259
+ESM-IF1	361	0.625	1.00	P57553	ESM-IF1_0239 model=esm_if1_142M pdb=AF-P57553 T=0.7 rec=0.62 len=361
+ESM-IF1	491	0.625	0.96	P39844	ESM-IF1_0629 model=esm_if1_142M pdb=AF-P39844 T=0.5 rec=0.60 len=491
+ESM-3_Open	245	0.624	1.00	Q5BAA2	ESM-3_Open_0123 model=esm3_sm_open_v1 pdb=AF-Q5BAA2 steps=64 T=0.7 rec=0.62 target_L=245 len=245
+ESM-3_Open	282	0.624	1.00	Q6MU88	ESM-3_Open_0453 model=esm3_sm_open_v1 pdb=AF-Q6MU88 steps=64 T=0.7 rec=0.62 target_L=282 len=282
+ESM-IF1	298	0.624	0.84	Q8PZ76	ESM-IF1_0467 model=esm_if1_142M pdb=AF-Q8PZ76 T=0.7 rec=0.53 len=298
+ESM-3_Open	244	0.623	0.99	P43957	ESM-3_Open_0146 model=esm3_sm_open_v1 pdb=AF-P43957 steps=64 T=0.8 rec=0.62 target_L=244 len=244
+ESM-3_Open	144	0.623	0.81	P96194	ESM-3_Open_0568 model=esm3_sm_open_v1 pdb=AF-P96194 steps=64 T=0.5 rec=0.53 target_L=144 len=144
+ESM-3_Open	131	0.623	0.99	Q8TZ11	ESM-3_Open_0593 model=esm3_sm_open_v1 pdb=AF-Q8TZ11 steps=64 T=0.5 rec=0.62 target_L=131 len=131
+ESM-3_Open	233	0.623	0.89	Q7SHI7	ESM-3_Open_0819 model=esm3_sm_open_v1 pdb=AF-Q7SHI7 steps=64 T=0.7 rec=0.58 target_L=233 len=233
+ESM-3_Open	206	0.622	0.99	B2UN87	ESM-3_Open_0246 model=esm3_sm_open_v1 pdb=AF-B2UN87 steps=64 T=0.8 rec=0.62 target_L=206 len=206
+ESM-3_Open	122	0.622	1.00	B1LBM4	ESM-3_Open_0252 model=esm3_sm_open_v1 pdb=AF-Q9XD20 steps=64 T=0.5 rec=0.59 target_L=122 len=122
+ESM-3_Open	173	0.622	0.99	P23484	ESM-3_Open_0847 model=esm3_sm_open_v1 pdb=AF-P23484 steps=64 T=0.8 rec=0.62 target_L=173 len=173
+ESM-IF1	222	0.622	0.99	Q5UXB8	ESM-IF1_0663 model=esm_if1_142M pdb=AF-Q5UXB8 T=0.5 rec=0.62 len=222
+ProteinMPNN	206	0.622	0.99	Q2CEE2	ProteinMPNN_0314 model=ProteinMPNN_v_48_020 pdb=AF-Q2CEE2 T=0.2 score=0.7430 seq_recovery=0.62 len=206
+ESM-3_Open	383	0.621	1.00	P9WKS6	ESM-3_Open_0224 model=esm3_sm_open_v1 pdb=AF-P64730 steps=64 T=0.5 rec=0.62 target_L=383 len=383
+ESM-3_Open	73	0.621	0.90	C5B954	ESM-3_Open_0744 model=esm3_sm_open_v1 pdb=AF-B4EZ57 steps=64 T=0.8 rec=0.60 target_L=73 len=73
+ESM-IF1	497	0.621	0.99	P31447	ESM-IF1_0390 model=esm_if1_142M pdb=AF-P31447 T=0.5 rec=0.62 len=497
+ESM-3_Open	284	0.620	0.98	P77395	ESM-3_Open_0721 model=esm3_sm_open_v1 pdb=AF-P77395 steps=64 T=0.5 rec=0.61 target_L=284 len=284
+ESM-IF1	178	0.620	0.98	Q58203	ESM-IF1_0107 model=esm_if1_142M pdb=AF-Q58203 T=0.5 rec=0.61 len=178
+ESM-IF1	131	0.620	0.98	A6LEH7	ESM-IF1_0318 model=esm_if1_142M pdb=AF-A6LEH7 T=0.7 rec=0.61 len=131
+ESM-IF1	277	0.620	0.99	Q80WM7	ESM-IF1_0441 model=esm_if1_142M pdb=AF-Q80WM7 T=0.7 rec=0.61 len=277
+ESM-IF1	249	0.620	0.98	Q6L0D1	ESM-IF1_0935 model=esm_if1_142M pdb=AF-Q6L0D1 T=0.7 rec=0.61 len=249
+ESM-IF1	308	0.619	0.92	P0A4M9	ESM-IF1_0556 model=esm_if1_142M pdb=AF-P0A4N0 T=0.5 rec=0.59 len=308
+ESM-IF1	262	0.618	1.00	P76044	ESM-IF1_0120 model=esm_if1_142M pdb=AF-P76044 T=0.7 rec=0.62 len=262
+ESM-IF1	399	0.618	1.00	P44067	ESM-IF1_0317 model=esm_if1_142M pdb=AF-P44067 T=0.5 rec=0.62 len=399
+ESM-IF1	500	0.618	1.00	Q9KBR4	ESM-IF1_0339 model=esm_if1_142M pdb=AF-Q9KBR4 T=0.7 rec=0.62 len=500
+ESM-IF1	487	0.618	1.00	Q54KV0	ESM-IF1_0404 model=esm_if1_142M pdb=AF-Q54KV0 T=0.3 rec=0.62 len=487
+ESM-IF1	305	0.618	0.98	Q9I6Z9	ESM-IF1_0588 model=esm_if1_142M pdb=AF-Q9I6Z9 T=0.3 rec=0.61 len=305
+Saprot	59	0.618	0.93	A3DMZ6	Saprot_0795 model=SaProt_650M_AF2_IF pdb=AF-Q9HPX1 chain=AF-Q9HPX1_A T=0.5 rec=0.46 len=59
+ESM-IF1	122	0.617	0.84	C6A168	ESM-IF1_0058 model=esm_if1_142M pdb=AF-C6A168 T=0.3 rec=0.53 len=122
+ESM-IF1	268	0.617	1.00	Q49412	ESM-IF1_0888 model=esm_if1_142M pdb=AF-Q49412 T=0.5 rec=0.62 len=268
+Saprot	321	0.617	0.99	A0R5M8	Saprot_0955 model=SaProt_650M_AF2_IF pdb=AF-P9WN47 chain=AF-P9WN47_A T=0.3 rec=0.57 len=321
+ESM-3_Open	375	0.616	0.94	Q60332	ESM-3_Open_0521 model=esm3_sm_open_v1 pdb=AF-Q60332 steps=64 T=0.5 rec=0.58 target_L=375 len=375
+ESM-IF1	165	0.616	0.96	O67169	ESM-IF1_0282 model=esm_if1_142M pdb=AF-O67169 T=0.3 rec=0.59 len=165
+ESM-IF1	247	0.616	0.96	B8NI24	ESM-IF1_0312 model=esm_if1_142M pdb=AF-B8NI24 T=0.3 rec=0.59 len=247
+ESM-IF1	460	0.616	1.00	A4WJM7	ESM-IF1_0889 model=esm_if1_142M pdb=AF-A4WJM7 T=0.5 rec=0.62 len=460
+Saprot	209	0.616	0.85	Q83CP9	Saprot_0676 model=SaProt_650M_AF2_IF pdb=AF-Q83CP9 chain=AF-Q83CP9_A T=0.3 rec=0.53 len=209
+ESM-3_Open	452	0.615	1.00	P95651	ESM-3_Open_0586 model=esm3_sm_open_v1 pdb=AF-P95651 steps=64 T=0.8 rec=0.62 target_L=452 len=452
+ESM-IF1	462	0.615	0.94	Q9HWK6	ESM-IF1_0057 model=esm_if1_142M pdb=AF-Q9HWK6 T=0.7 rec=0.58 len=462
+ESM-IF1	250	0.615	0.85	A6ND01	ESM-IF1_0124 model=esm_if1_142M pdb=AF-A6ND01 T=0.3 rec=0.53 len=250
+ESM-IF1	500	0.615	0.99	A5V9W3	ESM-IF1_0364 model=esm_if1_142M pdb=AF-A5V9W3 T=0.7 rec=0.61 len=500
+ESM-IF1	472	0.615	0.98	P77221	ESM-IF1_0504 model=esm_if1_142M pdb=AF-P77221 T=0.7 rec=0.61 len=472
+ESM-IF1	169	0.615	1.00	Q57677	ESM-IF1_0903 model=esm_if1_142M pdb=AF-Q57677 T=0.5 rec=0.62 len=169
+ESM-IF1	338	0.615	0.96	B3E609	ESM-IF1_0919 model=esm_if1_142M pdb=AF-B3E609 T=0.5 rec=0.59 len=338
+ESM-3_Open	90	0.614	0.92	P73455	ESM-3_Open_0059 model=esm3_sm_open_v1 pdb=AF-P73455 steps=64 T=0.8 rec=0.59 target_L=90 len=90
+ESM-3_Open	195	0.614	0.94	P9WMK8	ESM-3_Open_0263 model=esm3_sm_open_v1 pdb=AF-P9WMK9 steps=64 T=0.5 rec=0.59 target_L=195 len=195
+ESM-3_Open	180	0.614	0.82	P0CP28	ESM-3_Open_0529 model=esm3_sm_open_v1 pdb=AF-P0CP29 steps=64 T=0.7 rec=0.54 target_L=180 len=180
+ESM-3_Open	314	0.614	0.98	P44997	ESM-3_Open_0563 model=esm3_sm_open_v1 pdb=AF-P44997 steps=64 T=0.8 rec=0.61 target_L=314 len=314
+ESM-IF1	192	0.614	0.96	P44783	ESM-IF1_0128 model=esm_if1_142M pdb=AF-P44783 T=0.3 rec=0.59 len=192
+ESM-IF1	206	0.614	0.81	B9J8R4	ESM-IF1_0177 model=esm_if1_142M pdb=AF-B9J8R4 T=0.3 rec=0.51 len=206
+ProteinMPNN	119	0.614	0.92	Q57782	ProteinMPNN_0182 model=ProteinMPNN_v_48_020 pdb=AF-Q57782 T=0.3 score=0.7584 seq_recovery=0.57 len=119
+Saprot	285	0.614	0.91	Q8L799	Saprot_0498 model=SaProt_650M_AF2_IF pdb=AF-Q9UGB7 chain=AF-Q9UGB7_A T=0.3 rec=0.51 len=285
+ESM-3_Open	452	0.613	0.97	Q87WD2	ESM-3_Open_0313 model=esm3_sm_open_v1 pdb=AF-Q87WD2 steps=64 T=1.0 rec=0.60 target_L=452 len=452
+ESM-3_Open	314	0.613	1.00	Q4FPB7	ESM-3_Open_0475 model=esm3_sm_open_v1 pdb=AF-Q4FPB7 steps=64 T=0.7 rec=0.61 target_L=314 len=314
+ESM-3_Open	429	0.613	1.00	Q9Z913	ESM-3_Open_0825 model=esm3_sm_open_v1 pdb=AF-Q9Z913 steps=64 T=0.8 rec=0.61 target_L=429 len=429
+ESM-IF1	284	0.613	0.96	Q50316	ESM-IF1_0141 model=esm_if1_142M pdb=AF-Q50316 T=0.3 rec=0.60 len=284
+ESM-IF1	142	0.613	0.96	P9WKW2	ESM-IF1_0194 model=esm_if1_142M pdb=AF-P0A5C8 T=0.7 rec=0.59 len=142
+ESM-IF1	169	0.613	0.99	Q2NGN3	ESM-IF1_0295 model=esm_if1_142M pdb=AF-Q2NGN3 T=0.3 rec=0.61 len=169
+ESM-IF1	340	0.613	0.94	P17118	ESM-IF1_0573 model=esm_if1_142M pdb=AF-P17118 T=0.5 rec=0.58 len=340
+ESM-IF1	306	0.613	1.00	P47367	ESM-IF1_0867 model=esm_if1_142M pdb=AF-P47367 T=0.7 rec=0.61 len=306
+ESM-3_Open	359	0.612	0.99	P31116	ESM-3_Open_0639 model=esm3_sm_open_v1 pdb=AF-P31116 steps=64 T=0.7 rec=0.61 target_L=359 len=359
+ESM-IF1	417	0.612	0.94	Q8PC00	ESM-IF1_0305 model=esm_if1_142M pdb=AF-Q8PC00 T=0.5 rec=0.58 len=417
+ESM-IF1	327	0.612	0.99	A0A0H3JNB0	ESM-IF1_0523 model=esm_if1_142M pdb=AF-A0A0H3JNB0 T=0.3 rec=0.61 len=327
+ESM-IF1	227	0.612	0.92	P44276	ESM-IF1_0646 model=esm_if1_142M pdb=AF-P44276 T=0.3 rec=0.56 len=227
+ESM-IF1	472	0.612	0.98	P9WNQ2	ESM-IF1_0901 model=esm_if1_142M pdb=AF-P9WNQ3 T=0.3 rec=0.60 len=472
+ESM-IF1	387	0.611	0.97	Q9KI10	ESM-IF1_0028 model=esm_if1_142M pdb=AF-Q9KI10 T=0.7 rec=0.59 len=387
+ESM-IF1	189	0.611	0.90	P29772	ESM-IF1_0584 model=esm_if1_142M pdb=AF-P29772 T=0.3 rec=0.55 len=189
+ESM-IF1	128	0.611	0.81	Q9NRC9	ESM-IF1_0632 model=esm_if1_142M pdb=AF-Q9NRC9 T=0.5 rec=0.50 len=128
+ESM-IF1	256	0.611	0.85	Q99PW7	ESM-IF1_0672 model=esm_if1_142M pdb=AF-Q99PW7 T=0.5 rec=0.54 len=256
+ESM-IF1	357	0.611	0.80	Q9CMY9	ESM-IF1_0761 model=esm_if1_142M pdb=AF-P45104 T=0.5 rec=0.52 len=357
+ESM-3_Open	437	0.610	1.00	P46372	ESM-3_Open_0239 model=esm3_sm_open_v1 pdb=AF-P46372 steps=64 T=0.8 rec=0.61 target_L=437 len=437
+ESM-3_Open	289	0.610	0.83	P9WKA0	ESM-3_Open_0650 model=esm3_sm_open_v1 pdb=AF-O33021 steps=64 T=0.8 rec=0.53 target_L=289 len=289
+ESM-IF1	81	0.610	0.95	P81281	ESM-IF1_0026 model=esm_if1_142M pdb=AF-P81281 T=0.7 rec=0.58 len=81
+ESM-IF1	303	0.610	0.99	Q836A6	ESM-IF1_0203 model=esm_if1_142M pdb=AF-Q836A6 T=0.5 rec=0.60 len=303
+ESM-IF1	486	0.610	0.96	Q08B22	ESM-IF1_0363 model=esm_if1_142M pdb=AF-Q08B22 T=0.5 rec=0.59 len=486
+Saprot	146	0.610	0.81	B1YFM9	Saprot_0849 model=SaProt_650M_AF2_IF pdb=AF-B2UVF4 chain=AF-B2UVF4_A T=0.5 rec=0.44 len=146
+ESM-3_Open	308	0.609	0.87	O29470	ESM-3_Open_0061 model=esm3_sm_open_v1 pdb=AF-O29470 steps=64 T=0.5 rec=0.55 target_L=308 len=308
+ESM-3_Open	208	0.609	0.99	Q8PU52	ESM-3_Open_0147 model=esm3_sm_open_v1 pdb=AF-Q8PU52 steps=64 T=0.8 rec=0.60 target_L=208 len=208
+ESM-3_Open	484	0.609	1.00	P44817	ESM-3_Open_0285 model=esm3_sm_open_v1 pdb=AF-P44817 steps=64 T=0.8 rec=0.61 target_L=484 len=484
+ESM-IF1	257	0.609	0.86	Q57861	ESM-IF1_0563 model=esm_if1_142M pdb=AF-Q57861 T=0.7 rec=0.55 len=257
+ESM-3_Open	391	0.608	0.99	P62252	ESM-3_Open_0688 model=esm3_sm_open_v1 pdb=AF-P62252 steps=64 T=0.8 rec=0.60 target_L=391 len=391
+ESM-3_Open	373	0.608	1.00	P43862	ESM-3_Open_0889 model=esm3_sm_open_v1 pdb=AF-P43862 steps=64 T=0.7 rec=0.61 target_L=373 len=373
+ESM-IF1	198	0.608	0.95	P87027	ESM-IF1_0559 model=esm_if1_142M pdb=AF-P87027 T=0.7 rec=0.58 len=198
+ESM-IF1	196	0.608	0.85	O31851	ESM-IF1_0802 model=esm_if1_142M pdb=AF-O31851 T=0.5 rec=0.52 len=196
+Saprot	150	0.608	0.95	P84098	Saprot_0295 model=SaProt_650M_AF2_IF pdb=AF-O05639 chain=AF-O05639_A T=0.3 rec=0.41 len=150
+ESM-3_Open	366	0.607	0.82	O07436	ESM-3_Open_0200 model=esm3_sm_open_v1 pdb=AF-O07436 steps=64 T=1.1 rec=0.53 target_L=366 len=366
+ESM-3_Open	458	0.607	1.00	A8H4D4	ESM-3_Open_0305 model=esm3_sm_open_v1 pdb=AF-A8H4D4 steps=64 T=0.7 rec=0.60 target_L=458 len=458
+ESM-IF1	342	0.607	0.99	Q43959	ESM-IF1_0237 model=esm_if1_142M pdb=AF-Q43959 T=0.7 rec=0.60 len=342
+ESM-IF1	490	0.607	0.98	P94575	ESM-IF1_0280 model=esm_if1_142M pdb=AF-P94575 T=0.3 rec=0.59 len=490
+ESM-IF1	191	0.607	1.00	B2UTK9	ESM-IF1_0722 model=esm_if1_142M pdb=AF-B2UTK9 T=0.7 rec=0.61 len=191
+ESM-3_Open	380	0.606	0.99	M1W0Y0	ESM-3_Open_0431 model=esm3_sm_open_v1 pdb=AF-Q6ZXC1 steps=64 T=0.7 rec=0.60 target_L=380 len=380
+ESM-IF1	490	0.606	0.99	Q9C6B9	ESM-IF1_0249 model=esm_if1_142M pdb=AF-Q9C6B9 T=0.3 rec=0.60 len=490
+ESM-3_Open	414	0.605	0.99	P72835	ESM-3_Open_0008 model=esm3_sm_open_v1 pdb=AF-P72835 steps=64 T=0.5 rec=0.60 target_L=414 len=414
+ESM-3_Open	284	0.605	0.97	Q8FSF0	ESM-3_Open_0399 model=esm3_sm_open_v1 pdb=AF-Q8FSF0 steps=64 T=0.8 rec=0.59 target_L=284 len=284
+ESM-3_Open	364	0.605	0.91	Q2J9S4	ESM-3_Open_0406 model=esm3_sm_open_v1 pdb=AF-Q2J9S4 steps=64 T=0.7 rec=0.57 target_L=364 len=364
+ESM-3_Open	187	0.605	0.94	P48376	ESM-3_Open_0674 model=esm3_sm_open_v1 pdb=AF-P48376 steps=64 T=0.7 rec=0.57 target_L=187 len=187
+ESM-3_Open	344	0.605	0.80	Q66HH1	ESM-3_Open_0748 model=esm3_sm_open_v1 pdb=AF-Q66HH1 steps=64 T=1.0 rec=0.53 target_L=344 len=344
+ESM-IF1	335	0.605	1.00	Q58908	ESM-IF1_0029 model=esm_if1_142M pdb=AF-Q58908 T=0.5 rec=0.61 len=335
+ESM-IF1	391	0.605	0.97	Q58088	ESM-IF1_0047 model=esm_if1_142M pdb=AF-Q58088 T=0.5 rec=0.59 len=391
+ESM-IF1	94	0.605	0.81	Q8DJY3	ESM-IF1_0365 model=esm_if1_142M pdb=AF-Q8DJY3 T=0.3 rec=0.50 len=94
+ESM-IF1	323	0.604	0.99	Q07341	ESM-IF1_0452 model=esm_if1_142M pdb=AF-Q07341 T=0.5 rec=0.60 len=323
+Saprot	459	0.604	0.99	P07850	Saprot_0219 model=SaProt_650M_AF2_IF pdb=AF-P07850 chain=AF-P07850_A T=0.5 rec=0.60 len=459
+Saprot	81	0.604	1.00	B5X8A5	Saprot_0597 model=SaProt_650M_AF2_IF pdb=AF-A4IHJ3 chain=AF-A4IHJ3_A T=0.5 rec=0.57 len=81
+ESM-3_Open	131	0.603	1.00	Q46864	ESM-3_Open_0179 model=esm3_sm_open_v1 pdb=AF-Q46864 steps=64 T=0.8 rec=0.60 target_L=131 len=131
+ESM-3_Open	124	0.603	0.90	P0AA58	ESM-3_Open_0216 model=esm3_sm_open_v1 pdb=AF-P0AA59 steps=64 T=0.8 rec=0.55 target_L=124 len=124
+ESM-3_Open	63	0.603	1.00	P43998	ESM-3_Open_0464 model=esm3_sm_open_v1 pdb=AF-P43998 steps=63 T=0.5 rec=0.60 target_L=63 len=63
+ESM-3_Open	298	0.603	0.99	Q8TXC8	ESM-3_Open_0863 model=esm3_sm_open_v1 pdb=AF-Q8TXC8 steps=64 T=0.7 rec=0.60 target_L=298 len=298
+ESM-IF1	262	0.603	0.99	Q49WW9	ESM-IF1_0114 model=esm_if1_142M pdb=AF-Q49WW9 T=0.3 rec=0.60 len=262
+ESM-IF1	492	0.603	1.00	Q7MUY1	ESM-IF1_0873 model=esm_if1_142M pdb=AF-Q7MUY1 T=0.5 rec=0.60 len=492
+ESM-3_Open	94	0.602	0.99	B2U932	ESM-3_Open_0232 model=esm3_sm_open_v1 pdb=AF-B2U932 steps=64 T=0.7 rec=0.60 target_L=94 len=94
+ESM-3_Open	415	0.602	0.82	Q8C7H1	ESM-3_Open_0233 model=esm3_sm_open_v1 pdb=AF-Q8C7H1 steps=64 T=0.9 rec=0.53 target_L=415 len=415
+ESM-3_Open	239	0.602	1.00	Q8PVV3	ESM-3_Open_0479 model=esm3_sm_open_v1 pdb=AF-Q8PVV3 steps=64 T=0.5 rec=0.60 target_L=239 len=239
+ESM-3_Open	74	0.602	0.92	A9WSU0	ESM-3_Open_0518 model=esm3_sm_open_v1 pdb=AF-P33104 steps=64 T=0.7 rec=0.51 target_L=74 len=74
+ESM-3_Open	381	0.602	0.96	A5U3B9	ESM-3_Open_0638 model=esm3_sm_open_v1 pdb=AF-P0CF99 steps=64 T=0.7 rec=0.59 target_L=381 len=381
+ESM-3_Open	227	0.601	0.93	O31222	ESM-3_Open_0087 model=esm3_sm_open_v1 pdb=AF-O31222 steps=64 T=0.5 rec=0.58 target_L=227 len=227
+ESM-3_Open	174	0.601	0.85	Q75BZ1	ESM-3_Open_0372 model=esm3_sm_open_v1 pdb=AF-Q75BZ1 steps=64 T=0.8 rec=0.53 target_L=174 len=174
+ESM-3_Open	464	0.601	0.97	P37741	ESM-3_Open_0883 model=esm3_sm_open_v1 pdb=AF-P37741 steps=64 T=0.7 rec=0.58 target_L=464 len=464
+ESM-IF1	110	0.601	0.94	Q57587	ESM-IF1_0799 model=esm_if1_142M pdb=AF-Q57587 T=0.7 rec=0.56 len=110
+ESM-IF1	191	0.601	0.98	Q9CAR5	ESM-IF1_0810 model=esm_if1_142M pdb=AF-Q9CAR5 T=0.3 rec=0.59 len=191
+ESM-3_Open	84	0.600	0.95	P64494	ESM-3_Open_0022 model=esm3_sm_open_v1 pdb=AF-P64495 steps=64 T=0.7 rec=0.57 target_L=84 len=84
+ESM-3_Open	418	0.600	1.00	A0PQ21	ESM-3_Open_0574 model=esm3_sm_open_v1 pdb=AF-A0PQ21 steps=64 T=0.8 rec=0.60 target_L=418 len=418
+ESM-3_Open	149	0.600	0.97	Q58384	ESM-3_Open_0770 model=esm3_sm_open_v1 pdb=AF-Q58384 steps=64 T=0.7 rec=0.59 target_L=149 len=149
+ESM-3_Open	100	0.600	0.95	O34464	ESM-3_Open_0788 model=esm3_sm_open_v1 pdb=AF-O34464 steps=64 T=0.5 rec=0.58 target_L=100 len=100
+ESM-IF1	492	0.600	1.00	P9WPM6	ESM-IF1_0174 model=esm_if1_142M pdb=AF-P9WPM7 T=0.7 rec=0.60 len=492
+ESM-IF1	148	0.600	0.95	B7LMD3	ESM-IF1_0291 model=esm_if1_142M pdb=AF-Q32JB1 T=0.3 rec=0.55 len=148
+ESM-IF1	300	0.600	0.97	P73820	ESM-IF1_0333 model=esm_if1_142M pdb=AF-P73820 T=0.3 rec=0.58 len=300
+ESM-IF1	197	0.600	0.99	P29940	ESM-IF1_0590 model=esm_if1_142M pdb=AF-P29940 T=0.3 rec=0.59 len=197
+ProteinMPNN	163	0.600	0.95	Q8BTR5	ProteinMPNN_0084 model=ProteinMPNN_v_48_020 pdb=AF-Q8BTR5 T=0.2 score=0.6765 seq_recovery=0.57 len=163
+ProteinMPNN	222	0.600	0.99	P77247	ProteinMPNN_0412 model=ProteinMPNN_v_48_020 pdb=AF-P77247 T=0.2 score=0.7135 seq_recovery=0.59 len=222
+Saprot	369	0.600	0.96	Q82M93	Saprot_0097 model=SaProt_650M_AF2_IF pdb=AF-A8KYS5 chain=AF-A8KYS5_A T=0.3 rec=0.57 len=369
+Saprot	156	0.600	0.86	Q5SPH9	Saprot_0599 model=SaProt_650M_AF2_IF pdb=AF-Q9XWV5 chain=AF-Q9XWV5_A T=0.5 rec=0.33 len=156
+ESM-3_Open	218	0.599	0.99	Q6M259	ESM-3_Open_0139 model=esm3_sm_open_v1 pdb=AF-Q6M259 steps=64 T=0.5 rec=0.60 target_L=218 len=218
+ESM-3_Open	227	0.599	0.96	P62610	ESM-3_Open_0659 model=esm3_sm_open_v1 pdb=AF-P62609 steps=64 T=0.9 rec=0.58 target_L=227 len=227
+ESM-IF1	338	0.599	1.00	Q8PDX2	ESM-IF1_0765 model=esm_if1_142M pdb=AF-Q8PDX2 T=0.7 rec=0.60 len=338
+Saprot	442	0.599	0.82	U3KRF2	Saprot_0949 model=SaProt_650M_AF2_IF pdb=AF-Q8RU74 chain=AF-Q8RU74_A T=0.3 rec=0.50 len=442
+ESM-IF1	350	0.598	0.97	Q9VTV1	ESM-IF1_0121 model=esm_if1_142M pdb=AF-Q9VTV1 T=0.3 rec=0.58 len=350
+ESM-IF1	198	0.598	0.92	Q9ZJ31	ESM-IF1_0168 model=esm_if1_142M pdb=AF-Q9ZJ31 T=0.3 rec=0.56 len=198
+ProteinMPNN	280	0.598	1.00	A0A1X9WEP1	ProteinMPNN_0484 model=ProteinMPNN_v_48_020 pdb=AF-A0A1X9WEP1 T=0.4 score=0.8190 seq_recovery=0.60 len=280
+Saprot	330	0.598	0.93	P0AFM3	Saprot_0757 model=SaProt_650M_AF2_IF pdb=AF-P0AFM2 chain=AF-P0AFM2_A T=0.3 rec=0.56 len=330
+ESM-3_Open	469	0.597	0.94	P42293	ESM-3_Open_0052 model=esm3_sm_open_v1 pdb=AF-P42293 steps=64 T=0.7 rec=0.58 target_L=469 len=469
+ESM-IF1	467	0.597	0.90	Q8WXI3	ESM-IF1_0233 model=esm_if1_142M pdb=AF-Q91ZT7 T=0.3 rec=0.55 len=467
+ESM-IF1	349	0.597	0.98	P41903	ESM-IF1_0440 model=esm_if1_142M pdb=AF-P41903 T=0.3 rec=0.59 len=349
+ESM-IF1	468	0.597	0.95	P94576	ESM-IF1_0681 model=esm_if1_142M pdb=AF-P94576 T=0.5 rec=0.57 len=468
+ESM-IF1	415	0.597	0.96	Q07197	ESM-IF1_0745 model=esm_if1_142M pdb=AF-Q07197 T=0.7 rec=0.58 len=415
+ESM-IF1	238	0.597	0.99	O45405	ESM-IF1_0921 model=esm_if1_142M pdb=AF-O45405 T=0.5 rec=0.59 len=238
+ESM-3_Open	264	0.596	1.00	Q9HS81	ESM-3_Open_0470 model=esm3_sm_open_v1 pdb=AF-Q9HS81 steps=64 T=0.5 rec=0.59 target_L=264 len=264
+ESM-3_Open	208	0.596	0.81	Q08920	ESM-3_Open_0494 model=esm3_sm_open_v1 pdb=AF-Q08920 steps=64 T=0.8 rec=0.51 target_L=208 len=208
+ESM-3_Open	182	0.596	0.86	Q6NH08	ESM-3_Open_0886 model=esm3_sm_open_v1 pdb=AF-Q6NH08 steps=64 T=0.5 rec=0.53 target_L=182 len=182
+ESM-IF1	420	0.596	0.95	O58758	ESM-IF1_0368 model=esm_if1_142M pdb=AF-O58758 T=0.7 rec=0.57 len=420
+ProteinMPNN	283	0.596	0.97	B7MCM0	ProteinMPNN_0049 model=ProteinMPNN_v_48_020 pdb=AF-Q3Z0M5 T=0.2 score=0.6971 seq_recovery=0.58 len=283
+ESM-3_Open	290	0.595	1.00	P53750	ESM-3_Open_0255 model=esm3_sm_open_v1 pdb=AF-P53750 steps=64 T=0.5 rec=0.59 target_L=290 len=290
+ESM-IF1	287	0.595	0.90	A0A1U9YI04	ESM-IF1_0416 model=esm_if1_142M pdb=AF-A0A1U9YI04 T=0.7 rec=0.54 len=287
+Saprot	310	0.595	0.96	Q47690	Saprot_0636 model=SaProt_650M_AF2_IF pdb=AF-Q47690 chain=AF-Q47690_A T=0.5 rec=0.57 len=310
+ESM-3_Open	158	0.594	0.91	Q2LT32	ESM-3_Open_0390 model=esm3_sm_open_v1 pdb=AF-Q2LT32 steps=64 T=0.5 rec=0.56 target_L=158 len=158
+ESM-3_Open	69	0.594	1.00	Q9CP96	ESM-3_Open_0463 model=esm3_sm_open_v1 pdb=AF-Q9CP96 steps=64 T=0.5 rec=0.59 target_L=69 len=69
+ESM-3_Open	247	0.594	0.99	P10908	ESM-3_Open_0828 model=esm3_sm_open_v1 pdb=AF-P10908 steps=64 T=0.5 rec=0.59 target_L=247 len=247
+ESM-IF1	266	0.594	0.97	P34209	ESM-IF1_0389 model=esm_if1_142M pdb=AF-P34209 T=0.7 rec=0.58 len=266
+ESM-IF1	166	0.594	0.83	Q55837	ESM-IF1_0485 model=esm_if1_142M pdb=AF-Q55837 T=0.3 rec=0.50 len=166
+ESM-IF1	199	0.594	0.88	Q06529	ESM-IF1_0680 model=esm_if1_142M pdb=AF-Q06529 T=0.5 rec=0.53 len=199
+ESM-IF1	241	0.594	0.99	P84530	ESM-IF1_0821 model=esm_if1_142M pdb=AF-P84530 T=0.7 rec=0.59 len=241
+Saprot	428	0.594	0.98	A1WYZ4	Saprot_0258 model=SaProt_650M_AF2_IF pdb=AF-A7H6U9 chain=AF-A7H6U9_A T=0.3 rec=0.52 len=428
+ESM-3_Open	150	0.593	1.00	Q10081	ESM-3_Open_0792 model=esm3_sm_open_v1 pdb=AF-Q10081 steps=64 T=0.7 rec=0.59 target_L=150 len=150
+ESM-IF1	488	0.593	0.99	O28484	ESM-IF1_0421 model=esm_if1_142M pdb=AF-O28484 T=0.5 rec=0.59 len=488
+ESM-IF1	439	0.593	0.97	A0A1J0HSL6	ESM-IF1_0704 model=esm_if1_142M pdb=AF-A0A1J0HSL6 T=0.5 rec=0.58 len=439
+ESM-IF1	446	0.593	0.96	P94383	ESM-IF1_0778 model=esm_if1_142M pdb=AF-P94383 T=0.5 rec=0.57 len=446
+ESM-IF1	401	0.593	0.94	E7DDH2	ESM-IF1_0952 model=esm_if1_142M pdb=AF-E7DDH2 T=0.5 rec=0.56 len=401
+ESM-IF1	215	0.593	0.95	A4IGU3	ESM-IF1_0965 model=esm_if1_142M pdb=AF-A4IGU3 T=0.5 rec=0.57 len=215
+ESM-3_Open	168	0.592	0.99	Q5JHP5	ESM-3_Open_0044 model=esm3_sm_open_v1 pdb=AF-Q5JHP5 steps=64 T=0.5 rec=0.59 target_L=168 len=168
+ESM-3_Open	180	0.592	0.84	Q04PV7	ESM-3_Open_0438 model=esm3_sm_open_v1 pdb=AF-Q9XD17 steps=64 T=1.0 rec=0.51 target_L=180 len=180
+ESM-3_Open	185	0.592	0.97	Q5RD73	ESM-3_Open_0511 model=esm3_sm_open_v1 pdb=AF-Q5RD73 steps=64 T=0.5 rec=0.58 target_L=185 len=185
+ESM-3_Open	255	0.592	0.98	B1VNN9	ESM-3_Open_0720 model=esm3_sm_open_v1 pdb=AF-B1VNN9 steps=64 T=0.5 rec=0.58 target_L=255 len=255
+ESM-IF1	252	0.592	1.00	P0ACK7	ESM-IF1_0051 model=esm_if1_142M pdb=AF-P0ACK5 T=0.5 rec=0.58 len=252
+ESM-IF1	444	0.592	0.98	Q9I753	ESM-IF1_0520 model=esm_if1_142M pdb=AF-Q9I753 T=0.5 rec=0.59 len=444
+ESM-IF1	98	0.592	0.83	P0DQG3	ESM-IF1_0524 model=esm_if1_142M pdb=AF-P0DQG3 T=0.5 rec=0.49 len=98
+ESM-IF1	126	0.592	0.99	P0A1T9	ESM-IF1_0973 model=esm_if1_142M pdb=AF-P0A1T8 T=0.3 rec=0.59 len=126
+Saprot	204	0.592	0.82	Q0VFH6	Saprot_0953 model=SaProt_650M_AF2_IF pdb=AF-Q0VFH6 chain=AF-Q0VFH6_A T=0.8 rec=0.49 len=204
+ESM-3_Open	475	0.591	0.98	Q9DG02	ESM-3_Open_0818 model=esm3_sm_open_v1 pdb=AF-Q9DG02 steps=64 T=1.0 rec=0.59 target_L=475 len=475
+ESM-IF1	427	0.591	0.99	O34939	ESM-IF1_0483 model=esm_if1_142M pdb=AF-O34939 T=0.5 rec=0.59 len=427
+ESM-IF1	499	0.591	1.00	P44715	ESM-IF1_0553 model=esm_if1_142M pdb=AF-P44715 T=0.3 rec=0.59 len=499
+ESM-IF1	154	0.591	0.95	P41354	ESM-IF1_0849 model=esm_if1_142M pdb=AF-P59659 T=0.7 rec=0.56 len=154
+Saprot	116	0.591	0.82	B9E9K2	Saprot_0494 model=SaProt_650M_AF2_IF pdb=AF-Q6ME52 chain=AF-Q6ME52_A T=0.3 rec=0.39 len=116
+Saprot	54	0.591	0.89	A8FKQ6	Saprot_0922 model=SaProt_650M_AF2_IF pdb=AF-A9BF40 chain=AF-A9BF40_A T=0.8 rec=0.50 len=54
+ESM-3_Open	425	0.590	0.99	Q9K491	ESM-3_Open_0498 model=esm3_sm_open_v1 pdb=AF-Q9K491 steps=64 T=0.5 rec=0.59 target_L=425 len=425
+ESM-IF1	204	0.590	0.97	A6NC86	ESM-IF1_0969 model=esm_if1_142M pdb=AF-A6NC86 T=0.3 rec=0.57 len=204
+ESM-3_Open	173	0.589	1.00	Q8RGK8	ESM-3_Open_0009 model=esm3_sm_open_v1 pdb=AF-Q8RGK8 steps=64 T=0.8 rec=0.59 target_L=173 len=173
+ESM-3_Open	390	0.589	1.00	Q9D826	ESM-3_Open_0066 model=esm3_sm_open_v1 pdb=AF-Q9D826 steps=64 T=0.7 rec=0.59 target_L=390 len=390
+ESM-3_Open	351	0.589	1.00	P24305	ESM-3_Open_0173 model=esm3_sm_open_v1 pdb=AF-P24305 steps=64 T=0.8 rec=0.59 target_L=351 len=351
+ESM-3_Open	320	0.589	0.97	O16259	ESM-3_Open_0377 model=esm3_sm_open_v1 pdb=AF-O16259 steps=64 T=0.5 rec=0.58 target_L=320 len=320
+ESM-3_Open	277	0.589	0.95	P98053	ESM-3_Open_0487 model=esm3_sm_open_v1 pdb=AF-P98053 steps=64 T=1.0 rec=0.57 target_L=277 len=277
+ESM-3_Open	446	0.589	1.00	Q58029	ESM-3_Open_0502 model=esm3_sm_open_v1 pdb=AF-Q58029 steps=64 T=0.8 rec=0.59 target_L=446 len=446
+ESM-IF1	302	0.589	0.98	A0R5Z2	ESM-IF1_0394 model=esm_if1_142M pdb=AF-A0R5Z2 T=0.5 rec=0.58 len=302
+ESM-IF1	241	0.589	0.99	Q5LTB2	ESM-IF1_0550 model=esm_if1_142M pdb=AF-Q5LTB2 T=0.5 rec=0.59 len=241
+ESM-3_Open	161	0.588	0.98	O67712	ESM-3_Open_0062 model=esm3_sm_open_v1 pdb=AF-O67712 steps=64 T=0.7 rec=0.58 target_L=161 len=161
+ESM-3_Open	280	0.588	0.85	P63888	ESM-3_Open_0617 model=esm3_sm_open_v1 pdb=AF-P9WP35 steps=64 T=0.5 rec=0.53 target_L=280 len=280
+ESM-IF1	350	0.588	0.91	P55646	ESM-IF1_0906 model=esm_if1_142M pdb=AF-P55646 T=0.3 rec=0.53 len=350
+ESM-IF1	213	0.587	0.97	Q44587	ESM-IF1_0433 model=esm_if1_142M pdb=AF-Q44587 T=0.3 rec=0.57 len=213
+ProteinMPNN	116	0.587	0.98	P01826	ProteinMPNN_0703 model=ProteinMPNN_v_48_020 pdb=AF-P01826 T=0.2 score=0.9043 seq_recovery=0.58 len=116
+Saprot	310	0.587	0.82	Q56XY2	Saprot_0316 model=SaProt_650M_AF2_IF pdb=AF-D4A7C0 chain=AF-D4A7C0_A T=0.3 rec=0.49 len=310
+ESM-3_Open	290	0.586	0.95	P31847	ESM-3_Open_0733 model=esm3_sm_open_v1 pdb=AF-P31847 steps=64 T=0.7 rec=0.58 target_L=290 len=290
+ESM-3_Open	186	0.586	1.00	O26255	ESM-3_Open_0874 model=esm3_sm_open_v1 pdb=AF-O26255 steps=64 T=0.5 rec=0.59 target_L=186 len=186
+ESM-IF1	336	0.586	0.99	Q45129	ESM-IF1_0155 model=esm_if1_142M pdb=AF-Q45129 T=0.7 rec=0.58 len=336
+ESM-IF1	55	0.586	0.84	P80302	ESM-IF1_0344 model=esm_if1_142M pdb=AF-P80302 T=0.5 rec=0.49 len=55
+ESM-IF1	193	0.586	0.90	B7LM79	ESM-IF1_0703 model=esm_if1_142M pdb=AF-B7LM79 T=0.3 rec=0.54 len=193
+ESM-IF1	141	0.586	0.86	P45934	ESM-IF1_0986 model=esm_if1_142M pdb=AF-P45934 T=0.3 rec=0.50 len=141
+ESM-3_Open	279	0.585	0.99	Q49757	ESM-3_Open_0055 model=esm3_sm_open_v1 pdb=AF-Q49757 steps=64 T=0.7 rec=0.58 target_L=279 len=279
+ESM-3_Open	419	0.585	0.97	Q05014	ESM-3_Open_0192 model=esm3_sm_open_v1 pdb=AF-Q05014 steps=64 T=0.8 rec=0.57 target_L=419 len=419
+ESM-3_Open	96	0.585	0.98	O51168	ESM-3_Open_0322 model=esm3_sm_open_v1 pdb=AF-O51168 steps=64 T=0.5 rec=0.57 target_L=96 len=96
+ESM-3_Open	316	0.585	0.99	Q80Y75	ESM-3_Open_0508 model=esm3_sm_open_v1 pdb=AF-Q80Y75 steps=64 T=0.5 rec=0.58 target_L=316 len=316
+ESM-3_Open	189	0.585	0.99	Q8D7C6	ESM-3_Open_0580 model=esm3_sm_open_v1 pdb=AF-A7N8H5 steps=64 T=0.8 rec=0.57 target_L=189 len=189
+ESM-3_Open	384	0.585	0.99	P42907	ESM-3_Open_0745 model=esm3_sm_open_v1 pdb=AF-Q9KIP9 steps=64 T=0.8 rec=0.58 target_L=384 len=384
+ESM-IF1	374	0.585	1.00	O25242	ESM-IF1_0338 model=esm_if1_142M pdb=AF-O25242 T=0.3 rec=0.59 len=374
+ESM-IF1	460	0.585	0.90	P77554	ESM-IF1_0860 model=esm_if1_142M pdb=AF-P77554 T=0.7 rec=0.54 len=460
+ESM-IF1	339	0.585	0.99	O14074	ESM-IF1_0902 model=esm_if1_142M pdb=AF-O14074 T=0.3 rec=0.58 len=339
+ESM-3_Open	321	0.584	0.98	P53571	ESM-3_Open_0618 model=esm3_sm_open_v1 pdb=AF-P53571 steps=64 T=0.5 rec=0.58 target_L=321 len=321
+ESM-3_Open	463	0.584	0.89	Q9FXG2	ESM-3_Open_0654 model=esm3_sm_open_v1 pdb=AF-Q9FXG2 steps=64 T=1.0 rec=0.54 target_L=463 len=463
+ESM-3_Open	130	0.584	1.00	P0ADU6	ESM-3_Open_0797 model=esm3_sm_open_v1 pdb=AF-P0ADU5 steps=64 T=0.8 rec=0.58 target_L=130 len=130
+ESM-3_Open	294	0.584	0.99	P0AAJ3	ESM-3_Open_0869 model=esm3_sm_open_v1 pdb=AF-P0AAJ4 steps=64 T=0.9 rec=0.58 target_L=294 len=294
+ESM-IF1	239	0.584	0.95	P38842	ESM-IF1_0059 model=esm_if1_142M pdb=AF-P38842 T=0.3 rec=0.56 len=239
+ESM-IF1	356	0.584	0.89	P12608	ESM-IF1_0216 model=esm_if1_142M pdb=AF-P12608 T=0.7 rec=0.53 len=356
+ESM-IF1	236	0.584	0.98	O14466	ESM-IF1_0700 model=esm_if1_142M pdb=AF-O14466 T=0.5 rec=0.58 len=236
+ESM-IF1	245	0.584	0.97	E4TI44	ESM-IF1_0847 model=esm_if1_142M pdb=AF-E4TI44 T=0.7 rec=0.57 len=245
+ESM-IF1	131	0.584	0.95	P39332	ESM-IF1_0893 model=esm_if1_142M pdb=AF-P39332 T=0.3 rec=0.56 len=131
+ESM-3_Open	96	0.583	1.00	P40432	ESM-3_Open_0131 model=esm3_sm_open_v1 pdb=AF-P40432 steps=64 T=1.1 rec=0.58 target_L=96 len=96
+ESM-3_Open	363	0.583	0.99	Q9Y7D0	ESM-3_Open_0182 model=esm3_sm_open_v1 pdb=AF-Q0C8M1 steps=64 T=0.8 rec=0.58 target_L=363 len=363
+ESM-3_Open	121	0.583	0.99	P42410	ESM-3_Open_0753 model=esm3_sm_open_v1 pdb=AF-P42410 steps=64 T=0.7 rec=0.58 target_L=121 len=121
+ESM-IF1	304	0.583	0.91	O52692	ESM-IF1_0292 model=esm_if1_142M pdb=AF-O52692 T=0.7 rec=0.54 len=304
+ESM-IF1	311	0.583	1.00	A9BJK2	ESM-IF1_0962 model=esm_if1_142M pdb=AF-A9BJK2 T=0.5 rec=0.58 len=311
+ProteinMPNN	71	0.583	0.84	P0CAY8	ProteinMPNN_0059 model=ProteinMPNN_v_48_020 pdb=AF-P0CAY8 T=0.4 score=1.2011 seq_recovery=0.51 len=71
+ESM-3_Open	348	0.582	1.00	O84217	ESM-3_Open_0247 model=esm3_sm_open_v1 pdb=AF-O84217 steps=64 T=0.5 rec=0.58 target_L=348 len=348
+ESM-3_Open	249	0.582	0.99	C3PH05	ESM-3_Open_0272 model=esm3_sm_open_v1 pdb=AF-C3PH05 steps=64 T=0.7 rec=0.58 target_L=249 len=249
+ESM-3_Open	211	0.582	0.95	Q9Y7P9	ESM-3_Open_0870 model=esm3_sm_open_v1 pdb=AF-Q9Y7P9 steps=64 T=0.7 rec=0.56 target_L=211 len=211
+ESM-IF1	423	0.582	0.98	O52379	ESM-IF1_0610 model=esm_if1_142M pdb=AF-O52379 T=0.5 rec=0.57 len=423
+ESM-IF1	219	0.582	0.85	Q8GED9	ESM-IF1_0912 model=esm_if1_142M pdb=AF-Q8GED9 T=0.3 rec=0.50 len=219
+ESM-IF1	255	0.582	0.81	Q5VSB7	ESM-IF1_0988 model=esm_if1_142M pdb=AF-Q5VSB7 T=0.3 rec=0.48 len=255
+ESM-3_Open	312	0.581	0.99	A5EVQ5	ESM-3_Open_0046 model=esm3_sm_open_v1 pdb=AF-A5EVQ5 steps=64 T=0.5 rec=0.58 target_L=312 len=312
+ESM-3_Open	184	0.581	0.83	Q9SB04	ESM-3_Open_0423 model=esm3_sm_open_v1 pdb=AF-Q9SB04 steps=64 T=0.8 rec=0.53 target_L=184 len=184
+ESM-3_Open	190	0.581	0.93	P54506	ESM-3_Open_0472 model=esm3_sm_open_v1 pdb=AF-P54506 steps=64 T=0.8 rec=0.55 target_L=190 len=190
+ESM-3_Open	115	0.581	0.85	Q9CWB7	ESM-3_Open_0605 model=esm3_sm_open_v1 pdb=AF-Q9CWB7 steps=64 T=0.9 rec=0.51 target_L=115 len=115
+ESM-3_Open	236	0.581	0.98	P81517	ESM-3_Open_0690 model=esm3_sm_open_v1 pdb=AF-P81517 steps=64 T=0.7 rec=0.57 target_L=236 len=236
+ESM-IF1	273	0.581	0.94	Q9VD09	ESM-IF1_0001 model=esm_if1_142M pdb=AF-Q9VD09 T=0.5 rec=0.55 len=273
+ESM-IF1	166	0.581	0.92	P50186	ESM-IF1_0064 model=esm_if1_142M pdb=AF-P50186 T=0.7 rec=0.54 len=166
+ESM-IF1	161	0.581	0.99	O66616	ESM-IF1_0355 model=esm_if1_142M pdb=AF-O66616 T=0.7 rec=0.58 len=161
+ESM-IF1	430	0.581	1.00	E6LHV2	ESM-IF1_0473 model=esm_if1_142M pdb=AF-E6LHV2 T=0.5 rec=0.58 len=430
+ESM-IF1	340	0.581	0.99	Q04179	ESM-IF1_0678 model=esm_if1_142M pdb=AF-Q04179 T=0.7 rec=0.58 len=340
+ESM-IF1	411	0.581	0.92	P40180	ESM-IF1_0997 model=esm_if1_142M pdb=AF-P40180 T=0.7 rec=0.53 len=411
+ESM-3_Open	494	0.580	1.00	P16559	ESM-3_Open_0067 model=esm3_sm_open_v1 pdb=AF-P16559 steps=64 T=0.7 rec=0.58 target_L=494 len=494
+ESM-3_Open	210	0.580	1.00	P64820	ESM-3_Open_0116 model=esm3_sm_open_v1 pdb=AF-P9WK15 steps=64 T=0.8 rec=0.58 target_L=210 len=210
+ESM-3_Open	492	0.580	0.99	P39051	ESM-3_Open_0153 model=esm3_sm_open_v1 pdb=AF-P39051 steps=64 T=0.8 rec=0.58 target_L=492 len=492
+ESM-3_Open	227	0.580	0.93	O61790	ESM-3_Open_0187 model=esm3_sm_open_v1 pdb=AF-O61790 steps=64 T=0.5 rec=0.55 target_L=227 len=227
+ESM-3_Open	346	0.580	0.88	Q0D9V6	ESM-3_Open_0607 model=esm3_sm_open_v1 pdb=AF-Q0D9V6 steps=64 T=0.7 rec=0.54 target_L=346 len=346
+ESM-IF1	490	0.580	0.99	A0A411KZY6	ESM-IF1_0313 model=esm_if1_142M pdb=AF-A0A411KZY6 T=0.7 rec=0.57 len=490
+ESM-IF1	291	0.580	0.98	G3X987	ESM-IF1_0645 model=esm_if1_142M pdb=AF-G3X987 T=0.3 rec=0.57 len=291
+ESM-IF1	321	0.580	0.98	P9WMF6	ESM-IF1_0961 model=esm_if1_142M pdb=AF-P9WMF7 T=0.7 rec=0.57 len=321
+ProteinMPNN	460	0.580	0.89	A0R596	ProteinMPNN_0933 model=ProteinMPNN_v_48_020 pdb=AF-A0R596 T=0.4 score=0.8208 seq_recovery=0.53 len=460
+ESM-IF1	394	0.579	0.98	Q6XQH0	ESM-IF1_0092 model=esm_if1_142M pdb=AF-Q6XQH0 T=0.3 rec=0.57 len=394
+Saprot	228	0.579	0.90	Q9CBK0	Saprot_0452 model=SaProt_650M_AF2_IF pdb=AF-Q9CBK0 chain=AF-Q9CBK0_A T=0.5 rec=0.51 len=228
+ESM-3_Open	409	0.578	1.00	P55412	ESM-3_Open_0348 model=esm3_sm_open_v1 pdb=AF-P55412 steps=64 T=0.8 rec=0.58 target_L=409 len=409
+ESM-3_Open	148	0.578	0.86	Q58732	ESM-3_Open_0763 model=esm3_sm_open_v1 pdb=AF-Q58732 steps=64 T=0.5 rec=0.52 target_L=148 len=148
+ESM-IF1	231	0.578	0.99	Q43914	ESM-IF1_0192 model=esm_if1_142M pdb=AF-Q43914 T=0.7 rec=0.57 len=231
+ESM-IF1	302	0.578	1.00	P46363	ESM-IF1_0260 model=esm_if1_142M pdb=AF-P46363 T=0.7 rec=0.58 len=302
+ESM-IF1	187	0.578	1.00	P75488	ESM-IF1_0281 model=esm_if1_142M pdb=AF-P75488 T=0.5 rec=0.58 len=187
+ESM-IF1	397	0.578	0.97	O83433	ESM-IF1_0336 model=esm_if1_142M pdb=AF-O83433 T=0.3 rec=0.56 len=397
+ESM-IF1	257	0.578	1.00	O94322	ESM-IF1_0409 model=esm_if1_142M pdb=AF-O94322 T=0.5 rec=0.58 len=257
+Saprot	95	0.578	0.99	A2BJ20	Saprot_0113 model=SaProt_650M_AF2_IF pdb=AF-A3DNY0 chain=AF-A3DNY0_A T=0.3 rec=0.55 len=95
+ESM-IF1	186	0.577	0.96	Q72SY2	ESM-IF1_0606 model=esm_if1_142M pdb=AF-Q72SY2 T=0.7 rec=0.55 len=186
+ESM-IF1	202	0.577	0.99	Q9HK44	ESM-IF1_0874 model=esm_if1_142M pdb=AF-Q9HK44 T=0.5 rec=0.57 len=202
+Saprot	152	0.577	0.93	B2V7H6	Saprot_0341 model=SaProt_650M_AF2_IF pdb=AF-B2V7H6 chain=AF-B2V7H6_A T=0.3 rec=0.55 len=152
+Saprot	84	0.577	0.84	Q28ZA9	Saprot_0357 model=SaProt_650M_AF2_IF pdb=AF-P20270 chain=AF-P20270_A T=0.3 rec=0.36 len=84
+ESM-3_Open	178	0.576	0.95	Q9KTT8	ESM-3_Open_0546 model=esm3_sm_open_v1 pdb=AF-C3LT53 steps=64 T=0.5 rec=0.56 target_L=178 len=178
+ESM-IF1	67	0.576	0.88	O31848	ESM-IF1_0480 model=esm_if1_142M pdb=AF-O31848 T=0.3 rec=0.52 len=67
+ESM-IF1	486	0.576	1.00	O74933	ESM-IF1_0974 model=esm_if1_142M pdb=AF-O74933 T=0.7 rec=0.57 len=486
+ESM-3_Open	323	0.575	1.00	Q9M1V2	ESM-3_Open_0257 model=esm3_sm_open_v1 pdb=AF-Q9M1V2 steps=64 T=0.7 rec=0.58 target_L=323 len=323
+ESM-IF1	421	0.575	0.99	O14209	ESM-IF1_0422 model=esm_if1_142M pdb=AF-O14209 T=0.5 rec=0.57 len=421
+ESM-3_Open	295	0.574	1.00	Q75BS2	ESM-3_Open_0184 model=esm3_sm_open_v1 pdb=AF-Q75BS2 steps=64 T=0.7 rec=0.57 target_L=295 len=295
+ESM-3_Open	286	0.574	0.95	P0A922	ESM-3_Open_0730 model=esm3_sm_open_v1 pdb=AF-P37446 steps=64 T=0.7 rec=0.57 target_L=286 len=286
+ESM-IF1	361	0.574	0.94	P73341	ESM-IF1_0232 model=esm_if1_142M pdb=AF-P73341 T=0.5 rec=0.55 len=361
+ESM-IF1	143	0.574	0.89	P31734	ESM-IF1_0246 model=esm_if1_142M pdb=AF-P31734 T=0.3 rec=0.51 len=143
+ESM-IF1	486	0.574	0.98	B0R9X5	ESM-IF1_0458 model=esm_if1_142M pdb=AF-B0R9X5 T=0.7 rec=0.56 len=486
+ESM-IF1	466	0.574	0.98	Q1ZXH9	ESM-IF1_0633 model=esm_if1_142M pdb=AF-Q1ZXH9 T=0.5 rec=0.57 len=466
+ESM-IF1	116	0.574	0.93	P81061	ESM-IF1_0774 model=esm_if1_142M pdb=AF-P81061 T=0.5 rec=0.54 len=116
+ProteinMPNN	214	0.574	0.99	Q8XIY6	ProteinMPNN_0674 model=ProteinMPNN_v_48_020 pdb=AF-Q8XIY6 T=0.2 score=0.7103 seq_recovery=0.57 len=214
+ProteinMPNN	129	0.574	0.98	P0DKS8	ProteinMPNN_0727 model=ProteinMPNN_v_48_020 pdb=AF-P0DKS7 T=0.4 score=0.8289 seq_recovery=0.57 len=129
+ESM-3_Open	339	0.573	1.00	B2UTP7	ESM-3_Open_0073 model=esm3_sm_open_v1 pdb=AF-P56465 steps=64 T=0.7 rec=0.57 target_L=339 len=339
+ESM-3_Open	239	0.573	0.94	P12736	ESM-3_Open_0833 model=esm3_sm_open_v1 pdb=AF-Q9HPB7 steps=64 T=0.9 rec=0.54 target_L=239 len=239
+ESM-IF1	207	0.573	0.86	A4IZZ3	ESM-IF1_0063 model=esm_if1_142M pdb=AF-A4IZZ3 T=0.5 rec=0.51 len=207
+ESM-IF1	296	0.573	0.99	Q59168	ESM-IF1_0924 model=esm_if1_142M pdb=AF-Q59168 T=0.3 rec=0.57 len=296
+Saprot	300	0.573	1.00	P68734	Saprot_0513 model=SaProt_650M_AF2_IF pdb=AF-P68734 chain=AF-P68734_A T=0.3 rec=0.57 len=300
+ESM-IF1	409	0.572	0.96	Q58184	ESM-IF1_0430 model=esm_if1_142M pdb=AF-Q58184 T=0.3 rec=0.55 len=409
+ESM-3_Open	338	0.571	1.00	P94365	ESM-3_Open_0029 model=esm3_sm_open_v1 pdb=AF-P94365 steps=64 T=0.5 rec=0.57 target_L=338 len=338
+ESM-3_Open	157	0.571	0.94	O26990	ESM-3_Open_0383 model=esm3_sm_open_v1 pdb=AF-O26990 steps=64 T=0.5 rec=0.54 target_L=157 len=157
+ESM-3_Open	279	0.571	1.00	Q53U10	ESM-3_Open_0468 model=esm3_sm_open_v1 pdb=AF-Q53U10 steps=64 T=0.8 rec=0.57 target_L=279 len=279
+ESM-IF1	293	0.571	1.00	P08658	ESM-IF1_0399 model=esm_if1_142M pdb=AF-P08658 T=0.5 rec=0.57 len=293
+ESM-IF1	175	0.571	0.88	Q58962	ESM-IF1_0403 model=esm_if1_142M pdb=AF-Q58962 T=0.7 rec=0.51 len=175
+ProteinMPNN	124	0.571	0.96	P12940	ProteinMPNN_0057 model=ProteinMPNN_v_48_020 pdb=AF-P12940 T=0.4 score=0.9027 seq_recovery=0.55 len=124
+ProteinMPNN	226	0.571	0.93	Q93V78	ProteinMPNN_0490 model=ProteinMPNN_v_48_020 pdb=AF-Q93XC4 T=0.2 score=0.8379 seq_recovery=0.52 len=226
+ProteinMPNN	217	0.571	1.00	P9WMS4	ProteinMPNN_0846 model=ProteinMPNN_v_48_020 pdb=AF-P9WMS5 T=0.4 score=0.6853 seq_recovery=0.57 len=217
+Saprot	145	0.571	0.97	P09163	Saprot_0672 model=SaProt_650M_AF2_IF pdb=AF-P40677 chain=AF-P40677_A T=0.3 rec=0.54 len=145
+ESM-3_Open	385	0.570	0.99	O34714	ESM-3_Open_0120 model=esm3_sm_open_v1 pdb=AF-O34714 steps=64 T=0.5 rec=0.57 target_L=385 len=385
+ESM-3_Open	311	0.570	0.97	Q7UWB8	ESM-3_Open_0589 model=esm3_sm_open_v1 pdb=AF-Q7UWB8 steps=64 T=0.7 rec=0.56 target_L=311 len=311
+ESM-3_Open	249	0.570	0.92	B2HIN3	ESM-3_Open_0609 model=esm3_sm_open_v1 pdb=AF-B2HIN3 steps=64 T=0.7 rec=0.53 target_L=249 len=249
+ESM-3_Open	379	0.570	0.82	Q9SLA0	ESM-3_Open_0625 model=esm3_sm_open_v1 pdb=AF-Q682B4 steps=64 T=1.1 rec=0.54 target_L=379 len=379
+ESM-IF1	321	0.570	0.99	Q97YD2	ESM-IF1_0099 model=esm_if1_142M pdb=AF-Q97YD2 T=0.3 rec=0.57 len=321
+ESM-IF1	236	0.570	0.87	P40710	ESM-IF1_0620 model=esm_if1_142M pdb=AF-P40710 T=0.3 rec=0.50 len=236
+ESM-IF1	181	0.570	0.94	P44097	ESM-IF1_0938 model=esm_if1_142M pdb=AF-P44097 T=0.3 rec=0.55 len=181
+Saprot	114	0.570	1.00	P96622	Saprot_0388 model=SaProt_650M_AF2_IF pdb=AF-P9WII3 chain=AF-P9WII3_A T=0.3 rec=0.56 len=114
+ESM-3_Open	283	0.569	0.95	A5USV2	ESM-3_Open_0276 model=esm3_sm_open_v1 pdb=AF-A5USV2 steps=64 T=0.8 rec=0.57 target_L=283 len=283
+ESM-3_Open	79	0.569	1.00	Q9YDM3	ESM-3_Open_0403 model=esm3_sm_open_v1 pdb=AF-Q9YDM3 steps=64 T=0.5 rec=0.57 target_L=79 len=79
+ESM-3_Open	475	0.569	0.84	Q949Z1	ESM-3_Open_0856 model=esm3_sm_open_v1 pdb=AF-Q949Z1 steps=64 T=1.1 rec=0.53 target_L=475 len=475
+ESM-IF1	276	0.569	0.96	P14299	ESM-IF1_0564 model=esm_if1_142M pdb=AF-P14299 T=0.7 rec=0.55 len=276
+ESM-IF1	200	0.569	0.97	Q55E68	ESM-IF1_0677 model=esm_if1_142M pdb=AF-Q55E68 T=0.3 rec=0.56 len=200
+ESM-IF1	316	0.569	0.98	P33562	ESM-IF1_0710 model=esm_if1_142M pdb=AF-P33562 T=0.3 rec=0.56 len=316
+Saprot	472	0.569	0.83	C8BKD0	Saprot_0593 model=SaProt_650M_AF2_IF pdb=AF-B6AFP1 chain=AF-B6AFP1_A T=0.8 rec=0.37 len=472
+Saprot	296	0.569	0.89	Q9K706	Saprot_0883 model=SaProt_650M_AF2_IF pdb=AF-Q9KT82 chain=AF-Q9KT82_A T=0.3 rec=0.45 len=296
+ESM-3_Open	219	0.568	0.87	Q4VYA0	ESM-3_Open_0203 model=esm3_sm_open_v1 pdb=AF-Q4VYA0 steps=64 T=0.7 rec=0.53 target_L=219 len=219
+ESM-3_Open	209	0.568	0.98	Q9KWD1	ESM-3_Open_0428 model=esm3_sm_open_v1 pdb=AF-Q9KWD1 steps=64 T=0.8 rec=0.56 target_L=209 len=209
+ESM-3_Open	413	0.568	0.93	P50837	ESM-3_Open_0507 model=esm3_sm_open_v1 pdb=AF-P50837 steps=64 T=0.8 rec=0.55 target_L=413 len=413
+ESM-3_Open	491	0.568	1.00	O13996	ESM-3_Open_0816 model=esm3_sm_open_v1 pdb=AF-O13996 steps=64 T=0.7 rec=0.57 target_L=491 len=491
+ESM-IF1	216	0.568	0.98	Q9VMG0	ESM-IF1_0040 model=esm_if1_142M pdb=AF-Q9VMG0 T=0.3 rec=0.56 len=216
+ESM-IF1	460	0.568	1.00	O27745	ESM-IF1_0049 model=esm_if1_142M pdb=AF-O27745 T=0.3 rec=0.57 len=460
+ESM-IF1	156	0.568	0.98	B1LAX5	ESM-IF1_0675 model=esm_if1_142M pdb=AF-B1LAX5 T=0.5 rec=0.56 len=156
+Saprot	225	0.568	1.00	A1JL00	Saprot_0162 model=SaProt_650M_AF2_IF pdb=AF-B5XNQ6 chain=AF-B5XNQ6_A T=0.3 rec=0.55 len=225
+ESM-3_Open	311	0.567	0.92	P87055	ESM-3_Open_0054 model=esm3_sm_open_v1 pdb=AF-P87055 steps=64 T=0.9 rec=0.54 target_L=311 len=311
+ESM-3_Open	404	0.567	0.98	P73735	ESM-3_Open_0117 model=esm3_sm_open_v1 pdb=AF-P73735 steps=64 T=0.5 rec=0.56 target_L=404 len=404
+ESM-3_Open	244	0.567	0.91	Q01251	ESM-3_Open_0121 model=esm3_sm_open_v1 pdb=AF-P69973 steps=64 T=0.7 rec=0.54 target_L=244 len=244
+ESM-IF1	180	0.567	0.86	Q9XVK5	ESM-IF1_0235 model=esm_if1_142M pdb=AF-Q9XVK5 T=0.5 rec=0.51 len=180
+ESM-IF1	474	0.567	1.00	Q03PR5	ESM-IF1_0304 model=esm_if1_142M pdb=AF-Q03PR5 T=0.7 rec=0.57 len=474
+ESM-IF1	483	0.567	0.88	Q9LEN0	ESM-IF1_0760 model=esm_if1_142M pdb=AF-Q9LEN0 T=0.7 rec=0.51 len=483
+ESM-IF1	241	0.567	0.99	P0DTF8	ESM-IF1_0824 model=esm_if1_142M pdb=AF-P0DTF8 T=0.3 rec=0.56 len=241
+ESM-3_Open	95	0.566	0.95	Q03ES1	ESM-3_Open_0407 model=esm3_sm_open_v1 pdb=AF-Q03ES1 steps=64 T=1.0 rec=0.54 target_L=95 len=95
+ESM-3_Open	133	0.566	0.95	Q8ZUJ3	ESM-3_Open_0683 model=esm3_sm_open_v1 pdb=AF-Q8ZUJ3 steps=64 T=0.7 rec=0.55 target_L=133 len=133
+ESM-IF1	313	0.566	0.99	P77156	ESM-IF1_0012 model=esm_if1_142M pdb=AF-P77156 T=0.3 rec=0.56 len=313
+ProteinMPNN	379	0.566	0.98	Q8Y8H0	ProteinMPNN_0536 model=ProteinMPNN_v_48_020 pdb=AF-Q8Y8H0 T=0.2 score=0.7930 seq_recovery=0.55 len=379
+Saprot	144	0.566	0.81	Q75ZQ6	Saprot_0769 model=SaProt_650M_AF2_IF pdb=AF-C5C8U2 chain=AF-C5C8U2_A T=0.8 rec=0.44 len=144
+ESM-3_Open	275	0.565	0.86	B8UU51	ESM-3_Open_0218 model=esm3_sm_open_v1 pdb=AF-B8UU51 steps=64 T=1.1 rec=0.51 target_L=275 len=275
+ESM-3_Open	86	0.565	0.85	Q5WEJ7	ESM-3_Open_0761 model=esm3_sm_open_v1 pdb=AF-Q8EPH8 steps=64 T=0.8 rec=0.51 target_L=86 len=86
+ESM-3_Open	294	0.565	0.96	P48242	ESM-3_Open_0834 model=esm3_sm_open_v1 pdb=AF-Q8RQL6 steps=64 T=0.7 rec=0.55 target_L=294 len=294
+ESM-IF1	273	0.565	0.94	Q81EJ6	ESM-IF1_0335 model=esm_if1_142M pdb=AF-Q81EJ6 T=0.7 rec=0.55 len=273
+ESM-IF1	198	0.565	1.00	Q9RST8	ESM-IF1_0569 model=esm_if1_142M pdb=AF-Q9RST8 T=0.5 rec=0.57 len=198
+ESM-IF1	321	0.565	0.90	B8NE46	ESM-IF1_0975 model=esm_if1_142M pdb=AF-Q2U8R6 T=0.7 rec=0.51 len=321
+Saprot	425	0.565	0.99	Q313J9	Saprot_0213 model=SaProt_650M_AF2_IF pdb=AF-Q313J9 chain=AF-Q313J9_A T=0.3 rec=0.56 len=425
+ESM-3_Open	279	0.564	1.00	Q09359	ESM-3_Open_0652 model=esm3_sm_open_v1 pdb=AF-Q09359 steps=64 T=0.5 rec=0.56 target_L=279 len=279
+ProteinMPNN	250	0.564	1.00	P0AF25	ProteinMPNN_0560 model=ProteinMPNN_v_48_020 pdb=AF-P0AF24 T=0.4 score=0.7873 seq_recovery=0.56 len=250
+ESM-3_Open	361	0.563	0.99	P33586	ESM-3_Open_0245 model=esm3_sm_open_v1 pdb=AF-P33586 steps=64 T=0.5 rec=0.56 target_L=361 len=361
+ESM-3_Open	413	0.563	0.99	D4GU74	ESM-3_Open_0350 model=esm3_sm_open_v1 pdb=AF-D4GU74 steps=64 T=0.8 rec=0.56 target_L=413 len=413
+ESM-3_Open	255	0.563	0.93	Q3SIH8	ESM-3_Open_0542 model=esm3_sm_open_v1 pdb=AF-Q3SIH8 steps=64 T=0.7 rec=0.54 target_L=255 len=255
+ESM-3_Open	95	0.563	0.99	P44017	ESM-3_Open_0633 model=esm3_sm_open_v1 pdb=AF-P44017 steps=64 T=0.5 rec=0.56 target_L=95 len=95
+ESM-IF1	450	0.563	0.99	P17411	ESM-IF1_0510 model=esm_if1_142M pdb=AF-P17411 T=0.7 rec=0.56 len=450
+ESM-IF1	364	0.563	0.88	Q6DJM3	ESM-IF1_0513 model=esm_if1_142M pdb=AF-Q6DJM3 T=0.5 rec=0.52 len=364
+ESM-IF1	129	0.563	0.92	Q7M4F0	ESM-IF1_0947 model=esm_if1_142M pdb=AF-Q7M4F0 T=0.5 rec=0.53 len=129
+ESM-3_Open	433	0.562	0.99	Q9PPV2	ESM-3_Open_0176 model=esm3_sm_open_v1 pdb=AF-Q9PPV2 steps=64 T=0.8 rec=0.56 target_L=433 len=433
+ESM-3_Open	208	0.562	1.00	A5CEL3	ESM-3_Open_0515 model=esm3_sm_open_v1 pdb=AF-B3CRE6 steps=64 T=0.7 rec=0.56 target_L=208 len=208
+ESM-IF1	196	0.562	0.98	P43340	ESM-IF1_0180 model=esm_if1_142M pdb=AF-P43340 T=0.5 rec=0.55 len=196
+ESM-IF1	194	0.562	0.94	O34138	ESM-IF1_0220 model=esm_if1_142M pdb=AF-O34138 T=0.5 rec=0.54 len=194
+ESM-IF1	389	0.562	0.96	Q9SV77	ESM-IF1_0683 model=esm_if1_142M pdb=AF-Q9SV77 T=0.3 rec=0.54 len=389
+ProteinMPNN	273	0.562	1.00	P74921	ProteinMPNN_0416 model=ProteinMPNN_v_48_020 pdb=AF-P74921 T=0.3 score=0.8614 seq_recovery=0.56 len=273
+Saprot	268	0.562	0.95	Q47HM0	Saprot_0368 model=SaProt_650M_AF2_IF pdb=AF-P23149 chain=AF-P23149_A T=0.5 rec=0.53 len=268
+ESM-IF1	400	0.561	0.92	Q50420	ESM-IF1_0509 model=esm_if1_142M pdb=AF-Q50420 T=0.7 rec=0.53 len=400
+ProteinMPNN	91	0.561	0.80	Q2VBP4	ProteinMPNN_0927 model=ProteinMPNN_v_48_020 pdb=AF-P82662 T=0.4 score=1.2857 seq_recovery=0.45 len=91
+ESM-3_Open	488	0.560	0.83	Q9SRM9	ESM-3_Open_0351 model=esm3_sm_open_v1 pdb=AF-Q9SRM9 steps=64 T=1.0 rec=0.50 target_L=488 len=488
+ESM-3_Open	66	0.560	1.00	Q48271	ESM-3_Open_0363 model=esm3_sm_open_v1 pdb=AF-Q48271 steps=64 T=0.5 rec=0.56 target_L=66 len=66
+ESM-IF1	175	0.560	0.99	P0C5J3	ESM-IF1_0465 model=esm_if1_142M pdb=AF-P0C5J3 T=0.3 rec=0.55 len=175
+ESM-IF1	135	0.560	0.93	O29664	ESM-IF1_0494 model=esm_if1_142M pdb=AF-O29664 T=0.7 rec=0.52 len=135
+ProteinMPNN	321	0.560	0.93	P33682	ProteinMPNN_0196 model=ProteinMPNN_v_48_020 pdb=AF-P33682 T=0.2 score=0.7989 seq_recovery=0.53 len=321
+ProteinMPNN	205	0.560	1.00	Q6MQY9	ProteinMPNN_0639 model=ProteinMPNN_v_48_020 pdb=AF-Q6MQY9 T=0.2 score=0.7200 seq_recovery=0.56 len=205
+ESM-3_Open	290	0.559	0.98	P42978	ESM-3_Open_0402 model=esm3_sm_open_v1 pdb=AF-P42978 steps=64 T=0.7 rec=0.55 target_L=290 len=290
+ESM-3_Open	191	0.559	0.93	P0CP07	ESM-3_Open_0619 model=esm3_sm_open_v1 pdb=AF-P0CP07 steps=64 T=1.0 rec=0.53 target_L=191 len=191
+ESM-IF1	448	0.559	0.99	Q58271	ESM-IF1_0608 model=esm_if1_142M pdb=AF-Q58271 T=0.7 rec=0.56 len=448
+Saprot	260	0.559	0.97	Q09297	Saprot_0250 model=SaProt_650M_AF2_IF pdb=AF-Q09297 chain=AF-Q09297_A T=0.8 rec=0.54 len=260
+ESM-IF1	313	0.558	0.99	Q9Y6J8	ESM-IF1_0072 model=esm_if1_142M pdb=AF-Q9Y6J8 T=0.5 rec=0.55 len=313
+Saprot	205	0.558	0.99	Q6BF16	Saprot_0054 model=SaProt_650M_AF2_IF pdb=AF-Q6BF16 chain=AF-Q6BF16_A T=0.5 rec=0.56 len=205
+ESM-3_Open	287	0.557	1.00	P18623	ESM-3_Open_0111 model=esm3_sm_open_v1 pdb=AF-P18623 steps=64 T=0.8 rec=0.56 target_L=287 len=287
+ESM-3_Open	482	0.557	0.99	Q5AK24	ESM-3_Open_0167 model=esm3_sm_open_v1 pdb=AF-Q5AK24 steps=64 T=0.5 rec=0.55 target_L=482 len=482
+ESM-3_Open	406	0.557	0.98	Q4WQS0	ESM-3_Open_0319 model=esm3_sm_open_v1 pdb=AF-Q4WQS0 steps=64 T=0.7 rec=0.55 target_L=406 len=406
+ESM-3_Open	443	0.557	0.99	Q8U9L7	ESM-3_Open_0484 model=esm3_sm_open_v1 pdb=AF-Q8U9L7 steps=64 T=0.7 rec=0.55 target_L=443 len=443
+ESM-IF1	256	0.557	0.95	P0DP67	ESM-IF1_0308 model=esm_if1_142M pdb=AF-P0DP67 T=0.7 rec=0.54 len=256
+ESM-IF1	452	0.557	0.98	Q2TBU5	ESM-IF1_0618 model=esm_if1_142M pdb=AF-Q2TBU5 T=0.7 rec=0.55 len=452
+ESM-IF1	137	0.557	0.89	G4MQL4	ESM-IF1_0628 model=esm_if1_142M pdb=AF-G4MQL4 T=0.3 rec=0.51 len=137
+ESM-IF1	177	0.557	0.88	P37922	ESM-IF1_0691 model=esm_if1_142M pdb=AF-P37922 T=0.3 rec=0.49 len=177
+ESM-IF1	382	0.557	0.97	Q84V83	ESM-IF1_0861 model=esm_if1_142M pdb=AF-Q84V83 T=0.7 rec=0.54 len=382
+ESM-3_Open	398	0.556	0.97	P9WPI4	ESM-3_Open_0527 model=esm3_sm_open_v1 pdb=AF-P64692 steps=64 T=0.8 rec=0.55 target_L=398 len=398
+ESM-3_Open	92	0.556	0.86	Q944J0	ESM-3_Open_0646 model=esm3_sm_open_v1 pdb=AF-Q944J0 steps=64 T=0.8 rec=0.48 target_L=92 len=92
+ESM-IF1	268	0.556	0.99	P9WFD2	ESM-IF1_0020 model=esm_if1_142M pdb=AF-P9WFD3 T=0.5 rec=0.55 len=268
+ESM-IF1	344	0.556	0.97	P71059	ESM-IF1_0125 model=esm_if1_142M pdb=AF-P71059 T=0.7 rec=0.53 len=344
+ESM-IF1	209	0.556	0.81	O08734	ESM-IF1_0381 model=esm_if1_142M pdb=AF-O08734 T=0.3 rec=0.47 len=209
+ESM-IF1	478	0.556	0.89	A6NEC2	ESM-IF1_0687 model=esm_if1_142M pdb=AF-A6NEC2 T=0.3 rec=0.50 len=478
+ESM-IF1	157	0.556	0.96	O60083	ESM-IF1_0792 model=esm_if1_142M pdb=AF-O60083 T=0.7 rec=0.54 len=157
+ESM-IF1	419	0.556	0.99	O07523	ESM-IF1_0953 model=esm_if1_142M pdb=AF-O07523 T=0.5 rec=0.55 len=419
+ProteinMPNN	410	0.556	1.00	Q57899	ProteinMPNN_0848 model=ProteinMPNN_v_48_020 pdb=AF-Q57899 T=0.2 score=0.7397 seq_recovery=0.56 len=410
+ProteinMPNN	356	0.556	0.99	A4VIH8	ProteinMPNN_0849 model=ProteinMPNN_v_48_020 pdb=AF-A4VIH8 T=0.2 score=0.6924 seq_recovery=0.55 len=356
+Saprot	221	0.556	0.84	Q2PGY1	Saprot_0746 model=SaProt_650M_AF2_IF pdb=AF-Q4P0L3 chain=AF-Q4P0L3_A T=0.5 rec=0.39 len=221
+Saprot	178	0.556	0.97	Q9UYD1	Saprot_0766 model=SaProt_650M_AF2_IF pdb=AF-Q8TX72 chain=AF-Q8TX72_A T=0.8 rec=0.48 len=178
+Saprot	187	0.556	0.83	Q8H4S4	Saprot_0990 model=SaProt_650M_AF2_IF pdb=AF-Q8GWK6 chain=AF-Q8GWK6_A T=0.3 rec=0.42 len=187
+ESM-3_Open	117	0.555	0.92	A0PLB8	ESM-3_Open_0002 model=esm3_sm_open_v1 pdb=AF-A0PLB8 steps=64 T=0.5 rec=0.52 target_L=117 len=117
+ESM-3_Open	109	0.555	0.82	P39297	ESM-3_Open_0433 model=esm3_sm_open_v1 pdb=AF-P39297 steps=64 T=0.7 rec=0.49 target_L=109 len=109
+ESM-3_Open	306	0.555	0.96	O67310	ESM-3_Open_0530 model=esm3_sm_open_v1 pdb=AF-O67310 steps=64 T=1.1 rec=0.54 target_L=306 len=306
+ESM-3_Open	263	0.555	0.95	P26853	ESM-3_Open_0672 model=esm3_sm_open_v1 pdb=AF-Q75G39 steps=64 T=0.5 rec=0.48 target_L=263 len=263
+ESM-IF1	126	0.555	1.00	O29397	ESM-IF1_0198 model=esm_if1_142M pdb=AF-O29397 T=0.7 rec=0.56 len=126
+ESM-IF1	109	0.555	0.99	Q05926	ESM-IF1_0252 model=esm_if1_142M pdb=AF-Q05926 T=0.7 rec=0.55 len=109
+ESM-IF1	427	0.555	0.86	Q54RN1	ESM-IF1_0294 model=esm_if1_142M pdb=AF-Q54RN1 T=0.3 rec=0.50 len=427
+ESM-IF1	85	0.555	0.95	Q8PNV0	ESM-IF1_0461 model=esm_if1_142M pdb=AF-Q8PNV0 T=0.3 rec=0.53 len=85
+ProteinMPNN	111	0.555	0.89	P26322	ProteinMPNN_0729 model=ProteinMPNN_v_48_020 pdb=AF-P26322 T=0.3 score=0.9367 seq_recovery=0.50 len=111
+Saprot	200	0.555	0.94	Q5PQ71	Saprot_0843 model=SaProt_650M_AF2_IF pdb=AF-Q54RF0 chain=AF-Q54RF0_A T=0.3 rec=0.40 len=200
+ESM-3_Open	391	0.554	0.98	O14133	ESM-3_Open_0269 model=esm3_sm_open_v1 pdb=AF-O14133 steps=64 T=0.8 rec=0.54 target_L=391 len=391
+ESM-3_Open	176	0.554	0.93	Q94JX9	ESM-3_Open_0314 model=esm3_sm_open_v1 pdb=AF-Q6CWG6 steps=64 T=0.7 rec=0.53 target_L=176 len=176
+ESM-3_Open	287	0.554	1.00	P47258	ESM-3_Open_0490 model=esm3_sm_open_v1 pdb=AF-P47258 steps=64 T=0.7 rec=0.55 target_L=287 len=287
+ESM-3_Open	385	0.554	0.81	R4X244	ESM-3_Open_0727 model=esm3_sm_open_v1 pdb=AF-I4DST8 steps=64 T=1.0 rec=0.54 target_L=385 len=385
+ESM-IF1	221	0.554	0.95	O67171	ESM-IF1_0447 model=esm_if1_142M pdb=AF-O67171 T=0.5 rec=0.53 len=221
+ESM-IF1	132	0.554	0.97	L7NCS2	ESM-IF1_0602 model=esm_if1_142M pdb=AF-L7NCS2 T=0.5 rec=0.55 len=132
+ESM-IF1	161	0.554	0.91	P55547	ESM-IF1_0701 model=esm_if1_142M pdb=AF-P55547 T=0.3 rec=0.53 len=161
+ESM-IF1	473	0.554	0.91	Q9FE17	ESM-IF1_0837 model=esm_if1_142M pdb=AF-Q9FE17 T=0.7 rec=0.51 len=473
+ESM-IF1	453	0.554	0.92	Q8L6Y7	ESM-IF1_0846 model=esm_if1_142M pdb=AF-Q8L6Y7 T=0.5 rec=0.52 len=453
+ESM-3_Open	56	0.553	1.00	P0A4F7	ESM-3_Open_0027 model=esm3_sm_open_v1 pdb=AF-P52971 steps=56 T=0.8 rec=0.54 target_L=56 len=56
+ESM-3_Open	154	0.553	0.90	B1MHR6	ESM-3_Open_0095 model=esm3_sm_open_v1 pdb=AF-B1MHR6 steps=64 T=0.7 rec=0.52 target_L=154 len=154
+ESM-3_Open	318	0.553	0.99	P39907	ESM-3_Open_0259 model=esm3_sm_open_v1 pdb=AF-P39907 steps=64 T=0.7 rec=0.55 target_L=318 len=318
+ESM-3_Open	329	0.553	1.00	D4GPW1	ESM-3_Open_0471 model=esm3_sm_open_v1 pdb=AF-D4GPW1 steps=64 T=0.5 rec=0.55 target_L=329 len=329
+ESM-IF1	139	0.553	0.81	P67748	ESM-IF1_0087 model=esm_if1_142M pdb=AF-P9WME9 T=0.7 rec=0.47 len=139
+ESM-IF1	352	0.553	1.00	O83049	ESM-IF1_0104 model=esm_if1_142M pdb=AF-O83049 T=0.5 rec=0.55 len=352
+ESM-IF1	170	0.553	0.94	P37574	ESM-IF1_0561 model=esm_if1_142M pdb=AF-P37574 T=0.3 rec=0.52 len=170
+ESM-IF1	248	0.553	0.98	Q83CU8	ESM-IF1_0851 model=esm_if1_142M pdb=AF-Q83CU8 T=0.5 rec=0.54 len=248
+Saprot	463	0.553	0.95	P95160	Saprot_0254 model=SaProt_650M_AF2_IF pdb=AF-P95160 chain=AF-P95160_A T=0.3 rec=0.53 len=463
+ESM-3_Open	286	0.552	1.00	P0A5Q1	ESM-3_Open_0270 model=esm3_sm_open_v1 pdb=AF-P9WPB1 steps=64 T=0.8 rec=0.55 target_L=286 len=286
+ESM-3_Open	97	0.552	0.99	P37977	ESM-3_Open_0308 model=esm3_sm_open_v1 pdb=AF-P37977 steps=64 T=0.8 rec=0.55 target_L=97 len=97
+ESM-IF1	144	0.552	0.93	Q58398	ESM-IF1_0139 model=esm_if1_142M pdb=AF-Q58398 T=0.5 rec=0.52 len=144
+ESM-IF1	309	0.552	0.98	P37485	ESM-IF1_0372 model=esm_if1_142M pdb=AF-P37485 T=0.5 rec=0.54 len=309
+Saprot	353	0.552	1.00	C1FW08	Saprot_0074 model=SaProt_650M_AF2_IF pdb=AF-C1FW08 chain=AF-C1FW08_A T=0.3 rec=0.55 len=353
+Saprot	142	0.552	0.80	Q570P7	Saprot_0441 model=SaProt_650M_AF2_IF pdb=AF-Q570P7 chain=AF-Q570P7_A T=0.3 rec=0.45 len=142
+ESM-3_Open	239	0.551	0.93	Q09814	ESM-3_Open_0031 model=esm3_sm_open_v1 pdb=AF-Q09814 steps=64 T=0.8 rec=0.52 target_L=239 len=239
+ESM-3_Open	127	0.551	1.00	O32183	ESM-3_Open_0448 model=esm3_sm_open_v1 pdb=AF-O32183 steps=64 T=0.7 rec=0.55 target_L=127 len=127
+ESM-IF1	446	0.551	0.99	Q04804	ESM-IF1_0109 model=esm_if1_142M pdb=AF-Q04804 T=0.5 rec=0.54 len=446
+ESM-IF1	229	0.551	0.93	Q5TYQ3	ESM-IF1_0622 model=esm_if1_142M pdb=AF-Q5TYQ3 T=0.7 rec=0.52 len=229
+Saprot	118	0.551	0.98	O32175	Saprot_0059 model=SaProt_650M_AF2_IF pdb=AF-O32175 chain=AF-O32175_A T=0.5 rec=0.54 len=118
+Saprot	373	0.551	0.83	P70277	Saprot_0623 model=SaProt_650M_AF2_IF pdb=AF-P70277 chain=AF-P70277_A T=0.3 rec=0.48 len=373
+ESM-3_Open	330	0.550	0.84	P43974	ESM-3_Open_0092 model=esm3_sm_open_v1 pdb=AF-P43974 steps=64 T=0.9 rec=0.48 target_L=330 len=330
+ESM-IF1	195	0.550	0.87	Q973J1	ESM-IF1_0692 model=esm_if1_142M pdb=AF-Q973J1 T=0.5 rec=0.49 len=195
+ESM-IF1	194	0.550	0.87	P37050	ESM-IF1_0714 model=esm_if1_142M pdb=AF-P37050 T=0.3 rec=0.49 len=194
+ESM-IF1	211	0.550	0.94	Q9D752	ESM-IF1_0806 model=esm_if1_142M pdb=AF-Q28H85 T=0.3 rec=0.51 len=211
+ESM-IF1	469	0.550	0.98	P52124	ESM-IF1_0813 model=esm_if1_142M pdb=AF-P52124 T=0.7 rec=0.54 len=469
+ESM-3_Open	328	0.549	0.90	Q9PJZ7	ESM-3_Open_0191 model=esm3_sm_open_v1 pdb=AF-Q9PJZ7 steps=64 T=0.8 rec=0.50 target_L=328 len=328
+ESM-3_Open	214	0.549	0.99	Q58861	ESM-3_Open_0325 model=esm3_sm_open_v1 pdb=AF-Q58861 steps=64 T=0.7 rec=0.55 target_L=214 len=214
+ESM-3_Open	102	0.549	1.00	Q58009	ESM-3_Open_0798 model=esm3_sm_open_v1 pdb=AF-Q58009 steps=64 T=0.8 rec=0.55 target_L=102 len=102
+ESM-IF1	325	0.549	0.90	O02485	ESM-IF1_0820 model=esm_if1_142M pdb=AF-O02485 T=0.5 rec=0.51 len=325
+ESM-IF1	452	0.549	0.99	P14827	ESM-IF1_0972 model=esm_if1_142M pdb=AF-P14827 T=0.3 rec=0.54 len=452
+ESM-3_Open	119	0.548	0.95	Q9NA72	ESM-3_Open_0026 model=esm3_sm_open_v1 pdb=AF-Q9NA72 steps=64 T=0.5 rec=0.52 target_L=119 len=119
+ESM-3_Open	355	0.548	0.99	Q9CNG8	ESM-3_Open_0606 model=esm3_sm_open_v1 pdb=AF-P45341 steps=64 T=0.5 rec=0.54 target_L=355 len=355
+ESM-IF1	175	0.548	0.92	Q5R7P1	ESM-IF1_0161 model=esm_if1_142M pdb=AF-Q5R7P1 T=0.7 rec=0.50 len=175
+ProteinMPNN	85	0.548	0.95	P97056	ProteinMPNN_0035 model=ProteinMPNN_v_48_020 pdb=AF-P97056 T=0.2 score=0.8289 seq_recovery=0.49 len=85
+Saprot	253	0.548	0.99	P37134	Saprot_0181 model=SaProt_650M_AF2_IF pdb=AF-P37134 chain=AF-P37134_A T=0.3 rec=0.54 len=253
+ESM-3_Open	256	0.547	0.85	P0A5A0	ESM-3_Open_0664 model=esm3_sm_open_v1 pdb=AF-P9WMX7 steps=64 T=0.8 rec=0.51 target_L=256 len=256
+ESM-IF1	453	0.547	1.00	Q9AI65	ESM-IF1_0341 model=esm_if1_142M pdb=AF-Q9AI65 T=0.7 rec=0.55 len=453
+ESM-IF1	328	0.547	0.86	Q02307	ESM-IF1_0575 model=esm_if1_142M pdb=AF-Q02307 T=0.5 rec=0.48 len=328
+ESM-IF1	91	0.547	0.80	C6E8P1	ESM-IF1_0642 model=esm_if1_142M pdb=AF-A5G9C4 T=0.7 rec=0.48 len=91
+ESM-IF1	241	0.547	0.97	P22405	ESM-IF1_0999 model=esm_if1_142M pdb=AF-P22405 T=0.7 rec=0.53 len=241
+ESM-3_Open	221	0.546	0.97	P37619	ESM-3_Open_0318 model=esm3_sm_open_v1 pdb=AF-P37619 steps=64 T=0.5 rec=0.53 target_L=221 len=221
+ESM-3_Open	149	0.546	0.86	Q45234	ESM-3_Open_0476 model=esm3_sm_open_v1 pdb=AF-Q45234 steps=64 T=0.7 rec=0.50 target_L=149 len=149
+ESM-3_Open	217	0.546	0.99	Q9X0L3	ESM-3_Open_0493 model=esm3_sm_open_v1 pdb=AF-Q9X0L3 steps=64 T=0.5 rec=0.54 target_L=217 len=217
+ESM-3_Open	314	0.546	0.96	P53944	ESM-3_Open_0848 model=esm3_sm_open_v1 pdb=AF-P53944 steps=64 T=0.8 rec=0.53 target_L=314 len=314
+ESM-IF1	462	0.546	0.95	Q9R013	ESM-IF1_0053 model=esm_if1_142M pdb=AF-Q9R013 T=0.7 rec=0.52 len=462
+ESM-IF1	220	0.546	0.97	P37338	ESM-IF1_0264 model=esm_if1_142M pdb=AF-P37338 T=0.3 rec=0.53 len=220
+ESM-IF1	359	0.546	0.99	Q9Y586	ESM-IF1_0358 model=esm_if1_142M pdb=AF-A4IIW0 T=0.5 rec=0.54 len=359
+ESM-IF1	135	0.546	0.96	P51419	ESM-IF1_0619 model=esm_if1_142M pdb=AF-P51419 T=0.3 rec=0.53 len=135
+ESM-IF1	478	0.546	1.00	Q94BZ1	ESM-IF1_0728 model=esm_if1_142M pdb=AF-Q94BZ1 T=0.5 rec=0.54 len=478
+ESM-IF1	453	0.546	0.96	Q86TP1	ESM-IF1_0808 model=esm_if1_142M pdb=AF-Q86TP1 T=0.3 rec=0.52 len=453
+ESM-IF1	476	0.546	1.00	Q8GW43	ESM-IF1_0964 model=esm_if1_142M pdb=AF-Q8GW43 T=0.5 rec=0.54 len=476
+Saprot	270	0.546	0.80	P78330	Saprot_0554 model=SaProt_650M_AF2_IF pdb=AF-Q9VSY6 chain=AF-Q9VSY6_A T=0.8 rec=0.42 len=270
+ESM-3_Open	145	0.545	0.83	P75604	ESM-3_Open_0162 model=esm3_sm_open_v1 pdb=AF-P75487 steps=64 T=0.7 rec=0.47 target_L=145 len=145
+ESM-IF1	224	0.545	0.99	O31041	ESM-IF1_0207 model=esm_if1_142M pdb=AF-O31041 T=0.3 rec=0.54 len=224
+ESM-IF1	429	0.545	0.97	O14135	ESM-IF1_0449 model=esm_if1_142M pdb=AF-O14135 T=0.5 rec=0.53 len=429
+ProteinMPNN	349	0.545	0.98	Q4R0J7	ProteinMPNN_0127 model=ProteinMPNN_v_48_020 pdb=AF-Q4R0J7 T=0.3 score=0.7556 seq_recovery=0.54 len=349
+Saprot	306	0.545	0.88	P13051	Saprot_0590 model=SaProt_650M_AF2_IF pdb=AF-P97931 chain=AF-P97931_A T=0.8 rec=0.45 len=306
+ESM-3_Open	300	0.544	0.87	O81004	ESM-3_Open_0057 model=esm3_sm_open_v1 pdb=AF-O81004 steps=64 T=0.9 rec=0.49 target_L=300 len=300
+ESM-3_Open	355	0.544	0.98	Q58910	ESM-3_Open_0106 model=esm3_sm_open_v1 pdb=AF-Q58910 steps=64 T=0.8 rec=0.54 target_L=355 len=355
+ESM-3_Open	190	0.544	0.99	P61133	ESM-3_Open_0219 model=esm3_sm_open_v1 pdb=AF-P61133 steps=64 T=0.8 rec=0.54 target_L=190 len=190
+ESM-3_Open	320	0.544	0.95	Q47537	ESM-3_Open_0594 model=esm3_sm_open_v1 pdb=AF-Q47537 steps=64 T=1.1 rec=0.53 target_L=320 len=320
+ESM-3_Open	187	0.544	0.95	A5GCQ9	ESM-3_Open_0832 model=esm3_sm_open_v1 pdb=AF-A5GCQ9 steps=64 T=1.1 rec=0.53 target_L=187 len=187
+ESM-IF1	269	0.544	0.87	Q9M1B5	ESM-IF1_0076 model=esm_if1_142M pdb=AF-Q9M1B5 T=0.7 rec=0.48 len=269
+ESM-IF1	250	0.544	0.94	Q8L9G7	ESM-IF1_0434 model=esm_if1_142M pdb=AF-Q8L9G7 T=0.3 rec=0.53 len=250
+ESM-IF1	98	0.544	0.92	Q3E841	ESM-IF1_0574 model=esm_if1_142M pdb=AF-Q3E841 T=0.3 rec=0.50 len=98
+ESM-IF1	227	0.544	0.94	Q96E35	ESM-IF1_0831 model=esm_if1_142M pdb=AF-Q7TSV3 T=0.3 rec=0.52 len=227
+ProteinMPNN	279	0.544	0.92	Q56991	ProteinMPNN_0435 model=ProteinMPNN_v_48_020 pdb=AF-Q56991 T=0.4 score=0.8511 seq_recovery=0.51 len=279
+ESM-IF1	252	0.543	0.96	A1K3J2	ESM-IF1_0011 model=esm_if1_142M pdb=AF-A1K3J2 T=0.5 rec=0.52 len=252
+ESM-IF1	373	0.543	0.99	Q12529	ESM-IF1_0093 model=esm_if1_142M pdb=AF-Q12529 T=0.3 rec=0.54 len=373
+ESM-IF1	359	0.543	0.98	D4GU62	ESM-IF1_0386 model=esm_if1_142M pdb=AF-D4GU62 T=0.5 rec=0.54 len=359
+ProteinMPNN	163	0.543	0.99	Q98CJ0	ProteinMPNN_0133 model=ProteinMPNN_v_48_020 pdb=AF-Q98CJ0 T=0.2 score=0.8540 seq_recovery=0.54 len=163
+ProteinMPNN	226	0.543	0.81	O67235	ProteinMPNN_0509 model=ProteinMPNN_v_48_020 pdb=AF-O67235 T=0.4 score=1.0343 seq_recovery=0.46 len=226
+ESM-3_Open	333	0.542	1.00	O28476	ESM-3_Open_0510 model=esm3_sm_open_v1 pdb=AF-O28476 steps=64 T=0.5 rec=0.54 target_L=333 len=333
+ESM-3_Open	129	0.542	1.00	B1VTI4	ESM-3_Open_0786 model=esm3_sm_open_v1 pdb=AF-B1VTI4 steps=64 T=0.8 rec=0.54 target_L=129 len=129
+ESM-IF1	199	0.542	0.94	S5FU55	ESM-IF1_0143 model=esm_if1_142M pdb=AF-S5FU55 T=0.5 rec=0.52 len=199
+ESM-IF1	173	0.542	0.95	A4YIX5	ESM-IF1_0655 model=esm_if1_142M pdb=AF-A4YIX5 T=0.5 rec=0.51 len=173
+ESM-IF1	467	0.542	0.96	Q9JZ25	ESM-IF1_0848 model=esm_if1_142M pdb=AF-Q9JZ25 T=0.5 rec=0.52 len=467
+ProteinMPNN	86	0.542	0.96	P86971	ProteinMPNN_0713 model=ProteinMPNN_v_48_020 pdb=AF-P86971 T=0.3 score=1.0020 seq_recovery=0.52 len=86
+Saprot	354	0.542	0.93	Q2QNF7	Saprot_0084 model=SaProt_650M_AF2_IF pdb=AF-Q2QNF7 chain=AF-Q2QNF7_A T=0.8 rec=0.49 len=354
+ESM-3_Open	182	0.541	0.92	Q9P383	ESM-3_Open_0331 model=esm3_sm_open_v1 pdb=AF-Q9P383 steps=64 T=0.5 rec=0.52 target_L=182 len=182
+ESM-IF1	133	0.541	0.90	O28358	ESM-IF1_0070 model=esm_if1_142M pdb=AF-O28358 T=0.7 rec=0.50 len=133
+ESM-IF1	240	0.541	0.96	P9WEZ5	ESM-IF1_0210 model=esm_if1_142M pdb=AF-P9WEZ5 T=0.5 rec=0.53 len=240
+ESM-IF1	250	0.541	0.87	Q57928	ESM-IF1_0357 model=esm_if1_142M pdb=AF-Q57928 T=0.7 rec=0.48 len=250
+ESM-IF1	351	0.541	0.99	P82604	ESM-IF1_0784 model=esm_if1_142M pdb=AF-P82604 T=0.3 rec=0.54 len=351
+ProteinMPNN	241	0.540	0.87	P19215	ProteinMPNN_0433 model=ProteinMPNN_v_48_020 pdb=AF-P19215 T=0.4 score=0.9384 seq_recovery=0.48 len=241
+ESM-3_Open	263	0.539	0.97	Q2JWN6	ESM-3_Open_0443 model=esm3_sm_open_v1 pdb=AF-Q2JWN6 steps=64 T=0.8 rec=0.53 target_L=263 len=263
+ESM-3_Open	117	0.539	0.98	P10773	ESM-3_Open_0858 model=esm3_sm_open_v1 pdb=AF-P10773 steps=64 T=0.5 rec=0.53 target_L=117 len=117
+ESM-IF1	150	0.539	0.94	P16685	ESM-IF1_0229 model=esm_if1_142M pdb=AF-P16685 T=0.7 rec=0.51 len=150
+ESM-IF1	114	0.539	0.99	Q65RZ8	ESM-IF1_0325 model=esm_if1_142M pdb=AF-Q65RZ8 T=0.3 rec=0.54 len=114
+Saprot	293	0.539	0.96	B5ZA76	Saprot_0946 model=SaProt_650M_AF2_IF pdb=AF-O25080 chain=AF-O25080_A T=0.8 rec=0.52 len=293
+ESM-3_Open	385	0.538	0.98	P27017	ESM-3_Open_0408 model=esm3_sm_open_v1 pdb=AF-P27017 steps=64 T=0.8 rec=0.53 target_L=385 len=385
+ESM-3_Open	361	0.538	0.97	D3SGB1	ESM-3_Open_0719 model=esm3_sm_open_v1 pdb=AF-D3SGB1 steps=64 T=0.7 rec=0.52 target_L=361 len=361
+ESM-3_Open	230	0.538	0.96	Q12272	ESM-3_Open_0742 model=esm3_sm_open_v1 pdb=AF-Q12272 steps=64 T=0.7 rec=0.52 target_L=230 len=230
+ESM-IF1	71	0.538	0.92	O51449	ESM-IF1_0007 model=esm_if1_142M pdb=AF-O51449 T=0.5 rec=0.52 len=71
+ESM-IF1	104	0.538	1.00	Q2V2V3	ESM-IF1_0132 model=esm_if1_142M pdb=AF-Q2V2V3 T=0.5 rec=0.54 len=104
+ProteinMPNN	335	0.538	0.89	P26515	ProteinMPNN_0528 model=ProteinMPNN_v_48_020 pdb=AF-P26515 T=0.3 score=0.9387 seq_recovery=0.48 len=335
+Saprot	293	0.538	0.80	Q8R7Y4	Saprot_0627 model=SaProt_650M_AF2_IF pdb=AF-O29527 chain=AF-O29527_A T=0.3 rec=0.49 len=293
+Saprot	59	0.538	0.88	P41371	Saprot_0918 model=SaProt_650M_AF2_IF pdb=AF-P21886 chain=AF-P21886_A T=0.5 rec=0.46 len=59
+ESM-3_Open	298	0.537	0.89	O69061	ESM-3_Open_0004 model=esm3_sm_open_v1 pdb=AF-O69061 steps=64 T=0.8 rec=0.50 target_L=298 len=298
+ESM-3_Open	254	0.537	0.99	P19056	ESM-3_Open_0212 model=esm3_sm_open_v1 pdb=AF-P19056 steps=64 T=0.5 rec=0.53 target_L=254 len=254
+ESM-3_Open	238	0.537	1.00	Q2FIJ1	ESM-3_Open_0277 model=esm3_sm_open_v1 pdb=AF-Q8NXI0 steps=64 T=0.7 rec=0.54 target_L=238 len=238
+ESM-3_Open	322	0.537	0.99	Q05FK5	ESM-3_Open_0389 model=esm3_sm_open_v1 pdb=AF-Q05FK5 steps=64 T=0.5 rec=0.53 target_L=322 len=322
+ESM-3_Open	139	0.537	0.95	P37479	ESM-3_Open_0522 model=esm3_sm_open_v1 pdb=AF-P37479 steps=64 T=0.8 rec=0.52 target_L=139 len=139
+ESM-3_Open	469	0.537	1.00	O07578	ESM-3_Open_0578 model=esm3_sm_open_v1 pdb=AF-O07578 steps=64 T=0.7 rec=0.54 target_L=469 len=469
+ESM-3_Open	125	0.537	0.85	B1ZND9	ESM-3_Open_0758 model=esm3_sm_open_v1 pdb=AF-B1ZND9 steps=64 T=0.5 rec=0.47 target_L=125 len=125
+ESM-IF1	486	0.537	0.89	Q10063	ESM-IF1_0299 model=esm_if1_142M pdb=AF-Q10063 T=0.7 rec=0.50 len=486
+ESM-IF1	299	0.537	0.94	Q9FMD8	ESM-IF1_0410 model=esm_if1_142M pdb=AF-Q9FMD8 T=0.7 rec=0.51 len=299
+ESM-IF1	409	0.537	0.97	P55634	ESM-IF1_0880 model=esm_if1_142M pdb=AF-P55634 T=0.7 rec=0.52 len=409
+ProteinMPNN	249	0.537	0.97	P9WGR3	ProteinMPNN_0274 model=ProteinMPNN_v_48_020 pdb=AF-P9WGR3 T=0.4 score=0.8888 seq_recovery=0.52 len=249
+Saprot	97	0.537	0.96	B8GDE2	Saprot_0638 model=SaProt_650M_AF2_IF pdb=AF-Q3IU96 chain=AF-Q3IU96_A T=0.8 rec=0.49 len=97
+ESM-3_Open	268	0.536	0.96	P21338	ESM-3_Open_0526 model=esm3_sm_open_v1 pdb=AF-P21338 steps=64 T=0.5 rec=0.52 target_L=268 len=268
+ESM-3_Open	369	0.536	1.00	P44103	ESM-3_Open_0538 model=esm3_sm_open_v1 pdb=AF-P44103 steps=64 T=0.8 rec=0.54 target_L=369 len=369
+ESM-3_Open	227	0.536	0.90	P54794	ESM-3_Open_0722 model=esm3_sm_open_v1 pdb=AF-P54794 steps=64 T=0.8 rec=0.50 target_L=227 len=227
+ESM-IF1	213	0.536	0.96	Q58876	ESM-IF1_0071 model=esm_if1_142M pdb=AF-Q58876 T=0.3 rec=0.52 len=213
+ESM-IF1	289	0.536	0.85	Q2N9B1	ESM-IF1_0188 model=esm_if1_142M pdb=AF-Q2N9B1 T=0.7 rec=0.46 len=289
+ESM-IF1	487	0.536	0.99	P42176	ESM-IF1_0223 model=esm_if1_142M pdb=AF-P42176 T=0.7 rec=0.53 len=487
+ESM-IF1	366	0.536	0.94	O06928	ESM-IF1_0411 model=esm_if1_142M pdb=AF-O06928 T=0.5 rec=0.51 len=366
+ESM-IF1	396	0.536	0.83	Q9UTR6	ESM-IF1_0651 model=esm_if1_142M pdb=AF-Q9UTR6 T=0.5 rec=0.46 len=396
+ESM-IF1	329	0.536	0.97	Q09272	ESM-IF1_0895 model=esm_if1_142M pdb=AF-Q09272 T=0.5 rec=0.53 len=329
+ProteinMPNN	127	0.536	0.97	Q5V231	ProteinMPNN_0908 model=ProteinMPNN_v_48_020 pdb=AF-Q5V231 T=0.2 score=0.7102 seq_recovery=0.52 len=127
+ESM-3_Open	155	0.535	0.99	O66989	ESM-3_Open_0524 model=esm3_sm_open_v1 pdb=AF-O66989 steps=64 T=0.7 rec=0.53 target_L=155 len=155
+ESM-3_Open	341	0.535	0.98	Q8RKJ0	ESM-3_Open_0596 model=esm3_sm_open_v1 pdb=AF-Q8RKJ0 steps=64 T=0.5 rec=0.53 target_L=341 len=341
+ESM-3_Open	128	0.535	0.99	B9KCI0	ESM-3_Open_0762 model=esm3_sm_open_v1 pdb=AF-B9KCI0 steps=64 T=0.5 rec=0.53 target_L=128 len=128
+ESM-3_Open	85	0.535	0.99	P55510	ESM-3_Open_0817 model=esm3_sm_open_v1 pdb=AF-P55510 steps=64 T=0.7 rec=0.53 target_L=85 len=85
+ESM-3_Open	118	0.535	0.84	N1JJ94	ESM-3_Open_0881 model=esm3_sm_open_v1 pdb=AF-N1JJ94 steps=64 T=0.8 rec=0.48 target_L=118 len=118
+ESM-IF1	59	0.535	0.95	O34585	ESM-IF1_0721 model=esm_if1_142M pdb=AF-O34585 T=0.3 rec=0.51 len=59
+ESM-3_Open	131	0.534	1.00	Q60AX2	ESM-3_Open_0466 model=esm3_sm_open_v1 pdb=AF-Q60AX2 steps=64 T=0.7 rec=0.53 target_L=131 len=131
+ESM-3_Open	159	0.534	1.00	Q9TGM4	ESM-3_Open_0550 model=esm3_sm_open_v1 pdb=AF-Q9TGM4 steps=64 T=0.8 rec=0.53 target_L=159 len=159
+ESM-3_Open	311	0.534	0.99	P07773	ESM-3_Open_0671 model=esm3_sm_open_v1 pdb=AF-P07773 steps=64 T=0.8 rec=0.53 target_L=311 len=311
+ESM-IF1	80	0.534	0.91	P24337	ESM-IF1_0228 model=esm_if1_142M pdb=AF-P24337 T=0.3 rec=0.49 len=80
+ESM-IF1	484	0.534	0.98	Q9VS78	ESM-IF1_0307 model=esm_if1_142M pdb=AF-Q9VS78 T=0.5 rec=0.53 len=484
+ESM-IF1	230	0.534	0.88	Q32LJ6	ESM-IF1_0786 model=esm_if1_142M pdb=AF-Q5ZKR4 T=0.5 rec=0.49 len=230
+ESM-IF1	393	0.534	0.96	Q54R14	ESM-IF1_0959 model=esm_if1_142M pdb=AF-Q54R14 T=0.5 rec=0.51 len=393
+ProteinMPNN	320	0.534	1.00	P30177	ProteinMPNN_0194 model=ProteinMPNN_v_48_020 pdb=AF-P30177 T=0.3 score=0.7100 seq_recovery=0.53 len=320
+ProteinMPNN	336	0.534	0.98	O69054	ProteinMPNN_0978 model=ProteinMPNN_v_48_020 pdb=AF-O69054 T=0.2 score=0.7699 seq_recovery=0.53 len=336
+ESM-3_Open	164	0.533	0.99	Q9ZFU8	ESM-3_Open_0392 model=esm3_sm_open_v1 pdb=AF-Q9ZFU8 steps=64 T=0.7 rec=0.53 target_L=164 len=164
+ESM-3_Open	260	0.533	0.99	O74529	ESM-3_Open_0437 model=esm3_sm_open_v1 pdb=AF-O74529 steps=64 T=0.5 rec=0.53 target_L=260 len=260
+ESM-3_Open	445	0.533	0.93	Q6ZNB7	ESM-3_Open_0572 model=esm3_sm_open_v1 pdb=AF-Q6ZNB7 steps=64 T=0.5 rec=0.51 target_L=445 len=445
+ESM-IF1	171	0.533	0.95	Q9UZ62	ESM-IF1_0881 model=esm_if1_142M pdb=AF-Q9UZ62 T=0.7 rec=0.51 len=171
+ProteinMPNN	424	0.533	0.91	Q65CX5	ProteinMPNN_0542 model=ProteinMPNN_v_48_020 pdb=AF-Q65CX5 T=0.3 score=0.8147 seq_recovery=0.50 len=424
+ESM-3_Open	252	0.532	0.99	Q0K846	ESM-3_Open_0122 model=esm3_sm_open_v1 pdb=AF-Q0K846 steps=64 T=0.5 rec=0.53 target_L=252 len=252
+ESM-3_Open	387	0.532	1.00	Q08431	ESM-3_Open_0254 model=esm3_sm_open_v1 pdb=AF-Q08431 steps=64 T=0.7 rec=0.53 target_L=387 len=387
+ESM-3_Open	136	0.532	0.80	Q49742	ESM-3_Open_0283 model=esm3_sm_open_v1 pdb=AF-P65080 steps=64 T=0.8 rec=0.45 target_L=136 len=136
+ESM-3_Open	312	0.532	0.99	P33652	ESM-3_Open_0359 model=esm3_sm_open_v1 pdb=AF-P33652 steps=64 T=0.7 rec=0.53 target_L=312 len=312
+ESM-3_Open	152	0.532	1.00	D4FZ53	ESM-3_Open_0500 model=esm3_sm_open_v1 pdb=AF-P39909 steps=64 T=0.7 rec=0.53 target_L=152 len=152
+ESM-3_Open	186	0.532	1.00	Q55BI0	ESM-3_Open_0679 model=esm3_sm_open_v1 pdb=AF-Q55BI0 steps=64 T=0.5 rec=0.53 target_L=186 len=186
+ESM-IF1	478	0.532	0.99	Q6ACL1	ESM-IF1_0185 model=esm_if1_142M pdb=AF-Q6ACL1 T=0.3 rec=0.53 len=478
+ESM-IF1	120	0.532	0.91	P0ADL0	ESM-IF1_0287 model=esm_if1_142M pdb=AF-P0ADK8 T=0.3 rec=0.48 len=120
+ESM-IF1	120	0.532	0.91	P20102	ESM-IF1_0647 model=esm_if1_142M pdb=AF-P20102 T=0.3 rec=0.50 len=120
+ESM-IF1	160	0.532	0.87	Q90890	ESM-IF1_0708 model=esm_if1_142M pdb=AF-Q90890 T=0.5 rec=0.47 len=160
+ESM-IF1	218	0.532	0.91	Q6VTH5	ESM-IF1_0829 model=esm_if1_142M pdb=AF-Q6VTH5 T=0.5 rec=0.50 len=218
+ESM-IF1	174	0.532	0.97	P43419	ESM-IF1_0907 model=esm_if1_142M pdb=AF-P43419 T=0.3 rec=0.52 len=174
+ProteinMPNN	500	0.532	1.00	P44459	ProteinMPNN_0319 model=ProteinMPNN_v_48_020 pdb=AF-P44459 T=0.3 score=0.7583 seq_recovery=0.53 len=500
+Saprot	212	0.532	0.95	A6UT37	Saprot_0793 model=SaProt_650M_AF2_IF pdb=AF-A6UT37 chain=AF-A6UT37_A T=0.5 rec=0.51 len=212
+ESM-3_Open	112	0.531	0.86	Q7CPZ3	ESM-3_Open_0667 model=esm3_sm_open_v1 pdb=AF-Q7CPZ3 steps=64 T=0.8 rec=0.49 target_L=112 len=112
+ESM-IF1	314	0.531	0.82	Q73R77	ESM-IF1_0032 model=esm_if1_142M pdb=AF-Q73R77 T=0.7 rec=0.44 len=314
+ESM-IF1	366	0.531	1.00	Q58316	ESM-IF1_0551 model=esm_if1_142M pdb=AF-Q58316 T=0.7 rec=0.53 len=366
+ESM-IF1	477	0.531	0.96	Q12406	ESM-IF1_0615 model=esm_if1_142M pdb=AF-Q12406 T=0.3 rec=0.51 len=477
+ESM-IF1	169	0.531	0.86	P37587	ESM-IF1_0727 model=esm_if1_142M pdb=AF-P37587 T=0.3 rec=0.47 len=169
+ESM-IF1	427	0.531	0.99	Q3LFN0	ESM-IF1_0934 model=esm_if1_142M pdb=AF-Q3LFN0 T=0.3 rec=0.53 len=427
+ESM-IF1	165	0.531	0.97	O05500	ESM-IF1_0979 model=esm_if1_142M pdb=AF-O05500 T=0.3 rec=0.52 len=165
+Saprot	319	0.531	0.90	P75853	Saprot_0022 model=SaProt_650M_AF2_IF pdb=AF-P75853 chain=AF-P75853_A T=0.8 rec=0.48 len=319
+Saprot	130	0.531	0.97	P58014	Saprot_0763 model=SaProt_650M_AF2_IF pdb=AF-P58014 chain=AF-P58014_A T=0.3 rec=0.52 len=130
+ESM-3_Open	273	0.530	0.91	Q5W7C1	ESM-3_Open_0019 model=esm3_sm_open_v1 pdb=AF-Q9ZUT3 steps=64 T=0.7 rec=0.45 target_L=273 len=273
+ESM-3_Open	300	0.530	1.00	Q58331	ESM-3_Open_0361 model=esm3_sm_open_v1 pdb=AF-Q58331 steps=64 T=0.8 rec=0.53 target_L=300 len=300
+ESM-3_Open	172	0.530	0.96	Q6CAG9	ESM-3_Open_0430 model=esm3_sm_open_v1 pdb=AF-Q6CAG9 steps=64 T=0.5 rec=0.52 target_L=172 len=172
+ESM-3_Open	150	0.530	0.98	P37503	ESM-3_Open_0567 model=esm3_sm_open_v1 pdb=AF-P37503 steps=64 T=0.8 rec=0.52 target_L=150 len=150
+ESM-3_Open	360	0.530	1.00	Q93LK8	ESM-3_Open_0600 model=esm3_sm_open_v1 pdb=AF-Q93LK8 steps=64 T=0.5 rec=0.53 target_L=360 len=360
+ESM-IF1	285	0.530	0.99	P56200	ESM-IF1_0254 model=esm_if1_142M pdb=AF-P56200 T=0.7 rec=0.53 len=285
+ESM-IF1	348	0.530	0.98	O94526	ESM-IF1_0505 model=esm_if1_142M pdb=AF-O94526 T=0.5 rec=0.52 len=348
+ESM-IF1	484	0.530	0.84	Q8KNP3	ESM-IF1_0596 model=esm_if1_142M pdb=AF-Q8KNP3 T=0.7 rec=0.46 len=484
+ProteinMPNN	407	0.530	0.99	P9WKW9	ProteinMPNN_0643 model=ProteinMPNN_v_48_020 pdb=AF-P0A5H2 T=0.2 score=0.8234 seq_recovery=0.53 len=407
+ProteinMPNN	294	0.530	0.99	Q9KUA9	ProteinMPNN_0650 model=ProteinMPNN_v_48_020 pdb=AF-Q9KUA9 T=0.3 score=0.8059 seq_recovery=0.53 len=294
+ProteinMPNN	215	0.530	1.00	P0AC61	ProteinMPNN_0689 model=ProteinMPNN_v_48_020 pdb=AF-P0AC59 T=0.4 score=0.8390 seq_recovery=0.53 len=215
+Saprot	294	0.530	0.99	Q07159	Saprot_0994 model=SaProt_650M_AF2_IF pdb=AF-Q8ELI2 chain=AF-Q8ELI2_A T=0.3 rec=0.51 len=294
+ESM-3_Open	146	0.529	0.80	P42834	ESM-3_Open_0036 model=esm3_sm_open_v1 pdb=AF-P42834 steps=64 T=0.8 rec=0.48 target_L=146 len=146
+ESM-3_Open	321	0.529	1.00	Q5HSX8	ESM-3_Open_0209 model=esm3_sm_open_v1 pdb=AF-Q5HSX8 steps=64 T=0.5 rec=0.53 target_L=321 len=321
+ESM-3_Open	240	0.529	1.00	Q97Y92	ESM-3_Open_0299 model=esm3_sm_open_v1 pdb=AF-Q97WW2 steps=64 T=0.7 rec=0.52 target_L=240 len=240
+ESM-3_Open	312	0.529	0.99	Q08794	ESM-3_Open_0855 model=esm3_sm_open_v1 pdb=AF-Q08794 steps=64 T=0.7 rec=0.53 target_L=312 len=312
+ESM-IF1	390	0.529	0.99	D3FSJ3	ESM-IF1_0156 model=esm_if1_142M pdb=AF-D3FSJ3 T=0.5 rec=0.52 len=390
+ESM-IF1	243	0.529	0.96	P49853	ESM-IF1_0674 model=esm_if1_142M pdb=AF-P49853 T=0.5 rec=0.51 len=243
+ESM-IF1	469	0.529	0.86	Q91VV4	ESM-IF1_0864 model=esm_if1_142M pdb=AF-Q91VV4 T=0.5 rec=0.47 len=469
+ESM-IF1	163	0.529	0.94	Q99SU7	ESM-IF1_0937 model=esm_if1_142M pdb=AF-Q8NVR2 T=0.7 rec=0.50 len=163
+ProteinMPNN	245	0.529	0.89	Q8RYE9	ProteinMPNN_0140 model=ProteinMPNN_v_48_020 pdb=AF-Q8RYE9 T=0.4 score=1.0365 seq_recovery=0.47 len=245
+Saprot	312	0.529	0.86	O61122	Saprot_0271 model=SaProt_650M_AF2_IF pdb=AF-O14047 chain=AF-O14047_A T=0.8 rec=0.44 len=312
+Saprot	253	0.529	1.00	Q9V1J7	Saprot_0346 model=SaProt_650M_AF2_IF pdb=AF-Q9V1J7 chain=AF-Q9V1J7_A T=0.5 rec=0.53 len=253
+ESM-3_Open	367	0.528	1.00	Q3SJU7	ESM-3_Open_0053 model=esm3_sm_open_v1 pdb=AF-Q3SJU7 steps=64 T=0.7 rec=0.53 target_L=367 len=367
+ESM-3_Open	300	0.528	0.99	P75038	ESM-3_Open_0380 model=esm3_sm_open_v1 pdb=AF-P75038 steps=64 T=0.8 rec=0.53 target_L=300 len=300
+ESM-3_Open	174	0.528	1.00	Q6MMS8	ESM-3_Open_0548 model=esm3_sm_open_v1 pdb=AF-Q6MMS8 steps=64 T=0.7 rec=0.53 target_L=174 len=174
+ESM-IF1	449	0.528	0.99	P0CR43	ESM-IF1_0534 model=esm_if1_142M pdb=AF-P0CR43 T=0.7 rec=0.52 len=449
+ESM-IF1	394	0.528	0.93	O31437	ESM-IF1_0740 model=esm_if1_142M pdb=AF-O31437 T=0.5 rec=0.50 len=394
+Saprot	388	0.528	0.95	Q7SDR1	Saprot_0142 model=SaProt_650M_AF2_IF pdb=AF-Q12624 chain=AF-Q12624_A T=0.8 rec=0.47 len=388
+Saprot	131	0.528	0.94	B7GIY1	Saprot_0467 model=SaProt_650M_AF2_IF pdb=AF-Q04DI0 chain=AF-Q04DI0_A T=0.3 rec=0.43 len=131
+ESM-3_Open	77	0.527	0.94	Q58132	ESM-3_Open_0201 model=esm3_sm_open_v1 pdb=AF-Q58132 steps=64 T=0.8 rec=0.51 target_L=77 len=77
+ESM-3_Open	256	0.527	0.99	C9RR52	ESM-3_Open_0364 model=esm3_sm_open_v1 pdb=AF-C9RR52 steps=64 T=0.5 rec=0.52 target_L=256 len=256
+ESM-3_Open	75	0.527	0.99	P44221	ESM-3_Open_0477 model=esm3_sm_open_v1 pdb=AF-P44221 steps=64 T=0.5 rec=0.52 target_L=75 len=75
+ESM-3_Open	422	0.527	0.99	D2D3B2	ESM-3_Open_0569 model=esm3_sm_open_v1 pdb=AF-D2D3B2 steps=64 T=0.8 rec=0.52 target_L=422 len=422
+ESM-IF1	477	0.527	0.93	P40015	ESM-IF1_0150 model=esm_if1_142M pdb=AF-P40015 T=0.7 rec=0.50 len=477
+ProteinMPNN	162	0.527	0.91	Q46ZN9	ProteinMPNN_0253 model=ProteinMPNN_v_48_020 pdb=AF-Q46ZN9 T=0.3 score=1.0079 seq_recovery=0.48 len=162
+ProteinMPNN	67	0.527	0.82	Q4L7J0	ProteinMPNN_0255 model=ProteinMPNN_v_48_020 pdb=AF-Q49YS5 T=0.4 score=1.0676 seq_recovery=0.42 len=67
+ProteinMPNN	217	0.527	0.99	O61063	ProteinMPNN_0357 model=ProteinMPNN_v_48_020 pdb=AF-O61063 T=0.2 score=0.5730 seq_recovery=0.53 len=217
+ProteinMPNN	246	0.527	0.81	O74648	ProteinMPNN_0829 model=ProteinMPNN_v_48_020 pdb=AF-O74648 T=0.3 score=0.9513 seq_recovery=0.43 len=246
+ESM-3_Open	205	0.526	1.00	P76117	ESM-3_Open_0138 model=esm3_sm_open_v1 pdb=AF-P76117 steps=64 T=0.7 rec=0.53 target_L=205 len=205
+ESM-3_Open	226	0.526	0.99	Q8SS01	ESM-3_Open_0381 model=esm3_sm_open_v1 pdb=AF-Q8SS01 steps=64 T=0.8 rec=0.52 target_L=226 len=226
+ESM-IF1	157	0.526	0.95	Q8H4L8	ESM-IF1_0078 model=esm_if1_142M pdb=AF-Q8H4L8 T=0.7 rec=0.50 len=157
+ESM-IF1	262	0.526	0.92	P37495	ESM-IF1_0169 model=esm_if1_142M pdb=AF-P37495 T=0.7 rec=0.49 len=262
+ESM-IF1	178	0.526	0.96	P94370	ESM-IF1_0547 model=esm_if1_142M pdb=AF-P94370 T=0.3 rec=0.51 len=178
+ESM-IF1	136	0.526	0.84	A5GV21	ESM-IF1_0592 model=esm_if1_142M pdb=AF-A5GV21 T=0.3 rec=0.46 len=136
+ESM-IF1	211	0.526	1.00	Q75AV8	ESM-IF1_0724 model=esm_if1_142M pdb=AF-Q75AV8 T=0.7 rec=0.53 len=211
+ESM-IF1	193	0.526	0.89	P43907	ESM-IF1_0915 model=esm_if1_142M pdb=AF-P43907 T=0.3 rec=0.47 len=193
+ProteinMPNN	136	0.526	0.98	Q1B625	ProteinMPNN_0502 model=ProteinMPNN_v_48_020 pdb=AF-Q1B625 T=0.3 score=0.9243 seq_recovery=0.51 len=136
+ESM-3_Open	401	0.525	0.87	P32785	ESM-3_Open_0354 model=esm3_sm_open_v1 pdb=AF-P32785 steps=64 T=0.8 rec=0.49 target_L=401 len=401
+ESM-3_Open	319	0.525	1.00	Q5SMQ0	ESM-3_Open_0601 model=esm3_sm_open_v1 pdb=AF-Q5SMQ0 steps=64 T=0.7 rec=0.52 target_L=319 len=319
+ESM-3_Open	457	0.525	0.98	Q9C1W3	ESM-3_Open_0707 model=esm3_sm_open_v1 pdb=AF-Q9C1W3 steps=64 T=0.5 rec=0.52 target_L=457 len=457
+ESM-IF1	322	0.525	0.96	Q9LQQ2	ESM-IF1_0302 model=esm_if1_142M pdb=AF-Q9LQQ2 T=0.7 rec=0.51 len=322
+ESM-IF1	298	0.525	0.99	P0C6D1	ESM-IF1_0630 model=esm_if1_142M pdb=AF-P0C6D1 T=0.5 rec=0.52 len=298
+ESM-IF1	417	0.525	1.00	P75537	ESM-IF1_0899 model=esm_if1_142M pdb=AF-P75537 T=0.3 rec=0.53 len=417
+ProteinMPNN	264	0.525	0.88	P32400	ProteinMPNN_0577 model=ProteinMPNN_v_48_020 pdb=AF-P32400 T=0.3 score=0.9296 seq_recovery=0.47 len=264
+ProteinMPNN	339	0.525	1.00	O34812	ProteinMPNN_0600 model=ProteinMPNN_v_48_020 pdb=AF-O34812 T=0.2 score=0.7848 seq_recovery=0.53 len=339
+Saprot	281	0.525	0.91	A4ITW8	Saprot_0394 model=SaProt_650M_AF2_IF pdb=AF-A4ITW8 chain=AF-A4ITW8_A T=0.5 rec=0.50 len=281
+ESM-3_Open	489	0.524	1.00	Q8S8P9	ESM-3_Open_0186 model=esm3_sm_open_v1 pdb=AF-Q8S8P9 steps=64 T=0.8 rec=0.52 target_L=489 len=489
+ESM-3_Open	291	0.524	1.00	Q49Y70	ESM-3_Open_0330 model=esm3_sm_open_v1 pdb=AF-Q49Y70 steps=64 T=0.7 rec=0.52 target_L=291 len=291
+ESM-3_Open	141	0.524	1.00	O67910	ESM-3_Open_0685 model=esm3_sm_open_v1 pdb=AF-O67910 steps=64 T=0.8 rec=0.52 target_L=141 len=141
+ESM-IF1	146	0.524	0.85	Q08971	ESM-IF1_0276 model=esm_if1_142M pdb=AF-Q08971 T=0.5 rec=0.46 len=146
+ESM-IF1	339	0.524	0.92	P10579	ESM-IF1_0408 model=esm_if1_142M pdb=AF-P10579 T=0.7 rec=0.47 len=339
+ESM-IF1	349	0.524	1.00	Q6L1T9	ESM-IF1_0579 model=esm_if1_142M pdb=AF-Q6L1T9 T=0.7 rec=0.52 len=349
+ESM-IF1	185	0.524	1.00	A7X1J2	ESM-IF1_0788 model=esm_if1_142M pdb=AF-P67621 T=0.3 rec=0.52 len=185
+ProteinMPNN	351	0.524	1.00	Q83FK5	ProteinMPNN_0441 model=ProteinMPNN_v_48_020 pdb=AF-Q83FK5 T=0.3 score=0.7710 seq_recovery=0.52 len=351
+ESM-3_Open	405	0.523	0.95	P22886	ESM-3_Open_0049 model=esm3_sm_open_v1 pdb=AF-P22886 steps=64 T=0.7 rec=0.50 target_L=405 len=405
+ESM-3_Open	449	0.523	0.90	Q8RXQ1	ESM-3_Open_0166 model=esm3_sm_open_v1 pdb=AF-Q8RXQ1 steps=64 T=0.9 rec=0.50 target_L=449 len=449
+ESM-IF1	230	0.523	0.92	Q00595	ESM-IF1_0769 model=esm_if1_142M pdb=AF-Q00595 T=0.5 rec=0.49 len=230
+ESM-IF1	374	0.523	0.96	P0C895	ESM-IF1_0840 model=esm_if1_142M pdb=AF-P0C895 T=0.7 rec=0.50 len=374
+ProteinMPNN	390	0.523	0.98	B2HDP8	ProteinMPNN_0471 model=ProteinMPNN_v_48_020 pdb=AF-B2HDP8 T=0.2 score=0.7511 seq_recovery=0.52 len=390
+ProteinMPNN	456	0.523	0.98	P9WM38	ProteinMPNN_0606 model=ProteinMPNN_v_48_020 pdb=AF-P9WM39 T=0.3 score=0.7915 seq_recovery=0.51 len=456
+ProteinMPNN	181	0.523	0.81	P18103	ProteinMPNN_0736 model=ProteinMPNN_v_48_020 pdb=AF-P18103 T=0.3 score=0.9769 seq_recovery=0.43 len=181
+ESM-3_Open	354	0.522	0.92	Q24239	ESM-3_Open_0185 model=esm3_sm_open_v1 pdb=AF-Q24239 steps=64 T=0.5 rec=0.51 target_L=354 len=354
+ESM-3_Open	182	0.522	0.96	Q577H1	ESM-3_Open_0338 model=esm3_sm_open_v1 pdb=AF-Q8YBL4 steps=64 T=0.8 rec=0.51 target_L=182 len=182
+ESM-3_Open	215	0.522	0.82	P13401	ESM-3_Open_0608 model=esm3_sm_open_v1 pdb=AF-P13401 steps=64 T=0.5 rec=0.47 target_L=215 len=215
+ESM-3_Open	430	0.522	1.00	A9BFS6	ESM-3_Open_0660 model=esm3_sm_open_v1 pdb=AF-A9BFS6 steps=64 T=0.5 rec=0.52 target_L=430 len=430
+ESM-3_Open	332	0.522	0.93	O58348	ESM-3_Open_0888 model=esm3_sm_open_v1 pdb=AF-O58348 steps=64 T=0.8 rec=0.50 target_L=332 len=332
+ESM-IF1	203	0.522	1.00	O94285	ESM-IF1_0916 model=esm_if1_142M pdb=AF-O94285 T=0.3 rec=0.52 len=203
+ESM-3_Open	286	0.521	0.99	Q97UZ0	ESM-3_Open_0033 model=esm3_sm_open_v1 pdb=AF-Q97UZ0 steps=64 T=0.8 rec=0.51 target_L=286 len=286
+ESM-3_Open	234	0.521	1.00	P40582	ESM-3_Open_0188 model=esm3_sm_open_v1 pdb=AF-P40582 steps=64 T=0.8 rec=0.52 target_L=234 len=234
+ESM-3_Open	244	0.521	0.95	Q2FZE3	ESM-3_Open_0551 model=esm3_sm_open_v1 pdb=AF-Q2FZE3 steps=64 T=0.5 rec=0.51 target_L=244 len=244
+ESM-3_Open	428	0.521	1.00	Q9RSH5	ESM-3_Open_0718 model=esm3_sm_open_v1 pdb=AF-Q9RSH5 steps=64 T=0.5 rec=0.52 target_L=428 len=428
+ESM-3_Open	253	0.521	0.92	P39906	ESM-3_Open_0800 model=esm3_sm_open_v1 pdb=AF-P39906 steps=64 T=0.7 rec=0.49 target_L=253 len=253
+ESM-IF1	400	0.521	0.88	Q3YTK0	ESM-IF1_0050 model=esm_if1_142M pdb=AF-Q3YTK0 T=0.7 rec=0.47 len=400
+ESM-IF1	333	0.521	0.99	Q4KHU2	ESM-IF1_0154 model=esm_if1_142M pdb=AF-Q4ZXI3 T=0.7 rec=0.51 len=333
+ESM-IF1	76	0.521	0.91	O43715	ESM-IF1_0212 model=esm_if1_142M pdb=AF-O43715 T=0.3 rec=0.47 len=76
+ESM-IF1	246	0.521	0.93	Q9S9V8	ESM-IF1_0359 model=esm_if1_142M pdb=AF-Q9S9V8 T=0.7 rec=0.48 len=246
+ESM-IF1	389	0.521	0.96	Q99340	ESM-IF1_0514 model=esm_if1_142M pdb=AF-Q99340 T=0.3 rec=0.51 len=389
+ESM-IF1	123	0.521	0.97	Q7DC27	ESM-IF1_0666 model=esm_if1_142M pdb=AF-Q32J95 T=0.5 rec=0.51 len=123
+ESM-IF1	354	0.521	0.91	O34538	ESM-IF1_0789 model=esm_if1_142M pdb=AF-O34538 T=0.7 rec=0.47 len=354
+ProteinMPNN	116	0.521	0.81	P82007	ProteinMPNN_0884 model=ProteinMPNN_v_48_020 pdb=AF-P82007 T=0.4 score=1.1413 seq_recovery=0.46 len=116
+ESM-3_Open	315	0.520	0.94	Q02104	ESM-3_Open_0400 model=esm3_sm_open_v1 pdb=AF-P24640 steps=64 T=0.8 rec=0.49 target_L=315 len=315
+ESM-3_Open	369	0.520	0.99	Q84K96	ESM-3_Open_0880 model=esm3_sm_open_v1 pdb=AF-Q84K96 steps=64 T=0.7 rec=0.51 target_L=369 len=369
+ESM-IF1	474	0.520	0.96	A1A4N1	ESM-IF1_0438 model=esm_if1_142M pdb=AF-A1A4N1 T=0.7 rec=0.50 len=474
+ESM-IF1	390	0.520	0.82	Q2TBM7	ESM-IF1_0557 model=esm_if1_142M pdb=AF-O75900 T=0.3 rec=0.46 len=390
+ESM-IF1	233	0.520	0.96	P29938	ESM-IF1_0621 model=esm_if1_142M pdb=AF-P29938 T=0.5 rec=0.51 len=233
+ProteinMPNN	373	0.520	0.97	O34559	ProteinMPNN_0079 model=ProteinMPNN_v_48_020 pdb=AF-O34559 T=0.2 score=0.8057 seq_recovery=0.51 len=373
+ProteinMPNN	447	0.520	1.00	O06997	ProteinMPNN_0405 model=ProteinMPNN_v_48_020 pdb=AF-O06997 T=0.3 score=0.7863 seq_recovery=0.52 len=447
+Saprot	301	0.520	0.89	Q9ZP56	Saprot_0127 model=SaProt_650M_AF2_IF pdb=AF-Q9ZP56 chain=AF-Q9ZP56_A T=0.5 rec=0.47 len=301
+Saprot	91	0.520	0.81	P16940	Saprot_0334 model=SaProt_650M_AF2_IF pdb=AF-P44151 chain=AF-P44151_A T=0.5 rec=0.32 len=91
+Saprot	447	0.520	0.91	Q9V1F2	Saprot_0881 model=SaProt_650M_AF2_IF pdb=AF-O59362 chain=AF-O59362_A T=0.3 rec=0.48 len=447
+Saprot	352	0.520	0.98	P40138	Saprot_0932 model=SaProt_650M_AF2_IF pdb=AF-P40138 chain=AF-P40138_A T=0.3 rec=0.51 len=352
+ESM-3_Open	344	0.519	0.97	P01878	ESM-3_Open_0751 model=esm3_sm_open_v1 pdb=AF-P01878 steps=64 T=0.7 rec=0.51 target_L=344 len=344
+ESM-3_Open	411	0.519	0.98	Q8RVC7	ESM-3_Open_0784 model=esm3_sm_open_v1 pdb=AF-Q8RVC7 steps=64 T=1.1 rec=0.51 target_L=411 len=411
+ESM-3_Open	484	0.519	1.00	Q2FYD8	ESM-3_Open_0841 model=esm3_sm_open_v1 pdb=AF-Q2FYD8 steps=64 T=0.8 rec=0.52 target_L=484 len=484
+ESM-IF1	112	0.519	0.91	P07188	ESM-IF1_0644 model=esm_if1_142M pdb=AF-P07189 T=0.3 rec=0.47 len=112
+ProteinMPNN	289	0.519	1.00	B6YWC1	ProteinMPNN_0042 model=ProteinMPNN_v_48_020 pdb=AF-B6YWC1 T=0.3 score=0.8497 seq_recovery=0.52 len=289
+ProteinMPNN	325	0.519	0.94	O97860	ProteinMPNN_0156 model=ProteinMPNN_v_48_020 pdb=AF-O97860 T=0.4 score=0.9068 seq_recovery=0.49 len=325
+ProteinMPNN	390	0.519	0.91	E4PKG3	ProteinMPNN_0233 model=ProteinMPNN_v_48_020 pdb=AF-E4PKG3 T=0.4 score=0.9573 seq_recovery=0.48 len=390
+Saprot	382	0.519	0.96	Q87M60	Saprot_0043 model=SaProt_650M_AF2_IF pdb=AF-Q3Z453 chain=AF-Q3Z453_A T=0.8 rec=0.49 len=382
+Saprot	114	0.519	0.90	Q6LW54	Saprot_0359 model=SaProt_650M_AF2_IF pdb=AF-Q5WSE7 chain=AF-Q5WSE7_A T=0.3 rec=0.42 len=114
+Saprot	61	0.519	0.84	Q88WS9	Saprot_0530 model=SaProt_650M_AF2_IF pdb=AF-Q057L5 chain=AF-Q057L5_A T=0.3 rec=0.34 len=61
+ESM-3_Open	499	0.518	0.94	Q940R4	ESM-3_Open_0063 model=esm3_sm_open_v1 pdb=AF-Q940R4 steps=64 T=0.8 rec=0.50 target_L=499 len=499
+ESM-3_Open	500	0.518	1.00	Q44249	ESM-3_Open_0321 model=esm3_sm_open_v1 pdb=AF-Q44249 steps=64 T=0.5 rec=0.51 target_L=500 len=500
+ESM-3_Open	240	0.518	1.00	P83170	ESM-3_Open_0360 model=esm3_sm_open_v1 pdb=AF-P83170 steps=64 T=0.5 rec=0.52 target_L=240 len=240
+ESM-3_Open	417	0.518	0.97	G3XD12	ESM-3_Open_0376 model=esm3_sm_open_v1 pdb=AF-O85228 steps=64 T=0.8 rec=0.50 target_L=417 len=417
+ESM-3_Open	224	0.518	0.96	Q9Z7E5	ESM-3_Open_0623 model=esm3_sm_open_v1 pdb=AF-Q9Z7E5 steps=64 T=0.8 rec=0.50 target_L=224 len=224
+ESM-3_Open	379	0.518	0.99	O07527	ESM-3_Open_0701 model=esm3_sm_open_v1 pdb=AF-O07527 steps=64 T=0.7 rec=0.51 target_L=379 len=379
+ESM-IF1	195	0.518	0.97	P44201	ESM-IF1_0397 model=esm_if1_142M pdb=AF-P44201 T=0.7 rec=0.51 len=195
+ESM-IF1	144	0.518	0.94	P94480	ESM-IF1_0429 model=esm_if1_142M pdb=AF-P94480 T=0.7 rec=0.49 len=144
+ESM-IF1	272	0.518	0.88	Q6BIK6	ESM-IF1_0495 model=esm_if1_142M pdb=AF-Q6BIK6 T=0.7 rec=0.45 len=272
+ESM-IF1	450	0.518	0.97	A0LE53	ESM-IF1_0716 model=esm_if1_142M pdb=AF-A0LE53 T=0.7 rec=0.50 len=450
+Saprot	480	0.518	0.90	Q8BX94	Saprot_0367 model=SaProt_650M_AF2_IF pdb=AF-Q9H1P3 chain=AF-Q9H1P3_A T=0.8 rec=0.46 len=480
+ESM-3_Open	212	0.517	0.93	O28592	ESM-3_Open_0814 model=esm3_sm_open_v1 pdb=AF-O28592 steps=64 T=0.7 rec=0.49 target_L=212 len=212
+ESM-IF1	192	0.517	0.89	A6W1C5	ESM-IF1_0285 model=esm_if1_142M pdb=AF-A6W1C5 T=0.3 rec=0.46 len=192
+ESM-IF1	150	0.517	0.97	Q9GPR0	ESM-IF1_0457 model=esm_if1_142M pdb=AF-Q9GPR0 T=0.5 rec=0.50 len=150
+ESM-IF1	234	0.517	0.98	P33909	ESM-IF1_0555 model=esm_if1_142M pdb=AF-P33909 T=0.7 rec=0.51 len=234
+ESM-IF1	246	0.517	0.94	P56979	ESM-IF1_0966 model=esm_if1_142M pdb=AF-P56979 T=0.7 rec=0.49 len=246
+ProteinMPNN	230	0.517	0.98	Q9L9F3	ProteinMPNN_0341 model=ProteinMPNN_v_48_020 pdb=AF-Q9L9F3 T=0.3 score=0.8065 seq_recovery=0.51 len=230
+ProteinMPNN	264	0.517	0.96	Q3A3G8	ProteinMPNN_0351 model=ProteinMPNN_v_48_020 pdb=AF-Q3A3G8 T=0.2 score=0.7140 seq_recovery=0.50 len=264
+Saprot	409	0.517	0.81	P62456	Saprot_0145 model=SaProt_650M_AF2_IF pdb=AF-P72946 chain=AF-P72946_A T=0.3 rec=0.29 len=409
+Saprot	374	0.517	1.00	O07147	Saprot_0237 model=SaProt_650M_AF2_IF pdb=AF-O07147 chain=AF-O07147_A T=0.5 rec=0.52 len=374
+Saprot	72	0.517	0.81	A0PM71	Saprot_0510 model=SaProt_650M_AF2_IF pdb=AF-Q7UN12 chain=AF-Q7UN12_A T=0.8 rec=0.35 len=72
+ESM-IF1	165	0.516	0.92	Q8XHR6	ESM-IF1_0027 model=esm_if1_142M pdb=AF-Q4A5Y9 T=0.7 rec=0.48 len=165
+ESM-IF1	374	0.516	0.88	Q10354	ESM-IF1_0832 model=esm_if1_142M pdb=AF-Q10354 T=0.3 rec=0.46 len=374
+Saprot	471	0.516	0.83	A4IF90	Saprot_0704 model=SaProt_650M_AF2_IF pdb=AF-A4IF90 chain=AF-A4IF90_A T=0.3 rec=0.44 len=471
+Saprot	448	0.516	0.98	Q06065	Saprot_0943 model=SaProt_650M_AF2_IF pdb=AF-Q88AQ2 chain=AF-Q88AQ2_A T=0.5 rec=0.46 len=448
+ESM-IF1	212	0.515	0.93	P9WL98	ESM-IF1_0512 model=esm_if1_142M pdb=AF-P9WL99 T=0.3 rec=0.48 len=212
+ESM-IF1	238	0.515	0.97	P76484	ESM-IF1_0918 model=esm_if1_142M pdb=AF-P76484 T=0.3 rec=0.50 len=238
+ESM-IF1	423	0.515	0.94	Q6DE37	ESM-IF1_0933 model=esm_if1_142M pdb=AF-Q6DE37 T=0.7 rec=0.48 len=423
+ProteinMPNN	146	0.515	0.90	O53509	ProteinMPNN_0529 model=ProteinMPNN_v_48_020 pdb=AF-O53509 T=0.2 score=0.8232 seq_recovery=0.48 len=146
+ProteinMPNN	385	0.515	0.92	P0AD71	ProteinMPNN_0875 model=ProteinMPNN_v_48_020 pdb=AF-P0AD70 T=0.2 score=0.8034 seq_recovery=0.48 len=385
+ProteinMPNN	230	0.515	1.00	Q60340	ProteinMPNN_0992 model=ProteinMPNN_v_48_020 pdb=AF-Q60340 T=0.2 score=0.8354 seq_recovery=0.51 len=230
+Saprot	349	0.515	0.99	P41394	Saprot_0093 model=SaProt_650M_AF2_IF pdb=AF-P41394 chain=AF-P41394_A T=0.8 rec=0.51 len=349
+ESM-3_Open	167	0.514	1.00	P10392	ESM-3_Open_0038 model=esm3_sm_open_v1 pdb=AF-P10392 steps=64 T=0.5 rec=0.51 target_L=167 len=167
+ESM-3_Open	498	0.514	0.95	Q9I748	ESM-3_Open_0181 model=esm3_sm_open_v1 pdb=AF-Q9I748 steps=64 T=0.9 rec=0.49 target_L=498 len=498
+ESM-3_Open	87	0.514	0.81	P0ADG2	ESM-3_Open_0418 model=esm3_sm_open_v1 pdb=AF-P0ADG3 steps=64 T=0.8 rec=0.44 target_L=87 len=87
+ESM-3_Open	464	0.514	0.98	Q90578	ESM-3_Open_0713 model=esm3_sm_open_v1 pdb=AF-Q90578 steps=64 T=0.7 rec=0.50 target_L=464 len=464
+ESM-IF1	377	0.514	0.94	P22930	ESM-IF1_0225 model=esm_if1_142M pdb=AF-P22930 T=0.3 rec=0.49 len=377
+ESM-IF1	152	0.514	0.93	P59696	ESM-IF1_0236 model=esm_if1_142M pdb=AF-P59696 T=0.5 rec=0.49 len=152
+ProtGPT2	111	0.514	0.95	P92519	ProtGPT2_0835 model=ProtGPT2_738M prompt=<|endoftext|> len=111
+ProteinMPNN	256	0.514	0.95	Q5MNH9	ProteinMPNN_0153 model=ProteinMPNN_v_48_020 pdb=AF-Q5MNH2 T=0.2 score=0.8756 seq_recovery=0.48 len=256
+ProteinMPNN	470	0.514	0.98	Q5XAQ1	ProteinMPNN_0259 model=ProteinMPNN_v_48_020 pdb=AF-Q5XAQ1 T=0.3 score=0.8235 seq_recovery=0.50 len=470
+ProteinMPNN	283	0.514	1.00	A4X3Q0	ProteinMPNN_0375 model=ProteinMPNN_v_48_020 pdb=AF-A4X3Q0 T=0.3 score=0.8539 seq_recovery=0.51 len=283
+ProteinMPNN	398	0.514	0.96	P73639	ProteinMPNN_0472 model=ProteinMPNN_v_48_020 pdb=AF-P73639 T=0.3 score=0.9036 seq_recovery=0.49 len=398
+ProteinMPNN	295	0.514	0.82	D4GYH2	ProteinMPNN_0825 model=ProteinMPNN_v_48_020 pdb=AF-D4GYH2 T=0.3 score=0.8955 seq_recovery=0.45 len=295
+ESM-3_Open	274	0.513	0.95	P15807	ESM-3_Open_0077 model=esm3_sm_open_v1 pdb=AF-P15807 steps=64 T=0.7 rec=0.50 target_L=274 len=274
+ESM-3_Open	487	0.513	1.00	K3VH30	ESM-3_Open_0260 model=esm3_sm_open_v1 pdb=AF-K3VH30 steps=64 T=0.5 rec=0.51 target_L=487 len=487
+ESM-3_Open	272	0.513	0.84	Q01334	ESM-3_Open_0388 model=esm3_sm_open_v1 pdb=AF-Q01334 steps=64 T=0.5 rec=0.47 target_L=272 len=272
+ESM-3_Open	466	0.513	1.00	Q6ZVZ8	ESM-3_Open_0555 model=esm3_sm_open_v1 pdb=AF-Q6ZVZ8 steps=64 T=0.7 rec=0.51 target_L=466 len=466
+ESM-3_Open	380	0.513	0.99	Q57863	ESM-3_Open_0651 model=esm3_sm_open_v1 pdb=AF-Q57863 steps=64 T=0.7 rec=0.51 target_L=380 len=380
+ESM-IF1	345	0.513	0.99	A5CDI3	ESM-IF1_0258 model=esm_if1_142M pdb=AF-A5CDI3 T=0.5 rec=0.51 len=345
+ProteinMPNN	454	0.513	1.00	P16095	ProteinMPNN_0316 model=ProteinMPNN_v_48_020 pdb=AF-P16095 T=0.3 score=0.7829 seq_recovery=0.51 len=454
+ProteinMPNN	75	0.513	0.96	A1T903	ProteinMPNN_0345 model=ProteinMPNN_v_48_020 pdb=AF-A1T903 T=0.3 score=1.0316 seq_recovery=0.49 len=75
+ProteinMPNN	379	0.513	0.97	F4ZCI3	ProteinMPNN_0579 model=ProteinMPNN_v_48_020 pdb=AF-F4ZCI3 T=0.2 score=0.7448 seq_recovery=0.50 len=379
+ProteinMPNN	469	0.513	0.90	O50499	ProteinMPNN_0619 model=ProteinMPNN_v_48_020 pdb=AF-O50499 T=0.3 score=0.8860 seq_recovery=0.47 len=469
+Saprot	130	0.513	0.89	B0K6G7	Saprot_0318 model=SaProt_650M_AF2_IF pdb=AF-Q0AV72 chain=AF-Q0AV72_A T=0.8 rec=0.44 len=130
+ESM-IF1	325	0.512	0.95	Q8LES0	ESM-IF1_0330 model=esm_if1_142M pdb=AF-Q8LES0 T=0.7 rec=0.49 len=325
+ESM-IF1	167	0.512	0.95	O73943	ESM-IF1_0382 model=esm_if1_142M pdb=AF-O73943 T=0.5 rec=0.49 len=167
+ESM-IF1	83	0.512	0.94	P86500	ESM-IF1_0793 model=esm_if1_142M pdb=AF-P86500 T=0.5 rec=0.48 len=83
+ProteinMPNN	133	0.512	0.91	P0A5B6	ProteinMPNN_0005 model=ProteinMPNN_v_48_020 pdb=AF-P9WML3 T=0.4 score=1.0028 seq_recovery=0.47 len=133
+Saprot	225	0.512	0.89	P54120	Saprot_0081 model=SaProt_650M_AF2_IF pdb=AF-Q9C8U2 chain=AF-Q9C8U2_A T=0.3 rec=0.36 len=225
+Saprot	331	0.512	1.00	O34504	Saprot_0247 model=SaProt_650M_AF2_IF pdb=AF-O34504 chain=AF-O34504_A T=0.5 rec=0.51 len=331
+Saprot	96	0.512	0.85	Q97JK0	Saprot_0736 model=SaProt_650M_AF2_IF pdb=AF-Q6MEZ3 chain=AF-Q6MEZ3_A T=0.8 rec=0.31 len=96
+ESM-3_Open	130	0.511	0.99	Q056Y6	ESM-3_Open_0760 model=esm3_sm_open_v1 pdb=AF-Q056Y6 steps=64 T=0.8 rec=0.51 target_L=130 len=130
+ESM-3_Open	320	0.511	0.84	Q68WY7	ESM-3_Open_0804 model=esm3_sm_open_v1 pdb=AF-Q68WY7 steps=64 T=0.7 rec=0.47 target_L=320 len=320
+ESM-IF1	91	0.511	0.97	P76509	ESM-IF1_0639 model=esm_if1_142M pdb=AF-P76509 T=0.5 rec=0.49 len=91
+ProteinMPNN	301	0.511	0.90	P9WLF1	ProteinMPNN_0969 model=ProteinMPNN_v_48_020 pdb=AF-P9WLF1 T=0.3 score=0.9491 seq_recovery=0.48 len=301
+Saprot	161	0.511	0.81	Q6LY39	Saprot_0501 model=SaProt_650M_AF2_IF pdb=AF-Q8PY84 chain=AF-Q8PY84_A T=0.5 rec=0.44 len=161
+Saprot	216	0.511	0.83	A9BP66	Saprot_0909 model=SaProt_650M_AF2_IF pdb=AF-Q63QM4 chain=AF-Q63QM4_A T=0.3 rec=0.40 len=216
+ESM-3_Open	288	0.510	1.00	O29206	ESM-3_Open_0041 model=esm3_sm_open_v1 pdb=AF-O29206 steps=64 T=0.7 rec=0.51 target_L=288 len=288
+ESM-3_Open	155	0.510	0.91	A4RBZ3	ESM-3_Open_0074 model=esm3_sm_open_v1 pdb=AF-C0HL94 steps=64 T=0.8 rec=0.43 target_L=155 len=155
+ESM-3_Open	445	0.510	1.00	D4GWR6	ESM-3_Open_0174 model=esm3_sm_open_v1 pdb=AF-D4GWR6 steps=64 T=0.5 rec=0.51 target_L=445 len=445
+ESM-3_Open	283	0.510	1.00	Q86K86	ESM-3_Open_0460 model=esm3_sm_open_v1 pdb=AF-Q86K86 steps=64 T=0.7 rec=0.51 target_L=283 len=283
+ESM-3_Open	256	0.510	0.92	Q01108	ESM-3_Open_0640 model=esm3_sm_open_v1 pdb=AF-Q01108 steps=64 T=0.5 rec=0.49 target_L=256 len=256
+ESM-IF1	282	0.510	0.99	O60110	ESM-IF1_0199 model=esm_if1_142M pdb=AF-O60110 T=0.3 rec=0.50 len=282
+ProteinMPNN	201	0.510	0.95	Q7V5F9	ProteinMPNN_0270 model=ProteinMPNN_v_48_020 pdb=AF-Q7V5F9 T=0.3 score=0.9233 seq_recovery=0.50 len=201
+ProteinMPNN	393	0.510	0.98	A9H9B7	ProteinMPNN_0752 model=ProteinMPNN_v_48_020 pdb=AF-A9H9B7 T=0.2 score=0.8456 seq_recovery=0.50 len=393
+ProteinMPNN	277	0.510	1.00	P39759	ProteinMPNN_0886 model=ProteinMPNN_v_48_020 pdb=AF-P39759 T=0.2 score=0.8267 seq_recovery=0.51 len=277
+ESM-3_Open	427	0.509	0.87	Q9LZ03	ESM-3_Open_0012 model=esm3_sm_open_v1 pdb=AF-Q9LZ03 steps=64 T=0.5 rec=0.48 target_L=427 len=427
+ESM-3_Open	226	0.509	0.98	Q9ZCJ8	ESM-3_Open_0020 model=esm3_sm_open_v1 pdb=AF-Q4UN32 steps=64 T=0.5 rec=0.48 target_L=226 len=226
+ESM-3_Open	370	0.509	1.00	Q4QZZ9	ESM-3_Open_0039 model=esm3_sm_open_v1 pdb=AF-C8VSZ2 steps=64 T=0.8 rec=0.51 target_L=370 len=370
+ESM-IF1	398	0.509	0.92	P76168	ESM-IF1_0332 model=esm_if1_142M pdb=AF-P76168 T=0.7 rec=0.47 len=398
+ESM-IF1	337	0.509	0.98	P34459	ESM-IF1_0932 model=esm_if1_142M pdb=AF-P34459 T=0.3 rec=0.50 len=337
+ProteinMPNN	311	0.509	0.99	P27126	ProteinMPNN_0135 model=ProteinMPNN_v_48_020 pdb=AF-P27126 T=0.2 score=0.8029 seq_recovery=0.51 len=311
+ProteinMPNN	221	0.509	0.99	B3DP27	ProteinMPNN_0219 model=ProteinMPNN_v_48_020 pdb=AF-Q8G6J4 T=0.3 score=0.7557 seq_recovery=0.51 len=221
+ProteinMPNN	211	0.509	0.99	P09792	ProteinMPNN_0348 model=ProteinMPNN_v_48_020 pdb=AF-P09792 T=0.2 score=0.8353 seq_recovery=0.51 len=211
+ProteinMPNN	309	0.509	1.00	P37647	ProteinMPNN_0811 model=ProteinMPNN_v_48_020 pdb=AF-E0J5J4 T=0.2 score=0.7972 seq_recovery=0.51 len=309
+Saprot	413	0.509	0.91	P96740	Saprot_0036 model=SaProt_650M_AF2_IF pdb=AF-P96740 chain=AF-P96740_A T=0.3 rec=0.48 len=413
+Saprot	276	0.509	0.96	P23133	Saprot_0091 model=SaProt_650M_AF2_IF pdb=AF-P23133 chain=AF-P23133_A T=0.5 rec=0.49 len=276
+ESM-3_Open	336	0.508	1.00	Q58990	ESM-3_Open_0206 model=esm3_sm_open_v1 pdb=AF-Q58990 steps=64 T=0.7 rec=0.51 target_L=336 len=336
+ESM-IF1	114	0.508	0.98	O74703	ESM-IF1_0134 model=esm_if1_142M pdb=AF-O74703 T=0.3 rec=0.50 len=114
+ESM-IF1	64	0.508	0.92	O31490	ESM-IF1_0665 model=esm_if1_142M pdb=AF-O31490 T=0.5 rec=0.47 len=64
+ESM-IF1	210	0.508	0.88	P54988	ESM-IF1_0996 model=esm_if1_142M pdb=AF-P54988 T=0.7 rec=0.47 len=210
+ProteinMPNN	70	0.508	0.87	P82853	ProteinMPNN_0026 model=ProteinMPNN_v_48_020 pdb=AF-P82853 T=0.3 score=1.0447 seq_recovery=0.44 len=70
+ProteinMPNN	292	0.508	0.97	Q9HQM3	ProteinMPNN_0321 model=ProteinMPNN_v_48_020 pdb=AF-Q9HQM3 T=0.2 score=0.7952 seq_recovery=0.49 len=292
+ESM-3_Open	272	0.507	0.99	Q9SZT0	ESM-3_Open_0168 model=esm3_sm_open_v1 pdb=AF-Q9SZT0 steps=64 T=0.8 rec=0.50 target_L=272 len=272
+ESM-3_Open	393	0.507	0.99	Q82TM7	ESM-3_Open_0680 model=esm3_sm_open_v1 pdb=AF-Q82TM7 steps=64 T=0.8 rec=0.50 target_L=393 len=393
+ESM-IF1	82	0.507	0.82	A8F724	ESM-IF1_0518 model=esm_if1_142M pdb=AF-Q4FNM7 T=0.7 rec=0.43 len=82
+ESM-IF1	73	0.507	0.89	Q9PQW4	ESM-IF1_0627 model=esm_if1_142M pdb=AF-Q9PQW4 T=0.3 rec=0.45 len=73
+ProteinMPNN	379	0.507	0.84	P54906	ProteinMPNN_0952 model=ProteinMPNN_v_48_020 pdb=AF-P54906 T=0.4 score=0.9262 seq_recovery=0.45 len=379
+ESM-3_Open	283	0.506	0.88	O74631	ESM-3_Open_0003 model=esm3_sm_open_v1 pdb=AF-O74631 steps=64 T=0.5 rec=0.45 target_L=283 len=283
+ESM-3_Open	493	0.506	0.94	Q59RW5	ESM-3_Open_0653 model=esm3_sm_open_v1 pdb=AF-Q59RW5 steps=64 T=0.7 rec=0.49 target_L=493 len=493
+ESM-3_Open	364	0.506	0.90	O82359	ESM-3_Open_0684 model=esm3_sm_open_v1 pdb=AF-O82359 steps=64 T=0.5 rec=0.46 target_L=364 len=364
+ESM-IF1	186	0.506	0.86	Q9SKQ2	ESM-IF1_0250 model=esm_if1_142M pdb=AF-Q9SKQ2 T=0.5 rec=0.45 len=186
+ESM-IF1	228	0.506	1.00	Q4WNB5	ESM-IF1_0571 model=esm_if1_142M pdb=AF-Q4WNB5 T=0.7 rec=0.50 len=228
+ProteinMPNN	244	0.506	0.98	Q9EYI7	ProteinMPNN_0085 model=ProteinMPNN_v_48_020 pdb=AF-Q9EYI7 T=0.2 score=0.8222 seq_recovery=0.50 len=244
+ProteinMPNN	292	0.506	0.99	Q4J894	ProteinMPNN_0511 model=ProteinMPNN_v_48_020 pdb=AF-Q4J894 T=0.3 score=0.8838 seq_recovery=0.50 len=292
+ESM-3_Open	388	0.505	0.96	Q8TTI0	ESM-3_Open_0207 model=esm3_sm_open_v1 pdb=AF-Q8TTI0 steps=64 T=0.8 rec=0.50 target_L=388 len=388
+ESM-3_Open	97	0.505	0.90	Q59073	ESM-3_Open_0280 model=esm3_sm_open_v1 pdb=AF-Q59073 steps=64 T=0.7 rec=0.47 target_L=97 len=97
+ESM-3_Open	375	0.505	0.93	Q9SSR8	ESM-3_Open_0544 model=esm3_sm_open_v1 pdb=AF-Q9SSR8 steps=64 T=0.8 rec=0.48 target_L=375 len=375
+ESM-IF1	282	0.505	0.93	Q4UMM0	ESM-IF1_0528 model=esm_if1_142M pdb=AF-Q92IX8 T=0.7 rec=0.48 len=282
+ProteinMPNN	197	0.505	0.98	P65347	ProteinMPNN_0749 model=ProteinMPNN_v_48_020 pdb=AF-P65347 T=0.4 score=0.9014 seq_recovery=0.50 len=197
+ProteinMPNN	338	0.505	0.87	A5F383	ProteinMPNN_0797 model=ProteinMPNN_v_48_020 pdb=AF-P0C6Q5 T=0.3 score=0.9896 seq_recovery=0.44 len=338
+Saprot	209	0.505	0.82	A6U7W5	Saprot_0148 model=SaProt_650M_AF2_IF pdb=AF-P15600 chain=AF-P15600_A T=0.5 rec=0.19 len=209
+Saprot	93	0.505	0.90	Q84W65	Saprot_0170 model=SaProt_650M_AF2_IF pdb=AF-P29943 chain=AF-P29943_A T=0.5 rec=0.47 len=93
+ESM-3_Open	361	0.504	1.00	P45545	ESM-3_Open_0142 model=esm3_sm_open_v1 pdb=AF-P45545 steps=64 T=0.8 rec=0.50 target_L=361 len=361
+ESM-3_Open	123	0.504	0.97	A1JU79	ESM-3_Open_0296 model=esm3_sm_open_v1 pdb=AF-P61381 steps=64 T=0.5 rec=0.50 target_L=123 len=123
+ESM-IF1	490	0.504	0.99	P0DPA5	ESM-IF1_0652 model=esm_if1_142M pdb=AF-P0DPA5 T=0.7 rec=0.50 len=490
+ESM-IF1	381	0.504	0.91	A0A084R1K7	ESM-IF1_0685 model=esm_if1_142M pdb=AF-A0A084R1K7 T=0.3 rec=0.46 len=381
+ProteinMPNN	206	0.504	1.00	O07548	ProteinMPNN_0514 model=ProteinMPNN_v_48_020 pdb=AF-O07548 T=0.3 score=0.7799 seq_recovery=0.50 len=206
+Saprot	144	0.504	0.83	P54047	Saprot_0301 model=SaProt_650M_AF2_IF pdb=AF-Q9HIS9 chain=AF-Q9HIS9_A T=0.5 rec=0.41 len=144
+ESM-3_Open	432	0.503	0.89	B3DLB3	ESM-3_Open_0342 model=esm3_sm_open_v1 pdb=AF-D9IVE5 steps=64 T=1.1 rec=0.48 target_L=432 len=432
+ESM-3_Open	318	0.503	0.95	P75770	ESM-3_Open_0813 model=esm3_sm_open_v1 pdb=AF-P75770 steps=64 T=0.8 rec=0.48 target_L=318 len=318
+ESM-3_Open	145	0.503	1.00	Q94DE2	ESM-3_Open_0862 model=esm3_sm_open_v1 pdb=AF-Q65WT0 steps=64 T=0.8 rec=0.50 target_L=145 len=145
+ESM-IF1	162	0.503	0.83	Q9RN00	ESM-IF1_0777 model=esm_if1_142M pdb=AF-Q9RN00 T=0.7 rec=0.42 len=162
+ESM-IF1	474	0.503	0.99	Q2HA14	ESM-IF1_0946 model=esm_if1_142M pdb=AF-Q2HA14 T=0.7 rec=0.50 len=474
+ProteinMPNN	281	0.503	0.97	Q18161	ProteinMPNN_0453 model=ProteinMPNN_v_48_020 pdb=AF-Q18161 T=0.3 score=0.7549 seq_recovery=0.49 len=281
+ESM-3_Open	455	0.502	0.91	P9WKN2	ESM-3_Open_0340 model=esm3_sm_open_v1 pdb=AF-P64772 steps=64 T=1.1 rec=0.47 target_L=455 len=455
+ESM-3_Open	415	0.502	0.94	Q8FFD5	ESM-3_Open_0404 model=esm3_sm_open_v1 pdb=AF-Q83QP2 steps=64 T=0.5 rec=0.49 target_L=415 len=415
+ESM-3_Open	377	0.502	0.99	P16333	ESM-3_Open_0506 model=esm3_sm_open_v1 pdb=AF-Q99M51 steps=64 T=1.0 rec=0.50 target_L=377 len=377
+ESM-3_Open	352	0.502	1.00	Q9HPW0	ESM-3_Open_0582 model=esm3_sm_open_v1 pdb=AF-Q9HPW0 steps=64 T=0.5 rec=0.50 target_L=352 len=352
+ProteinMPNN	234	0.502	0.99	P85101	ProteinMPNN_0879 model=ProteinMPNN_v_48_020 pdb=AF-P85101 T=0.3 score=0.7880 seq_recovery=0.50 len=234
+Saprot	466	0.502	0.99	A5V7I1	Saprot_0689 model=SaProt_650M_AF2_IF pdb=AF-A5V7I1 chain=AF-A5V7I1_A T=0.8 rec=0.49 len=466
+ESM-3_Open	318	0.501	0.92	Q9PJG0	ESM-3_Open_0440 model=esm3_sm_open_v1 pdb=AF-Q9PJG0 steps=64 T=0.5 rec=0.47 target_L=318 len=318
+ESM-3_Open	308	0.501	0.95	Q55DY8	ESM-3_Open_0857 model=esm3_sm_open_v1 pdb=AF-Q55DY8 steps=64 T=0.5 rec=0.48 target_L=308 len=308
+ESM-IF1	367	0.501	0.97	Q9VIP8	ESM-IF1_0529 model=esm_if1_142M pdb=AF-Q9VIP8 T=0.5 rec=0.49 len=367
+ESM-IF1	344	0.501	0.90	Q20ET2	ESM-IF1_0992 model=esm_if1_142M pdb=AF-A6YGB8 T=0.5 rec=0.47 len=344
+Saprot	277	0.501	0.91	P41032	Saprot_0902 model=SaProt_650M_AF2_IF pdb=AF-P41032 chain=AF-P41032_A T=0.3 rec=0.47 len=277
+ESM-3_Open	255	0.500	1.00	Q9UT28	ESM-3_Open_0007 model=esm3_sm_open_v1 pdb=AF-Q9UT28 steps=64 T=0.7 rec=0.50 target_L=255 len=255
+ESM-3_Open	104	0.500	0.81	O30472	ESM-3_Open_0051 model=esm3_sm_open_v1 pdb=AF-O30472 steps=64 T=0.8 rec=0.41 target_L=104 len=104
+ESM-3_Open	78	0.500	0.90	P77527	ESM-3_Open_0215 model=esm3_sm_open_v1 pdb=AF-P77527 steps=64 T=0.5 rec=0.46 target_L=78 len=78
+ESM-3_Open	209	0.500	0.88	P34130	ESM-3_Open_0221 model=esm3_sm_open_v1 pdb=AF-P34131 steps=64 T=0.5 rec=0.47 target_L=209 len=209
+ESM-3_Open	123	0.500	0.98	O67892	ESM-3_Open_0282 model=esm3_sm_open_v1 pdb=AF-O67892 steps=64 T=0.7 rec=0.49 target_L=123 len=123
+ESM-3_Open	92	0.500	0.91	Q57812	ESM-3_Open_0311 model=esm3_sm_open_v1 pdb=AF-Q57812 steps=64 T=0.7 rec=0.47 target_L=92 len=92
+ESM-3_Open	294	0.500	1.00	P04137	ESM-3_Open_0405 model=esm3_sm_open_v1 pdb=AF-P04137 steps=64 T=0.5 rec=0.50 target_L=294 len=294
+ESM-3_Open	186	0.500	0.98	Q44583	ESM-3_Open_0488 model=esm3_sm_open_v1 pdb=AF-Q44583 steps=64 T=0.5 rec=0.49 target_L=186 len=186
+ESM-3_Open	260	0.500	0.88	A7MJD3	ESM-3_Open_0536 model=esm3_sm_open_v1 pdb=AF-B4T751 steps=64 T=0.8 rec=0.47 target_L=260 len=260
+ESM-3_Open	281	0.500	0.96	Q502G2	ESM-3_Open_0603 model=esm3_sm_open_v1 pdb=AF-Q502G2 steps=64 T=0.7 rec=0.48 target_L=281 len=281
+ESM-3_Open	318	0.500	1.00	Q9H8P0	ESM-3_Open_0752 model=esm3_sm_open_v1 pdb=AF-Q9H8P0 steps=64 T=0.7 rec=0.50 target_L=318 len=318
+ESM-3_Open	91	0.500	0.99	O28758	ESM-3_Open_0815 model=esm3_sm_open_v1 pdb=AF-O28758 steps=64 T=0.7 rec=0.49 target_L=91 len=91
+ESM-3_Open	445	0.500	0.97	P81594	ESM-3_Open_0853 model=esm3_sm_open_v1 pdb=AF-P81594 steps=64 T=0.7 rec=0.49 target_L=445 len=445
+ESM-3_Open	246	0.500	1.00	W6QIM3	ESM-3_Open_0860 model=esm3_sm_open_v1 pdb=AF-D4AK45 steps=64 T=0.5 rec=0.48 target_L=246 len=246
+ESM-IF1	165	0.500	0.81	P0C7U1	ESM-IF1_0106 model=esm_if1_142M pdb=AF-P0C7U1 T=0.3 rec=0.42 len=165
+ESM-IF1	168	0.500	0.82	P05630	ESM-IF1_0334 model=esm_if1_142M pdb=AF-P35434 T=0.7 rec=0.45 len=168
+ESM-IF1	181	0.500	0.98	P0AA97	ESM-IF1_0398 model=esm_if1_142M pdb=AF-P0AA98 T=0.7 rec=0.49 len=181
+ESM-IF1	84	0.500	0.91	P54477	ESM-IF1_0459 model=esm_if1_142M pdb=AF-P54477 T=0.7 rec=0.45 len=84
+ESM-IF1	94	0.500	0.84	Q11XD1	ESM-IF1_0479 model=esm_if1_142M pdb=AF-P9WHB1 T=0.3 rec=0.35 len=94
+ESM-IF1	91	0.500	0.92	B7EIH2	ESM-IF1_0541 model=esm_if1_142M pdb=AF-B7EIH2 T=0.3 rec=0.46 len=91
+ESM-IF1	107	0.500	0.95	Q58906	ESM-IF1_0650 model=esm_if1_142M pdb=AF-Q58906 T=0.5 rec=0.48 len=107
+ESM-IF1	451	0.500	0.89	P71070	ESM-IF1_0757 model=esm_if1_142M pdb=AF-P71070 T=0.7 rec=0.47 len=451
+ESM-IF1	133	0.500	0.98	P37363	ESM-IF1_0877 model=esm_if1_142M pdb=AF-P37363 T=0.3 rec=0.49 len=133
+ESM-IF1	116	0.500	1.00	O29546	ESM-IF1_0955 model=esm_if1_142M pdb=AF-O29546 T=0.5 rec=0.50 len=116
+ProtGPT2	260	0.500	0.94	P37522	ProtGPT2_0670 model=ProtGPT2_738M prompt=<|endoftext|> len=260
+ProteinMPNN	370	0.500	0.91	P33692	ProteinMPNN_0072 model=ProteinMPNN_v_48_020 pdb=AF-P33692 T=0.2 score=0.9750 seq_recovery=0.46 len=370
+ProteinMPNN	83	0.500	0.92	P0AB63	ProteinMPNN_0303 model=ProteinMPNN_v_48_020 pdb=AF-P0AB64 T=0.2 score=0.9314 seq_recovery=0.47 len=83
+ProteinMPNN	412	0.500	0.99	Q8TX14	ProteinMPNN_0421 model=ProteinMPNN_v_48_020 pdb=AF-Q8TX14 T=0.2 score=0.8151 seq_recovery=0.50 len=412
+ProteinMPNN	309	0.500	0.89	F7DKV7	ProteinMPNN_0788 model=ProteinMPNN_v_48_020 pdb=AF-F7DKV7 T=0.3 score=0.9108 seq_recovery=0.45 len=309
+Saprot	74	0.500	0.86	Q5ZT36	Saprot_0121 model=SaProt_650M_AF2_IF pdb=AF-Q7VLU0 chain=AF-Q7VLU0_A T=0.8 rec=0.28 len=74
+Saprot	333	0.500	1.00	Q5HE19	Saprot_0147 model=SaProt_650M_AF2_IF pdb=AF-Q5HE19 chain=AF-Q5HE19_A T=0.5 rec=0.50 len=333
+Saprot	119	0.500	0.92	B7GMW3	Saprot_0303 model=SaProt_650M_AF2_IF pdb=AF-C5C6N8 chain=AF-C5C6N8_A T=0.3 rec=0.45 len=119
+Saprot	88	0.500	0.89	Q9KDI4	Saprot_0719 model=SaProt_650M_AF2_IF pdb=AF-Q9KDI4 chain=AF-Q9KDI4_A T=0.8 rec=0.44 len=88
+Saprot	232	0.500	0.93	Q8IPX7	Saprot_0733 model=SaProt_650M_AF2_IF pdb=AF-Q8IPX7 chain=AF-Q8IPX7_A T=0.5 rec=0.48 len=232
+Saprot	51	0.500	0.90	Q9CQD0	Saprot_0956 model=SaProt_650M_AF2_IF pdb=AF-Q97CU2 chain=AF-Q97CU2_A T=0.8 rec=0.29 len=51

@@ -1,0 +1,884 @@
+model	length	near_nat_id	qcov	best_natural_target	synthetic_header
+if1_partial	169	0.857	1.00	Q57677	ESM-IF1_0037 model=esm_if1_142M pdb=AF-Q57677 T=0.6 rec=0.86 protocol=partial partial_frac=0.5 cell=if1_partial len=169
+if1_partial	115	0.852	1.00	O67133	ESM-IF1_0118 model=esm_if1_142M pdb=AF-O67133 T=0.6 rec=0.85 protocol=partial partial_frac=0.5 cell=if1_partial len=115
+if1_partial	104	0.851	0.97	Q57773	ESM-IF1_0126 model=esm_if1_142M pdb=AF-Q57773 T=0.6 rec=0.84 protocol=partial partial_frac=0.5 cell=if1_partial len=104
+if1_partial	136	0.842	0.98	O58010	ESM-IF1_0181 model=esm_if1_142M pdb=AF-O58010 T=0.8 rec=0.82 protocol=partial partial_frac=0.5 cell=if1_partial len=136
+if1_partial	109	0.828	0.96	A2X635	ESM-IF1_0001 model=esm_if1_142M pdb=AF-Q6YVX4 T=0.6 rec=0.80 protocol=partial partial_frac=0.5 cell=if1_partial len=109
+mpnn_partial	127	0.826	1.00	Q5V231	ProteinMPNN_0002 model=ProteinMPNN_v_48_020 pdb=AF-Q5V231 T=0.5 score=0.7363 seq_recovery=0.65 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=127
+if1_partial	91	0.824	1.00	P82291	ESM-IF1_0175 model=esm_if1_142M pdb=AF-P82291 T=0.6 rec=0.82 protocol=partial partial_frac=0.5 cell=if1_partial len=91
+mpnn_partial	283	0.823	0.98	B7MCM0	ProteinMPNN_0089 model=ProteinMPNN_v_48_020 pdb=AF-Q3Z0M5 T=0.5 score=0.8646 seq_recovery=0.61 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=283
+mpnn_partial	63	0.818	0.87	Q4UJC4	ProteinMPNN_0041 model=ProteinMPNN_v_48_020 pdb=AF-Q4UJJ2 T=0.3 score=1.0740 seq_recovery=0.48 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=63
+if1_partial	121	0.816	0.99	Q58143	ESM-IF1_0136 model=esm_if1_142M pdb=AF-Q58143 T=0.6 rec=0.81 protocol=partial partial_frac=0.5 cell=if1_partial len=121
+if1_partial	168	0.815	1.00	P43269	ESM-IF1_0188 model=esm_if1_142M pdb=AF-P43269 T=0.8 rec=0.82 protocol=partial partial_frac=0.5 cell=if1_partial len=168
+mpnn_partial	217	0.815	1.00	P9WMS4	ProteinMPNN_0043 model=ProteinMPNN_v_48_020 pdb=AF-P9WMS5 T=0.3 score=0.5866 seq_recovery=0.63 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=217
+mpnn_partial	286	0.814	1.00	P25906	ProteinMPNN_0031 model=ProteinMPNN_v_48_020 pdb=AF-P25906 T=0.3 score=0.6999 seq_recovery=0.63 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=286
+if1_partial	104	0.810	0.96	C4LCV3	ESM-IF1_0098 model=esm_if1_142M pdb=AF-C4LCV3 T=0.6 rec=0.79 protocol=partial partial_frac=0.5 cell=if1_partial len=104
+if1_partial	171	0.809	0.98	Q51417	ESM-IF1_0047 model=esm_if1_142M pdb=AF-Q51417 T=0.6 rec=0.80 protocol=partial partial_frac=0.5 cell=if1_partial len=171
+if1_partial	126	0.808	0.99	P0A1T9	ESM-IF1_0021 model=esm_if1_142M pdb=AF-P0A1T8 T=0.6 rec=0.80 protocol=partial partial_frac=0.5 cell=if1_partial len=126
+mpnn_partial	326	0.806	1.00	P9WHN8	ProteinMPNN_0105 model=ProteinMPNN_v_48_020 pdb=AF-P9WHN9 T=0.3 score=0.7044 seq_recovery=0.61 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=326
+if1_partial	118	0.805	1.00	P46362	ESM-IF1_0116 model=esm_if1_142M pdb=AF-P46362 T=0.6 rec=0.81 protocol=partial partial_frac=0.5 cell=if1_partial len=118
+if1_partial	133	0.804	1.00	Q8Y6I2	ESM-IF1_0029 model=esm_if1_142M pdb=AF-Q8Y6I2 T=0.6 rec=0.80 protocol=partial partial_frac=0.5 cell=if1_partial len=133
+mpnn_partial	205	0.804	1.00	Q6MQY9	ProteinMPNN_0185 model=ProteinMPNN_v_48_020 pdb=AF-Q6MQY9 T=0.3 score=0.7332 seq_recovery=0.61 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=205
+if1_partial	110	0.798	0.99	Q57587	ESM-IF1_0113 model=esm_if1_142M pdb=AF-Q57587 T=0.8 rec=0.79 protocol=partial partial_frac=0.5 cell=if1_partial len=110
+if1_partial	169	0.797	0.99	Q2NGN3	ESM-IF1_0097 model=esm_if1_142M pdb=AF-Q2NGN3 T=0.6 rec=0.79 protocol=partial partial_frac=0.5 cell=if1_partial len=169
+sap_iter	259	0.797	0.89	Q2TBQ5	Saprot_0088 model=SaProt_650M_AF2_IF pdb=AF-O13672 chain=AF-O13672_A protocol=iter iters=3 T=0.6 rec=0.56 cell=sap_iter len=259
+if1_partial	170	0.794	1.00	P37574	ESM-IF1_0023 model=esm_if1_142M pdb=AF-P37574 T=0.6 rec=0.79 protocol=partial partial_frac=0.5 cell=if1_partial len=170
+mpnn_partial	379	0.792	0.97	Q8Y8H0	ProteinMPNN_0109 model=ProteinMPNN_v_48_020 pdb=AF-Q8Y8H0 T=0.5 score=1.0007 seq_recovery=0.55 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=379
+if1_partial	94	0.791	0.97	Q8DJY3	ESM-IF1_0171 model=esm_if1_142M pdb=AF-Q8DJY3 T=0.8 rec=0.77 protocol=partial partial_frac=0.5 cell=if1_partial len=94
+mpnn_partial	273	0.791	1.00	P74921	ProteinMPNN_0182 model=ProteinMPNN_v_48_020 pdb=AF-P74921 T=0.3 score=0.7625 seq_recovery=0.58 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=273
+esm3_condtrack	132	0.789	0.90	P0C291	ESM-3_Open_0144 model=esm3_sm_open_v1 pdb=AF-P0C291 steps=64 T=0.7 rec=0.73 target_L=132 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=132
+mpnn_partial	57	0.789	1.00	P01402	ProteinMPNN_0056 model=ProteinMPNN_v_48_020 pdb=AF-P01402 T=0.3 score=0.9316 seq_recovery=0.59 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=57
+if1_partial	157	0.788	0.99	O60083	ESM-IF1_0052 model=esm_if1_142M pdb=AF-O60083 T=0.6 rec=0.78 protocol=partial partial_frac=0.5 cell=if1_partial len=157
+if1_partial	181	0.787	0.99	P0AA97	ESM-IF1_0070 model=esm_if1_142M pdb=AF-P0AA98 T=0.6 rec=0.78 protocol=partial partial_frac=0.5 cell=if1_partial len=181
+if1_partial	87	0.787	0.92	P19605	ESM-IF1_0115 model=esm_if1_142M pdb=AF-P19605 T=0.8 rec=0.74 protocol=partial partial_frac=0.5 cell=if1_partial len=87
+if1_partial	156	0.787	0.99	Q9X232	ESM-IF1_0195 model=esm_if1_142M pdb=AF-B1LAX5 T=0.8 rec=0.78 protocol=partial partial_frac=0.5 cell=if1_partial len=156
+mpnn_partial	129	0.787	0.98	P0DKS8	ProteinMPNN_0151 model=ProteinMPNN_v_48_020 pdb=AF-P0DKS7 T=0.5 score=0.8860 seq_recovery=0.55 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=129
+if1_partial	131	0.786	1.00	A6LEH7	ESM-IF1_0087 model=esm_if1_142M pdb=AF-A6LEH7 T=0.6 rec=0.79 protocol=partial partial_frac=0.5 cell=if1_partial len=131
+if1_partial	135	0.785	1.00	O29664	ESM-IF1_0041 model=esm_if1_142M pdb=AF-O29664 T=0.8 rec=0.79 protocol=partial partial_frac=0.5 cell=if1_partial len=135
+if1_partial	122	0.785	0.99	Q9VLP3	ESM-IF1_0121 model=esm_if1_142M pdb=AF-Q9VLP3 T=0.6 rec=0.78 protocol=partial partial_frac=0.5 cell=if1_partial len=122
+if1_partial	160	0.783	0.98	O34704	ESM-IF1_0158 model=esm_if1_142M pdb=AF-O34704 T=0.6 rec=0.77 protocol=partial partial_frac=0.5 cell=if1_partial len=160
+mpnn_partial	369	0.783	1.00	Q837K0	ProteinMPNN_0058 model=ProteinMPNN_v_48_020 pdb=AF-Q837K0 T=0.5 score=0.8112 seq_recovery=0.57 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=369
+if1_partial	131	0.782	0.98	B4K5X8	ESM-IF1_0065 model=esm_if1_142M pdb=AF-B4K5X8 T=0.6 rec=0.77 protocol=partial partial_frac=0.5 cell=if1_partial len=131
+if1_partial	161	0.782	1.00	O66616	ESM-IF1_0077 model=esm_if1_142M pdb=AF-O66616 T=0.6 rec=0.78 protocol=partial partial_frac=0.5 cell=if1_partial len=161
+if1_partial	166	0.782	0.97	Q55837	ESM-IF1_0162 model=esm_if1_142M pdb=AF-Q55837 T=0.6 rec=0.76 protocol=partial partial_frac=0.5 cell=if1_partial len=166
+if1_partial	120	0.781	0.99	P20102	ESM-IF1_0010 model=esm_if1_142M pdb=AF-P20102 T=0.8 rec=0.78 protocol=partial partial_frac=0.5 cell=if1_partial len=120
+if1_partial	174	0.780	0.99	P43419	ESM-IF1_0148 model=esm_if1_142M pdb=AF-P43419 T=0.8 rec=0.78 protocol=partial partial_frac=0.5 cell=if1_partial len=174
+mpnn_partial	293	0.780	1.00	P49306	ProteinMPNN_0003 model=ProteinMPNN_v_48_020 pdb=AF-P49306 T=0.5 score=0.8617 seq_recovery=0.56 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=293
+if1_partial	181	0.779	1.00	P44097	ESM-IF1_0105 model=esm_if1_142M pdb=AF-P44097 T=0.8 rec=0.78 protocol=partial partial_frac=0.5 cell=if1_partial len=181
+if1_partial	106	0.778	0.98	Q1AVZ4	ESM-IF1_0170 model=esm_if1_142M pdb=AF-Q1AVZ4 T=0.6 rec=0.76 protocol=partial partial_frac=0.5 cell=if1_partial len=106
+if1_partial	126	0.777	1.00	O29397	ESM-IF1_0107 model=esm_if1_142M pdb=AF-O29397 T=0.8 rec=0.78 protocol=partial partial_frac=0.5 cell=if1_partial len=126
+if1_partial	120	0.777	0.97	P81121	ESM-IF1_0142 model=esm_if1_142M pdb=AF-P81121 T=0.8 rec=0.76 protocol=partial partial_frac=0.5 cell=if1_partial len=120
+mpnn_partial	146	0.777	0.99	O53509	ProteinMPNN_0136 model=ProteinMPNN_v_48_020 pdb=AF-O53509 T=0.3 score=0.9619 seq_recovery=0.53 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=146
+esm3_condtrack	240	0.775	1.00	Q8R7Y7	ESM-3_Open_0184 model=esm3_sm_open_v1 pdb=AF-Q8R7Y7 steps=64 T=0.7 rec=0.78 target_L=240 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=240
+if1_partial	129	0.775	1.00	Q7M4F0	ESM-IF1_0117 model=esm_if1_142M pdb=AF-Q7M4F0 T=0.6 rec=0.78 protocol=partial partial_frac=0.5 cell=if1_partial len=129
+if1_partial	116	0.775	1.00	O29546	ESM-IF1_0129 model=esm_if1_142M pdb=AF-O29546 T=0.6 rec=0.78 protocol=partial partial_frac=0.5 cell=if1_partial len=116
+if1_partial	122	0.773	0.97	C6A168	ESM-IF1_0094 model=esm_if1_142M pdb=AF-C6A168 T=0.6 rec=0.75 protocol=partial partial_frac=0.5 cell=if1_partial len=122
+if1_partial	98	0.773	0.99	Q3E841	ESM-IF1_0155 model=esm_if1_142M pdb=AF-Q3E841 T=0.6 rec=0.77 protocol=partial partial_frac=0.5 cell=if1_partial len=98
+mpnn_partial	454	0.773	1.00	P16095	ProteinMPNN_0060 model=ProteinMPNN_v_48_020 pdb=AF-P16095 T=0.3 score=0.7637 seq_recovery=0.55 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=454
+if1_partial	133	0.772	0.99	Q59064	ESM-IF1_0045 model=esm_if1_142M pdb=AF-Q59064 T=0.8 rec=0.77 protocol=partial partial_frac=0.5 cell=if1_partial len=133
+mpnn_partial	367	0.771	1.00	O31982	ProteinMPNN_0036 model=ProteinMPNN_v_48_020 pdb=AF-O31982 T=0.5 score=1.0348 seq_recovery=0.54 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=367
+if1_partial	167	0.769	0.99	P35691	ESM-IF1_0044 model=esm_if1_142M pdb=AF-P35691 T=0.6 rec=0.76 protocol=partial partial_frac=0.5 cell=if1_partial len=167
+if1_partial	144	0.769	0.99	Q58398	ESM-IF1_0141 model=esm_if1_142M pdb=AF-Q58398 T=0.8 rec=0.76 protocol=partial partial_frac=0.5 cell=if1_partial len=144
+mpnn_partial	462	0.766	1.00	Q27828	ProteinMPNN_0090 model=ProteinMPNN_v_48_020 pdb=AF-Q27828 T=0.5 score=0.9811 seq_recovery=0.53 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=462
+mpnn_partial	226	0.766	0.99	O67235	ProteinMPNN_0113 model=ProteinMPNN_v_48_020 pdb=AF-O67235 T=0.3 score=1.0037 seq_recovery=0.52 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=226
+mpnn_partial	342	0.766	1.00	P33700	ProteinMPNN_0155 model=ProteinMPNN_v_48_020 pdb=AF-P33700 T=0.5 score=0.9118 seq_recovery=0.53 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=342
+if1_partial	166	0.765	0.95	P50186	ESM-IF1_0127 model=esm_if1_142M pdb=AF-P50186 T=0.8 rec=0.74 protocol=partial partial_frac=0.5 cell=if1_partial len=166
+if1_partial	120	0.764	0.99	P0ADL0	ESM-IF1_0049 model=esm_if1_142M pdb=AF-P0ADK8 T=0.8 rec=0.76 protocol=partial partial_frac=0.5 cell=if1_partial len=120
+if1_partial	114	0.764	0.93	Q49129	ESM-IF1_0109 model=esm_if1_142M pdb=AF-Q49129 T=0.8 rec=0.73 protocol=partial partial_frac=0.5 cell=if1_partial len=114
+mpnn_partial	379	0.764	0.98	F4ZCI3	ProteinMPNN_0129 model=ProteinMPNN_v_48_020 pdb=AF-F4ZCI3 T=0.5 score=0.8822 seq_recovery=0.50 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=379
+mpnn_partial	384	0.763	1.00	P58935	ProteinMPNN_0107 model=ProteinMPNN_v_48_020 pdb=AF-P58935 T=0.3 score=0.8756 seq_recovery=0.53 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=384
+if1_partial	135	0.762	1.00	Q00363	ESM-IF1_0009 model=esm_if1_142M pdb=AF-Q00363 T=0.6 rec=0.76 protocol=partial partial_frac=0.5 cell=if1_partial len=135
+if1_partial	119	0.762	0.99	A8F701	ESM-IF1_0011 model=esm_if1_142M pdb=AF-A8F701 T=0.6 rec=0.76 protocol=partial partial_frac=0.5 cell=if1_partial len=119
+if1_partial	177	0.762	1.00	P37922	ESM-IF1_0031 model=esm_if1_142M pdb=AF-P37922 T=0.8 rec=0.76 protocol=partial partial_frac=0.5 cell=if1_partial len=177
+if1_partial	157	0.762	0.99	Q8H4L8	ESM-IF1_0058 model=esm_if1_142M pdb=AF-Q8H4L8 T=0.6 rec=0.76 protocol=partial partial_frac=0.5 cell=if1_partial len=157
+mpnn_partial	292	0.762	1.00	Q9HQM3	ProteinMPNN_0025 model=ProteinMPNN_v_48_020 pdb=AF-Q9HQM3 T=0.3 score=0.8609 seq_recovery=0.52 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=292
+mpnn_partial	311	0.762	1.00	P27126	ProteinMPNN_0095 model=ProteinMPNN_v_48_020 pdb=AF-P27126 T=0.3 score=0.8547 seq_recovery=0.52 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=311
+esm3_condtrack	201	0.761	1.00	O34943	ESM-3_Open_0122 model=esm3_sm_open_v1 pdb=AF-O34943 steps=64 T=0.7 rec=0.76 target_L=201 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=201
+if1_partial	114	0.761	0.99	Q65RZ8	ESM-IF1_0050 model=esm_if1_142M pdb=AF-Q65RZ8 T=0.8 rec=0.75 protocol=partial partial_frac=0.5 cell=if1_partial len=114
+if1_partial	125	0.760	1.00	Q8GY89	ESM-IF1_0079 model=esm_if1_142M pdb=AF-Q8GY89 T=0.6 rec=0.76 protocol=partial partial_frac=0.5 cell=if1_partial len=125
+if1_partial	168	0.760	0.99	P21363	ESM-IF1_0084 model=esm_if1_142M pdb=AF-P21363 T=0.6 rec=0.76 protocol=partial partial_frac=0.5 cell=if1_partial len=168
+mpnn_partial	71	0.760	1.00	P0CAY8	ProteinMPNN_0067 model=ProteinMPNN_v_48_020 pdb=AF-P0CAY8 T=0.3 score=1.0818 seq_recovery=0.51 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=71
+mpnn_partial	221	0.760	1.00	B3DP27	ProteinMPNN_0135 model=ProteinMPNN_v_48_020 pdb=AF-Q8G6J4 T=0.3 score=0.8370 seq_recovery=0.52 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=221
+if1_partial	154	0.759	1.00	P59659	ESM-IF1_0154 model=esm_if1_142M pdb=AF-P59659 T=0.8 rec=0.76 protocol=partial partial_frac=0.5 cell=if1_partial len=154
+mpnn_partial	312	0.759	1.00	Q9KV38	ProteinMPNN_0019 model=ProteinMPNN_v_48_020 pdb=AF-Q9KV38 T=0.3 score=0.8356 seq_recovery=0.52 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=312
+if1_partial	175	0.758	0.99	Q5R7P1	ESM-IF1_0019 model=esm_if1_142M pdb=AF-Q5R7P1 T=0.8 rec=0.75 protocol=partial partial_frac=0.5 cell=if1_partial len=175
+if1_partial	91	0.758	1.00	B7EIH2	ESM-IF1_0060 model=esm_if1_142M pdb=AF-B7EIH2 T=0.6 rec=0.76 protocol=partial partial_frac=0.5 cell=if1_partial len=91
+mpnn_partial	266	0.758	1.00	G3X9C2	ProteinMPNN_0039 model=ProteinMPNN_v_48_020 pdb=AF-G3X9C2 T=0.5 score=1.1022 seq_recovery=0.51 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=266
+if1_partial	112	0.756	0.99	P07189	ESM-IF1_0194 model=esm_if1_142M pdb=AF-P07189 T=0.6 rec=0.75 protocol=partial partial_frac=0.5 cell=if1_partial len=112
+mpnn_partial	230	0.756	1.00	Q60340	ProteinMPNN_0015 model=ProteinMPNN_v_48_020 pdb=AF-Q60340 T=0.3 score=0.8728 seq_recovery=0.51 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=230
+mpnn_partial	267	0.756	1.00	Q6F4N1	ProteinMPNN_0088 model=ProteinMPNN_v_48_020 pdb=AF-Q6F4N1 T=0.5 score=1.0328 seq_recovery=0.51 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=267
+if1_partial	124	0.754	0.98	Q9X0H1	ESM-IF1_0071 model=esm_if1_142M pdb=AF-Q9X0H1 T=0.8 rec=0.74 protocol=partial partial_frac=0.5 cell=if1_partial len=124
+mpnn_partial	360	0.754	1.00	P25734	ProteinMPNN_0165 model=ProteinMPNN_v_48_020 pdb=AF-P25734 T=0.3 score=0.8807 seq_recovery=0.51 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=360
+if1_partial	148	0.753	0.96	O06475	ESM-IF1_0006 model=esm_if1_142M pdb=AF-O06475 T=0.6 rec=0.72 protocol=partial partial_frac=0.5 cell=if1_partial len=148
+if1_partial	160	0.753	0.99	Q6QAJ8	ESM-IF1_0078 model=esm_if1_142M pdb=AF-Q6QAJ8 T=0.8 rec=0.74 protocol=partial partial_frac=0.5 cell=if1_partial len=160
+if1_partial	159	0.753	0.99	A6NCL2	ESM-IF1_0125 model=esm_if1_142M pdb=AF-A6NCL2 T=0.8 rec=0.75 protocol=partial partial_frac=0.5 cell=if1_partial len=159
+mpnn_partial	393	0.753	1.00	A9H9B7	ProteinMPNN_0009 model=ProteinMPNN_v_48_020 pdb=AF-A9H9B7 T=0.5 score=1.0168 seq_recovery=0.51 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=393
+mpnn_partial	144	0.753	0.99	Q83AC1	ProteinMPNN_0173 model=ProteinMPNN_v_48_020 pdb=AF-Q83AC1 T=0.3 score=1.0096 seq_recovery=0.49 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=144
+mpnn_partial	264	0.752	1.00	Q3A3G8	ProteinMPNN_0117 model=ProteinMPNN_v_48_020 pdb=AF-Q3A3G8 T=0.3 score=0.7614 seq_recovery=0.50 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=264
+if1_partial	157	0.751	1.00	P34452	ESM-IF1_0007 model=esm_if1_142M pdb=AF-P34452 T=0.8 rec=0.75 protocol=partial partial_frac=0.5 cell=if1_partial len=157
+if1_partial	166	0.751	0.99	Q9Z6Y0	ESM-IF1_0114 model=esm_if1_142M pdb=AF-Q9Z6Y0 T=0.8 rec=0.75 protocol=partial partial_frac=0.5 cell=if1_partial len=166
+if1_partial	175	0.751	0.99	P0C5J3	ESM-IF1_0124 model=esm_if1_142M pdb=AF-P0C5J3 T=0.8 rec=0.74 protocol=partial partial_frac=0.5 cell=if1_partial len=175
+if1_partial	170	0.751	0.99	Q8ZQ51	ESM-IF1_0178 model=esm_if1_142M pdb=AF-Q8ZQ51 T=0.6 rec=0.75 protocol=partial partial_frac=0.5 cell=if1_partial len=170
+mpnn_partial	440	0.751	1.00	Q9C5C4	ProteinMPNN_0065 model=ProteinMPNN_v_48_020 pdb=AF-Q9C5C4 T=0.3 score=0.8840 seq_recovery=0.50 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=440
+mpnn_partial	486	0.751	1.00	Q44848	ProteinMPNN_0078 model=ProteinMPNN_v_48_020 pdb=AF-Q44848 T=0.5 score=1.0375 seq_recovery=0.50 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=486
+esm3_fewsteps	148	0.750	0.89	P11734	ESM-3_Open_0169 model=esm3_sm_open_v1 pdb=AF-P11734 steps=8 T=1.0 rec=0.69 target_L=148 cell=esm3_fewsteps len=148
+if1_partial	165	0.750	0.99	O05500	ESM-IF1_0028 model=esm_if1_142M pdb=AF-O05500 T=0.8 rec=0.75 protocol=partial partial_frac=0.5 cell=if1_partial len=165
+mpnn_partial	224	0.750	1.00	Q57765	ProteinMPNN_0050 model=ProteinMPNN_v_48_020 pdb=AF-Q57765 T=0.5 score=1.0325 seq_recovery=0.50 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=224
+mpnn_partial	301	0.749	0.98	P9WLF0	ProteinMPNN_0152 model=ProteinMPNN_v_48_020 pdb=AF-P9WLF1 T=0.5 score=1.0824 seq_recovery=0.49 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=301
+if1_partial	153	0.748	0.99	P76394	ESM-IF1_0080 model=esm_if1_142M pdb=AF-P76394 T=0.8 rec=0.74 protocol=partial partial_frac=0.5 cell=if1_partial len=153
+mpnn_partial	400	0.747	1.00	O67275	ProteinMPNN_0052 model=ProteinMPNN_v_48_020 pdb=AF-O67275 T=0.3 score=0.8279 seq_recovery=0.49 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=400
+mpnn_partial	246	0.747	1.00	O74648	ProteinMPNN_0097 model=ProteinMPNN_v_48_020 pdb=AF-O74648 T=0.5 score=1.1924 seq_recovery=0.50 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=246
+mpnn_partial	321	0.747	0.97	A0QQ71	ProteinMPNN_0194 model=ProteinMPNN_v_48_020 pdb=AF-A0QQ71 T=0.5 score=1.0102 seq_recovery=0.47 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=321
+mpnn_partial	262	0.747	1.00	P58054	ProteinMPNN_0197 model=ProteinMPNN_v_48_020 pdb=AF-A0A140NCB4 T=0.5 score=0.9146 seq_recovery=0.49 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=262
+if1_partial	137	0.746	0.98	G4MQL4	ESM-IF1_0002 model=esm_if1_142M pdb=AF-G4MQL4 T=0.6 rec=0.73 protocol=partial partial_frac=0.5 cell=if1_partial len=137
+if1_partial	135	0.746	0.99	P51419	ESM-IF1_0053 model=esm_if1_142M pdb=AF-P51419 T=0.8 rec=0.74 protocol=partial partial_frac=0.5 cell=if1_partial len=135
+if1_partial	67	0.746	1.00	P86809	ESM-IF1_0119 model=esm_if1_142M pdb=AF-P86809 T=0.8 rec=0.75 protocol=partial partial_frac=0.5 cell=if1_partial len=67
+mpnn_partial	201	0.746	1.00	Q7V5F9	ProteinMPNN_0040 model=ProteinMPNN_v_48_020 pdb=AF-Q7V5F9 T=0.3 score=0.8967 seq_recovery=0.49 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=201
+mpnn_partial	348	0.745	0.99	O14235	ProteinMPNN_0153 model=ProteinMPNN_v_48_020 pdb=AF-O14235 T=0.5 score=1.1357 seq_recovery=0.48 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=348
+mpnn_partial	361	0.745	1.00	Q09839	ProteinMPNN_0196 model=ProteinMPNN_v_48_020 pdb=AF-Q09839 T=0.3 score=0.8985 seq_recovery=0.49 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=361
+if1_partial	88	0.744	0.98	P23059	ESM-IF1_0151 model=esm_if1_142M pdb=AF-P23059 T=0.6 rec=0.74 protocol=partial partial_frac=0.5 cell=if1_partial len=88
+mpnn_partial	341	0.744	1.00	Q96LB9	ProteinMPNN_0051 model=ProteinMPNN_v_48_020 pdb=AF-Q96LB9 T=0.5 score=1.0271 seq_recovery=0.49 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=341
+esm3_fewsteps	132	0.743	0.86	P0C291	ESM-3_Open_0073 model=esm3_sm_open_v1 pdb=AF-P0C291 steps=8 T=0.7 rec=0.66 target_L=132 cell=esm3_fewsteps len=132
+if1_partial	118	0.743	0.99	P42526	ESM-IF1_0110 model=esm_if1_142M pdb=AF-P42526 T=0.6 rec=0.74 protocol=partial partial_frac=0.5 cell=if1_partial len=118
+mpnn_partial	390	0.743	0.99	E4PKG3	ProteinMPNN_0011 model=ProteinMPNN_v_48_020 pdb=AF-E4PKG3 T=0.5 score=1.0660 seq_recovery=0.47 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=390
+mpnn_partial	441	0.743	1.00	B2VEK6	ProteinMPNN_0046 model=ProteinMPNN_v_48_020 pdb=AF-B2VEK6 T=0.5 score=0.8715 seq_recovery=0.49 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=441
+mpnn_partial	113	0.743	1.00	A3MWN4	ProteinMPNN_0071 model=ProteinMPNN_v_48_020 pdb=AF-A3MWN4 T=0.3 score=1.0265 seq_recovery=0.49 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=113
+mpnn_partial	285	0.743	1.00	Q7S7Z6	ProteinMPNN_0110 model=ProteinMPNN_v_48_020 pdb=AF-Q7S7Z6 T=0.3 score=0.9716 seq_recovery=0.49 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=285
+mpnn_partial	78	0.743	0.95	O64818	ProteinMPNN_0158 model=ProteinMPNN_v_48_020 pdb=AF-O64818 T=0.3 score=1.2755 seq_recovery=0.41 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=78
+mpnn_partial	395	0.743	1.00	T2KN67	ProteinMPNN_0184 model=ProteinMPNN_v_48_020 pdb=AF-T2KN67 T=0.5 score=1.0253 seq_recovery=0.48 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=395
+esm3_condtrack	181	0.742	0.92	P56861	ESM-3_Open_0045 model=esm3_sm_open_v1 pdb=AF-C1CVW7 steps=64 T=1.0 rec=0.72 target_L=181 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=181
+if1_partial	139	0.742	0.98	Q97W59	ESM-IF1_0144 model=esm_if1_142M pdb=AF-Q97W59 T=0.8 rec=0.73 protocol=partial partial_frac=0.5 cell=if1_partial len=139
+if1_partial	168	0.742	0.99	P35434	ESM-IF1_0174 model=esm_if1_142M pdb=AF-P35434 T=0.6 rec=0.74 protocol=partial partial_frac=0.5 cell=if1_partial len=168
+mpnn_partial	483	0.742	1.00	D6MZJ6	ProteinMPNN_0037 model=ProteinMPNN_v_48_020 pdb=AF-D6MZJ6 T=0.5 score=0.9466 seq_recovery=0.48 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=483
+mpnn_partial	445	0.742	0.99	Q641Z7	ProteinMPNN_0055 model=ProteinMPNN_v_48_020 pdb=AF-Q641Z7 T=0.5 score=1.0575 seq_recovery=0.48 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=445
+mpnn_partial	177	0.742	0.97	Q5AEI2	ProteinMPNN_0134 model=ProteinMPNN_v_48_020 pdb=AF-Q5AEI2 T=0.3 score=1.1553 seq_recovery=0.44 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=177
+mpnn_partial	74	0.742	0.95	O87944	ProteinMPNN_0168 model=ProteinMPNN_v_48_020 pdb=AF-O87944 T=0.3 score=1.1248 seq_recovery=0.41 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=74
+if1_partial	170	0.741	1.00	Q3T0Q6	ESM-IF1_0172 model=esm_if1_142M pdb=AF-Q3T0Q6 T=0.8 rec=0.74 protocol=partial partial_frac=0.5 cell=if1_partial len=170
+mpnn_partial	337	0.741	0.99	P0AEV2	ProteinMPNN_0080 model=ProteinMPNN_v_48_020 pdb=AF-P0AEV3 T=0.5 score=1.0960 seq_recovery=0.47 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=337
+mpnn_partial	207	0.741	0.99	O14198	ProteinMPNN_0121 model=ProteinMPNN_v_48_020 pdb=AF-O14198 T=0.3 score=1.0979 seq_recovery=0.47 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=207
+mpnn_partial	440	0.740	1.00	O42273	ProteinMPNN_0133 model=ProteinMPNN_v_48_020 pdb=AF-O42273 T=0.3 score=0.9262 seq_recovery=0.48 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=440
+mpnn_partial	201	0.740	0.99	Q06252	ProteinMPNN_0189 model=ProteinMPNN_v_48_020 pdb=AF-Q06252 T=0.5 score=1.0529 seq_recovery=0.48 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=201
+if1_partial	110	0.739	0.84	Q9LD75	ESM-IF1_0016 model=esm_if1_142M pdb=AF-Q9XG56 T=0.8 rec=0.74 protocol=partial partial_frac=0.5 cell=if1_partial len=110
+if1_partial	146	0.739	1.00	Q08971	ESM-IF1_0018 model=esm_if1_142M pdb=AF-Q08971 T=0.6 rec=0.74 protocol=partial partial_frac=0.5 cell=if1_partial len=146
+mpnn_partial	497	0.739	1.00	P26178	ProteinMPNN_0086 model=ProteinMPNN_v_48_020 pdb=AF-P26178 T=0.5 score=0.9237 seq_recovery=0.48 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=497
+mpnn_partial	393	0.739	0.82	P01868	ProteinMPNN_0198 model=ProteinMPNN_v_48_020 pdb=AF-P01869 T=0.3 score=1.1274 seq_recovery=0.43 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=393
+if1_partial	180	0.738	1.00	Q9XVK5	ESM-IF1_0197 model=esm_if1_142M pdb=AF-Q9XVK5 T=0.6 rec=0.74 protocol=partial partial_frac=0.5 cell=if1_partial len=180
+mpnn_partial	177	0.738	0.99	P16966	ProteinMPNN_0045 model=ProteinMPNN_v_48_020 pdb=AF-P16966 T=0.3 score=0.8571 seq_recovery=0.47 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=177
+mpnn_partial	131	0.738	0.99	Q8Z5U4	ProteinMPNN_0087 model=ProteinMPNN_v_48_020 pdb=AF-Q8Z5U4 T=0.3 score=1.0771 seq_recovery=0.46 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=131
+if1_partial	133	0.736	1.00	O28358	ESM-IF1_0067 model=esm_if1_142M pdb=AF-O28358 T=0.8 rec=0.74 protocol=partial partial_frac=0.5 cell=if1_partial len=133
+if1_partial	150	0.736	0.96	Q9GPR0	ESM-IF1_0177 model=esm_if1_142M pdb=AF-Q9GPR0 T=0.8 rec=0.71 protocol=partial partial_frac=0.5 cell=if1_partial len=150
+mpnn_partial	292	0.736	1.00	Q4J894	ProteinMPNN_0193 model=ProteinMPNN_v_48_020 pdb=AF-Q4J894 T=0.3 score=0.7628 seq_recovery=0.47 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=292
+if1_partial	159	0.735	1.00	Q9R0Z3	ESM-IF1_0088 model=esm_if1_142M pdb=AF-Q9R0Z3 T=0.6 rec=0.74 protocol=partial partial_frac=0.5 cell=if1_partial len=159
+if1_partial	140	0.735	1.00	O29146	ESM-IF1_0096 model=esm_if1_142M pdb=AF-O29146 T=0.8 rec=0.74 protocol=partial partial_frac=0.5 cell=if1_partial len=140
+if1_partial	107	0.735	0.99	Q58906	ESM-IF1_0100 model=esm_if1_142M pdb=AF-Q58906 T=0.8 rec=0.73 protocol=partial partial_frac=0.5 cell=if1_partial len=107
+mpnn_partial	429	0.735	1.00	Q9I3P8	ProteinMPNN_0070 model=ProteinMPNN_v_48_020 pdb=AF-Q9I3P8 T=0.5 score=1.1640 seq_recovery=0.47 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=429
+mpnn_partial	459	0.735	1.00	Q9GYS1	ProteinMPNN_0126 model=ProteinMPNN_v_48_020 pdb=AF-Q9GYS1 T=0.3 score=0.9984 seq_recovery=0.47 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=459
+mpnn_partial	211	0.735	0.99	Q60278	ProteinMPNN_0170 model=ProteinMPNN_v_48_020 pdb=AF-Q60278 T=0.3 score=1.0584 seq_recovery=0.45 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=211
+esm3_fewsteps	181	0.734	0.90	P56861	ESM-3_Open_0158 model=esm3_sm_open_v1 pdb=AF-C1CVW7 steps=8 T=1.0 rec=0.68 target_L=181 cell=esm3_fewsteps len=181
+if1_partial	133	0.734	0.99	P37363	ESM-IF1_0193 model=esm_if1_142M pdb=AF-P37363 T=0.6 rec=0.73 protocol=partial partial_frac=0.5 cell=if1_partial len=133
+mpnn_partial	388	0.734	0.99	O52197	ProteinMPNN_0049 model=ProteinMPNN_v_48_020 pdb=AF-O52197 T=0.3 score=0.8958 seq_recovery=0.46 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=388
+mpnn_partial	499	0.734	0.99	Q6GN91	ProteinMPNN_0073 model=ProteinMPNN_v_48_020 pdb=AF-Q6GN91 T=0.5 score=1.0401 seq_recovery=0.45 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=499
+if1_partial	186	0.733	0.99	P41045	ESM-IF1_0046 model=esm_if1_142M pdb=AF-P41045 T=0.8 rec=0.73 protocol=partial partial_frac=0.5 cell=if1_partial len=186
+if1_partial	139	0.733	1.00	P65311	ESM-IF1_0134 model=esm_if1_142M pdb=AF-P9WK57 T=0.8 rec=0.73 protocol=partial partial_frac=0.5 cell=if1_partial len=139
+if1_partial	76	0.733	0.99	O43715	ESM-IF1_0143 model=esm_if1_142M pdb=AF-O43715 T=0.8 rec=0.72 protocol=partial partial_frac=0.5 cell=if1_partial len=76
+mpnn_partial	222	0.733	0.99	Q8LET2	ProteinMPNN_0191 model=ProteinMPNN_v_48_020 pdb=AF-Q8LET2 T=0.5 score=1.1462 seq_recovery=0.46 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=222
+esm3_t710	262	0.732	0.93	P67203	ESM-3_Open_0069 model=esm3_sm_open_v1 pdb=AF-P9WGX1 steps=64 T=0.7 rec=0.69 target_L=262 cell=esm3_t710 len=262
+if1_partial	71	0.732	1.00	P65642	ESM-IF1_0042 model=esm_if1_142M pdb=AF-P65641 T=0.8 rec=0.73 protocol=partial partial_frac=0.5 cell=if1_partial len=71
+mpnn_partial	279	0.732	0.99	Q56991	ProteinMPNN_0171 model=ProteinMPNN_v_48_020 pdb=AF-Q56991 T=0.3 score=0.8314 seq_recovery=0.45 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=279
+mpnn_partial	289	0.732	1.00	P46017	ProteinMPNN_0172 model=ProteinMPNN_v_48_020 pdb=AF-P46017 T=0.3 score=1.0464 seq_recovery=0.46 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=289
+if1_partial	179	0.731	1.00	Q9SIC6	ESM-IF1_0027 model=esm_if1_142M pdb=AF-Q9SIC6 T=0.6 rec=0.73 protocol=partial partial_frac=0.5 cell=if1_partial len=179
+if1_partial	134	0.731	1.00	O31830	ESM-IF1_0200 model=esm_if1_142M pdb=AF-O31830 T=0.6 rec=0.73 protocol=partial partial_frac=0.5 cell=if1_partial len=134
+mpnn_partial	161	0.731	0.99	P46204	ProteinMPNN_0048 model=ProteinMPNN_v_48_020 pdb=AF-P46204 T=0.5 score=1.2589 seq_recovery=0.46 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=161
+if1_partial	80	0.730	0.97	D2DGD6	ESM-IF1_0024 model=esm_if1_142M pdb=AF-D2DGD6 T=0.6 rec=0.71 protocol=partial partial_frac=0.5 cell=if1_partial len=80
+if1_partial	131	0.730	0.99	P39332	ESM-IF1_0066 model=esm_if1_142M pdb=AF-P39332 T=0.8 rec=0.73 protocol=partial partial_frac=0.5 cell=if1_partial len=131
+mpnn_partial	431	0.730	1.00	O84367	ProteinMPNN_0137 model=ProteinMPNN_v_48_020 pdb=AF-O84367 T=0.5 score=0.9376 seq_recovery=0.46 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=431
+mpnn_partial	464	0.730	0.97	P39966	ProteinMPNN_0141 model=ProteinMPNN_v_48_020 pdb=AF-P39966 T=0.3 score=1.0628 seq_recovery=0.44 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=464
+esm3_t710	181	0.728	0.92	P56861	ESM-3_Open_0034 model=esm3_sm_open_v1 pdb=AF-C1CVW7 steps=64 T=0.7 rec=0.70 target_L=181 cell=esm3_t710 len=181
+if1_partial	60	0.728	0.98	P36235	ESM-IF1_0022 model=esm_if1_142M pdb=AF-P36235 T=0.8 rec=0.72 protocol=partial partial_frac=0.5 cell=if1_partial len=60
+if1_partial	108	0.728	0.99	P75734	ESM-IF1_0034 model=esm_if1_142M pdb=AF-P75734 T=0.8 rec=0.72 protocol=partial partial_frac=0.5 cell=if1_partial len=108
+mpnn_partial	365	0.728	1.00	Q9UTI6	ProteinMPNN_0005 model=ProteinMPNN_v_48_020 pdb=AF-Q9UTI6 T=0.5 score=1.0406 seq_recovery=0.45 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=365
+if1_partial	176	0.727	1.00	Q9U7D3	ESM-IF1_0191 model=esm_if1_142M pdb=AF-Q9U7D3 T=0.8 rec=0.73 protocol=partial partial_frac=0.5 cell=if1_partial len=176
+mpnn_partial	299	0.727	0.99	Q6CQC4	ProteinMPNN_0017 model=ProteinMPNN_v_48_020 pdb=AF-Q6CQC4 T=0.5 score=1.1009 seq_recovery=0.44 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=299
+mpnn_partial	447	0.727	1.00	O29069	ProteinMPNN_0076 model=ProteinMPNN_v_48_020 pdb=AF-O29069 T=0.3 score=1.0793 seq_recovery=0.45 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=447
+mpnn_partial	234	0.726	1.00	Q4L2X9	ProteinMPNN_0004 model=ProteinMPNN_v_48_020 pdb=AF-Q4L2X9 T=0.5 score=1.1830 seq_recovery=0.45 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=234
+mpnn_partial	411	0.725	1.00	Q28CZ7	ProteinMPNN_0177 model=ProteinMPNN_v_48_020 pdb=AF-Q28CZ7 T=0.5 score=1.0604 seq_recovery=0.45 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=411
+mpnn_partial	379	0.724	0.99	Q54JH6	ProteinMPNN_0022 model=ProteinMPNN_v_48_020 pdb=AF-Q54JH6 T=0.5 score=1.0147 seq_recovery=0.44 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=379
+mpnn_partial	326	0.724	0.98	Q55BX3	ProteinMPNN_0175 model=ProteinMPNN_v_48_020 pdb=AF-Q55BX3 T=0.5 score=1.0433 seq_recovery=0.42 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=326
+esm3_t710	148	0.723	0.91	P11734	ESM-3_Open_0018 model=esm3_sm_open_v1 pdb=AF-P11734 steps=64 T=1.0 rec=0.68 target_L=148 cell=esm3_t710 len=148
+if1_partial	98	0.723	0.96	P71339	ESM-IF1_0135 model=esm_if1_142M pdb=AF-P71339 T=0.6 rec=0.69 protocol=partial partial_frac=0.5 cell=if1_partial len=98
+if1_partial	141	0.723	1.00	P45934	ESM-IF1_0169 model=esm_if1_142M pdb=AF-P45934 T=0.8 rec=0.72 protocol=partial partial_frac=0.5 cell=if1_partial len=141
+mpnn_partial	486	0.723	1.00	B1JKT9	ProteinMPNN_0138 model=ProteinMPNN_v_48_020 pdb=AF-B1JKT9 T=0.5 score=1.0321 seq_recovery=0.44 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=486
+mpnn_partial	113	0.723	0.93	O74972	ProteinMPNN_0147 model=ProteinMPNN_v_48_020 pdb=AF-O74972 T=0.5 score=1.5493 seq_recovery=0.39 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=113
+esm3_fewsteps	201	0.721	1.00	O34943	ESM-3_Open_0176 model=esm3_sm_open_v1 pdb=AF-O34943 steps=8 T=1.0 rec=0.72 target_L=201 cell=esm3_fewsteps len=201
+esm3_t710	201	0.721	1.00	O34943	ESM-3_Open_0095 model=esm3_sm_open_v1 pdb=AF-O34943 steps=64 T=0.7 rec=0.72 target_L=201 cell=esm3_t710 len=201
+if1_partial	175	0.721	0.84	P19441	ESM-IF1_0132 model=esm_if1_142M pdb=AF-Q02007 T=0.6 rec=0.70 protocol=partial partial_frac=0.5 cell=if1_partial len=175
+mpnn_partial	466	0.721	0.99	O94740	ProteinMPNN_0029 model=ProteinMPNN_v_48_020 pdb=AF-O94740 T=0.3 score=1.2831 seq_recovery=0.44 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=466
+esm3_t710	240	0.720	1.00	Q8R7Y7	ESM-3_Open_0016 model=esm3_sm_open_v1 pdb=AF-Q8R7Y7 steps=64 T=0.7 rec=0.72 target_L=240 cell=esm3_t710 len=240
+if1_partial	93	0.720	1.00	C5BLF6	ESM-IF1_0033 model=esm_if1_142M pdb=AF-C5BLF6 T=0.6 rec=0.72 protocol=partial partial_frac=0.5 cell=if1_partial len=93
+mpnn_partial	120	0.720	0.98	P24809	ProteinMPNN_0027 model=ProteinMPNN_v_48_020 pdb=AF-P24809 T=0.5 score=1.3664 seq_recovery=0.42 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=120
+mpnn_partial	132	0.719	1.00	O06662	ProteinMPNN_0010 model=ProteinMPNN_v_48_020 pdb=AF-O06662 T=0.5 score=1.2057 seq_recovery=0.44 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=132
+mpnn_partial	133	0.719	0.99	O94586	ProteinMPNN_0028 model=ProteinMPNN_v_48_020 pdb=AF-O94586 T=0.5 score=1.1898 seq_recovery=0.43 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=133
+if1_partial	140	0.718	0.96	Q9V452	ESM-IF1_0165 model=esm_if1_142M pdb=AF-Q9V452 T=0.6 rec=0.70 protocol=partial partial_frac=0.5 cell=if1_partial len=140
+if1_partial	87	0.717	0.98	Q5BS23	ESM-IF1_0038 model=esm_if1_142M pdb=AF-Q5BS23 T=0.8 rec=0.70 protocol=partial partial_frac=0.5 cell=if1_partial len=87
+if1_partial	140	0.716	0.96	P0ADU9	ESM-IF1_0112 model=esm_if1_142M pdb=AF-P0ADV0 T=0.6 rec=0.69 protocol=partial partial_frac=0.5 cell=if1_partial len=140
+if1_partial	175	0.716	0.95	O68564	ESM-IF1_0179 model=esm_if1_142M pdb=AF-O68564 T=0.6 rec=0.69 protocol=partial partial_frac=0.5 cell=if1_partial len=175
+esm3_t710	257	0.715	1.00	O26314	ESM-3_Open_0178 model=esm3_sm_open_v1 pdb=AF-O26314 steps=64 T=0.7 rec=0.72 target_L=257 cell=esm3_t710 len=257
+if1_partial	169	0.715	1.00	Q44849	ESM-IF1_0085 model=esm_if1_142M pdb=AF-Q44849 T=0.8 rec=0.72 protocol=partial partial_frac=0.5 cell=if1_partial len=169
+if1_partial	106	0.715	0.96	E0W5Q5	ESM-IF1_0103 model=esm_if1_142M pdb=AF-G4YRX5 T=0.6 rec=0.70 protocol=partial partial_frac=0.5 cell=if1_partial len=106
+mpnn_partial	385	0.715	0.99	A7MCT6	ProteinMPNN_0018 model=ProteinMPNN_v_48_020 pdb=AF-A7MCT6 T=0.3 score=0.9982 seq_recovery=0.42 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=385
+mpnn_partial	434	0.715	0.99	Q9LFQ0	ProteinMPNN_0035 model=ProteinMPNN_v_48_020 pdb=AF-Q9LFQ0 T=0.5 score=1.2063 seq_recovery=0.42 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=434
+mpnn_partial	348	0.715	1.00	B7FXW1	ProteinMPNN_0140 model=ProteinMPNN_v_48_020 pdb=AF-B7FXW1 T=0.3 score=1.0367 seq_recovery=0.43 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=348
+if1_partial	178	0.713	1.00	P94370	ESM-IF1_0036 model=esm_if1_142M pdb=AF-P94370 T=0.6 rec=0.71 protocol=partial partial_frac=0.5 cell=if1_partial len=178
+mpnn_partial	466	0.713	1.00	Q6UXE8	ProteinMPNN_0119 model=ProteinMPNN_v_48_020 pdb=AF-Q6UXE8 T=0.5 score=1.1809 seq_recovery=0.42 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=466
+if1_partial	81	0.712	0.99	C6Y4A8	ESM-IF1_0013 model=esm_if1_142M pdb=AF-C6Y4A8 T=0.6 rec=0.70 protocol=partial partial_frac=0.5 cell=if1_partial len=81
+if1_partial	102	0.712	0.99	G5EI20	ESM-IF1_0072 model=esm_if1_142M pdb=AF-G5EI20 T=0.8 rec=0.71 protocol=partial partial_frac=0.5 cell=if1_partial len=102
+if1_partial	153	0.712	1.00	Q04302	ESM-IF1_0101 model=esm_if1_142M pdb=AF-Q04302 T=0.8 rec=0.71 protocol=partial partial_frac=0.5 cell=if1_partial len=153
+if1_partial	182	0.711	0.97	H2A0P0	ESM-IF1_0123 model=esm_if1_142M pdb=AF-H2A0P0 T=0.6 rec=0.69 protocol=partial partial_frac=0.5 cell=if1_partial len=182
+mpnn_partial	162	0.711	0.96	O43003	ProteinMPNN_0061 model=ProteinMPNN_v_48_020 pdb=AF-O43003 T=0.5 score=1.4178 seq_recovery=0.38 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=162
+mpnn_partial	451	0.711	1.00	Q8TXI3	ProteinMPNN_0075 model=ProteinMPNN_v_48_020 pdb=AF-Q8TXI3 T=0.5 score=1.2387 seq_recovery=0.42 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=451
+mpnn_partial	206	0.711	0.94	Q9LEV3	ProteinMPNN_0130 model=ProteinMPNN_v_48_020 pdb=AF-Q9LEV3 T=0.3 score=1.3885 seq_recovery=0.34 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=206
+if1_partial	166	0.710	1.00	Q9LV66	ESM-IF1_0190 model=esm_if1_142M pdb=AF-Q9LV66 T=0.8 rec=0.71 protocol=partial partial_frac=0.5 cell=if1_partial len=166
+esm3_condtrack	211	0.709	0.85	Q2L1Z2	ESM-3_Open_0160 model=esm3_sm_open_v1 pdb=AF-Q7VT94 steps=64 T=0.7 rec=0.68 target_L=211 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=211
+if1_partial	94	0.709	0.99	P0A5V7	ESM-IF1_0108 model=esm_if1_142M pdb=AF-P9WHB1 T=0.8 rec=0.70 protocol=partial partial_frac=0.5 cell=if1_partial len=94
+mpnn_partial	187	0.709	0.99	Q8XM19	ProteinMPNN_0106 model=ProteinMPNN_v_48_020 pdb=AF-Q8XM19 T=0.3 score=1.2826 seq_recovery=0.41 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=187
+mpnn_partial	265	0.709	1.00	Q9S7H4	ProteinMPNN_0127 model=ProteinMPNN_v_48_020 pdb=AF-Q9S7H4 T=0.3 score=1.0588 seq_recovery=0.42 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=265
+mpnn_partial	334	0.709	0.99	Q9ZE55	ProteinMPNN_0154 model=ProteinMPNN_v_48_020 pdb=AF-Q9ZE55 T=0.3 score=0.9808 seq_recovery=0.41 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=334
+mpnn_partial	444	0.709	1.00	O14189	ProteinMPNN_0183 model=ProteinMPNN_v_48_020 pdb=AF-O14189 T=0.5 score=1.1624 seq_recovery=0.42 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=444
+if1_partial	121	0.708	0.99	P45088	ESM-IF1_0032 model=esm_if1_142M pdb=AF-P45088 T=0.6 rec=0.70 protocol=partial partial_frac=0.5 cell=if1_partial len=121
+if1_partial	80	0.708	0.99	P34655	ESM-IF1_0035 model=esm_if1_142M pdb=AF-P34655 T=0.8 rec=0.70 protocol=partial partial_frac=0.5 cell=if1_partial len=80
+if1_partial	149	0.708	0.97	Q2FWV5	ESM-IF1_0163 model=esm_if1_142M pdb=AF-Q6GFB3 T=0.8 rec=0.68 protocol=partial partial_frac=0.5 cell=if1_partial len=149
+mpnn_partial	226	0.707	1.00	O34414	ProteinMPNN_0181 model=ProteinMPNN_v_48_020 pdb=AF-O34414 T=0.3 score=1.2172 seq_recovery=0.42 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=226
+sap_t68	259	0.707	0.88	G1STW0	Saprot_0143 model=SaProt_650M_AF2_IF pdb=AF-O13672 chain=AF-O13672_A T=0.8 rec=0.51 cell=sap_t68 len=259
+if1_partial	184	0.706	1.00	Q5PQ76	ESM-IF1_0073 model=esm_if1_142M pdb=AF-Q5PQ76 T=0.6 rec=0.71 protocol=partial partial_frac=0.5 cell=if1_partial len=184
+mpnn_partial	244	0.706	0.99	Q8TYB5	ProteinMPNN_0012 model=ProteinMPNN_v_48_020 pdb=AF-Q8TYB5 T=0.5 score=1.0751 seq_recovery=0.40 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=244
+mpnn_partial	235	0.706	0.99	Q45544	ProteinMPNN_0084 model=ProteinMPNN_v_48_020 pdb=AF-Q45544 T=0.3 score=1.1969 seq_recovery=0.39 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=235
+esm3_condtrack	154	0.705	0.95	P32091	ESM-3_Open_0117 model=esm3_sm_open_v1 pdb=AF-P32091 steps=64 T=0.7 rec=0.68 target_L=154 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=154
+mpnn_partial	265	0.705	1.00	C3YZ59	ProteinMPNN_0008 model=ProteinMPNN_v_48_020 pdb=AF-C3YZ59 T=0.5 score=1.3135 seq_recovery=0.41 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=265
+mpnn_partial	332	0.705	0.98	Q9CQ35	ProteinMPNN_0199 model=ProteinMPNN_v_48_020 pdb=AF-Q9CQ35 T=0.5 score=1.4713 seq_recovery=0.40 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=332
+mpnn_partial	205	0.703	0.97	O34454	ProteinMPNN_0161 model=ProteinMPNN_v_48_020 pdb=AF-O34454 T=0.5 score=1.3158 seq_recovery=0.37 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=205
+esm3_fewsteps	240	0.702	1.00	Q8R7Y7	ESM-3_Open_0181 model=esm3_sm_open_v1 pdb=AF-Q8R7Y7 steps=8 T=1.0 rec=0.70 target_L=240 cell=esm3_fewsteps len=240
+if1_partial	131	0.702	1.00	Q03026	ESM-IF1_0003 model=esm_if1_142M pdb=AF-Q03026 T=0.6 rec=0.70 protocol=partial partial_frac=0.5 cell=if1_partial len=131
+if1_partial	102	0.702	0.99	O86242	ESM-IF1_0048 model=esm_if1_142M pdb=AF-O86242 T=0.8 rec=0.70 protocol=partial partial_frac=0.5 cell=if1_partial len=102
+if1_partial	143	0.702	0.96	P31734	ESM-IF1_0086 model=esm_if1_142M pdb=AF-P31734 T=0.8 rec=0.68 protocol=partial partial_frac=0.5 cell=if1_partial len=143
+if1_partial	178	0.702	0.98	Q04969	ESM-IF1_0128 model=esm_if1_142M pdb=AF-Q04969 T=0.8 rec=0.69 protocol=partial partial_frac=0.5 cell=if1_partial len=178
+mpnn_partial	243	0.702	1.00	Q9QXJ4	ProteinMPNN_0103 model=ProteinMPNN_v_48_020 pdb=AF-Q9QXJ4 T=0.3 score=1.0663 seq_recovery=0.40 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=243
+mpnn_partial	237	0.702	0.94	Q54ZT0	ProteinMPNN_0157 model=ProteinMPNN_v_48_020 pdb=AF-Q54ZT0 T=0.5 score=1.5855 seq_recovery=0.33 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=237
+if1_partial	135	0.701	0.99	Q6BUN9	ESM-IF1_0183 model=esm_if1_142M pdb=AF-Q6BUN9 T=0.8 rec=0.70 protocol=partial partial_frac=0.5 cell=if1_partial len=135
+mpnn_partial	97	0.701	1.00	B3ER80	ProteinMPNN_0030 model=ProteinMPNN_v_48_020 pdb=AF-B3ER80 T=0.3 score=1.1122 seq_recovery=0.41 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=97
+esm3_fewsteps	211	0.700	0.89	Q7WR85	ESM-3_Open_0131 model=esm3_sm_open_v1 pdb=AF-Q7VT94 steps=8 T=1.0 rec=0.65 target_L=211 cell=esm3_fewsteps len=211
+if1_partial	70	0.700	1.00	A0A1G2PK14	ESM-IF1_0152 model=esm_if1_142M pdb=AF-A0A1G2PK14 T=0.8 rec=0.70 protocol=partial partial_frac=0.5 cell=if1_partial len=70
+mpnn_partial	411	0.700	1.00	A0Q2B3	ProteinMPNN_0098 model=ProteinMPNN_v_48_020 pdb=AF-A0Q2B3 T=0.3 score=0.9830 seq_recovery=0.40 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=411
+if1_partial	163	0.699	1.00	P41850	ESM-IF1_0043 model=esm_if1_142M pdb=AF-P41850 T=0.6 rec=0.70 protocol=partial partial_frac=0.5 cell=if1_partial len=163
+if1_partial	113	0.699	1.00	A4YIV8	ESM-IF1_0146 model=esm_if1_142M pdb=AF-A4YIV8 T=0.8 rec=0.70 protocol=partial partial_frac=0.5 cell=if1_partial len=113
+if1_partial	74	0.698	0.99	O29947	ESM-IF1_0133 model=esm_if1_142M pdb=AF-O29947 T=0.8 rec=0.69 protocol=partial partial_frac=0.5 cell=if1_partial len=74
+mpnn_partial	464	0.698	0.99	Q8CPK5	ProteinMPNN_0066 model=ProteinMPNN_v_48_020 pdb=AF-Q8CPK5 T=0.3 score=1.0840 seq_recovery=0.39 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=464
+mpnn_partial	340	0.698	0.99	Q47278	ProteinMPNN_0074 model=ProteinMPNN_v_48_020 pdb=AF-Q47278 T=0.3 score=1.2229 seq_recovery=0.39 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=340
+sap_iter	217	0.698	0.81	Q9VF27	Saprot_0083 model=SaProt_650M_AF2_IF pdb=AF-Q9VF27 chain=AF-Q9VF27_A protocol=iter iters=3 T=0.8 rec=0.58 cell=sap_iter len=217
+esm3_condtrack	148	0.697	0.87	P11734	ESM-3_Open_0071 model=esm3_sm_open_v1 pdb=AF-P11734 steps=64 T=1.0 rec=0.62 target_L=148 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=148
+if1_partial	142	0.697	0.98	P0A1X2	ESM-IF1_0131 model=esm_if1_142M pdb=AF-P0A1X3 T=0.8 rec=0.68 protocol=partial partial_frac=0.5 cell=if1_partial len=142
+if1_partial	156	0.697	0.97	P44253	ESM-IF1_0138 model=esm_if1_142M pdb=AF-P44253 T=0.8 rec=0.68 protocol=partial partial_frac=0.5 cell=if1_partial len=156
+mpnn_partial	350	0.697	1.00	Q05635	ProteinMPNN_0006 model=ProteinMPNN_v_48_020 pdb=AF-Q05635 T=0.5 score=1.3882 seq_recovery=0.39 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=350
+esm3_condtrack	262	0.696	0.93	P67203	ESM-3_Open_0166 model=esm3_sm_open_v1 pdb=AF-P9WGX1 steps=64 T=0.7 rec=0.65 target_L=262 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=262
+if1_partial	130	0.696	0.94	P55509	ESM-IF1_0090 model=esm_if1_142M pdb=AF-P55509 T=0.6 rec=0.66 protocol=partial partial_frac=0.5 cell=if1_partial len=130
+esm3_fewsteps	257	0.695	1.00	O26314	ESM-3_Open_0077 model=esm3_sm_open_v1 pdb=AF-O26314 steps=8 T=0.7 rec=0.69 target_L=257 cell=esm3_fewsteps len=257
+if1_partial	106	0.695	0.99	P0DSM8	ESM-IF1_0157 model=esm_if1_142M pdb=AF-P0DSM8 T=0.6 rec=0.69 protocol=partial partial_frac=0.5 cell=if1_partial len=106
+mpnn_partial	322	0.695	1.00	O60024	ProteinMPNN_0007 model=ProteinMPNN_v_48_020 pdb=AF-O60024 T=0.5 score=1.2874 seq_recovery=0.39 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=322
+mpnn_partial	487	0.695	1.00	P20262	ProteinMPNN_0079 model=ProteinMPNN_v_48_020 pdb=AF-P20262 T=0.3 score=1.0408 seq_recovery=0.39 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=487
+mpnn_partial	300	0.695	1.00	P43870	ProteinMPNN_0125 model=ProteinMPNN_v_48_020 pdb=AF-P43870 T=0.5 score=1.2242 seq_recovery=0.39 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=300
+sap_iter	312	0.695	0.93	Q7MP97	Saprot_0035 model=SaProt_650M_AF2_IF pdb=AF-P48364 chain=AF-P48364_A protocol=iter iters=3 T=0.6 rec=0.65 cell=sap_iter len=312
+if1_partial	140	0.694	0.94	A5UBU9	ESM-IF1_0156 model=esm_if1_142M pdb=AF-Q4QK50 T=0.8 rec=0.68 protocol=partial partial_frac=0.5 cell=if1_partial len=140
+mpnn_partial	375	0.694	0.99	Q08370	ProteinMPNN_0179 model=ProteinMPNN_v_48_020 pdb=AF-Q08370 T=0.5 score=1.2797 seq_recovery=0.38 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=375
+mpnn_partial	341	0.693	0.99	P43628	ProteinMPNN_0120 model=ProteinMPNN_v_48_020 pdb=AF-P43628 T=0.5 score=1.4958 seq_recovery=0.38 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=341
+mpnn_partial	228	0.693	0.97	Q7M730	ProteinMPNN_0144 model=ProteinMPNN_v_48_020 pdb=AF-Q7M730 T=0.3 score=1.4299 seq_recovery=0.35 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=228
+mpnn_partial	163	0.693	1.00	Q3B298	ProteinMPNN_0190 model=ProteinMPNN_v_48_020 pdb=AF-Q3B298 T=0.5 score=1.2026 seq_recovery=0.38 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=163
+esm3_condtrack	111	0.692	0.82	P08579	ESM-3_Open_0021 model=esm3_sm_open_v1 pdb=AF-Q7LL14 steps=64 T=1.0 rec=0.55 target_L=111 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=111
+mpnn_partial	487	0.692	1.00	Q944A6	ProteinMPNN_0102 model=ProteinMPNN_v_48_020 pdb=AF-Q944A6 T=0.5 score=1.3770 seq_recovery=0.38 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=487
+if1_partial	82	0.691	0.99	Q9ZCM7	ESM-IF1_0104 model=esm_if1_142M pdb=AF-Q9ZCM7 T=0.6 rec=0.68 protocol=partial partial_frac=0.5 cell=if1_partial len=82
+if1_partial	160	0.691	0.99	O59835	ESM-IF1_0120 model=esm_if1_142M pdb=AF-O59835 T=0.6 rec=0.69 protocol=partial partial_frac=0.5 cell=if1_partial len=160
+mpnn_partial	353	0.691	1.00	Q03702	ProteinMPNN_0156 model=ProteinMPNN_v_48_020 pdb=AF-Q03702 T=0.3 score=1.1818 seq_recovery=0.38 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=353
+if1_partial	57	0.690	0.96	Q9CLV6	ESM-IF1_0137 model=esm_if1_142M pdb=AF-Q9CLV6 T=0.8 rec=0.67 protocol=partial partial_frac=0.5 cell=if1_partial len=57
+mpnn_partial	165	0.690	1.00	Q12157	ProteinMPNN_0093 model=ProteinMPNN_v_48_020 pdb=AF-Q12157 T=0.5 score=1.6648 seq_recovery=0.39 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=165
+esm3_fewsteps	154	0.689	0.94	P32091	ESM-3_Open_0081 model=esm3_sm_open_v1 pdb=AF-P32091 steps=8 T=0.7 rec=0.66 target_L=154 cell=esm3_fewsteps len=154
+if1_partial	136	0.689	0.97	A5GV21	ESM-IF1_0074 model=esm_if1_142M pdb=AF-A5GV21 T=0.8 rec=0.67 protocol=partial partial_frac=0.5 cell=if1_partial len=136
+mpnn_partial	78	0.689	0.95	Q8S8H3	ProteinMPNN_0014 model=ProteinMPNN_v_48_020 pdb=AF-Q8S8H3 T=0.3 score=1.3055 seq_recovery=0.33 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=78
+mpnn_partial	421	0.688	1.00	P32135	ProteinMPNN_0064 model=ProteinMPNN_v_48_020 pdb=AF-P32135 T=0.3 score=1.1097 seq_recovery=0.38 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=421
+esm3_fewsteps	50	0.687	0.96	A3DMD0	ESM-3_Open_0094 model=esm3_sm_open_v1 pdb=AF-Q9YFY7 steps=8 T=0.7 rec=0.68 target_L=50 cell=esm3_fewsteps len=50
+esm3_fewsteps	262	0.687	0.98	P67203	ESM-3_Open_0178 model=esm3_sm_open_v1 pdb=AF-P9WGX1 steps=8 T=1.0 rec=0.68 target_L=262 cell=esm3_fewsteps len=262
+mpnn_partial	323	0.687	1.00	O34789	ProteinMPNN_0047 model=ProteinMPNN_v_48_020 pdb=AF-O34789 T=0.3 score=1.1109 seq_recovery=0.37 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=323
+if1_partial	178	0.686	0.95	Q2IBC1	ESM-IF1_0185 model=esm_if1_142M pdb=AF-Q2IBC1 T=0.8 rec=0.66 protocol=partial partial_frac=0.5 cell=if1_partial len=178
+if1_partial	84	0.686	0.99	P54477	ESM-IF1_0186 model=esm_if1_142M pdb=AF-P54477 T=0.8 rec=0.68 protocol=partial partial_frac=0.5 cell=if1_partial len=84
+mpnn_partial	215	0.686	0.99	P73053	ProteinMPNN_0033 model=ProteinMPNN_v_48_020 pdb=AF-P73053 T=0.3 score=1.0308 seq_recovery=0.36 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=215
+mpnn_partial	179	0.686	0.96	A0A0H3CCX2	ProteinMPNN_0174 model=ProteinMPNN_v_48_020 pdb=AF-A0A0H3CCX2 T=0.5 score=1.0876 seq_recovery=0.33 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=179
+if1_partial	89	0.685	1.00	O28611	ESM-IF1_0051 model=esm_if1_142M pdb=AF-O28611 T=0.6 rec=0.69 protocol=partial partial_frac=0.5 cell=if1_partial len=89
+mpnn_partial	308	0.685	1.00	P25600	ProteinMPNN_0188 model=ProteinMPNN_v_48_020 pdb=AF-P25600 T=0.5 score=1.2876 seq_recovery=0.37 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=308
+esm3_condtrack	257	0.684	1.00	O26314	ESM-3_Open_0079 model=esm3_sm_open_v1 pdb=AF-O26314 steps=64 T=0.7 rec=0.68 target_L=257 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=257
+if1_partial	116	0.684	0.98	A7X482	ESM-IF1_0187 model=esm_if1_142M pdb=AF-Q7A0F6 T=0.6 rec=0.67 protocol=partial partial_frac=0.5 cell=if1_partial len=116
+mpnn_partial	464	0.684	1.00	Q8DR55	ProteinMPNN_0143 model=ProteinMPNN_v_48_020 pdb=AF-Q8DR55 T=0.5 score=1.4916 seq_recovery=0.37 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=464
+mpnn_partial	115	0.684	0.99	A8MRP4	ProteinMPNN_0159 model=ProteinMPNN_v_48_020 pdb=AF-A8MRP4 T=0.3 score=1.3535 seq_recovery=0.35 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=115
+mpnn_partial	136	0.683	1.00	P04214	ProteinMPNN_0032 model=ProteinMPNN_v_48_020 pdb=AF-P04214 T=0.3 score=1.1775 seq_recovery=0.37 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=136
+mpnn_partial	467	0.683	0.99	Q96ID5	ProteinMPNN_0096 model=ProteinMPNN_v_48_020 pdb=AF-Q96ID5 T=0.5 score=1.4652 seq_recovery=0.36 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=467
+esm3_t710	154	0.682	0.94	P32091	ESM-3_Open_0094 model=esm3_sm_open_v1 pdb=AF-P32091 steps=64 T=0.7 rec=0.65 target_L=154 cell=esm3_t710 len=154
+mpnn_partial	192	0.682	1.00	Q9FKI4	ProteinMPNN_0068 model=ProteinMPNN_v_48_020 pdb=AF-Q9FKI4 T=0.3 score=1.2796 seq_recovery=0.36 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=192
+mpnn_partial	362	0.682	0.99	O05156	ProteinMPNN_0180 model=ProteinMPNN_v_48_020 pdb=AF-O05156 T=0.5 score=1.2763 seq_recovery=0.35 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=362
+esm3_condtrack	84	0.681	0.82	P64494	ESM-3_Open_0018 model=esm3_sm_open_v1 pdb=AF-P64495 steps=64 T=1.0 rec=0.58 target_L=84 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=84
+if1_partial	116	0.681	0.97	P61898	ESM-IF1_0025 model=esm_if1_142M pdb=AF-P01140 T=0.6 rec=0.66 protocol=partial partial_frac=0.5 cell=if1_partial len=116
+if1_t68	110	0.681	0.80	Q96QV6	ESM-IF1_0078 model=esm_if1_142M pdb=AF-Q9XG56 T=0.6 rec=0.42 cell=if1_t68 len=110
+mpnn_partial	297	0.681	0.99	K7WDC8	ProteinMPNN_0104 model=ProteinMPNN_v_48_020 pdb=AF-K7WDC8 T=0.5 score=1.3069 seq_recovery=0.36 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=297
+if1_partial	108	0.680	0.93	O45319	ESM-IF1_0026 model=esm_if1_142M pdb=AF-O45319 T=0.8 rec=0.65 protocol=partial partial_frac=0.5 cell=if1_partial len=108
+pg2_primed	135	0.680	0.84	P51579	ProtGPT2_0109 model=ProtGPT2_738M protocol=primed prime_frac=0.15 src=Natural_1285 prime_len=58 T=1.0 cell=pg2_primed len=135
+esm3_t710	279	0.679	1.00	Q5YWV1	ESM-3_Open_0104 model=esm3_sm_open_v1 pdb=AF-Q5YWV1 steps=64 T=0.7 rec=0.68 target_L=279 cell=esm3_t710 len=279
+mpnn_partial	281	0.679	1.00	Q6PER3	ProteinMPNN_0114 model=ProteinMPNN_v_48_020 pdb=AF-Q5XIT1 T=0.3 score=1.3949 seq_recovery=0.36 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=281
+if1_partial	117	0.678	0.98	Q54T58	ESM-IF1_0015 model=esm_if1_142M pdb=AF-Q54T58 T=0.8 rec=0.67 protocol=partial partial_frac=0.5 cell=if1_partial len=117
+mpnn_partial	191	0.678	0.99	Q971B8	ProteinMPNN_0001 model=ProteinMPNN_v_48_020 pdb=AF-Q971B8 T=0.3 score=1.2683 seq_recovery=0.35 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=191
+mpnn_partial	496	0.678	1.00	Q5B0Y2	ProteinMPNN_0085 model=ProteinMPNN_v_48_020 pdb=AF-Q5B0Y2 T=0.5 score=1.3978 seq_recovery=0.35 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=496
+esm3_fewsteps	111	0.677	0.81	P08579	ESM-3_Open_0179 model=esm3_sm_open_v1 pdb=AF-Q7LL14 steps=8 T=1.0 rec=0.55 target_L=111 cell=esm3_fewsteps len=111
+if1_t68	109	0.677	0.85	A2X635	ESM-IF1_0185 model=esm_if1_142M pdb=AF-Q6YVX4 T=0.6 rec=0.58 cell=if1_t68 len=109
+esm3_fewsteps	66	0.676	0.98	Q48271	ESM-3_Open_0024 model=esm3_sm_open_v1 pdb=AF-Q48271 steps=8 T=0.7 rec=0.67 target_L=66 cell=esm3_fewsteps len=66
+mpnn_partial	104	0.676	0.98	O34306	ProteinMPNN_0044 model=ProteinMPNN_v_48_020 pdb=AF-O34306 T=0.3 score=1.3718 seq_recovery=0.33 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=104
+if1_partial	127	0.675	0.94	Q5EN53	ESM-IF1_0064 model=esm_if1_142M pdb=AF-Q5ZEF1 T=0.6 rec=0.65 protocol=partial partial_frac=0.5 cell=if1_partial len=127
+if1_partial	108	0.675	1.00	P0A3V9	ESM-IF1_0147 model=esm_if1_142M pdb=AF-P0A3V8 T=0.8 rec=0.68 protocol=partial partial_frac=0.5 cell=if1_partial len=108
+if1_partial	120	0.675	1.00	Q5BJP5	ESM-IF1_0192 model=esm_if1_142M pdb=AF-Q5BJP5 T=0.8 rec=0.68 protocol=partial partial_frac=0.5 cell=if1_partial len=120
+mpnn_partial	240	0.675	0.99	Q83HF9	ProteinMPNN_0139 model=ProteinMPNN_v_48_020 pdb=AF-Q83HF9 T=0.5 score=1.3037 seq_recovery=0.34 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=240
+if1_partial	171	0.674	0.99	Q9C6W9	ESM-IF1_0161 model=esm_if1_142M pdb=AF-Q9C6W9 T=0.8 rec=0.67 protocol=partial partial_frac=0.5 cell=if1_partial len=171
+if1_partial	106	0.673	0.98	P0AFM5	ESM-IF1_0091 model=esm_if1_142M pdb=AF-P0AFM4 T=0.6 rec=0.66 protocol=partial partial_frac=0.5 cell=if1_partial len=106
+if1_partial	105	0.673	0.99	A3BNA1	ESM-IF1_0182 model=esm_if1_142M pdb=AF-A3BNA1 T=0.8 rec=0.67 protocol=partial partial_frac=0.5 cell=if1_partial len=105
+mpnn_partial	220	0.672	1.00	O06730	ProteinMPNN_0131 model=ProteinMPNN_v_48_020 pdb=AF-O06730 T=0.3 score=1.2007 seq_recovery=0.35 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=220
+if1_t68	136	0.671	0.96	O58010	ESM-IF1_0162 model=esm_if1_142M pdb=AF-O58010 T=0.8 rec=0.65 cell=if1_t68 len=136
+mpnn_partial	218	0.671	0.99	Q9HFF2	ProteinMPNN_0083 model=ProteinMPNN_v_48_020 pdb=AF-Q9HFF2 T=0.3 score=1.3465 seq_recovery=0.33 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=218
+mpnn_partial	283	0.671	1.00	P91994	ProteinMPNN_0167 model=ProteinMPNN_v_48_020 pdb=AF-P91994 T=0.3 score=1.3452 seq_recovery=0.34 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=283
+if1_partial	155	0.670	1.00	Q5FWF7	ESM-IF1_0017 model=esm_if1_142M pdb=AF-Q5FWF7 T=0.8 rec=0.67 protocol=partial partial_frac=0.5 cell=if1_partial len=155
+if1_partial	115	0.669	1.00	Q89AV7	ESM-IF1_0106 model=esm_if1_142M pdb=AF-Q89AV7 T=0.8 rec=0.67 protocol=partial partial_frac=0.5 cell=if1_partial len=115
+mpnn_partial	437	0.668	0.99	Q9VMQ7	ProteinMPNN_0169 model=ProteinMPNN_v_48_020 pdb=AF-Q9VMQ7 T=0.5 score=1.5238 seq_recovery=0.33 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=437
+mpnn_partial	229	0.668	1.00	P06626	ProteinMPNN_0187 model=ProteinMPNN_v_48_020 pdb=AF-P06626 T=0.3 score=1.2268 seq_recovery=0.34 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=229
+esm3_fewsteps	101	0.666	0.86	Q06445	ESM-3_Open_0155 model=esm3_sm_open_v1 pdb=AF-Q945Q1 steps=8 T=1.0 rec=0.52 target_L=101 cell=esm3_fewsteps len=101
+if1_partial	138	0.666	1.00	Q9Y7N2	ESM-IF1_0004 model=esm_if1_142M pdb=AF-Q9Y7N2 T=0.6 rec=0.67 protocol=partial partial_frac=0.5 cell=if1_partial len=138
+if1_partial	156	0.666	1.00	A5WUX7	ESM-IF1_0095 model=esm_if1_142M pdb=AF-A5WUX7 T=0.6 rec=0.67 protocol=partial partial_frac=0.5 cell=if1_partial len=156
+mpnn_partial	105	0.666	1.00	Q8NQE4	ProteinMPNN_0091 model=ProteinMPNN_v_48_020 pdb=AF-Q8NQE4 T=0.3 score=1.7312 seq_recovery=0.34 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=105
+sap_t68	54	0.666	0.81	B5RLV6	Saprot_0034 model=SaProt_650M_AF2_IF pdb=AF-A9BF40 chain=AF-A9BF40_A T=0.8 rec=0.50 cell=sap_t68 len=54
+esm3_fewsteps	230	0.665	1.00	Q58871	ESM-3_Open_0132 model=esm3_sm_open_v1 pdb=AF-Q58871 steps=8 T=1.0 rec=0.67 target_L=230 cell=esm3_fewsteps len=230
+mpnn_partial	368	0.665	1.00	Q0SJK7	ProteinMPNN_0020 model=ProteinMPNN_v_48_020 pdb=AF-Q0SJK7 T=0.5 score=1.2567 seq_recovery=0.33 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=368
+if1_partial	182	0.664	1.00	Q7VMG8	ESM-IF1_0054 model=esm_if1_142M pdb=AF-Q7VMG8 T=0.6 rec=0.66 protocol=partial partial_frac=0.5 cell=if1_partial len=182
+if1_partial	144	0.664	0.99	Q03672	ESM-IF1_0076 model=esm_if1_142M pdb=AF-Q03672 T=0.6 rec=0.66 protocol=partial partial_frac=0.5 cell=if1_partial len=144
+mpnn_partial	421	0.664	1.00	Q12508	ProteinMPNN_0101 model=ProteinMPNN_v_48_020 pdb=AF-Q12508 T=0.3 score=1.0985 seq_recovery=0.33 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=421
+sap_t68	217	0.664	0.89	P0CB97	Saprot_0125 model=SaProt_650M_AF2_IF pdb=AF-Q9VF27 chain=AF-Q9VF27_A T=0.8 rec=0.56 cell=sap_t68 len=217
+if1_partial	100	0.663	0.95	A1SY66	ESM-IF1_0061 model=esm_if1_142M pdb=AF-A1SY66 T=0.6 rec=0.64 protocol=partial partial_frac=0.5 cell=if1_partial len=100
+if1_partial	120	0.663	0.97	Q9VZL6	ESM-IF1_0153 model=esm_if1_142M pdb=AF-Q9VZL6 T=0.6 rec=0.64 protocol=partial partial_frac=0.5 cell=if1_partial len=120
+mpnn_partial	187	0.663	1.00	Q8VQX6	ProteinMPNN_0038 model=ProteinMPNN_v_48_020 pdb=AF-Q8VQX6 T=0.3 score=0.9296 seq_recovery=0.32 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=187
+esm3_t710	166	0.662	1.00	P21158	ESM-3_Open_0141 model=esm3_sm_open_v1 pdb=AF-P21158 steps=64 T=0.7 rec=0.66 target_L=166 cell=esm3_t710 len=166
+mpnn_partial	162	0.662	0.97	Q9FGC9	ProteinMPNN_0149 model=ProteinMPNN_v_48_020 pdb=AF-Q9FGC9 T=0.5 score=1.8609 seq_recovery=0.28 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=162
+esm3_condtrack	50	0.660	1.00	Q9YFY7	ESM-3_Open_0006 model=esm3_sm_open_v1 pdb=AF-Q9YFY7 steps=50 T=0.7 rec=0.66 target_L=50 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=50
+esm3_t710	50	0.660	1.00	Q9YFY7	ESM-3_Open_0109 model=esm3_sm_open_v1 pdb=AF-Q9YFY7 steps=50 T=0.7 rec=0.66 target_L=50 cell=esm3_t710 len=50
+if1_partial	58	0.660	0.97	C6Y4B6	ESM-IF1_0130 model=esm_if1_142M pdb=AF-C6Y4B6 T=0.6 rec=0.64 protocol=partial partial_frac=0.5 cell=if1_partial len=58
+if1_partial	105	0.660	0.98	P76406	ESM-IF1_0184 model=esm_if1_142M pdb=AF-P76406 T=0.8 rec=0.65 protocol=partial partial_frac=0.5 cell=if1_partial len=105
+mpnn_partial	156	0.660	0.98	Q6CLU6	ProteinMPNN_0069 model=ProteinMPNN_v_48_020 pdb=AF-Q6CLU6 T=0.3 score=1.3504 seq_recovery=0.29 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=156
+esm3_t710	175	0.659	0.84	Q82DL8	ESM-3_Open_0092 model=esm3_sm_open_v1 pdb=AF-B1W3X4 steps=64 T=0.7 rec=0.58 target_L=175 cell=esm3_t710 len=175
+mpnn_partial	126	0.658	0.98	Q9BRT2	ProteinMPNN_0122 model=ProteinMPNN_v_48_020 pdb=AF-Q9BRT2 T=0.3 score=1.4132 seq_recovery=0.29 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=126
+mpnn_partial	112	0.657	0.99	Q9PLC1	ProteinMPNN_0162 model=ProteinMPNN_v_48_020 pdb=AF-O84807 T=0.5 score=1.1385 seq_recovery=0.30 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=112
+esm3_condtrack	131	0.656	1.00	Q8TZ11	ESM-3_Open_0081 model=esm3_sm_open_v1 pdb=AF-Q8TZ11 steps=64 T=0.7 rec=0.66 target_L=131 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=131
+esm3_condtrack	73	0.656	0.88	C3LRS3	ESM-3_Open_0096 model=esm3_sm_open_v1 pdb=AF-B4EZ57 steps=64 T=0.7 rec=0.60 target_L=73 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=73
+esm3_fewsteps	166	0.656	1.00	P21158	ESM-3_Open_0083 model=esm3_sm_open_v1 pdb=AF-P21158 steps=8 T=1.0 rec=0.66 target_L=166 cell=esm3_fewsteps len=166
+esm3_t710	230	0.656	1.00	Q58871	ESM-3_Open_0001 model=esm3_sm_open_v1 pdb=AF-Q58871 steps=64 T=1.0 rec=0.66 target_L=230 cell=esm3_t710 len=230
+esm3_condtrack	174	0.655	1.00	P45862	ESM-3_Open_0053 model=esm3_sm_open_v1 pdb=AF-P45862 steps=64 T=0.7 rec=0.66 target_L=174 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=174
+esm3_t710	101	0.655	0.86	Q8H0X6	ESM-3_Open_0065 model=esm3_sm_open_v1 pdb=AF-Q945Q1 steps=64 T=0.7 rec=0.51 target_L=101 cell=esm3_t710 len=101
+if1_partial	89	0.655	0.98	Q99164	ESM-IF1_0176 model=esm_if1_142M pdb=AF-Q99164 T=0.8 rec=0.64 protocol=partial partial_frac=0.5 cell=if1_partial len=89
+if1_partial	88	0.654	0.95	P9WJ58	ESM-IF1_0005 model=esm_if1_142M pdb=AF-P9WJ59 T=0.8 rec=0.64 protocol=partial partial_frac=0.5 cell=if1_partial len=88
+mpnn_partial	408	0.654	1.00	P34294	ProteinMPNN_0142 model=ProteinMPNN_v_48_020 pdb=AF-P34294 T=0.3 score=1.3355 seq_recovery=0.31 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=408
+mpnn_partial	190	0.654	0.99	C4R0B5	ProteinMPNN_0192 model=ProteinMPNN_v_48_020 pdb=AF-C4R0B5 T=0.5 score=1.4998 seq_recovery=0.29 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=190
+if1_partial	134	0.653	0.97	P75679	ESM-IF1_0168 model=esm_if1_142M pdb=AF-P75679 T=0.8 rec=0.63 protocol=partial partial_frac=0.5 cell=if1_partial len=134
+mpnn_partial	82	0.652	0.88	Q9LNX4	ProteinMPNN_0063 model=ProteinMPNN_v_48_020 pdb=AF-Q9LNX4 T=0.3 score=1.0537 seq_recovery=0.17 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=82
+esm3_fewsteps	73	0.651	0.90	B2VK22	ESM-3_Open_0137 model=esm3_sm_open_v1 pdb=AF-B4EZ57 steps=8 T=0.7 rec=0.58 target_L=73 cell=esm3_fewsteps len=73
+esm3_t710	66	0.651	1.00	Q48271	ESM-3_Open_0122 model=esm3_sm_open_v1 pdb=AF-Q48271 steps=64 T=1.0 rec=0.65 target_L=66 cell=esm3_t710 len=66
+mpnn_partial	136	0.651	0.99	Q46835	ProteinMPNN_0123 model=ProteinMPNN_v_48_020 pdb=AF-Q46835 T=0.5 score=1.5009 seq_recovery=0.29 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=136
+mpnn_partial	280	0.651	0.99	Q93VH1	ProteinMPNN_0160 model=ProteinMPNN_v_48_020 pdb=AF-Q93VH1 T=0.5 score=1.4608 seq_recovery=0.29 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=280
+mpnn_partial	208	0.650	0.99	P47336	ProteinMPNN_0016 model=ProteinMPNN_v_48_020 pdb=AF-P47336 T=0.5 score=1.5595 seq_recovery=0.29 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=208
+mpnn_partial	124	0.650	0.99	Q45478	ProteinMPNN_0023 model=ProteinMPNN_v_48_020 pdb=AF-Q45478 T=0.5 score=1.3718 seq_recovery=0.29 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=124
+mpnn_partial	467	0.650	1.00	Q6P5G6	ProteinMPNN_0082 model=ProteinMPNN_v_48_020 pdb=AF-Q6P5G6 T=0.5 score=1.5116 seq_recovery=0.30 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=467
+mpnn_partial	183	0.649	0.97	O74333	ProteinMPNN_0092 model=ProteinMPNN_v_48_020 pdb=AF-O74333 T=0.5 score=1.5693 seq_recovery=0.26 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=183
+esm3_fewsteps	231	0.648	0.81	P40232	ESM-3_Open_0003 model=esm3_sm_open_v1 pdb=AF-P40232 steps=8 T=1.0 rec=0.55 target_L=231 cell=esm3_fewsteps len=231
+if1_partial	88	0.647	1.00	P11919	ESM-IF1_0092 model=esm_if1_142M pdb=AF-P11919 T=0.6 rec=0.65 protocol=partial partial_frac=0.5 cell=if1_partial len=88
+if1_partial	105	0.647	1.00	L8FL29	ESM-IF1_0111 model=esm_if1_142M pdb=AF-L8FL29 T=0.8 rec=0.65 protocol=partial partial_frac=0.5 cell=if1_partial len=105
+mpnn_partial	389	0.647	1.00	Q11125	ProteinMPNN_0099 model=ProteinMPNN_v_48_020 pdb=AF-Q11125 T=0.3 score=1.3835 seq_recovery=0.30 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=389
+if1_partial	82	0.646	1.00	A8V0B3	ESM-IF1_0057 model=esm_if1_142M pdb=AF-A8V0B3 T=0.6 rec=0.65 protocol=partial partial_frac=0.5 cell=if1_partial len=82
+mpnn_partial	116	0.646	1.00	A8XDX2	ProteinMPNN_0072 model=ProteinMPNN_v_48_020 pdb=AF-Q9BKS0 T=0.3 score=1.6113 seq_recovery=0.29 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=116
+mpnn_partial	267	0.646	1.00	O34341	ProteinMPNN_0112 model=ProteinMPNN_v_48_020 pdb=AF-O34341 T=0.3 score=1.4219 seq_recovery=0.29 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=267
+mpnn_partial	186	0.646	0.99	Q8LEK2	ProteinMPNN_0186 model=ProteinMPNN_v_48_020 pdb=AF-Q8LEK2 T=0.3 score=1.3288 seq_recovery=0.28 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=186
+esm3_condtrack	231	0.645	0.81	P40232	ESM-3_Open_0088 model=esm3_sm_open_v1 pdb=AF-P40232 steps=64 T=1.0 rec=0.56 target_L=231 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=231
+if1_t68	118	0.644	1.00	P46362	ESM-IF1_0049 model=esm_if1_142M pdb=AF-P46362 T=0.6 rec=0.64 cell=if1_t68 len=118
+mpnn_partial	64	0.644	0.92	P37534	ProteinMPNN_0148 model=ProteinMPNN_v_48_020 pdb=AF-P37534 T=0.3 score=1.3076 seq_recovery=0.19 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=64
+sap_t68	146	0.644	0.81	Q5L1B7	Saprot_0053 model=SaProt_650M_AF2_IF pdb=AF-B2UVF4 chain=AF-B2UVF4_A T=0.6 rec=0.49 cell=sap_t68 len=146
+esm3_condtrack	230	0.643	1.00	Q58871	ESM-3_Open_0007 model=esm3_sm_open_v1 pdb=AF-Q58871 steps=64 T=0.7 rec=0.64 target_L=230 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=230
+if1_partial	132	0.643	1.00	Q9M0U2	ESM-IF1_0164 model=esm_if1_142M pdb=AF-Q9M0U2 T=0.8 rec=0.64 protocol=partial partial_frac=0.5 cell=if1_partial len=132
+if1_partial	84	0.642	1.00	P16965	ESM-IF1_0020 model=esm_if1_142M pdb=AF-P16965 T=0.8 rec=0.64 protocol=partial partial_frac=0.5 cell=if1_partial len=84
+mpnn_partial	204	0.642	1.00	Q711S8	ProteinMPNN_0042 model=ProteinMPNN_v_48_020 pdb=AF-Q711S8 T=0.5 score=1.7191 seq_recovery=0.28 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=204
+esm3_condtrack	197	0.641	0.88	C5D324	ESM-3_Open_0164 model=esm3_sm_open_v1 pdb=AF-Q04EX9 steps=64 T=1.0 rec=0.55 target_L=197 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=197
+esm3_fewsteps	197	0.641	0.86	C5D324	ESM-3_Open_0025 model=esm3_sm_open_v1 pdb=AF-Q04EX9 steps=8 T=1.0 rec=0.54 target_L=197 cell=esm3_fewsteps len=197
+mpnn_partial	133	0.641	0.98	P57183	ProteinMPNN_0081 model=ProteinMPNN_v_48_020 pdb=AF-P57183 T=0.3 score=1.5991 seq_recovery=0.27 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=133
+mpnn_partial	107	0.641	0.99	Q54UR9	ProteinMPNN_0118 model=ProteinMPNN_v_48_020 pdb=AF-Q54UR9 T=0.3 score=1.6408 seq_recovery=0.26 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=107
+if1_partial	158	0.640	0.97	Q682H0	ESM-IF1_0093 model=esm_if1_142M pdb=AF-Q682H0 T=0.6 rec=0.63 protocol=partial partial_frac=0.5 cell=if1_partial len=158
+if1_partial	139	0.640	1.00	A8MTL9	ESM-IF1_0173 model=esm_if1_142M pdb=AF-A8MTL9 T=0.6 rec=0.64 protocol=partial partial_frac=0.5 cell=if1_partial len=139
+if1_t68	104	0.640	0.99	C4LCV3	ESM-IF1_0043 model=esm_if1_142M pdb=AF-C4LCV3 T=0.6 rec=0.63 cell=if1_t68 len=104
+sap_iter	137	0.640	0.82	Q6PBC3	Saprot_0116 model=SaProt_650M_AF2_IF pdb=AF-Q2KHZ4 chain=AF-Q2KHZ4_A protocol=iter iters=3 T=0.8 rec=0.50 cell=sap_iter len=137
+esm3_condtrack	175	0.639	0.84	Q82DL8	ESM-3_Open_0036 model=esm3_sm_open_v1 pdb=AF-B1W3X4 steps=64 T=0.7 rec=0.54 target_L=175 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=175
+if1_partial	97	0.638	0.97	Q5JTB6	ESM-IF1_0099 model=esm_if1_142M pdb=AF-Q5JTB6 T=0.6 rec=0.62 protocol=partial partial_frac=0.5 cell=if1_partial len=97
+if1_partial	155	0.638	1.00	A4II40	ESM-IF1_0166 model=esm_if1_142M pdb=AF-A4II40 T=0.6 rec=0.64 protocol=partial partial_frac=0.5 cell=if1_partial len=155
+mpnn_partial	166	0.638	1.00	Q7SGY6	ProteinMPNN_0176 model=ProteinMPNN_v_48_020 pdb=AF-Q7SGY6 T=0.3 score=1.4147 seq_recovery=0.28 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=166
+mpnn_partial	108	0.638	1.00	P32911	ProteinMPNN_0178 model=ProteinMPNN_v_48_020 pdb=AF-P32911 T=0.5 score=1.5263 seq_recovery=0.28 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=108
+mpnn_partial	270	0.637	1.00	P80386	ProteinMPNN_0094 model=ProteinMPNN_v_48_020 pdb=AF-P80386 T=0.5 score=1.6377 seq_recovery=0.27 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=270
+mpnn_partial	215	0.637	1.00	P87238	ProteinMPNN_0108 model=ProteinMPNN_v_48_020 pdb=AF-P87238 T=0.5 score=1.8254 seq_recovery=0.27 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=215
+mpnn_partial	293	0.636	1.00	P87148	ProteinMPNN_0013 model=ProteinMPNN_v_48_020 pdb=AF-P87148 T=0.5 score=1.4900 seq_recovery=0.27 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=293
+mpnn_partial	157	0.636	1.00	Q9ZDX6	ProteinMPNN_0059 model=ProteinMPNN_v_48_020 pdb=AF-Q9ZDX6 T=0.5 score=1.4597 seq_recovery=0.28 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=157
+esm3_fewsteps	96	0.635	1.00	O07434	ESM-3_Open_0002 model=esm3_sm_open_v1 pdb=AF-O07434 steps=8 T=0.7 rec=0.64 target_L=96 cell=esm3_fewsteps len=96
+esm3_fewsteps	174	0.632	1.00	P45862	ESM-3_Open_0109 model=esm3_sm_open_v1 pdb=AF-P45862 steps=8 T=0.7 rec=0.63 target_L=174 cell=esm3_fewsteps len=174
+if1_partial	128	0.632	1.00	Q8SSG3	ESM-IF1_0122 model=esm_if1_142M pdb=AF-Q8SSG3 T=0.8 rec=0.63 protocol=partial partial_frac=0.5 cell=if1_partial len=128
+if1_t68	191	0.632	0.98	P56104	ESM-IF1_0153 model=esm_if1_142M pdb=AF-B2UTK9 T=0.6 rec=0.61 cell=if1_t68 len=191
+esm3_t710	197	0.631	0.87	Q5KXY4	ESM-3_Open_0136 model=esm3_sm_open_v1 pdb=AF-Q04EX9 steps=64 T=1.0 rec=0.55 target_L=197 cell=esm3_t710 len=197
+if1_t68	110	0.631	0.94	Q57587	ESM-IF1_0040 model=esm_if1_142M pdb=AF-Q57587 T=0.6 rec=0.59 cell=if1_t68 len=110
+esm3_t710	111	0.630	0.83	P43332	ESM-3_Open_0142 model=esm3_sm_open_v1 pdb=AF-Q7LL14 steps=64 T=1.0 rec=0.56 target_L=111 cell=esm3_t710 len=111
+if1_partial	102	0.630	0.98	Q8MTX1	ESM-IF1_0039 model=esm_if1_142M pdb=AF-Q8MTX1 T=0.8 rec=0.62 protocol=partial partial_frac=0.5 cell=if1_partial len=102
+mpnn_partial	478	0.630	0.98	Q54LJ3	ProteinMPNN_0195 model=ProteinMPNN_v_48_020 pdb=AF-Q54LJ3 T=0.5 score=1.8231 seq_recovery=0.25 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=478
+esm3_fewsteps	154	0.629	1.00	B0KAI3	ESM-3_Open_0097 model=esm3_sm_open_v1 pdb=AF-Q9Z733 steps=8 T=1.0 rec=0.48 target_L=154 cell=esm3_fewsteps len=154
+if1_partial	119	0.629	0.97	Q94BS8	ESM-IF1_0089 model=esm_if1_142M pdb=AF-Q94BS8 T=0.6 rec=0.61 protocol=partial partial_frac=0.5 cell=if1_partial len=119
+pg2_primed	75	0.629	0.83	Q4UVK1	ProtGPT2_0028 model=ProtGPT2_738M protocol=primed prime_frac=0.15 src=Natural_0279 prime_len=16 T=1.0 cell=pg2_primed len=75
+if1_partial	157	0.628	0.99	Q9LUB6	ESM-IF1_0063 model=esm_if1_142M pdb=AF-Q9LUB6 T=0.8 rec=0.62 protocol=partial partial_frac=0.5 cell=if1_partial len=157
+mpnn_partial	176	0.628	0.99	Q9VVS4	ProteinMPNN_0166 model=ProteinMPNN_v_48_020 pdb=AF-Q9VVS4 T=0.5 score=1.7376 seq_recovery=0.25 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=176
+evo_scaffold	100	0.627	0.94	P55852	EvoDiff_0180 model=EvoDiff_oa_dm_640M protocol=scaffold scaffold_frac=0.3 src=Natural_0108 target_L=100 T=1.0 cell=evo_scaffold len=100
+if1_partial	111	0.627	0.99	O83383	ESM-IF1_0140 model=esm_if1_142M pdb=AF-O83383 T=0.6 rec=0.62 protocol=partial partial_frac=0.5 cell=if1_partial len=111
+mpnn_partial	108	0.627	0.94	Q86IY1	ProteinMPNN_0164 model=ProteinMPNN_v_48_020 pdb=AF-Q86IY1 T=0.5 score=2.0508 seq_recovery=0.20 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=108
+esm3_condtrack	166	0.626	1.00	P21158	ESM-3_Open_0126 model=esm3_sm_open_v1 pdb=AF-P21158 steps=64 T=1.0 rec=0.63 target_L=166 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=166
+esm3_t710	150	0.626	1.00	Q10081	ESM-3_Open_0020 model=esm3_sm_open_v1 pdb=AF-Q10081 steps=64 T=0.7 rec=0.63 target_L=150 cell=esm3_t710 len=150
+if1_partial	137	0.626	0.98	Q9JMT5	ESM-IF1_0150 model=esm_if1_142M pdb=AF-Q9JMT5 T=0.8 rec=0.61 protocol=partial partial_frac=0.5 cell=if1_partial len=137
+if1_t68	133	0.626	0.95	Q8Y6I2	ESM-IF1_0169 model=esm_if1_142M pdb=AF-Q8Y6I2 T=0.6 rec=0.59 cell=if1_t68 len=133
+mpnn_partial	147	0.626	0.97	P13461	ProteinMPNN_0077 model=ProteinMPNN_v_48_020 pdb=AF-P13461 T=0.5 score=1.6083 seq_recovery=0.22 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=147
+mpnn_partial	235	0.626	0.99	Q91Y55	ProteinMPNN_0111 model=ProteinMPNN_v_48_020 pdb=AF-Q91Y55 T=0.5 score=1.4998 seq_recovery=0.24 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=235
+if1_partial	126	0.624	0.99	Q9AKS3	ESM-IF1_0069 model=esm_if1_142M pdb=AF-Q9AKS3 T=0.6 rec=0.62 protocol=partial partial_frac=0.5 cell=if1_partial len=126
+esm3_t710	154	0.623	1.00	B0KAI3	ESM-3_Open_0026 model=esm3_sm_open_v1 pdb=AF-Q9Z733 steps=64 T=0.7 rec=0.47 target_L=154 cell=esm3_t710 len=154
+if1_partial	93	0.623	0.91	A0A2R8YCJ5	ESM-IF1_0014 model=esm_if1_142M pdb=AF-A0A2R8YCJ5 T=0.8 rec=0.58 protocol=partial partial_frac=0.5 cell=if1_partial len=93
+if1_t68	81	0.623	0.95	P81281	ESM-IF1_0178 model=esm_if1_142M pdb=AF-P81281 T=0.6 rec=0.59 cell=if1_t68 len=81
+esm3_fewsteps	110	0.622	0.96	Q966X9	ESM-3_Open_0041 model=esm3_sm_open_v1 pdb=AF-Q966X9 steps=8 T=0.7 rec=0.61 target_L=110 cell=esm3_fewsteps len=110
+esm3_fewsteps	206	0.622	0.99	B2UN87	ESM-3_Open_0172 model=esm3_sm_open_v1 pdb=AF-B2UN87 steps=8 T=0.7 rec=0.62 target_L=206 cell=esm3_fewsteps len=206
+mpnn_partial	91	0.622	0.99	Q18060	ProteinMPNN_0054 model=ProteinMPNN_v_48_020 pdb=AF-Q18060 T=0.5 score=1.9179 seq_recovery=0.22 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=91
+esm3_condtrack	206	0.621	1.00	B2UN87	ESM-3_Open_0002 model=esm3_sm_open_v1 pdb=AF-B2UN87 steps=64 T=1.0 rec=0.62 target_L=206 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=206
+if1_partial	164	0.621	1.00	Q9STN5	ESM-IF1_0030 model=esm_if1_142M pdb=AF-Q9STN5 T=0.8 rec=0.62 protocol=partial partial_frac=0.5 cell=if1_partial len=164
+esm3_condtrack	150	0.620	1.00	Q10081	ESM-3_Open_0035 model=esm3_sm_open_v1 pdb=AF-Q10081 steps=64 T=1.0 rec=0.62 target_L=150 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=150
+if1_partial	153	0.620	1.00	Q93ZF6	ESM-IF1_0082 model=esm_if1_142M pdb=AF-Q93ZF6 T=0.8 rec=0.62 protocol=partial partial_frac=0.5 cell=if1_partial len=153
+if1_partial	102	0.620	0.98	O22901	ESM-IF1_0149 model=esm_if1_142M pdb=AF-O22901 T=0.6 rec=0.61 protocol=partial partial_frac=0.5 cell=if1_partial len=102
+if1_t68	154	0.620	0.94	P41354	ESM-IF1_0039 model=esm_if1_142M pdb=AF-P59659 T=0.8 rec=0.58 cell=if1_t68 len=154
+esm3_fewsteps	208	0.619	0.99	Q8PU52	ESM-3_Open_0053 model=esm3_sm_open_v1 pdb=AF-Q8PU52 steps=8 T=0.7 rec=0.61 target_L=208 cell=esm3_fewsteps len=208
+esm3_t710	208	0.619	0.99	Q8PU52	ESM-3_Open_0003 model=esm3_sm_open_v1 pdb=AF-Q8PU52 steps=64 T=0.7 rec=0.61 target_L=208 cell=esm3_t710 len=208
+evo_scaffold	123	0.616	0.87	Q9AJF7	EvoDiff_0160 model=EvoDiff_oa_dm_640M protocol=scaffold scaffold_frac=0.3 src=Natural_0500 target_L=123 T=1.0 cell=evo_scaffold len=123
+mpnn_v002	283	0.616	0.99	B7L8Y4	ProteinMPNN_0141 model=ProteinMPNN_v_48_002 pdb=AF-Q3Z0M5 T=0.5 score=0.7272 seq_recovery=0.60 bb_noise=0.0 cell=mpnn_v002 len=283
+esm3_t710	264	0.615	0.98	Q9HS81	ESM-3_Open_0121 model=esm3_sm_open_v1 pdb=AF-Q9HS81 steps=64 T=0.7 rec=0.61 target_L=264 cell=esm3_t710 len=264
+mpnn_partial	138	0.615	1.00	P81321	ProteinMPNN_0150 model=ProteinMPNN_v_48_020 pdb=AF-P81321 T=0.5 score=1.5334 seq_recovery=0.23 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=138
+esm3_t710	174	0.614	1.00	P45862	ESM-3_Open_0107 model=esm3_sm_open_v1 pdb=AF-P45862 steps=64 T=0.7 rec=0.61 target_L=174 cell=esm3_t710 len=174
+if1_partial	114	0.614	1.00	P48836	ESM-IF1_0062 model=esm_if1_142M pdb=AF-P48836 T=0.6 rec=0.61 protocol=partial partial_frac=0.5 cell=if1_partial len=114
+if1_partial	171	0.614	1.00	Q31RF3	ESM-IF1_0068 model=esm_if1_142M pdb=AF-P08447 T=0.8 rec=0.61 protocol=partial partial_frac=0.5 cell=if1_partial len=171
+if1_partial	184	0.614	1.00	P16148	ESM-IF1_0102 model=esm_if1_142M pdb=AF-P16148 T=0.6 rec=0.61 protocol=partial partial_frac=0.5 cell=if1_partial len=184
+if1_partial	85	0.614	0.98	Q94JY4	ESM-IF1_0160 model=esm_if1_142M pdb=AF-Q94JY4 T=0.6 rec=0.60 protocol=partial partial_frac=0.5 cell=if1_partial len=85
+esm3_fewsteps	150	0.613	1.00	Q10081	ESM-3_Open_0067 model=esm3_sm_open_v1 pdb=AF-Q10081 steps=8 T=0.7 rec=0.61 target_L=150 cell=esm3_fewsteps len=150
+if1_partial	90	0.613	0.98	C0H3X8	ESM-IF1_0012 model=esm_if1_142M pdb=AF-C0H3X8 T=0.8 rec=0.60 protocol=partial partial_frac=0.5 cell=if1_partial len=90
+esm3_t710	206	0.612	0.99	B2UN87	ESM-3_Open_0181 model=esm3_sm_open_v1 pdb=AF-B2UN87 steps=64 T=1.0 rec=0.61 target_L=206 cell=esm3_t710 len=206
+mpnn_v002	289	0.612	1.00	B6YWC1	ProteinMPNN_0091 model=ProteinMPNN_v_48_002 pdb=AF-B6YWC1 T=0.3 score=0.6790 seq_recovery=0.61 bb_noise=0.0 cell=mpnn_v002 len=289
+if1_partial	136	0.611	0.98	Q9DA42	ESM-IF1_0167 model=esm_if1_142M pdb=AF-Q9DA42 T=0.8 rec=0.60 protocol=partial partial_frac=0.5 cell=if1_partial len=136
+sap_iter	54	0.611	0.98	A9B5E6	Saprot_0098 model=SaProt_650M_AF2_IF pdb=AF-A9BF40 chain=AF-A9BF40_A protocol=iter iters=3 T=0.6 rec=0.52 cell=sap_iter len=54
+mpnn_partial	59	0.610	1.00	O27713	ProteinMPNN_0124 model=ProteinMPNN_v_48_020 pdb=AF-O27713 T=0.5 score=1.7862 seq_recovery=0.21 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=59
+mpnn_v002	211	0.610	0.99	P09792	ProteinMPNN_0159 model=ProteinMPNN_v_48_002 pdb=AF-P09792 T=0.3 score=0.6858 seq_recovery=0.60 bb_noise=0.0 cell=mpnn_v002 len=211
+if1_partial	64	0.609	1.00	Q9SVC4	ESM-IF1_0196 model=esm_if1_142M pdb=AF-Q9SVC4 T=0.8 rec=0.61 protocol=partial partial_frac=0.5 cell=if1_partial len=64
+mpnn_partial	262	0.609	1.00	P05552	ProteinMPNN_0163 model=ProteinMPNN_v_48_020 pdb=AF-P05552 T=0.5 score=1.8147 seq_recovery=0.21 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=262
+esm3_t710	276	0.608	1.00	P0A4F9	ESM-3_Open_0120 model=esm3_sm_open_v1 pdb=AF-P0A4F8 steps=64 T=0.7 rec=0.61 target_L=276 cell=esm3_t710 len=276
+if1_t68	169	0.607	0.96	Q2NGN3	ESM-IF1_0186 model=esm_if1_142M pdb=AF-Q2NGN3 T=0.6 rec=0.59 cell=if1_t68 len=169
+mpnn_partial	52	0.607	0.98	P29963	ProteinMPNN_0034 model=ProteinMPNN_v_48_020 pdb=AF-P29963 T=0.5 score=1.9512 seq_recovery=0.19 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=52
+esm3_fewsteps	108	0.606	0.87	P59747	ESM-3_Open_0115 model=esm3_sm_open_v1 pdb=AF-P02617 steps=8 T=0.7 rec=0.58 target_L=108 cell=esm3_fewsteps len=108
+esm3_fewsteps	173	0.606	1.00	Q8RGK8	ESM-3_Open_0166 model=esm3_sm_open_v1 pdb=AF-Q8RGK8 steps=8 T=0.7 rec=0.61 target_L=173 cell=esm3_fewsteps len=173
+mpnn_partial	189	0.606	0.99	Q6CUD5	ProteinMPNN_0200 model=ProteinMPNN_v_48_020 pdb=AF-Q6CUD5 T=0.3 score=1.6198 seq_recovery=0.21 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=189
+if1_t68	115	0.605	0.99	O67133	ESM-IF1_0058 model=esm_if1_142M pdb=AF-O67133 T=0.6 rec=0.60 cell=if1_t68 len=115
+if1_t68	196	0.605	0.86	O31851	ESM-IF1_0061 model=esm_if1_142M pdb=AF-O31851 T=0.6 rec=0.52 cell=if1_t68 len=196
+if1_t68	135	0.605	0.88	O29664	ESM-IF1_0175 model=esm_if1_142M pdb=AF-O29664 T=0.8 rec=0.54 cell=if1_t68 len=135
+if1_partial	179	0.604	0.99	Q96MD7	ESM-IF1_0040 model=esm_if1_142M pdb=AF-Q96MD7 T=0.6 rec=0.60 protocol=partial partial_frac=0.5 cell=if1_partial len=179
+if1_partial	92	0.604	0.99	P44282	ESM-IF1_0145 model=esm_if1_142M pdb=AF-P44282 T=0.8 rec=0.60 protocol=partial partial_frac=0.5 cell=if1_partial len=92
+if1_partial	180	0.604	0.96	Q9P840	ESM-IF1_0159 model=esm_if1_142M pdb=AF-Q9P840 T=0.6 rec=0.59 protocol=partial partial_frac=0.5 cell=if1_partial len=180
+mpnn_v002	379	0.604	0.99	Q8Y8H0	ProteinMPNN_0092 model=ProteinMPNN_v_48_002 pdb=AF-Q8Y8H0 T=0.5 score=0.7333 seq_recovery=0.60 bb_noise=0.0 cell=mpnn_v002 len=379
+esm3_fewsteps	195	0.603	0.94	P9WMK8	ESM-3_Open_0120 model=esm3_sm_open_v1 pdb=AF-P9WMK9 steps=8 T=0.7 rec=0.58 target_L=195 cell=esm3_fewsteps len=195
+esm3_t710	239	0.602	1.00	Q8PVV3	ESM-3_Open_0053 model=esm3_sm_open_v1 pdb=AF-Q8PVV3 steps=64 T=0.7 rec=0.60 target_L=239 cell=esm3_t710 len=239
+esm3_t710	173	0.602	0.96	Q8RGK8	ESM-3_Open_0197 model=esm3_sm_open_v1 pdb=AF-Q8RGK8 steps=64 T=0.7 rec=0.58 target_L=173 cell=esm3_t710 len=173
+esm3_condtrack	108	0.601	1.00	P02617	ESM-3_Open_0078 model=esm3_sm_open_v1 pdb=AF-P02617 steps=64 T=0.7 rec=0.60 target_L=108 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=108
+if1_t68	126	0.601	0.98	P0A1T9	ESM-IF1_0189 model=esm_if1_142M pdb=AF-P0A1T8 T=0.6 rec=0.59 cell=if1_t68 len=126
+esm3_t710	255	0.600	0.91	Q3SIH8	ESM-3_Open_0032 model=esm3_sm_open_v1 pdb=AF-Q3SIH8 steps=64 T=0.7 rec=0.56 target_L=255 cell=esm3_t710 len=255
+esm3_t710	249	0.600	1.00	C3PH05	ESM-3_Open_0119 model=esm3_sm_open_v1 pdb=AF-C3PH05 steps=64 T=0.7 rec=0.60 target_L=249 cell=esm3_t710 len=249
+evo_scaffold	66	0.600	0.98	C0H3X9	EvoDiff_0184 model=EvoDiff_oa_dm_640M protocol=scaffold scaffold_frac=0.3 src=Natural_0227 target_L=66 T=1.0 cell=evo_scaffold len=66
+if1_t68	170	0.600	0.94	Q9RPU2	ESM-IF1_0017 model=esm_if1_142M pdb=AF-Q8ZQ51 T=0.8 rec=0.57 cell=if1_t68 len=170
+mpnn_partial	113	0.600	0.93	Q9PMJ7	ProteinMPNN_0115 model=ProteinMPNN_v_48_020 pdb=AF-Q9PMJ7 T=0.3 score=1.6149 seq_recovery=0.14 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=113
+mpnn_partial	116	0.600	0.99	Q1LWG3	ProteinMPNN_0128 model=ProteinMPNN_v_48_020 pdb=AF-Q1LWG3 T=0.3 score=1.6441 seq_recovery=0.19 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=116
+esm3_t710	233	0.598	0.88	Q7SHI7	ESM-3_Open_0050 model=esm3_sm_open_v1 pdb=AF-Q7SHI7 steps=64 T=0.7 rec=0.55 target_L=233 cell=esm3_t710 len=233
+mpnn_v002	131	0.598	0.82	P01077	ProteinMPNN_0001 model=ProteinMPNN_v_48_002 pdb=AF-P01077 T=0.3 score=0.9554 seq_recovery=0.50 bb_noise=0.0 cell=mpnn_v002 len=131
+if1_partial	137	0.597	0.98	P50084	ESM-IF1_0008 model=esm_if1_142M pdb=AF-P50084 T=0.8 rec=0.58 protocol=partial partial_frac=0.5 cell=if1_partial len=137
+mpnn_v002	385	0.597	0.94	P0AD71	ProteinMPNN_0032 model=ProteinMPNN_v_48_002 pdb=AF-P0AD70 T=0.3 score=0.6707 seq_recovery=0.56 bb_noise=0.0 cell=mpnn_v002 len=385
+mpnn_v002	326	0.596	1.00	P9WHN8	ProteinMPNN_0072 model=ProteinMPNN_v_48_002 pdb=AF-P9WHN9 T=0.5 score=0.6405 seq_recovery=0.60 bb_noise=0.0 cell=mpnn_v002 len=326
+esm3_fewsteps	255	0.595	0.98	B1VNN9	ESM-3_Open_0056 model=esm3_sm_open_v1 pdb=AF-B1VNN9 steps=8 T=0.7 rec=0.58 target_L=255 cell=esm3_fewsteps len=255
+esm3_t710	255	0.595	0.98	B1VNN9	ESM-3_Open_0076 model=esm3_sm_open_v1 pdb=AF-B1VNN9 steps=64 T=1.0 rec=0.58 target_L=255 cell=esm3_t710 len=255
+esm3_t710	209	0.595	0.95	Q9KWD1	ESM-3_Open_0170 model=esm3_sm_open_v1 pdb=AF-Q9KWD1 steps=64 T=1.0 rec=0.57 target_L=209 cell=esm3_t710 len=209
+if1_partial	94	0.595	1.00	O94483	ESM-IF1_0056 model=esm_if1_142M pdb=AF-O94483 T=0.8 rec=0.60 protocol=partial partial_frac=0.5 cell=if1_partial len=94
+if1_partial	89	0.595	1.00	G2TRP3	ESM-IF1_0059 model=esm_if1_142M pdb=AF-G2TRP3 T=0.8 rec=0.60 protocol=partial partial_frac=0.5 cell=if1_partial len=89
+if1_partial	170	0.595	0.99	P38728	ESM-IF1_0139 model=esm_if1_142M pdb=AF-P38728 T=0.8 rec=0.59 protocol=partial partial_frac=0.5 cell=if1_partial len=170
+if1_t68	124	0.595	0.98	Q9X0H1	ESM-IF1_0068 model=esm_if1_142M pdb=AF-Q9X0H1 T=0.8 rec=0.58 cell=if1_t68 len=124
+sap_iter	146	0.595	0.90	A4ILP0	Saprot_0181 model=SaProt_650M_AF2_IF pdb=AF-B2UVF4 chain=AF-B2UVF4_A protocol=iter iters=3 T=0.6 rec=0.49 cell=sap_iter len=146
+esm3_condtrack	110	0.594	0.96	Q966X9	ESM-3_Open_0059 model=esm3_sm_open_v1 pdb=AF-Q966X9 steps=64 T=1.0 rec=0.57 target_L=110 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=110
+esm3_condtrack	239	0.594	1.00	Q8PVV3	ESM-3_Open_0190 model=esm3_sm_open_v1 pdb=AF-Q8PVV3 steps=64 T=1.0 rec=0.59 target_L=239 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=239
+esm3_fewsteps	161	0.594	0.98	O67712	ESM-3_Open_0023 model=esm3_sm_open_v1 pdb=AF-O67712 steps=8 T=1.0 rec=0.58 target_L=161 cell=esm3_fewsteps len=161
+esm3_t710	84	0.594	0.88	P64494	ESM-3_Open_0137 model=esm3_sm_open_v1 pdb=AF-P64495 steps=64 T=0.7 rec=0.54 target_L=84 cell=esm3_t710 len=84
+esm3_condtrack	186	0.593	0.98	O26255	ESM-3_Open_0025 model=esm3_sm_open_v1 pdb=AF-O26255 steps=64 T=1.0 rec=0.58 target_L=186 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=186
+esm3_fewsteps	166	0.593	0.87	O14327	ESM-3_Open_0010 model=esm3_sm_open_v1 pdb=AF-O14327 steps=8 T=1.0 rec=0.55 target_L=166 cell=esm3_fewsteps len=166
+esm3_fewsteps	96	0.593	1.00	P40432	ESM-3_Open_0123 model=esm3_sm_open_v1 pdb=AF-P40432 steps=8 T=0.7 rec=0.59 target_L=96 cell=esm3_fewsteps len=96
+esm3_t710	149	0.593	0.97	Q58384	ESM-3_Open_0014 model=esm3_sm_open_v1 pdb=AF-Q58384 steps=64 T=1.0 rec=0.58 target_L=149 cell=esm3_t710 len=149
+esm3_t710	219	0.593	0.88	Q4VYA0	ESM-3_Open_0017 model=esm3_sm_open_v1 pdb=AF-Q4VYA0 steps=64 T=0.7 rec=0.55 target_L=219 cell=esm3_t710 len=219
+mpnn_v002	379	0.593	0.94	F4ZCI3	ProteinMPNN_0027 model=ProteinMPNN_v_48_002 pdb=AF-F4ZCI3 T=0.5 score=0.7940 seq_recovery=0.56 bb_noise=0.0 cell=mpnn_v002 len=379
+esm3_t710	277	0.592	0.94	P98053	ESM-3_Open_0064 model=esm3_sm_open_v1 pdb=AF-P98053 steps=64 T=1.0 rec=0.57 target_L=277 cell=esm3_t710 len=277
+if1_t68	169	0.592	0.99	Q57677	ESM-IF1_0191 model=esm_if1_142M pdb=AF-Q57677 T=0.8 rec=0.59 cell=if1_t68 len=169
+mpnn_partial	393	0.592	1.00	Q6P4K5	ProteinMPNN_0026 model=ProteinMPNN_v_48_020 pdb=AF-Q6P4K5 T=0.5 score=2.0758 seq_recovery=0.17 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=393
+mpnn_v002	129	0.592	0.97	P0DKS8	ProteinMPNN_0080 model=ProteinMPNN_v_48_002 pdb=AF-P0DKS7 T=0.5 score=0.7522 seq_recovery=0.57 bb_noise=0.0 cell=mpnn_v002 len=129
+esm3_condtrack	178	0.591	0.98	Q9KTT8	ESM-3_Open_0037 model=esm3_sm_open_v1 pdb=AF-C3LT53 steps=64 T=0.7 rec=0.58 target_L=178 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=178
+mpnn_partial	169	0.591	1.00	Q21551	ProteinMPNN_0057 model=ProteinMPNN_v_48_020 pdb=AF-Q21551 T=0.5 score=1.8203 seq_recovery=0.19 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=169
+if1_t68	197	0.590	0.98	P29940	ESM-IF1_0012 model=esm_if1_142M pdb=AF-P29940 T=0.8 rec=0.58 cell=if1_t68 len=197
+mpnn_v002	71	0.590	0.86	P0CAY8	ProteinMPNN_0146 model=ProteinMPNN_v_48_002 pdb=AF-P0CAY8 T=0.5 score=1.2038 seq_recovery=0.51 bb_noise=0.0 cell=mpnn_v002 len=71
+esm3_condtrack	130	0.589	0.99	Q056Y6	ESM-3_Open_0047 model=esm3_sm_open_v1 pdb=AF-Q056Y6 steps=64 T=0.7 rec=0.58 target_L=130 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=130
+esm3_condtrack	195	0.589	1.00	P9WMK8	ESM-3_Open_0052 model=esm3_sm_open_v1 pdb=AF-P9WMK9 steps=64 T=1.0 rec=0.59 target_L=195 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=195
+mpnn_partial	189	0.589	0.98	Q9FMV4	ProteinMPNN_0116 model=ProteinMPNN_v_48_020 pdb=AF-Q9FMV4 T=0.3 score=1.7969 seq_recovery=0.17 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=189
+esm3_fewsteps	94	0.588	0.90	B2U932	ESM-3_Open_0099 model=esm3_sm_open_v1 pdb=AF-B2U932 steps=8 T=1.0 rec=0.54 target_L=94 cell=esm3_fewsteps len=94
+esm3_fewsteps	174	0.588	0.98	Q6MMS8	ESM-3_Open_0106 model=esm3_sm_open_v1 pdb=AF-Q6MMS8 steps=8 T=1.0 rec=0.57 target_L=174 cell=esm3_fewsteps len=174
+esm3_t710	94	0.588	0.90	B2U932	ESM-3_Open_0189 model=esm3_sm_open_v1 pdb=AF-B2U932 steps=64 T=1.0 rec=0.54 target_L=94 cell=esm3_t710 len=94
+mpnn_partial	274	0.588	0.99	P93758	ProteinMPNN_0021 model=ProteinMPNN_v_48_020 pdb=AF-P93758 T=0.3 score=1.8259 seq_recovery=0.17 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=274
+esm3_condtrack	174	0.587	0.85	Q75BZ1	ESM-3_Open_0024 model=esm3_sm_open_v1 pdb=AF-Q75BZ1 steps=64 T=1.0 rec=0.51 target_L=174 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=174
+esm3_t710	63	0.587	1.00	P43998	ESM-3_Open_0073 model=esm3_sm_open_v1 pdb=AF-P43998 steps=63 T=0.7 rec=0.59 target_L=63 cell=esm3_t710 len=63
+mpnn_v002	321	0.587	0.91	A0QQ71	ProteinMPNN_0132 model=ProteinMPNN_v_48_002 pdb=AF-A0QQ71 T=0.3 score=0.6857 seq_recovery=0.54 bb_noise=0.0 cell=mpnn_v002 len=321
+esm3_condtrack	138	0.586	0.84	P37510	ESM-3_Open_0124 model=esm3_sm_open_v1 pdb=AF-P37510 steps=64 T=1.0 rec=0.52 target_L=138 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=138
+mpnn_partial	105	0.586	0.99	O28815	ProteinMPNN_0146 model=ProteinMPNN_v_48_020 pdb=AF-O28815 T=0.5 score=1.9300 seq_recovery=0.17 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=105
+esm3_condtrack	255	0.585	0.98	B1VNN9	ESM-3_Open_0129 model=esm3_sm_open_v1 pdb=AF-B1VNN9 steps=64 T=1.0 rec=0.58 target_L=255 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=255
+if1_t68	191	0.585	0.98	Q9CAR5	ESM-IF1_0106 model=esm_if1_142M pdb=AF-Q9CAR5 T=0.6 rec=0.58 cell=if1_t68 len=191
+esm3_condtrack	173	0.584	0.96	Q8RGK8	ESM-3_Open_0044 model=esm3_sm_open_v1 pdb=AF-Q8RGK8 steps=64 T=1.0 rec=0.56 target_L=173 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=173
+esm3_t710	252	0.584	0.99	Q0K846	ESM-3_Open_0140 model=esm3_sm_open_v1 pdb=AF-Q0K846 steps=64 T=0.7 rec=0.58 target_L=252 cell=esm3_t710 len=252
+if1_partial	54	0.584	0.98	C0H3T6	ESM-IF1_0198 model=esm_if1_142M pdb=AF-C0H3T6 T=0.6 rec=0.57 protocol=partial partial_frac=0.5 cell=if1_partial len=54
+esm3_condtrack	96	0.583	1.00	P40432	ESM-3_Open_0051 model=esm3_sm_open_v1 pdb=AF-P40432 steps=64 T=0.7 rec=0.58 target_L=96 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=96
+esm3_fewsteps	185	0.583	0.97	Q5RD73	ESM-3_Open_0107 model=esm3_sm_open_v1 pdb=AF-Q5RD73 steps=8 T=0.7 rec=0.57 target_L=185 cell=esm3_fewsteps len=185
+esm3_fewsteps	186	0.583	0.90	O26255	ESM-3_Open_0111 model=esm3_sm_open_v1 pdb=AF-O26255 steps=8 T=1.0 rec=0.53 target_L=186 cell=esm3_fewsteps len=186
+if1_t68	153	0.583	0.86	P76394	ESM-IF1_0127 model=esm_if1_142M pdb=AF-P76394 T=0.6 rec=0.51 cell=if1_t68 len=153
+esm3_condtrack	255	0.582	1.00	Q3SIH8	ESM-3_Open_0069 model=esm3_sm_open_v1 pdb=AF-Q3SIH8 steps=64 T=0.7 rec=0.58 target_L=255 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=255
+esm3_t710	239	0.582	0.93	Q09814	ESM-3_Open_0108 model=esm3_sm_open_v1 pdb=AF-Q09814 steps=64 T=1.0 rec=0.55 target_L=239 cell=esm3_t710 len=239
+if1_partial	103	0.582	1.00	Q9NSQ0	ESM-IF1_0075 model=esm_if1_142M pdb=AF-Q9NSQ0 T=0.6 rec=0.58 protocol=partial partial_frac=0.5 cell=if1_partial len=103
+esm3_fewsteps	191	0.581	0.93	P0CP07	ESM-3_Open_0059 model=esm3_sm_open_v1 pdb=AF-P0CP07 steps=8 T=1.0 rec=0.55 target_L=191 cell=esm3_fewsteps len=191
+esm3_fewsteps	152	0.581	0.97	P39909	ESM-3_Open_0162 model=esm3_sm_open_v1 pdb=AF-P39909 steps=8 T=1.0 rec=0.57 target_L=152 cell=esm3_fewsteps len=152
+esm3_fewsteps	176	0.581	0.93	Q8JIU7	ESM-3_Open_0185 model=esm3_sm_open_v1 pdb=AF-Q6CWG6 steps=8 T=1.0 rec=0.48 target_L=176 cell=esm3_fewsteps len=176
+esm3_t710	110	0.580	0.95	Q966X9	ESM-3_Open_0041 model=esm3_sm_open_v1 pdb=AF-Q966X9 steps=64 T=1.0 rec=0.56 target_L=110 cell=esm3_t710 len=110
+esm3_t710	108	0.579	0.99	P02617	ESM-3_Open_0077 model=esm3_sm_open_v1 pdb=AF-P02617 steps=64 T=1.0 rec=0.57 target_L=108 cell=esm3_t710 len=108
+mpnn_v002	230	0.579	0.95	Q60340	ProteinMPNN_0181 model=ProteinMPNN_v_48_002 pdb=AF-Q60340 T=0.3 score=0.7359 seq_recovery=0.55 bb_noise=0.0 cell=mpnn_v002 len=230
+sap_t68	300	0.579	0.99	P68734	Saprot_0154 model=SaProt_650M_AF2_IF pdb=AF-P68734 chain=AF-P68734_A T=0.6 rec=0.57 cell=sap_t68 len=300
+esm3_fewsteps	174	0.578	0.84	Q75BZ1	ESM-3_Open_0198 model=esm3_sm_open_v1 pdb=AF-Q75BZ1 steps=8 T=0.7 rec=0.51 target_L=174 cell=esm3_fewsteps len=174
+if1_t68	189	0.578	0.88	P29772	ESM-IF1_0053 model=esm_if1_142M pdb=AF-P29772 T=0.8 rec=0.52 cell=if1_t68 len=189
+esm3_fewsteps	239	0.577	1.00	Q8PVV3	ESM-3_Open_0049 model=esm3_sm_open_v1 pdb=AF-Q8PVV3 steps=8 T=1.0 rec=0.58 target_L=239 cell=esm3_fewsteps len=239
+mpnn_partial	154	0.577	1.00	I3R9Z2	ProteinMPNN_0100 model=ProteinMPNN_v_48_020 pdb=AF-I3R9Z2 T=0.5 score=1.9433 seq_recovery=0.16 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=154
+esm3_condtrack	249	0.576	1.00	C3PH05	ESM-3_Open_0054 model=esm3_sm_open_v1 pdb=AF-C3PH05 steps=64 T=0.7 rec=0.57 target_L=249 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=249
+esm3_t710	178	0.576	0.95	Q9KTT8	ESM-3_Open_0111 model=esm3_sm_open_v1 pdb=AF-C3LT53 steps=64 T=0.7 rec=0.56 target_L=178 cell=esm3_t710 len=178
+if1_partial	112	0.576	0.99	P38425	ESM-IF1_0180 model=esm_if1_142M pdb=AF-P38425 T=0.6 rec=0.57 protocol=partial partial_frac=0.5 cell=if1_partial len=112
+esm3_fewsteps	209	0.574	0.93	Q9KWD1	ESM-3_Open_0184 model=esm3_sm_open_v1 pdb=AF-Q9KWD1 steps=8 T=0.7 rec=0.55 target_L=209 cell=esm3_fewsteps len=209
+if1_partial	53	0.574	0.89	Q34942	ESM-IF1_0083 model=esm_if1_142M pdb=AF-Q34942 T=0.8 rec=0.53 protocol=partial partial_frac=0.5 cell=if1_partial len=53
+esm3_fewsteps	149	0.573	0.96	Q58384	ESM-3_Open_0039 model=esm3_sm_open_v1 pdb=AF-Q58384 steps=8 T=0.7 rec=0.56 target_L=149 cell=esm3_fewsteps len=149
+esm3_fewsteps	239	0.573	0.93	Q09814	ESM-3_Open_0141 model=esm3_sm_open_v1 pdb=AF-Q09814 steps=8 T=0.7 rec=0.54 target_L=239 cell=esm3_fewsteps len=239
+evo_scaffold	360	0.573	0.99	P43917	EvoDiff_0114 model=EvoDiff_oa_dm_640M protocol=scaffold scaffold_frac=0.3 src=Natural_1482 target_L=360 T=1.0 cell=evo_scaffold len=360
+if1_t68	121	0.573	0.95	Q58143	ESM-IF1_0087 model=esm_if1_142M pdb=AF-Q58143 T=0.6 rec=0.55 cell=if1_t68 len=121
+mpnn_v002	384	0.573	0.94	P58935	ProteinMPNN_0043 model=ProteinMPNN_v_48_002 pdb=AF-P58935 T=0.3 score=0.6828 seq_recovery=0.55 bb_noise=0.0 cell=mpnn_v002 len=384
+mpnn_v002	279	0.572	0.94	Q56991	ProteinMPNN_0050 model=ProteinMPNN_v_48_002 pdb=AF-Q56991 T=0.5 score=0.7996 seq_recovery=0.54 bb_noise=0.0 cell=mpnn_v002 len=279
+mpnn_v002	462	0.572	0.99	Q27828	ProteinMPNN_0160 model=ProteinMPNN_v_48_002 pdb=AF-Q27828 T=0.3 score=0.6802 seq_recovery=0.57 bb_noise=0.0 cell=mpnn_v002 len=462
+esm3_condtrack	112	0.571	0.93	Q7CPZ3	ESM-3_Open_0075 model=esm3_sm_open_v1 pdb=AF-Q7CPZ3 steps=64 T=1.0 rec=0.54 target_L=112 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=112
+esm3_condtrack	230	0.571	0.97	Q12272	ESM-3_Open_0197 model=esm3_sm_open_v1 pdb=AF-Q12272 steps=64 T=0.7 rec=0.56 target_L=230 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=230
+esm3_fewsteps	227	0.571	0.93	O61790	ESM-3_Open_0032 model=esm3_sm_open_v1 pdb=AF-O61790 steps=8 T=0.7 rec=0.54 target_L=227 cell=esm3_fewsteps len=227
+if1_partial	106	0.571	0.99	B0G168	ESM-IF1_0199 model=esm_if1_142M pdb=AF-B0G168 T=0.6 rec=0.57 protocol=partial partial_frac=0.5 cell=if1_partial len=106
+mpnn_partial	294	0.571	1.00	Q8CCX5	ProteinMPNN_0062 model=ProteinMPNN_v_48_020 pdb=AF-Q8CCX5 T=0.3 score=1.8093 seq_recovery=0.14 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=294
+esm3_fewsteps	112	0.570	0.89	Q7CPZ3	ESM-3_Open_0188 model=esm3_sm_open_v1 pdb=AF-Q7CPZ3 steps=8 T=0.7 rec=0.54 target_L=112 cell=esm3_fewsteps len=112
+if1_t68	166	0.570	0.90	Q55837	ESM-IF1_0190 model=esm_if1_142M pdb=AF-Q55837 T=0.6 rec=0.52 cell=if1_t68 len=166
+mpnn_v002	393	0.570	0.98	A9H9B7	ProteinMPNN_0123 model=ProteinMPNN_v_48_002 pdb=AF-A9H9B7 T=0.3 score=0.7452 seq_recovery=0.56 bb_noise=0.0 cell=mpnn_v002 len=393
+esm3_fewsteps	190	0.569	0.87	P54506	ESM-3_Open_0029 model=esm3_sm_open_v1 pdb=AF-P54506 steps=8 T=0.7 rec=0.52 target_L=190 cell=esm3_fewsteps len=190
+esm3_t710	195	0.569	1.00	P9WMK8	ESM-3_Open_0133 model=esm3_sm_open_v1 pdb=AF-P9WMK9 steps=64 T=0.7 rec=0.57 target_L=195 cell=esm3_t710 len=195
+if1_t68	67	0.569	0.97	P86809	ESM-IF1_0147 model=esm_if1_142M pdb=AF-P86809 T=0.6 rec=0.55 cell=if1_t68 len=67
+mpnn_v002	441	0.569	1.00	B2VEK6	ProteinMPNN_0195 model=ProteinMPNN_v_48_002 pdb=AF-B2VEK6 T=0.5 score=0.7016 seq_recovery=0.57 bb_noise=0.0 cell=mpnn_v002 len=441
+esm3_fewsteps	219	0.568	0.87	Q4VYA0	ESM-3_Open_0012 model=esm3_sm_open_v1 pdb=AF-Q4VYA0 steps=8 T=0.7 rec=0.53 target_L=219 cell=esm3_fewsteps len=219
+esm3_fewsteps	249	0.568	1.00	C3PH05	ESM-3_Open_0129 model=esm3_sm_open_v1 pdb=AF-C3PH05 steps=8 T=0.7 rec=0.57 target_L=249 cell=esm3_fewsteps len=249
+mpnn_partial	52	0.568	0.98	P16548	ProteinMPNN_0145 model=ProteinMPNN_v_48_020 pdb=AF-P16548 T=0.5 score=2.1374 seq_recovery=0.12 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=52
+sap_t68	472	0.568	0.81	C3KJE6	Saprot_0151 model=SaProt_650M_AF2_IF pdb=AF-B6AFP1 chain=AF-B6AFP1_A T=0.6 rec=0.39 cell=sap_t68 len=472
+esm3_t710	230	0.567	0.96	Q12272	ESM-3_Open_0031 model=esm3_sm_open_v1 pdb=AF-Q12272 steps=64 T=1.0 rec=0.55 target_L=230 cell=esm3_t710 len=230
+esm3_t710	249	0.567	0.92	B2HIN3	ESM-3_Open_0093 model=esm3_sm_open_v1 pdb=AF-B2HIN3 steps=64 T=0.7 rec=0.53 target_L=249 cell=esm3_t710 len=249
+esm3_condtrack	149	0.566	0.85	Q45234	ESM-3_Open_0020 model=esm3_sm_open_v1 pdb=AF-Q45234 steps=64 T=1.0 rec=0.50 target_L=149 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=149
+esm3_fewsteps	255	0.566	1.00	Q3SIH8	ESM-3_Open_0171 model=esm3_sm_open_v1 pdb=AF-Q3SIH8 steps=8 T=0.7 rec=0.56 target_L=255 cell=esm3_fewsteps len=255
+if1_partial	54	0.566	0.98	Q54SJ4	ESM-IF1_0081 model=esm_if1_142M pdb=AF-Q54SJ4 T=0.6 rec=0.56 protocol=partial partial_frac=0.5 cell=if1_partial len=54
+mpnn_partial	54	0.566	0.98	P54446	ProteinMPNN_0024 model=ProteinMPNN_v_48_020 pdb=AF-P54446 T=0.5 score=2.1580 seq_recovery=0.11 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=54
+esm3_condtrack	239	0.565	0.98	Q09814	ESM-3_Open_0003 model=esm3_sm_open_v1 pdb=AF-Q09814 steps=64 T=0.7 rec=0.56 target_L=239 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=239
+esm3_condtrack	149	0.565	0.97	Q58384	ESM-3_Open_0128 model=esm3_sm_open_v1 pdb=AF-Q58384 steps=64 T=0.7 rec=0.56 target_L=149 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=149
+esm3_fewsteps	79	0.565	0.96	Q9YDM3	ESM-3_Open_0020 model=esm3_sm_open_v1 pdb=AF-Q9YDM3 steps=8 T=1.0 rec=0.56 target_L=79 cell=esm3_fewsteps len=79
+esm3_t710	130	0.565	0.99	Q056Y6	ESM-3_Open_0182 model=esm3_sm_open_v1 pdb=AF-Q056Y6 steps=64 T=0.7 rec=0.56 target_L=130 cell=esm3_t710 len=130
+if1_t68	131	0.565	0.98	A6LEH7	ESM-IF1_0024 model=esm_if1_142M pdb=AF-A6LEH7 T=0.6 rec=0.56 cell=if1_t68 len=131
+esm3_condtrack	154	0.564	1.00	Q8GLK5	ESM-3_Open_0057 model=esm3_sm_open_v1 pdb=AF-Q9Z733 steps=64 T=0.7 rec=0.50 target_L=154 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=154
+esm3_condtrack	85	0.564	1.00	P55510	ESM-3_Open_0123 model=esm3_sm_open_v1 pdb=AF-P55510 steps=64 T=1.0 rec=0.56 target_L=85 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=85
+esm3_condtrack	209	0.564	0.97	Q9KWD1	ESM-3_Open_0153 model=esm3_sm_open_v1 pdb=AF-Q9KWD1 steps=64 T=0.7 rec=0.55 target_L=209 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=209
+esm3_t710	231	0.564	0.80	O96863	ESM-3_Open_0139 model=esm3_sm_open_v1 pdb=AF-P40232 steps=64 T=1.0 rec=0.55 target_L=231 cell=esm3_t710 len=231
+if1_t68	131	0.564	0.95	P39332	ESM-IF1_0194 model=esm_if1_142M pdb=AF-P39332 T=0.6 rec=0.53 cell=if1_t68 len=131
+mpnn_v002	217	0.564	0.99	O61063	ProteinMPNN_0126 model=ProteinMPNN_v_48_002 pdb=AF-O61063 T=0.5 score=0.6144 seq_recovery=0.56 bb_noise=0.0 cell=mpnn_v002 len=217
+mpnn_v002	133	0.564	0.98	O94586	ProteinMPNN_0137 model=ProteinMPNN_v_48_002 pdb=AF-O94586 T=0.3 score=0.8822 seq_recovery=0.56 bb_noise=0.0 cell=mpnn_v002 len=133
+esm3_condtrack	182	0.563	0.96	Q577H1	ESM-3_Open_0112 model=esm3_sm_open_v1 pdb=AF-Q8YBL4 steps=64 T=0.7 rec=0.55 target_L=182 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=182
+sap_iter	95	0.563	0.90	Q8TV49	Saprot_0024 model=SaProt_650M_AF2_IF pdb=AF-A3DNY0 chain=AF-A3DNY0_A protocol=iter iters=3 T=0.6 rec=0.46 cell=sap_iter len=95
+esm3_condtrack	185	0.561	0.96	Q5RD73	ESM-3_Open_0199 model=esm3_sm_open_v1 pdb=AF-Q5RD73 steps=64 T=0.7 rec=0.54 target_L=185 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=185
+esm3_fewsteps	217	0.561	0.90	Q9ZVL3	ESM-3_Open_0064 model=esm3_sm_open_v1 pdb=AF-Q9ZVL3 steps=8 T=1.0 rec=0.52 target_L=217 cell=esm3_fewsteps len=217
+esm3_fewsteps	138	0.561	0.83	P37510	ESM-3_Open_0174 model=esm3_sm_open_v1 pdb=AF-P37510 steps=8 T=1.0 rec=0.51 target_L=138 cell=esm3_fewsteps len=138
+evo_scaffold	285	0.561	0.99	Q09578	EvoDiff_0197 model=EvoDiff_oa_dm_640M protocol=scaffold scaffold_frac=0.3 src=Natural_1140 target_L=285 T=1.0 cell=evo_scaffold len=285
+esm3_condtrack	176	0.560	0.93	Q94JX9	ESM-3_Open_0102 model=esm3_sm_open_v1 pdb=AF-Q6CWG6 steps=64 T=1.0 rec=0.54 target_L=176 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=176
+esm3_fewsteps	249	0.560	0.96	B2HIN3	ESM-3_Open_0075 model=esm3_sm_open_v1 pdb=AF-B2HIN3 steps=8 T=0.7 rec=0.54 target_L=249 cell=esm3_fewsteps len=249
+esm3_t710	139	0.560	0.95	P37479	ESM-3_Open_0071 model=esm3_sm_open_v1 pdb=AF-P37479 steps=64 T=1.0 rec=0.54 target_L=139 cell=esm3_t710 len=139
+esm3_t710	112	0.560	0.89	Q7CPZ3	ESM-3_Open_0090 model=esm3_sm_open_v1 pdb=AF-Q7CPZ3 steps=64 T=1.0 rec=0.54 target_L=112 cell=esm3_t710 len=112
+esm3_t710	176	0.560	0.93	Q68F90	ESM-3_Open_0191 model=esm3_sm_open_v1 pdb=AF-Q6CWG6 steps=64 T=1.0 rec=0.49 target_L=176 cell=esm3_t710 len=176
+if1_t68	126	0.560	0.99	O29397	ESM-IF1_0004 model=esm_if1_142M pdb=AF-O29397 T=0.6 rec=0.56 cell=if1_t68 len=126
+if1_t68	137	0.560	0.85	G4MQL4	ESM-IF1_0052 model=esm_if1_142M pdb=AF-G4MQL4 T=0.8 rec=0.48 cell=if1_t68 len=137
+mpnn_partial	68	0.560	0.97	Q54JN2	ProteinMPNN_0132 model=ProteinMPNN_v_48_020 pdb=AF-Q54JN2 T=0.3 score=2.0081 seq_recovery=0.12 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=68
+esm3_condtrack	244	0.559	1.00	Q2FZE3	ESM-3_Open_0133 model=esm3_sm_open_v1 pdb=AF-Q2FZE3 steps=64 T=1.0 rec=0.56 target_L=244 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=244
+esm3_fewsteps	133	0.559	0.95	Q8ZUJ3	ESM-3_Open_0095 model=esm3_sm_open_v1 pdb=AF-Q8ZUJ3 steps=8 T=1.0 rec=0.54 target_L=133 cell=esm3_fewsteps len=133
+esm3_t710	85	0.559	0.99	P55510	ESM-3_Open_0062 model=esm3_sm_open_v1 pdb=AF-P55510 steps=64 T=0.7 rec=0.55 target_L=85 cell=esm3_t710 len=85
+mpnn_v002	280	0.559	0.99	Q8LGU7	ProteinMPNN_0020 model=ProteinMPNN_v_48_002 pdb=AF-Q8LGU7 T=0.5 score=0.8363 seq_recovery=0.55 bb_noise=0.0 cell=mpnn_v002 len=280
+sap_t68	260	0.559	0.97	Q09297	Saprot_0131 model=SaProt_650M_AF2_IF pdb=AF-Q09297 chain=AF-Q09297_A T=0.6 rec=0.54 cell=sap_t68 len=260
+esm3_fewsteps	102	0.558	1.00	Q58009	ESM-3_Open_0068 model=esm3_sm_open_v1 pdb=AF-Q58009 steps=8 T=1.0 rec=0.56 target_L=102 cell=esm3_fewsteps len=102
+esm3_fewsteps	233	0.558	0.88	Q7SHI7	ESM-3_Open_0157 model=esm3_sm_open_v1 pdb=AF-Q7SHI7 steps=8 T=1.0 rec=0.51 target_L=233 cell=esm3_fewsteps len=233
+esm3_t710	102	0.558	1.00	Q58009	ESM-3_Open_0160 model=esm3_sm_open_v1 pdb=AF-Q58009 steps=64 T=0.7 rec=0.56 target_L=102 cell=esm3_t710 len=102
+if1_t68	174	0.558	0.98	P43419	ESM-IF1_0129 model=esm_if1_142M pdb=AF-P43419 T=0.6 rec=0.55 cell=if1_t68 len=174
+esm3_condtrack	131	0.557	1.00	Q60AX2	ESM-3_Open_0186 model=esm3_sm_open_v1 pdb=AF-Q60AX2 steps=64 T=0.7 rec=0.56 target_L=131 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=131
+esm3_t710	174	0.557	0.84	Q75BZ1	ESM-3_Open_0054 model=esm3_sm_open_v1 pdb=AF-Q75BZ1 steps=64 T=0.7 rec=0.49 target_L=174 cell=esm3_t710 len=174
+if1_t68	104	0.557	1.00	Q57773	ESM-IF1_0152 model=esm_if1_142M pdb=AF-Q57773 T=0.8 rec=0.56 cell=if1_t68 len=104
+sap_iter	61	0.557	0.84	Q1J2G7	Saprot_0044 model=SaProt_650M_AF2_IF pdb=AF-Q057L5 chain=AF-Q057L5_A protocol=iter iters=3 T=0.6 rec=0.26 cell=sap_iter len=61
+esm3_condtrack	79	0.556	1.00	Q9YDM3	ESM-3_Open_0156 model=esm3_sm_open_v1 pdb=AF-Q9YDM3 steps=64 T=1.0 rec=0.56 target_L=79 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=79
+esm3_condtrack	190	0.556	0.93	P54506	ESM-3_Open_0175 model=esm3_sm_open_v1 pdb=AF-P54506 steps=64 T=0.7 rec=0.53 target_L=190 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=190
+esm3_t710	185	0.556	0.96	Q5RD73	ESM-3_Open_0084 model=esm3_sm_open_v1 pdb=AF-Q5RD73 steps=64 T=1.0 rec=0.54 target_L=185 cell=esm3_t710 len=185
+if1_t68	161	0.556	0.99	O66616	ESM-IF1_0050 model=esm_if1_142M pdb=AF-O66616 T=0.8 rec=0.55 cell=if1_t68 len=161
+esm3_condtrack	255	0.555	0.99	Q9UT28	ESM-3_Open_0048 model=esm3_sm_open_v1 pdb=AF-Q9UT28 steps=64 T=0.7 rec=0.55 target_L=255 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=255
+esm3_condtrack	224	0.555	0.96	Q9Z7E5	ESM-3_Open_0159 model=esm3_sm_open_v1 pdb=AF-Q9Z7E5 steps=64 T=1.0 rec=0.54 target_L=224 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=224
+esm3_fewsteps	255	0.555	0.95	Q9UT28	ESM-3_Open_0151 model=esm3_sm_open_v1 pdb=AF-Q9UT28 steps=8 T=0.7 rec=0.54 target_L=255 cell=esm3_fewsteps len=255
+mpnn_v002	264	0.555	0.98	Q3A3G8	ProteinMPNN_0009 model=ProteinMPNN_v_48_002 pdb=AF-Q3A3G8 T=0.5 score=0.8192 seq_recovery=0.55 bb_noise=0.0 cell=mpnn_v002 len=264
+mpnn_v002	127	0.555	0.99	Q5V231	ProteinMPNN_0054 model=ProteinMPNN_v_48_002 pdb=AF-Q5V231 T=0.3 score=0.6385 seq_recovery=0.55 bb_noise=0.0 cell=mpnn_v002 len=127
+mpnn_v002	395	0.555	0.94	T2KN67	ProteinMPNN_0191 model=ProteinMPNN_v_48_002 pdb=AF-T2KN67 T=0.3 score=0.7698 seq_recovery=0.52 bb_noise=0.0 cell=mpnn_v002 len=395
+esm3_condtrack	244	0.554	0.95	Q01251	ESM-3_Open_0012 model=esm3_sm_open_v1 pdb=AF-P69973 steps=64 T=1.0 rec=0.53 target_L=244 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=244
+esm3_condtrack	94	0.554	0.98	B2U932	ESM-3_Open_0017 model=esm3_sm_open_v1 pdb=AF-B2U932 steps=64 T=1.0 rec=0.54 target_L=94 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=94
+esm3_fewsteps	154	0.554	0.83	B1MHR6	ESM-3_Open_0011 model=esm3_sm_open_v1 pdb=AF-B1MHR6 steps=8 T=1.0 rec=0.49 target_L=154 cell=esm3_fewsteps len=154
+if1_t68	143	0.554	0.90	P31734	ESM-IF1_0141 model=esm_if1_142M pdb=AF-P31734 T=0.8 rec=0.50 cell=if1_t68 len=143
+esm3_condtrack	172	0.553	0.81	C5M4J6	ESM-3_Open_0103 model=esm3_sm_open_v1 pdb=AF-Q6CAG9 steps=64 T=1.0 rec=0.51 target_L=172 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=172
+esm3_condtrack	256	0.553	0.99	C9RR52	ESM-3_Open_0182 model=esm3_sm_open_v1 pdb=AF-C9RR52 steps=64 T=1.0 rec=0.55 target_L=256 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=256
+esm3_t710	214	0.553	0.99	Q58861	ESM-3_Open_0067 model=esm3_sm_open_v1 pdb=AF-Q58861 steps=64 T=1.0 rec=0.55 target_L=214 cell=esm3_t710 len=214
+evo_scaffold	228	0.553	0.86	P42427	EvoDiff_0006 model=EvoDiff_oa_dm_640M protocol=scaffold scaffold_frac=0.3 src=Natural_1603 target_L=228 T=1.0 cell=evo_scaffold len=228
+mpnn_v002	226	0.553	0.82	O67235	ProteinMPNN_0190 model=ProteinMPNN_v_48_002 pdb=AF-O67235 T=0.3 score=0.8894 seq_recovery=0.47 bb_noise=0.0 cell=mpnn_v002 len=226
+esm3_fewsteps	178	0.552	0.95	Q9KTT8	ESM-3_Open_0130 model=esm3_sm_open_v1 pdb=AF-C3LT53 steps=8 T=0.7 rec=0.53 target_L=178 cell=esm3_fewsteps len=178
+mpnn_v002	312	0.552	0.85	Q2TAP9	ProteinMPNN_0076 model=ProteinMPNN_v_48_002 pdb=AF-Q2TAP9 T=0.3 score=0.7660 seq_recovery=0.49 bb_noise=0.0 cell=mpnn_v002 len=312
+esm3_condtrack	208	0.551	0.99	Q8PU52	ESM-3_Open_0114 model=esm3_sm_open_v1 pdb=AF-Q8PU52 steps=64 T=0.7 rec=0.54 target_L=208 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=208
+esm3_fewsteps	252	0.551	1.00	Q0K846	ESM-3_Open_0163 model=esm3_sm_open_v1 pdb=AF-Q0K846 steps=8 T=0.7 rec=0.55 target_L=252 cell=esm3_fewsteps len=252
+pg2_primed	196	0.551	0.99	Q502L7	ProtGPT2_0178 model=ProtGPT2_738M protocol=primed prime_frac=0.15 src=Natural_0524 prime_len=72 T=1.0 cell=pg2_primed len=196
+esm3_fewsteps	172	0.550	0.98	Q6CAG9	ESM-3_Open_0195 model=esm3_sm_open_v1 pdb=AF-Q6CAG9 steps=8 T=1.0 rec=0.54 target_L=172 cell=esm3_fewsteps len=172
+esm3_t710	172	0.550	0.98	Q6CAG9	ESM-3_Open_0002 model=esm3_sm_open_v1 pdb=AF-Q6CAG9 steps=64 T=1.0 rec=0.54 target_L=172 cell=esm3_t710 len=172
+if1_t68	168	0.550	0.83	P35434	ESM-IF1_0084 model=esm_if1_142M pdb=AF-P35434 T=0.8 rec=0.46 cell=if1_t68 len=168
+mpnn_bbnoise	71	0.550	0.84	P0CAY8	ProteinMPNN_0016 model=ProteinMPNN_v_48_020 pdb=AF-P0CAY8 T=0.3 score=1.3617 seq_recovery=0.48 bb_noise=0.2 cell=mpnn_bbnoise len=71
+sap_iter	310	0.550	0.97	Q47690	Saprot_0059 model=SaProt_650M_AF2_IF pdb=AF-Q47690 chain=AF-Q47690_A protocol=iter iters=3 T=0.8 rec=0.53 cell=sap_iter len=310
+mpnn_bbnoise	206	0.549	0.98	Q2CEE2	ProteinMPNN_0161 model=ProteinMPNN_v_48_020 pdb=AF-Q2CEE2 T=0.5 score=1.2585 seq_recovery=0.54 bb_noise=0.2 cell=mpnn_bbnoise len=206
+mpnn_t35	292	0.549	0.97	Q9HQM3	ProteinMPNN_0149 model=ProteinMPNN_v_48_020 pdb=AF-Q9HQM3 T=0.3 score=0.8473 seq_recovery=0.54 bb_noise=0.0 cell=mpnn_t35 len=292
+mpnn_v002	234	0.549	1.00	Q988D0	ProteinMPNN_0040 model=ProteinMPNN_v_48_002 pdb=AF-Q988D0 T=0.3 score=0.6645 seq_recovery=0.55 bb_noise=0.0 cell=mpnn_v002 len=234
+mpnn_v002	311	0.549	1.00	P27126	ProteinMPNN_0103 model=ProteinMPNN_v_48_002 pdb=AF-P27126 T=0.3 score=0.7077 seq_recovery=0.55 bb_noise=0.0 cell=mpnn_v002 len=311
+esm3_t710	108	0.548	0.96	O32118	ESM-3_Open_0027 model=esm3_sm_open_v1 pdb=AF-O32118 steps=64 T=0.7 rec=0.53 target_L=108 cell=esm3_t710 len=108
+esm3_t710	217	0.548	1.00	Q9X0L3	ESM-3_Open_0103 model=esm3_sm_open_v1 pdb=AF-Q9X0L3 steps=64 T=1.0 rec=0.55 target_L=217 cell=esm3_t710 len=217
+mpnn_v002	266	0.548	0.88	G3X9C2	ProteinMPNN_0105 model=ProteinMPNN_v_48_002 pdb=AF-G3X9C2 T=0.3 score=0.8141 seq_recovery=0.52 bb_noise=0.0 cell=mpnn_v002 len=266
+mpnn_v002	390	0.548	0.99	B2HDP8	ProteinMPNN_0153 model=ProteinMPNN_v_48_002 pdb=AF-B2HDP8 T=0.3 score=0.6470 seq_recovery=0.55 bb_noise=0.0 cell=mpnn_v002 len=390
+esm3_condtrack	66	0.547	0.80	P58023	ESM-3_Open_0084 model=esm3_sm_open_v1 pdb=AF-P58023 steps=64 T=1.0 rec=0.45 target_L=66 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=66
+esm3_condtrack	219	0.547	0.87	Q4VYA0	ESM-3_Open_0141 model=esm3_sm_open_v1 pdb=AF-Q4VYA0 steps=64 T=0.7 rec=0.51 target_L=219 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=219
+if1_t68	166	0.547	0.88	P50186	ESM-IF1_0113 model=esm_if1_142M pdb=AF-P50186 T=0.8 rec=0.49 cell=if1_t68 len=166
+sap_iter	472	0.547	0.83	D3TQJ5	Saprot_0200 model=SaProt_650M_AF2_IF pdb=AF-B6AFP1 chain=AF-B6AFP1_A protocol=iter iters=3 T=0.8 rec=0.39 cell=sap_iter len=472
+esm3_t710	152	0.546	1.00	D4FZ53	ESM-3_Open_0183 model=esm3_sm_open_v1 pdb=AF-P39909 steps=64 T=0.7 rec=0.54 target_L=152 cell=esm3_t710 len=152
+mpnn_t35	279	0.546	0.93	Q56991	ProteinMPNN_0095 model=ProteinMPNN_v_48_020 pdb=AF-Q56991 T=0.3 score=0.8224 seq_recovery=0.51 bb_noise=0.0 cell=mpnn_t35 len=279
+mpnn_v030	264	0.546	0.81	P32400	ProteinMPNN_0195 model=ProteinMPNN_v_48_030 pdb=AF-P32400 T=0.3 score=0.9339 seq_recovery=0.48 bb_noise=0.0 cell=mpnn_v030 len=264
+esm3_t710	227	0.545	0.91	O61790	ESM-3_Open_0025 model=esm3_sm_open_v1 pdb=AF-O61790 steps=64 T=1.0 rec=0.51 target_L=227 cell=esm3_t710 len=227
+mpnn_v002	440	0.545	0.99	Q9C5C4	ProteinMPNN_0168 model=ProteinMPNN_v_48_002 pdb=AF-Q9C5C4 T=0.5 score=0.8412 seq_recovery=0.54 bb_noise=0.0 cell=mpnn_v002 len=440
+esm3_condtrack	95	0.544	0.95	Q03ES1	ESM-3_Open_0031 model=esm3_sm_open_v1 pdb=AF-Q03ES1 steps=64 T=1.0 rec=0.52 target_L=95 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=95
+esm3_condtrack	214	0.544	0.99	Q58861	ESM-3_Open_0072 model=esm3_sm_open_v1 pdb=AF-Q58861 steps=64 T=1.0 rec=0.54 target_L=214 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=214
+esm3_condtrack	161	0.544	0.98	O67712	ESM-3_Open_0139 model=esm3_sm_open_v1 pdb=AF-O67712 steps=64 T=1.0 rec=0.53 target_L=161 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=161
+esm3_t710	186	0.544	0.97	O26255	ESM-3_Open_0072 model=esm3_sm_open_v1 pdb=AF-O26255 steps=64 T=1.0 rec=0.53 target_L=186 cell=esm3_t710 len=186
+esm3_t710	92	0.544	0.96	Q8SQA6	ESM-3_Open_0115 model=esm3_sm_open_v1 pdb=AF-P82943 steps=64 T=1.0 rec=0.51 target_L=92 cell=esm3_t710 len=92
+if1_t68	196	0.544	0.98	P43340	ESM-IF1_0036 model=esm_if1_142M pdb=AF-P43340 T=0.6 rec=0.54 cell=if1_t68 len=196
+mpnn_v002	367	0.544	1.00	O31982	ProteinMPNN_0046 model=ProteinMPNN_v_48_002 pdb=AF-O31982 T=0.5 score=0.8163 seq_recovery=0.55 bb_noise=0.0 cell=mpnn_v002 len=367
+sap_t68	95	0.544	0.81	O26267	Saprot_0117 model=SaProt_650M_AF2_IF pdb=AF-A3DNY0 chain=AF-A3DNY0_A T=0.8 rec=0.41 cell=sap_t68 len=95
+esm3_t710	186	0.543	0.98	Q55BI0	ESM-3_Open_0047 model=esm3_sm_open_v1 pdb=AF-Q55BI0 steps=64 T=0.7 rec=0.53 target_L=186 cell=esm3_t710 len=186
+if1_t68	195	0.543	0.94	P44201	ESM-IF1_0023 model=esm_if1_142M pdb=AF-P44201 T=0.6 rec=0.52 cell=if1_t68 len=195
+esm3_condtrack	164	0.542	0.99	P76540	ESM-3_Open_0113 model=esm3_sm_open_v1 pdb=AF-Q9ZFU8 steps=64 T=0.7 rec=0.54 target_L=164 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=164
+esm3_fewsteps	230	0.542	0.96	Q12272	ESM-3_Open_0161 model=esm3_sm_open_v1 pdb=AF-Q12272 steps=8 T=1.0 rec=0.53 target_L=230 cell=esm3_fewsteps len=230
+sap_iter	187	0.542	0.82	Q9LD44	Saprot_0171 model=SaProt_650M_AF2_IF pdb=AF-Q8GWK6 chain=AF-Q8GWK6_A protocol=iter iters=3 T=0.6 rec=0.38 cell=sap_iter len=187
+esm3_condtrack	154	0.541	0.95	B1MHR6	ESM-3_Open_0089 model=esm3_sm_open_v1 pdb=AF-B1MHR6 steps=64 T=0.7 rec=0.52 target_L=154 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=154
+if1_t68	198	0.541	0.98	Q9RST8	ESM-IF1_0167 model=esm_if1_142M pdb=AF-Q9RST8 T=0.8 rec=0.53 cell=if1_t68 len=198
+if1_t68	141	0.541	0.94	P45934	ESM-IF1_0187 model=esm_if1_142M pdb=AF-P45934 T=0.6 rec=0.52 cell=if1_t68 len=141
+mpnn_v002	445	0.541	0.98	C3PLX7	ProteinMPNN_0039 model=ProteinMPNN_v_48_002 pdb=AF-C3PLX7 T=0.3 score=0.7524 seq_recovery=0.53 bb_noise=0.0 cell=mpnn_v002 len=445
+mpnn_v002	264	0.541	0.91	P32400	ProteinMPNN_0119 model=ProteinMPNN_v_48_002 pdb=AF-P32400 T=0.5 score=0.8750 seq_recovery=0.50 bb_noise=0.0 cell=mpnn_v002 len=264
+if1_t68	180	0.540	0.89	Q9XVK5	ESM-IF1_0032 model=esm_if1_142M pdb=AF-Q9XVK5 T=0.6 rec=0.51 cell=if1_t68 len=180
+mpnn_v002	163	0.540	0.99	A1R037	ProteinMPNN_0048 model=ProteinMPNN_v_48_002 pdb=AF-A1R037 T=0.5 score=0.7592 seq_recovery=0.53 bb_noise=0.0 cell=mpnn_v002 len=163
+sap_iter	300	0.540	1.00	P68734	Saprot_0091 model=SaProt_650M_AF2_IF pdb=AF-P68734 chain=AF-P68734_A protocol=iter iters=3 T=0.8 rec=0.54 cell=sap_iter len=300
+esm3_condtrack	233	0.539	0.97	Q7SHI7	ESM-3_Open_0039 model=esm3_sm_open_v1 pdb=AF-Q7SHI7 steps=64 T=0.7 rec=0.53 target_L=233 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=233
+esm3_condtrack	117	0.539	0.98	P10773	ESM-3_Open_0067 model=esm3_sm_open_v1 pdb=AF-P10773 steps=64 T=1.0 rec=0.53 target_L=117 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=117
+if1_t68	198	0.539	0.90	Q9ZJ31	ESM-IF1_0177 model=esm_if1_142M pdb=AF-Q9ZJ31 T=0.8 rec=0.49 cell=if1_t68 len=198
+mpnn_bbnoise	217	0.539	0.99	P9WMS4	ProteinMPNN_0116 model=ProteinMPNN_v_48_020 pdb=AF-P9WMS5 T=0.3 score=0.9752 seq_recovery=0.53 bb_noise=0.2 cell=mpnn_bbnoise len=217
+esm3_fewsteps	256	0.538	0.97	C9RR52	ESM-3_Open_0038 model=esm3_sm_open_v1 pdb=AF-C9RR52 steps=8 T=1.0 rec=0.52 target_L=256 cell=esm3_fewsteps len=256
+esm3_fewsteps	182	0.538	0.99	Q577H1	ESM-3_Open_0145 model=esm3_sm_open_v1 pdb=AF-Q8YBL4 steps=8 T=0.7 rec=0.53 target_L=182 cell=esm3_fewsteps len=182
+esm3_fewsteps	210	0.538	0.88	Q6CTE4	ESM-3_Open_0194 model=esm3_sm_open_v1 pdb=AF-Q6CTE4 steps=8 T=0.7 rec=0.49 target_L=210 cell=esm3_fewsteps len=210
+mpnn_v002	497	0.538	0.92	P26178	ProteinMPNN_0147 model=ProteinMPNN_v_48_002 pdb=AF-P26178 T=0.3 score=0.7088 seq_recovery=0.51 bb_noise=0.0 cell=mpnn_v002 len=497
+mpnn_v002	221	0.538	1.00	B3DP27	ProteinMPNN_0161 model=ProteinMPNN_v_48_002 pdb=AF-Q8G6J4 T=0.5 score=0.7312 seq_recovery=0.54 bb_noise=0.0 cell=mpnn_v002 len=221
+esm3_condtrack	81	0.537	0.99	Q753M3	ESM-3_Open_0022 model=esm3_sm_open_v1 pdb=AF-Q753M3 steps=64 T=0.7 rec=0.53 target_L=81 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=81
+esm3_condtrack	220	0.537	0.84	Q5XGY9	ESM-3_Open_0111 model=esm3_sm_open_v1 pdb=AF-Q6DC61 steps=64 T=1.0 rec=0.45 target_L=220 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=220
+esm3_condtrack	217	0.537	0.99	Q9X0L3	ESM-3_Open_0157 model=esm3_sm_open_v1 pdb=AF-Q9X0L3 steps=64 T=0.7 rec=0.53 target_L=217 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=217
+esm3_fewsteps	139	0.537	0.95	P37479	ESM-3_Open_0187 model=esm3_sm_open_v1 pdb=AF-P37479 steps=8 T=1.0 rec=0.52 target_L=139 cell=esm3_fewsteps len=139
+evo_scaffold	249	0.537	1.00	Q38850	EvoDiff_0028 model=EvoDiff_oa_dm_640M protocol=scaffold scaffold_frac=0.3 src=Natural_1707 target_L=249 T=1.0 cell=evo_scaffold len=249
+mpnn_v030	279	0.537	0.90	Q56991	ProteinMPNN_0109 model=ProteinMPNN_v_48_030 pdb=AF-Q56991 T=0.3 score=0.9146 seq_recovery=0.49 bb_noise=0.0 cell=mpnn_v030 len=279
+esm3_condtrack	211	0.536	0.98	Q9Y7P9	ESM-3_Open_0076 model=esm3_sm_open_v1 pdb=AF-Q9Y7P9 steps=64 T=0.7 rec=0.53 target_L=211 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=211
+esm3_t710	191	0.536	0.93	P0CP07	ESM-3_Open_0154 model=esm3_sm_open_v1 pdb=AF-P0CP07 steps=64 T=0.7 rec=0.51 target_L=191 cell=esm3_t710 len=191
+mpnn_partial	82	0.536	1.00	P08889	ProteinMPNN_0053 model=ProteinMPNN_v_48_020 pdb=AF-P08889 T=0.5 score=2.2512 seq_recovery=0.07 bb_noise=0.0 protocol=partial partial_frac=0.5 cell=mpnn_partial len=82
+sap_t68	84	0.536	0.82	Q804S6	Saprot_0159 model=SaProt_650M_AF2_IF pdb=AF-P20270 chain=AF-P20270_A T=0.8 rec=0.31 cell=sap_t68 len=84
+esm3_condtrack	227	0.535	1.00	O61790	ESM-3_Open_0030 model=esm3_sm_open_v1 pdb=AF-O61790 steps=64 T=0.7 rec=0.53 target_L=227 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=227
+esm3_condtrack	133	0.535	0.95	Q8ZUJ3	ESM-3_Open_0082 model=esm3_sm_open_v1 pdb=AF-Q8ZUJ3 steps=64 T=0.7 rec=0.52 target_L=133 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=133
+esm3_fewsteps	186	0.535	0.98	Q55BI0	ESM-3_Open_0080 model=esm3_sm_open_v1 pdb=AF-Q55BI0 steps=8 T=1.0 rec=0.53 target_L=186 cell=esm3_fewsteps len=186
+esm3_fewsteps	85	0.535	0.99	P55510	ESM-3_Open_0086 model=esm3_sm_open_v1 pdb=AF-P55510 steps=8 T=0.7 rec=0.53 target_L=85 cell=esm3_fewsteps len=85
+esm3_t710	275	0.535	0.86	B8UU51	ESM-3_Open_0005 model=esm3_sm_open_v1 pdb=AF-B8UU51 steps=64 T=1.0 rec=0.48 target_L=275 cell=esm3_t710 len=275
+esm3_t710	155	0.535	0.99	O66989	ESM-3_Open_0098 model=esm3_sm_open_v1 pdb=AF-O66989 steps=64 T=0.7 rec=0.53 target_L=155 cell=esm3_t710 len=155
+if1_t68	171	0.535	0.98	Q51417	ESM-IF1_0126 model=esm_if1_142M pdb=AF-Q51417 T=0.8 rec=0.53 cell=if1_t68 len=171
+mpnn_v002	454	0.535	1.00	P16095	ProteinMPNN_0154 model=ProteinMPNN_v_48_002 pdb=AF-P16095 T=0.5 score=0.7901 seq_recovery=0.53 bb_noise=0.0 cell=mpnn_v002 len=454
+esm3_fewsteps	256	0.534	0.85	P0A5A0	ESM-3_Open_0045 model=esm3_sm_open_v1 pdb=AF-P9WMX7 steps=8 T=1.0 rec=0.47 target_L=256 cell=esm3_fewsteps len=256
+evo_scaffold	295	0.534	1.00	P94374	EvoDiff_0009 model=EvoDiff_oa_dm_640M protocol=scaffold scaffold_frac=0.3 src=Natural_0357 target_L=295 T=1.0 cell=evo_scaffold len=295
+mpnn_t35	293	0.534	0.94	P49306	ProteinMPNN_0139 model=ProteinMPNN_v_48_020 pdb=AF-P49306 T=0.3 score=0.7878 seq_recovery=0.51 bb_noise=0.0 cell=mpnn_t35 len=293
+mpnn_v002	451	0.534	0.84	Q8TXI3	ProteinMPNN_0023 model=ProteinMPNN_v_48_002 pdb=AF-Q8TXI3 T=0.5 score=1.0938 seq_recovery=0.47 bb_noise=0.0 cell=mpnn_v002 len=451
+mpnn_v002	292	0.534	0.98	Q9HQM3	ProteinMPNN_0139 model=ProteinMPNN_v_48_002 pdb=AF-Q9HQM3 T=0.5 score=0.7944 seq_recovery=0.52 bb_noise=0.0 cell=mpnn_v002 len=292
+esm3_fewsteps	140	0.533	0.95	P44173	ESM-3_Open_0091 model=esm3_sm_open_v1 pdb=AF-P44173 steps=8 T=0.7 rec=0.51 target_L=140 cell=esm3_fewsteps len=140
+sap_iter	225	0.533	1.00	B4EY85	Saprot_0158 model=SaProt_650M_AF2_IF pdb=AF-B5XNQ6 chain=AF-B5XNQ6_A protocol=iter iters=3 T=0.6 rec=0.51 cell=sap_iter len=225
+esm3_condtrack	186	0.532	1.00	Q55BI0	ESM-3_Open_0181 model=esm3_sm_open_v1 pdb=AF-Q55BI0 steps=64 T=0.7 rec=0.53 target_L=186 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=186
+esm3_condtrack	190	0.531	0.99	P61133	ESM-3_Open_0095 model=esm3_sm_open_v1 pdb=AF-P61133 steps=64 T=0.7 rec=0.53 target_L=190 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=190
+esm3_fewsteps	149	0.531	0.85	Q45234	ESM-3_Open_0051 model=esm3_sm_open_v1 pdb=AF-Q45234 steps=8 T=0.7 rec=0.48 target_L=149 cell=esm3_fewsteps len=149
+esm3_t710	190	0.531	0.99	P61133	ESM-3_Open_0057 model=esm3_sm_open_v1 pdb=AF-P61133 steps=64 T=1.0 rec=0.53 target_L=190 cell=esm3_t710 len=190
+esm3_fewsteps	214	0.530	0.99	Q58861	ESM-3_Open_0092 model=esm3_sm_open_v1 pdb=AF-Q58861 steps=8 T=0.7 rec=0.53 target_L=214 cell=esm3_fewsteps len=214
+esm3_fewsteps	244	0.530	0.95	Q2FZE3	ESM-3_Open_0116 model=esm3_sm_open_v1 pdb=AF-Q2FZE3 steps=8 T=0.7 rec=0.52 target_L=244 cell=esm3_fewsteps len=244
+esm3_t710	131	0.530	1.00	Q9XW16	ESM-3_Open_0198 model=esm3_sm_open_v1 pdb=AF-Q20025 steps=64 T=1.0 rec=0.51 target_L=131 cell=esm3_t710 len=131
+if1_t68	181	0.530	0.99	P44097	ESM-IF1_0128 model=esm_if1_142M pdb=AF-P44097 T=0.6 rec=0.52 cell=if1_t68 len=181
+sap_iter	260	0.530	0.96	Q9BW91	Saprot_0172 model=SaProt_650M_AF2_IF pdb=AF-Q09297 chain=AF-Q09297_A protocol=iter iters=3 T=0.8 rec=0.49 cell=sap_iter len=260
+esm3_fewsteps	155	0.529	0.99	O66989	ESM-3_Open_0070 model=esm3_sm_open_v1 pdb=AF-O66989 steps=8 T=0.7 rec=0.53 target_L=155 cell=esm3_fewsteps len=155
+mpnn_v002	447	0.529	0.99	P55540	ProteinMPNN_0187 model=ProteinMPNN_v_48_002 pdb=AF-P55540 T=0.3 score=0.7313 seq_recovery=0.53 bb_noise=0.0 cell=mpnn_v002 len=447
+sap_t68	137	0.529	0.85	Q63ZK1	Saprot_0070 model=SaProt_650M_AF2_IF pdb=AF-Q2KHZ4 chain=AF-Q2KHZ4_A T=0.8 rec=0.41 cell=sap_t68 len=137
+esm3_condtrack	174	0.528	1.00	Q6MMS8	ESM-3_Open_0046 model=esm3_sm_open_v1 pdb=AF-Q6MMS8 steps=64 T=1.0 rec=0.53 target_L=174 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=174
+esm3_t710	174	0.528	1.00	Q6MMS8	ESM-3_Open_0091 model=esm3_sm_open_v1 pdb=AF-Q6MMS8 steps=64 T=0.7 rec=0.53 target_L=174 cell=esm3_t710 len=174
+esm3_t710	244	0.528	1.00	Q01251	ESM-3_Open_0143 model=esm3_sm_open_v1 pdb=AF-P69973 steps=64 T=1.0 rec=0.52 target_L=244 cell=esm3_t710 len=244
+mpnn_v002	334	0.528	0.88	Q9ZE55	ProteinMPNN_0149 model=ProteinMPNN_v_48_002 pdb=AF-Q9ZE55 T=0.3 score=0.7942 seq_recovery=0.49 bb_noise=0.0 cell=mpnn_v002 len=334
+sap_iter	142	0.528	0.82	Q570P7	Saprot_0041 model=SaProt_650M_AF2_IF pdb=AF-Q570P7 chain=AF-Q570P7_A protocol=iter iters=3 T=0.6 rec=0.44 cell=sap_iter len=142
+esm3_fewsteps	145	0.527	0.89	P75487	ESM-3_Open_0043 model=esm3_sm_open_v1 pdb=AF-P75487 steps=8 T=1.0 rec=0.50 target_L=145 cell=esm3_fewsteps len=145
+esm3_t710	255	0.527	0.99	Q9UT28	ESM-3_Open_0042 model=esm3_sm_open_v1 pdb=AF-Q9UT28 steps=64 T=0.7 rec=0.52 target_L=255 cell=esm3_t710 len=255
+mpnn_t35	237	0.527	1.00	Q57860	ProteinMPNN_0006 model=ProteinMPNN_v_48_020 pdb=AF-Q57860 T=0.3 score=0.8284 seq_recovery=0.53 bb_noise=0.0 cell=mpnn_t35 len=237
+mpnn_t35	379	0.527	0.96	Q8Y8H0	ProteinMPNN_0159 model=ProteinMPNN_v_48_020 pdb=AF-Q8Y8H0 T=0.3 score=0.8377 seq_recovery=0.51 bb_noise=0.0 cell=mpnn_t35 len=379
+mpnn_v002	292	0.527	0.99	Q4J894	ProteinMPNN_0017 model=ProteinMPNN_v_48_002 pdb=AF-Q4J894 T=0.5 score=0.8357 seq_recovery=0.52 bb_noise=0.0 cell=mpnn_v002 len=292
+esm3_condtrack	109	0.526	0.84	P39297	ESM-3_Open_0101 model=esm3_sm_open_v1 pdb=AF-P39297 steps=64 T=1.0 rec=0.44 target_L=109 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=109
+mpnn_v002	63	0.526	0.91	Q4UJC4	ProteinMPNN_0121 model=ProteinMPNN_v_48_002 pdb=AF-Q4UJJ2 T=0.3 score=0.8703 seq_recovery=0.48 bb_noise=0.0 cell=mpnn_v002 len=63
+mpnn_v002	431	0.526	0.99	O84367	ProteinMPNN_0175 model=ProteinMPNN_v_48_002 pdb=AF-O84367 T=0.5 score=0.8109 seq_recovery=0.52 bb_noise=0.0 cell=mpnn_v002 len=431
+pg2_primed	252	0.526	0.94	Q21YT7	ProtGPT2_0041 model=ProtGPT2_738M protocol=primed prime_frac=0.15 src=Natural_0529 prime_len=62 T=1.0 cell=pg2_primed len=252
+esm3_t710	97	0.525	1.00	P37977	ESM-3_Open_0028 model=esm3_sm_open_v1 pdb=AF-P37977 steps=64 T=0.7 rec=0.53 target_L=97 cell=esm3_t710 len=97
+esm3_t710	161	0.525	0.98	O67712	ESM-3_Open_0061 model=esm3_sm_open_v1 pdb=AF-O67712 steps=64 T=0.7 rec=0.52 target_L=161 cell=esm3_t710 len=161
+esm3_t710	212	0.525	0.93	O28592	ESM-3_Open_0110 model=esm3_sm_open_v1 pdb=AF-O28592 steps=64 T=1.0 rec=0.50 target_L=212 cell=esm3_t710 len=212
+if1_t68	144	0.525	0.95	Q58398	ESM-IF1_0110 model=esm_if1_142M pdb=AF-Q58398 T=0.6 rec=0.50 cell=if1_t68 len=144
+mpnn_t35	451	0.525	0.82	Q8TXI3	ProteinMPNN_0073 model=ProteinMPNN_v_48_020 pdb=AF-Q8TXI3 T=0.3 score=1.0187 seq_recovery=0.46 bb_noise=0.0 cell=mpnn_t35 len=451
+mpnn_v002	146	0.525	0.94	O53509	ProteinMPNN_0018 model=ProteinMPNN_v_48_002 pdb=AF-O53509 T=0.5 score=0.8487 seq_recovery=0.49 bb_noise=0.0 cell=mpnn_v002 len=146
+mpnn_v002	360	0.525	0.94	P25734	ProteinMPNN_0110 model=ProteinMPNN_v_48_002 pdb=AF-P25734 T=0.5 score=0.8946 seq_recovery=0.50 bb_noise=0.0 cell=mpnn_v002 len=360
+esm3_condtrack	210	0.524	0.87	Q6CTE4	ESM-3_Open_0049 model=esm3_sm_open_v1 pdb=AF-Q6CTE4 steps=64 T=1.0 rec=0.47 target_L=210 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=210
+esm3_condtrack	97	0.524	0.84	Q59073	ESM-3_Open_0110 model=esm3_sm_open_v1 pdb=AF-Q59073 steps=64 T=0.7 rec=0.47 target_L=97 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=97
+mpnn_v002	483	0.524	0.99	D6MZJ6	ProteinMPNN_0090 model=ProteinMPNN_v_48_002 pdb=AF-D6MZJ6 T=0.3 score=0.7545 seq_recovery=0.52 bb_noise=0.0 cell=mpnn_v002 len=483
+sap_t68	463	0.522	0.92	P95160	Saprot_0195 model=SaProt_650M_AF2_IF pdb=AF-P95160 chain=AF-P95160_A T=0.6 rec=0.48 cell=sap_t68 len=463
+esm3_condtrack	253	0.521	0.90	P39906	ESM-3_Open_0121 model=esm3_sm_open_v1 pdb=AF-P39906 steps=64 T=1.0 rec=0.49 target_L=253 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=253
+esm3_fewsteps	190	0.521	0.99	P61133	ESM-3_Open_0101 model=esm3_sm_open_v1 pdb=AF-P61133 steps=8 T=0.7 rec=0.52 target_L=190 cell=esm3_fewsteps len=190
+if1_t68	119	0.521	0.98	A8F701	ESM-IF1_0096 model=esm_if1_142M pdb=AF-A8F701 T=0.6 rec=0.51 cell=if1_t68 len=119
+mpnn_v002	78	0.521	0.89	Q46582	ProteinMPNN_0004 model=ProteinMPNN_v_48_002 pdb=AF-Q46582 T=0.3 score=1.0239 seq_recovery=0.47 bb_noise=0.0 cell=mpnn_v002 len=78
+esm3_t710	182	0.520	0.95	Q577H1	ESM-3_Open_0046 model=esm3_sm_open_v1 pdb=AF-Q8YBL4 steps=64 T=1.0 rec=0.50 target_L=182 cell=esm3_t710 len=182
+evo_scaffold	391	0.520	1.00	O52025	EvoDiff_0093 model=EvoDiff_oa_dm_640M protocol=scaffold scaffold_frac=0.3 src=Natural_0370 target_L=391 T=1.0 cell=evo_scaffold len=391
+mpnn_bbnoise	279	0.520	0.98	Q56991	ProteinMPNN_0063 model=ProteinMPNN_v_48_020 pdb=AF-Q56991 T=0.3 score=1.0528 seq_recovery=0.51 bb_noise=0.2 cell=mpnn_bbnoise len=279
+mpnn_v002	291	0.520	0.98	P47505	ProteinMPNN_0085 model=ProteinMPNN_v_48_002 pdb=AF-P47505 T=0.3 score=0.6877 seq_recovery=0.51 bb_noise=0.0 cell=mpnn_v002 len=291
+mpnn_v002	300	0.520	0.89	P43870	ProteinMPNN_0179 model=ProteinMPNN_v_48_002 pdb=AF-P43870 T=0.3 score=0.8182 seq_recovery=0.48 bb_noise=0.0 cell=mpnn_v002 len=300
+mpnn_v002	361	0.520	1.00	Q09839	ProteinMPNN_0184 model=ProteinMPNN_v_48_002 pdb=AF-Q09839 T=0.5 score=0.8364 seq_recovery=0.52 bb_noise=0.0 cell=mpnn_v002 len=361
+esm3_condtrack	102	0.519	1.00	Q58009	ESM-3_Open_0080 model=esm3_sm_open_v1 pdb=AF-Q58009 steps=64 T=1.0 rec=0.52 target_L=102 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=102
+esm3_t710	256	0.519	0.99	C9RR52	ESM-3_Open_0163 model=esm3_sm_open_v1 pdb=AF-C9RR52 steps=64 T=1.0 rec=0.52 target_L=256 cell=esm3_t710 len=256
+evo_scaffold	232	0.519	0.99	Q5ZXI0	EvoDiff_0048 model=EvoDiff_oa_dm_640M protocol=scaffold scaffold_frac=0.3 src=Natural_0976 target_L=232 T=1.0 cell=evo_scaffold len=232
+if1_t68	156	0.519	0.97	B9K7Y7	ESM-IF1_0056 model=esm_if1_142M pdb=AF-B1LAX5 T=0.8 rec=0.49 cell=if1_t68 len=156
+if1_t68	84	0.519	0.92	P54477	ESM-IF1_0107 model=esm_if1_142M pdb=AF-P54477 T=0.6 rec=0.48 cell=if1_t68 len=84
+mpnn_v030	283	0.519	0.98	B7MCM0	ProteinMPNN_0003 model=ProteinMPNN_v_48_030 pdb=AF-Q3Z0M5 T=0.3 score=0.8346 seq_recovery=0.51 bb_noise=0.0 cell=mpnn_v030 len=283
+esm3_condtrack	249	0.518	0.98	B2HIN3	ESM-3_Open_0097 model=esm3_sm_open_v1 pdb=AF-B2HIN3 steps=64 T=0.7 rec=0.51 target_L=249 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=249
+esm3_condtrack	240	0.518	1.00	Q97WW2	ESM-3_Open_0136 model=esm3_sm_open_v1 pdb=AF-Q97WW2 steps=64 T=1.0 rec=0.52 target_L=240 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=240
+mpnn_v002	341	0.518	0.94	Q96LB9	ProteinMPNN_0198 model=ProteinMPNN_v_48_002 pdb=AF-Q96LB9 T=0.3 score=0.8541 seq_recovery=0.49 bb_noise=0.0 cell=mpnn_v002 len=341
+evo_scaffold	307	0.517	1.00	Q9LDM2	EvoDiff_0076 model=EvoDiff_oa_dm_640M protocol=scaffold scaffold_frac=0.3 src=Natural_1250 target_L=307 T=1.0 cell=evo_scaffold len=307
+evo_scaffold	226	0.517	1.00	O08446	EvoDiff_0181 model=EvoDiff_oa_dm_640M protocol=scaffold scaffold_frac=0.3 src=Natural_0252 target_L=226 T=1.0 cell=evo_scaffold len=226
+if1_t68	150	0.517	0.97	Q9GPR0	ESM-IF1_0044 model=esm_if1_142M pdb=AF-Q9GPR0 T=0.8 rec=0.49 cell=if1_t68 len=150
+mpnn_t35	71	0.517	0.82	Q2V4A3	ProteinMPNN_0157 model=ProteinMPNN_v_48_020 pdb=AF-P0CAY8 T=0.5 score=1.2595 seq_recovery=0.42 bb_noise=0.0 cell=mpnn_t35 len=71
+esm3_condtrack	152	0.516	0.99	P39909	ESM-3_Open_0132 model=esm3_sm_open_v1 pdb=AF-P39909 steps=64 T=1.0 rec=0.51 target_L=152 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=152
+esm3_condtrack	145	0.516	0.84	P75604	ESM-3_Open_0151 model=esm3_sm_open_v1 pdb=AF-P75487 steps=64 T=1.0 rec=0.45 target_L=145 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=145
+esm3_fewsteps	211	0.516	0.98	Q9Y7P9	ESM-3_Open_0183 model=esm3_sm_open_v1 pdb=AF-Q9Y7P9 steps=8 T=0.7 rec=0.51 target_L=211 cell=esm3_fewsteps len=211
+esm3_t710	224	0.516	0.96	Q9Z7E5	ESM-3_Open_0021 model=esm3_sm_open_v1 pdb=AF-Q9Z7E5 steps=64 T=0.7 rec=0.50 target_L=224 cell=esm3_t710 len=224
+esm3_t710	138	0.516	0.90	P37510	ESM-3_Open_0156 model=esm3_sm_open_v1 pdb=AF-P37510 steps=64 T=1.0 rec=0.49 target_L=138 cell=esm3_t710 len=138
+evo_scaffold	301	0.516	0.91	Q9LX93	EvoDiff_0170 model=EvoDiff_oa_dm_640M protocol=scaffold scaffold_frac=0.3 src=Natural_0295 target_L=301 T=1.0 cell=evo_scaffold len=301
+mpnn_v002	421	0.516	1.00	P32135	ProteinMPNN_0108 model=ProteinMPNN_v_48_002 pdb=AF-P32135 T=0.3 score=0.8318 seq_recovery=0.52 bb_noise=0.0 cell=mpnn_v002 len=421
+mpnn_v002	126	0.516	0.97	P37516	ProteinMPNN_0116 model=ProteinMPNN_v_48_002 pdb=AF-P37516 T=0.5 score=1.0231 seq_recovery=0.50 bb_noise=0.0 cell=mpnn_v002 len=126
+esm3_condtrack	66	0.515	1.00	Q48271	ESM-3_Open_0034 model=esm3_sm_open_v1 pdb=AF-Q48271 steps=64 T=1.0 rec=0.52 target_L=66 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=66
+mpnn_v002	267	0.515	0.94	Q6F4N1	ProteinMPNN_0163 model=ProteinMPNN_v_48_002 pdb=AF-Q6F4N1 T=0.3 score=0.6660 seq_recovery=0.49 bb_noise=0.0 cell=mpnn_v002 len=267
+mpnn_v030	133	0.515	0.95	O94586	ProteinMPNN_0083 model=ProteinMPNN_v_48_030 pdb=AF-O94586 T=0.3 score=1.0716 seq_recovery=0.49 bb_noise=0.0 cell=mpnn_v030 len=133
+esm3_condtrack	139	0.514	0.99	P37479	ESM-3_Open_0061 model=esm3_sm_open_v1 pdb=AF-P37479 steps=64 T=1.0 rec=0.51 target_L=139 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=139
+esm3_fewsteps	181	0.514	0.96	Q1RK83	ESM-3_Open_0090 model=esm3_sm_open_v1 pdb=AF-Q1RK83 steps=8 T=1.0 rec=0.49 target_L=181 cell=esm3_fewsteps len=181
+esm3_t710	244	0.514	1.00	Q2FZE3	ESM-3_Open_0158 model=esm3_sm_open_v1 pdb=AF-Q2FZE3 steps=64 T=1.0 rec=0.51 target_L=244 cell=esm3_t710 len=244
+mpnn_t35	497	0.514	0.86	P26178	ProteinMPNN_0074 model=ProteinMPNN_v_48_020 pdb=AF-P26178 T=0.3 score=0.7961 seq_recovery=0.47 bb_noise=0.0 cell=mpnn_t35 len=497
+esm3_condtrack	260	0.513	0.88	A7MJD3	ESM-3_Open_0152 model=esm3_sm_open_v1 pdb=AF-B4T751 steps=64 T=0.7 rec=0.48 target_L=260 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=260
+if1_t68	116	0.513	0.99	O29546	ESM-IF1_0098 model=esm_if1_142M pdb=AF-O29546 T=0.6 rec=0.51 cell=if1_t68 len=116
+if1_t68	114	0.513	0.99	Q65RZ8	ESM-IF1_0125 model=esm_if1_142M pdb=AF-Q65RZ8 T=0.6 rec=0.51 cell=if1_t68 len=114
+mpnn_t35	297	0.513	0.87	P71451	ProteinMPNN_0088 model=ProteinMPNN_v_48_020 pdb=AF-P71451 T=0.3 score=0.7948 seq_recovery=0.46 bb_noise=0.0 cell=mpnn_t35 len=297
+sap_iter	221	0.513	0.80	P36217	Saprot_0195 model=SaProt_650M_AF2_IF pdb=AF-Q4P0L3 chain=AF-Q4P0L3_A protocol=iter iters=3 T=0.8 rec=0.35 cell=sap_iter len=221
+sap_t68	276	0.513	0.96	P23133	Saprot_0057 model=SaProt_650M_AF2_IF pdb=AF-P23133 chain=AF-P23133_A T=0.6 rec=0.49 cell=sap_t68 len=276
+sap_t68	310	0.513	0.98	Q47690	Saprot_0136 model=SaProt_650M_AF2_IF pdb=AF-Q47690 chain=AF-Q47690_A T=0.8 rec=0.50 cell=sap_t68 len=310
+esm3_condtrack	129	0.512	0.97	P18322	ESM-3_Open_0188 model=esm3_sm_open_v1 pdb=AF-Q5IRJ7 steps=64 T=0.7 rec=0.44 target_L=129 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=129
+esm3_t710	211	0.512	0.98	Q9Y7P9	ESM-3_Open_0097 model=esm3_sm_open_v1 pdb=AF-Q9Y7P9 steps=64 T=0.7 rec=0.50 target_L=211 cell=esm3_t710 len=211
+esm3_t710	253	0.512	0.92	P39906	ESM-3_Open_0151 model=esm3_sm_open_v1 pdb=AF-P39906 steps=64 T=1.0 rec=0.48 target_L=253 cell=esm3_t710 len=253
+mpnn_v002	246	0.512	0.99	Q55185	ProteinMPNN_0057 model=ProteinMPNN_v_48_002 pdb=AF-Q55185 T=0.5 score=0.9186 seq_recovery=0.51 bb_noise=0.0 cell=mpnn_v002 len=246
+mpnn_v002	362	0.512	0.88	O05156	ProteinMPNN_0185 model=ProteinMPNN_v_48_002 pdb=AF-O05156 T=0.5 score=1.2848 seq_recovery=0.45 bb_noise=0.0 cell=mpnn_v002 len=362
+esm3_condtrack	252	0.511	1.00	Q0K846	ESM-3_Open_0198 model=esm3_sm_open_v1 pdb=AF-Q0K846 steps=64 T=1.0 rec=0.51 target_L=252 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=252
+esm3_fewsteps	131	0.511	1.00	Q20025	ESM-3_Open_0089 model=esm3_sm_open_v1 pdb=AF-Q20025 steps=8 T=0.7 rec=0.51 target_L=131 cell=esm3_fewsteps len=131
+esm3_fewsteps	246	0.511	1.00	W6QIM3	ESM-3_Open_0147 model=esm3_sm_open_v1 pdb=AF-D4AK45 steps=8 T=0.7 rec=0.48 target_L=246 cell=esm3_fewsteps len=246
+esm3_fewsteps	187	0.511	0.96	A5GCQ9	ESM-3_Open_0186 model=esm3_sm_open_v1 pdb=AF-A5GCQ9 steps=8 T=0.7 rec=0.50 target_L=187 cell=esm3_fewsteps len=187
+if1_t68	134	0.511	0.95	O31830	ESM-IF1_0064 model=esm_if1_142M pdb=AF-O31830 T=0.6 rec=0.49 cell=if1_t68 len=134
+mpnn_t35	312	0.511	0.85	Q2TAP9	ProteinMPNN_0181 model=ProteinMPNN_v_48_020 pdb=AF-Q2TAP9 T=0.5 score=1.1108 seq_recovery=0.44 bb_noise=0.0 cell=mpnn_t35 len=312
+mpnn_v002	177	0.511	0.96	Q5AEI2	ProteinMPNN_0044 model=ProteinMPNN_v_48_002 pdb=AF-Q5AEI2 T=0.5 score=0.9321 seq_recovery=0.49 bb_noise=0.0 cell=mpnn_v002 len=177
+sap_t68	225	0.511	1.00	B4EY85	Saprot_0145 model=SaProt_650M_AF2_IF pdb=AF-B5XNQ6 chain=AF-B5XNQ6_A T=0.8 rec=0.49 cell=sap_t68 len=225
+esm3_fewsteps	220	0.510	0.84	Q9BWT6	ESM-3_Open_0104 model=esm3_sm_open_v1 pdb=AF-Q6DC61 steps=8 T=0.7 rec=0.40 target_L=220 cell=esm3_fewsteps len=220
+esm3_t710	112	0.510	0.86	P9WKL2	ESM-3_Open_0164 model=esm3_sm_open_v1 pdb=AF-P9WKL3 steps=64 T=1.0 rec=0.46 target_L=112 cell=esm3_t710 len=112
+esm3_t710	150	0.510	0.99	Q59DY5	ESM-3_Open_0180 model=esm3_sm_open_v1 pdb=AF-Q59DY5 steps=64 T=1.0 rec=0.51 target_L=150 cell=esm3_t710 len=150
+if1_t68	107	0.510	0.94	Q58906	ESM-IF1_0079 model=esm_if1_142M pdb=AF-Q58906 T=0.6 rec=0.49 cell=if1_t68 len=107
+mpnn_v002	265	0.510	0.88	Q9S7H4	ProteinMPNN_0122 model=ProteinMPNN_v_48_002 pdb=AF-Q9S7H4 T=0.3 score=0.8626 seq_recovery=0.47 bb_noise=0.0 cell=mpnn_v002 len=265
+esm3_t710	164	0.509	0.99	Q9ZFU8	ESM-3_Open_0162 model=esm3_sm_open_v1 pdb=AF-Q9ZFU8 steps=64 T=1.0 rec=0.51 target_L=164 cell=esm3_t710 len=164
+evo_scaffold	182	0.509	0.91	P0ACD2	EvoDiff_0103 model=EvoDiff_oa_dm_640M protocol=scaffold scaffold_frac=0.3 src=Natural_1245 target_L=182 T=1.0 cell=evo_scaffold len=182
+if1_t68	157	0.509	0.96	O60083	ESM-IF1_0090 model=esm_if1_142M pdb=AF-O60083 T=0.8 rec=0.49 cell=if1_t68 len=157
+mpnn_bbnoise	293	0.509	0.93	P49306	ProteinMPNN_0175 model=ProteinMPNN_v_48_020 pdb=AF-P49306 T=0.3 score=1.1567 seq_recovery=0.47 bb_noise=0.2 cell=mpnn_bbnoise len=293
+mpnn_v002	466	0.509	0.98	Q59647	ProteinMPNN_0107 model=ProteinMPNN_v_48_002 pdb=AF-Q59647 T=0.3 score=0.8199 seq_recovery=0.50 bb_noise=0.0 cell=mpnn_v002 len=466
+esm3_condtrack	187	0.508	0.90	Q5UX45	ESM-3_Open_0172 model=esm3_sm_open_v1 pdb=AF-Q5UX45 steps=64 T=0.7 rec=0.47 target_L=187 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=187
+esm3_fewsteps	184	0.508	0.98	Q94587	ESM-3_Open_0152 model=esm3_sm_open_v1 pdb=AF-Q94587 steps=8 T=1.0 rec=0.50 target_L=184 cell=esm3_fewsteps len=184
+esm3_t710	187	0.508	0.90	Q5UX45	ESM-3_Open_0117 model=esm3_sm_open_v1 pdb=AF-Q5UX45 steps=64 T=0.7 rec=0.47 target_L=187 cell=esm3_t710 len=187
+evo_scaffold	287	0.508	0.99	Q3KR82	EvoDiff_0073 model=EvoDiff_oa_dm_640M protocol=scaffold scaffold_frac=0.3 src=Natural_1673 target_L=287 T=1.0 cell=evo_scaffold len=287
+if1_t68	175	0.508	0.98	Q9BPU9	ESM-IF1_0176 model=esm_if1_142M pdb=AF-P0C5J3 T=0.8 rec=0.49 cell=if1_t68 len=175
+mpnn_v002	297	0.508	0.95	Q9C1X0	ProteinMPNN_0196 model=ProteinMPNN_v_48_002 pdb=AF-Q9C1X0 T=0.3 score=0.6430 seq_recovery=0.49 bb_noise=0.0 cell=mpnn_v002 len=297
+mpnn_v030	71	0.508	0.86	P0CAY8	ProteinMPNN_0016 model=ProteinMPNN_v_48_030 pdb=AF-P0CAY8 T=0.3 score=1.1395 seq_recovery=0.45 bb_noise=0.0 cell=mpnn_v030 len=71
+sap_t68	187	0.508	0.86	Q8H4S4	Saprot_0110 model=SaProt_650M_AF2_IF pdb=AF-Q8GWK6 chain=AF-Q8GWK6_A T=0.8 rec=0.40 cell=sap_t68 len=187
+esm3_condtrack	131	0.507	1.00	Q9XW16	ESM-3_Open_0145 model=esm3_sm_open_v1 pdb=AF-Q20025 steps=64 T=0.7 rec=0.48 target_L=131 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=131
+esm3_fewsteps	165	0.507	0.85	O66960	ESM-3_Open_0054 model=esm3_sm_open_v1 pdb=AF-O66960 steps=8 T=0.7 rec=0.45 target_L=165 cell=esm3_fewsteps len=165
+evo_scaffold	197	0.507	1.00	Q8RA56	EvoDiff_0075 model=EvoDiff_oa_dm_640M protocol=scaffold scaffold_frac=0.3 src=Natural_1097 target_L=197 T=1.0 cell=evo_scaffold len=197
+if1_t68	133	0.507	0.98	Q59064	ESM-IF1_0019 model=esm_if1_142M pdb=AF-Q59064 T=0.8 rec=0.50 cell=if1_t68 len=133
+esm3_fewsteps	240	0.506	0.99	Q97WW2	ESM-3_Open_0008 model=esm3_sm_open_v1 pdb=AF-Q97WW2 steps=8 T=0.7 rec=0.50 target_L=240 cell=esm3_fewsteps len=240
+esm3_fewsteps	164	0.506	0.99	P76540	ESM-3_Open_0063 model=esm3_sm_open_v1 pdb=AF-Q9ZFU8 steps=8 T=1.0 rec=0.49 target_L=164 cell=esm3_fewsteps len=164
+esm3_fewsteps	217	0.506	1.00	Q9X0L3	ESM-3_Open_0173 model=esm3_sm_open_v1 pdb=AF-Q9X0L3 steps=8 T=1.0 rec=0.51 target_L=217 cell=esm3_fewsteps len=217
+evo_scaffold	251	0.506	0.99	Q50701	EvoDiff_0120 model=EvoDiff_oa_dm_640M protocol=scaffold scaffold_frac=0.3 src=Natural_1189 target_L=251 T=1.0 cell=evo_scaffold len=251
+evo_scaffold	79	0.506	1.00	C0H423	EvoDiff_0173 model=EvoDiff_oa_dm_640M protocol=scaffold scaffold_frac=0.3 src=Natural_1693 target_L=79 T=1.0 cell=evo_scaffold len=79
+if1_t68	157	0.506	0.93	P34452	ESM-IF1_0001 model=esm_if1_142M pdb=AF-P34452 T=0.6 rec=0.48 cell=if1_t68 len=157
+mpnn_t35	292	0.506	0.99	Q4J894	ProteinMPNN_0035 model=ProteinMPNN_v_48_020 pdb=AF-Q4J894 T=0.3 score=0.8506 seq_recovery=0.50 bb_noise=0.0 cell=mpnn_t35 len=292
+sap_iter	306	0.506	0.97	Q3A945	Saprot_0100 model=SaProt_650M_AF2_IF pdb=AF-A1A3C6 chain=AF-A1A3C6_A protocol=iter iters=3 T=0.6 rec=0.32 cell=sap_iter len=306
+mpnn_v002	444	0.505	0.87	O14189	ProteinMPNN_0178 model=ProteinMPNN_v_48_002 pdb=AF-O14189 T=0.3 score=0.8972 seq_recovery=0.45 bb_noise=0.0 cell=mpnn_v002 len=444
+sap_iter	253	0.505	0.99	Q9V1J7	Saprot_0174 model=SaProt_650M_AF2_IF pdb=AF-Q9V1J7 chain=AF-Q9V1J7_A protocol=iter iters=3 T=0.8 rec=0.50 cell=sap_iter len=253
+esm3_fewsteps	123	0.504	0.84	C6Y4B8	ESM-3_Open_0062 model=esm3_sm_open_v1 pdb=AF-C6Y4B8 steps=8 T=1.0 rec=0.44 target_L=123 cell=esm3_fewsteps len=123
+mpnn_v002	136	0.504	0.86	Q9TY03	ProteinMPNN_0007 model=ProteinMPNN_v_48_002 pdb=AF-Q9TY03 T=0.3 score=0.9918 seq_recovery=0.44 bb_noise=0.0 cell=mpnn_v002 len=136
+mpnn_v002	147	0.504	0.82	P65054	ProteinMPNN_0047 model=ProteinMPNN_v_48_002 pdb=AF-P65054 T=0.3 score=0.8496 seq_recovery=0.42 bb_noise=0.0 cell=mpnn_v002 len=147
+mpnn_v002	487	0.504	0.91	P20262	ProteinMPNN_0115 model=ProteinMPNN_v_48_002 pdb=AF-P20262 T=0.3 score=0.9259 seq_recovery=0.47 bb_noise=0.0 cell=mpnn_v002 len=487
+mpnn_v002	136	0.504	0.89	P04214	ProteinMPNN_0192 model=ProteinMPNN_v_48_002 pdb=AF-P04214 T=0.5 score=1.2984 seq_recovery=0.45 bb_noise=0.0 cell=mpnn_v002 len=136
+mpnn_v030	379	0.504	0.98	Q8Y8H0	ProteinMPNN_0112 model=ProteinMPNN_v_48_030 pdb=AF-Q8Y8H0 T=0.3 score=0.8305 seq_recovery=0.50 bb_noise=0.0 cell=mpnn_v030 len=379
+if1_t68	177	0.503	0.92	P37922	ESM-IF1_0091 model=esm_if1_142M pdb=AF-P37922 T=0.8 rec=0.46 cell=if1_t68 len=177
+mpnn_v002	393	0.503	0.81	P01868	ProteinMPNN_0188 model=ProteinMPNN_v_48_002 pdb=AF-P01869 T=0.5 score=1.1207 seq_recovery=0.42 bb_noise=0.0 cell=mpnn_v002 len=393
+mpnn_v030	451	0.503	0.84	Q8TXI3	ProteinMPNN_0092 model=ProteinMPNN_v_48_030 pdb=AF-Q8TXI3 T=0.3 score=0.9880 seq_recovery=0.44 bb_noise=0.0 cell=mpnn_v030 len=451
+esm3_t710	181	0.502	0.96	Q1RK83	ESM-3_Open_0043 model=esm3_sm_open_v1 pdb=AF-Q1RK83 steps=64 T=0.7 rec=0.48 target_L=181 cell=esm3_t710 len=181
+mpnn_t35	222	0.502	0.87	Q8LET2	ProteinMPNN_0017 model=ProteinMPNN_v_48_020 pdb=AF-Q8LET2 T=0.5 score=1.1473 seq_recovery=0.45 bb_noise=0.0 cell=mpnn_t35 len=222
+mpnn_t35	440	0.502	0.99	Q9C5C4	ProteinMPNN_0083 model=ProteinMPNN_v_48_020 pdb=AF-Q9C5C4 T=0.5 score=0.9492 seq_recovery=0.50 bb_noise=0.0 cell=mpnn_t35 len=440
+mpnn_v002	222	0.502	0.95	Q8LET2	ProteinMPNN_0005 model=ProteinMPNN_v_48_002 pdb=AF-Q8LET2 T=0.3 score=0.7870 seq_recovery=0.48 bb_noise=0.0 cell=mpnn_v002 len=222
+mpnn_t35	395	0.501	0.93	T2KN67	ProteinMPNN_0197 model=ProteinMPNN_v_48_020 pdb=AF-T2KN67 T=0.3 score=0.8962 seq_recovery=0.47 bb_noise=0.0 cell=mpnn_t35 len=395
+esm3_condtrack	92	0.500	1.00	P82943	ESM-3_Open_0056 model=esm3_sm_open_v1 pdb=AF-P82943 steps=64 T=0.7 rec=0.50 target_L=92 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=92
+esm3_condtrack	181	0.500	0.97	Q1RK83	ESM-3_Open_0107 model=esm3_sm_open_v1 pdb=AF-Q1RK83 steps=64 T=0.7 rec=0.49 target_L=181 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=181
+esm3_condtrack	56	0.500	0.82	P52971	ESM-3_Open_0109 model=esm3_sm_open_v1 pdb=AF-P52971 steps=56 T=1.0 rec=0.43 target_L=56 protocol=condtrack tracks=structure+ss8 cell=esm3_condtrack len=56
+esm3_fewsteps	184	0.500	0.89	P77296	ESM-3_Open_0072 model=esm3_sm_open_v1 pdb=AF-P77296 steps=8 T=0.7 rec=0.46 target_L=184 cell=esm3_fewsteps len=184
+esm3_t710	154	0.500	0.83	B1MHR6	ESM-3_Open_0169 model=esm3_sm_open_v1 pdb=AF-B1MHR6 steps=64 T=1.0 rec=0.45 target_L=154 cell=esm3_t710 len=154
+esm3_t710	209	0.500	0.96	P34131	ESM-3_Open_0200 model=esm3_sm_open_v1 pdb=AF-P34131 steps=64 T=0.7 rec=0.48 target_L=209 cell=esm3_t710 len=209
+evo_scaffold	183	0.500	0.92	O82868	EvoDiff_0067 model=EvoDiff_oa_dm_640M protocol=scaffold scaffold_frac=0.3 src=Natural_1750 target_L=183 T=1.0 cell=evo_scaffold len=183
+if1_t68	120	0.500	0.88	P20102	ESM-IF1_0159 model=esm_if1_142M pdb=AF-P20102 T=0.8 rec=0.45 cell=if1_t68 len=120
+mpnn_t35	63	0.500	0.92	Q4UJJ2	ProteinMPNN_0177 model=ProteinMPNN_v_48_020 pdb=AF-Q4UJJ2 T=0.3 score=0.9542 seq_recovery=0.46 bb_noise=0.0 cell=mpnn_t35 len=63
+mpnn_v002	177	0.500	0.97	P16966	ProteinMPNN_0089 model=ProteinMPNN_v_48_002 pdb=AF-P16966 T=0.5 score=0.9325 seq_recovery=0.49 bb_noise=0.0 cell=mpnn_v002 len=177
+mpnn_v030	63	0.500	0.92	Q4UJJ2	ProteinMPNN_0189 model=ProteinMPNN_v_48_030 pdb=AF-Q4UJJ2 T=0.3 score=0.9863 seq_recovery=0.48 bb_noise=0.0 cell=mpnn_v030 len=63
+pg2_primed	208	0.500	0.99	Q6LZL8	ProtGPT2_0158 model=ProtGPT2_738M protocol=primed prime_frac=0.15 src=Natural_1958 prime_len=38 T=1.0 cell=pg2_primed len=208
+sap_iter	276	0.500	0.96	P23133	Saprot_0096 model=SaProt_650M_AF2_IF pdb=AF-P23133 chain=AF-P23133_A protocol=iter iters=3 T=0.8 rec=0.48 cell=sap_iter len=276

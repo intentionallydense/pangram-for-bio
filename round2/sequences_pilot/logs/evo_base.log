@@ -1,0 +1,16 @@
+=== Running EvoDiff (oa_dm_640M) protocol=base order=random T=1.0 -> 200 seqs ===
+[EvoDiff] accepted 16/200 (memorized_filtered=0, elapsed=50.2s)
+[EvoDiff] accepted 32/200 (memorized_filtered=0, elapsed=55.8s)
+[EvoDiff] accepted 48/200 (memorized_filtered=0, elapsed=62.4s)
+[EvoDiff] accepted 64/200 (memorized_filtered=0, elapsed=70.7s)
+[EvoDiff] accepted 80/200 (memorized_filtered=0, elapsed=79.5s)
+[EvoDiff] accepted 96/200 (memorized_filtered=0, elapsed=89.8s)
+[EvoDiff] accepted 112/200 (memorized_filtered=0, elapsed=98.7s)
+[EvoDiff] accepted 127/200 (memorized_filtered=1, elapsed=109.8s)
+[EvoDiff] accepted 143/200 (memorized_filtered=1, elapsed=121.9s)
+[EvoDiff] accepted 159/200 (memorized_filtered=1, elapsed=138.2s)
+[EvoDiff] accepted 175/200 (memorized_filtered=1, elapsed=157.0s)
+[EvoDiff] accepted 191/200 (memorized_filtered=1, elapsed=172.3s)
+[EvoDiff] accepted 199/200 (memorized_filtered=1, elapsed=181.1s)
+[EvoDiff] accepted 200/200 (memorized_filtered=1, elapsed=183.9s)
+[DONE] Saved 200 EvoDiff sequences to /home/shan/plm_gen/sequences_pilot/evo_base.fasta in 183.9s
