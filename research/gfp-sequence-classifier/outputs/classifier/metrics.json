@@ -1,0 +1,96 @@
+{
+  "dataset": "all generated GFP-conditioned sequences saved in this project",
+  "sequence_count": 8000,
+  "class_counts": {
+    "DPLM": 1000,
+    "ESM-3-Open": 1000,
+    "ESM-IF1": 1000,
+    "EvoDiff": 1000,
+    "ProGen2": 1000,
+    "ProtMamba": 1000,
+    "ProteinMPNN": 1000,
+    "SaProt": 1000
+  },
+  "features": "character-level amino-acid n-gram TF-IDF (n=2..4), sequence only",
+  "classifier": "multinomial logistic regression",
+  "split": {
+    "method": "stratified random holdout",
+    "test_fraction": 0.2,
+    "random_state": 20261112
+  },
+  "chance_accuracy_balanced_8_classes": 0.125,
+  "accuracy": 0.953125,
+  "macro_f1": 0.9531548794331839,
+  "weighted_f1": 0.9531548794331838,
+  "classification_report": {
+    "DPLM": {
+      "precision": 0.9891891891891892,
+      "recall": 0.915,
+      "f1-score": 0.9506493506493506,
+      "support": 200.0
+    },
+    "ESM-3-Open": {
+      "precision": 1.0,
+      "recall": 0.985,
+      "f1-score": 0.9924433249370277,
+      "support": 200.0
+    },
+    "ESM-IF1": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 200.0
+    },
+    "EvoDiff": {
+      "precision": 0.9128440366972477,
+      "recall": 0.995,
+      "f1-score": 0.9521531100478469,
+      "support": 200.0
+    },
+    "ProGen2": {
+      "precision": 0.8613861386138614,
+      "recall": 0.87,
+      "f1-score": 0.8656716417910447,
+      "support": 200.0
+    },
+    "ProtMamba": {
+      "precision": 0.8686868686868687,
+      "recall": 0.86,
+      "f1-score": 0.864321608040201,
+      "support": 200.0
+    },
+    "ProteinMPNN": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 200.0
+    },
+    "SaProt": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 200.0
+    },
+    "accuracy": 0.953125,
+    "macro avg": {
+      "precision": 0.954013279148396,
+      "recall": 0.953125,
+      "f1-score": 0.9531548794331839,
+      "support": 1600.0
+    },
+    "weighted avg": {
+      "precision": 0.9540132791483958,
+      "recall": 0.953125,
+      "f1-score": 0.9531548794331838,
+      "support": 1600.0
+    }
+  },
+  "train_sequences": 6400,
+  "test_sequences": 1600,
+  "holdout_model_feature_count": 96138,
+  "python_version": "3.13.7",
+  "scikit_learn_version": "1.8.0",
+  "joblib_version": "1.5.3",
+  "deployed_model_training_sequences": 8000,
+  "deployed_model_feature_count": 104343
+}

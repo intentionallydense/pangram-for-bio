@@ -1,0 +1,39 @@
+{
+  "model": "ProGen2",
+  "checkpoint": "progen2-small",
+  "condition_type": "causal N-terminal GFP prefix",
+  "condition": "UniProt P42212 residues 1-67, ending in SYG",
+  "sampling": {
+    "temperature": 0.8,
+    "top_p": 0.9,
+    "max_length": 238,
+    "batch_size": 4
+  },
+  "seed": 20261123,
+  "seed_detail": "batch seed",
+  "requested": 1000,
+  "sequences_written": 1000,
+  "status": "complete",
+  "source_fasta": "ProGen2/ProGen2.fasta",
+  "source_manifest": {
+    "model": "ProGen2",
+    "checkpoint": "progen2-small",
+    "condition_type": "causal N-terminal GFP prefix",
+    "condition": "MSKGEELFTGVVPILVELDGDVNGHKFSVSGEGEGDATYGKLTLKFICTTGKLPVPWPTLVTTFSYG",
+    "reference": "UniProt P42212",
+    "reference_length": 238,
+    "fixed_chromophore": "positions 65-67 (0-based 64:67), SYG/TYG",
+    "sampling": {
+      "temperature": 0.8,
+      "top_p": 0.9,
+      "max_length": 238,
+      "batch_size": 4,
+      "seed": 20261123
+    },
+    "requested": 1000,
+    "sequences_written": 1000,
+    "attempts": 1239,
+    "elapsed_seconds": 1761.8094012737274,
+    "status": "complete"
+  }
+}

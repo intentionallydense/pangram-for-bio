@@ -1,0 +1,34 @@
+{
+  "model": "SaProt",
+  "checkpoint": "SaProt_650M_AF2_inverse_folding",
+  "condition_type": "structure-conditioned inverse folding with Foldseek 3Di scaffold",
+  "condition": "PDB 1GFL chain A; all sequence positions masked for inverse folding",
+  "sampling": {
+    "method": "multinomial",
+    "batch_size": 25
+  },
+  "seed": 20261128,
+  "seed_detail": "batch seed",
+  "requested": 1000,
+  "sequences_written": 1000,
+  "status": "complete",
+  "source_fasta": "SaProt_1GFL_corrected/SaProt.fasta",
+  "source_manifest": {
+    "model": "SaProt",
+    "checkpoint": "SaProt_650M_AF2_inverse_folding",
+    "condition_type": "GFP inverse-folding 1GFL chain A Foldseek 3Di scaffold",
+    "structure_source": "PDB 1GFL chain A; 230 coordinate residues",
+    "structure_length": 230,
+    "sequence_condition": "all positions masked for inverse folding",
+    "sampling": {
+      "method": "multinomial",
+      "batch_size": 25,
+      "seed": 20261128
+    },
+    "requested": 1000,
+    "sequences_written": 1000,
+    "elapsed_seconds": 11.797301530838013,
+    "status": "complete"
+  },
+  "screen_note": "The chromophore was not fixed by this run; screen eligibility is decided by the shared aligned-site motif check."
+}

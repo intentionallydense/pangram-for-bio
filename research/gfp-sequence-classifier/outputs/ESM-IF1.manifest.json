@@ -1,0 +1,30 @@
+{
+  "model": "ESM-IF1",
+  "checkpoint": "esm_if1_gvp4_t16_142M_UR50",
+  "condition_type": "inverse folding from GFP backbone coordinates",
+  "condition": "RCSB PDB 1EMA chain A; coordinate sequence lacks the chromophore residues",
+  "sampling": {
+    "temperature": 1.0
+  },
+  "seed": 20261112,
+  "seed_detail": "seed_start; per-sample seed is encoded in FASTA headers and CSV",
+  "requested": 1000,
+  "sequences_written": 1000,
+  "status": "complete",
+  "source_fasta": "ESM-IF1/ESM-IF1.fasta",
+  "source_manifest": {
+    "model": "ESM-IF1",
+    "checkpoint": "esm_if1_gvp4_t16_142M_UR50",
+    "condition_type": "inverse folding from GFP 1EMA chain A backbone",
+    "condition": "RCSB 1EMA chain A coordinates",
+    "sampling": {
+      "temperature": 1.0,
+      "seed_start": 20261112
+    },
+    "requested": 1000,
+    "sequences_written": 1000,
+    "elapsed_seconds": 1316.846713066101,
+    "status": "complete"
+  },
+  "screen_note": "No chromophore triplet is present at the aligned GFP chromophore site in this batch."
+}

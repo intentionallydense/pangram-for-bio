@@ -1,0 +1,38 @@
+{
+  "model": "ProtMamba",
+  "checkpoint": "ProtMamba-Long-foundation (official release)",
+  "condition_type": "autoregressive continuation from a GFP N-terminal prefix",
+  "condition": "UniProt P42212 residues 1-67, including SYG at positions 65-67",
+  "sampling": {
+    "temperature": 1.0,
+    "top_p": 0.9,
+    "top_k": 10,
+    "max_length": 239,
+    "eos_token_id": 1000
+  },
+  "seed": 20261129,
+  "seed_detail": "seed_start; sample seed = seed_start + zero-based sample index",
+  "requested": 1000,
+  "sequences_written": 1000,
+  "status": "complete",
+  "source_fasta": "ProtMamba/ProtMamba.fasta",
+  "source_manifest": {
+    "model": "ProtMamba",
+    "checkpoint": "ProtMamba-Long-foundation (official release)",
+    "condition_type": "autoregressive continuation from canonical GFP N-terminal prefix residues 1-67, including SYG at 65-67",
+    "prompt_or_scaffold": "MSKGEELFTGVVPILVELDGDVNGHKFSVSGEGEGDATYGKLTLKFICTTGKLPVPWPTLVTTFSYG",
+    "sampling": {
+      "temperature": 1.0,
+      "top_p": 0.9,
+      "top_k": 10,
+      "max_length": 239,
+      "eos_token_id": 1000
+    },
+    "seed_start": 20261129,
+    "seed_per_sample": "seed_start + zero-based sample index",
+    "requested": 1000,
+    "sequences_written": 1000,
+    "elapsed_seconds": 2163.115654706955,
+    "status": "complete"
+  }
+}

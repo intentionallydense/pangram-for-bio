@@ -1,0 +1,9 @@
+model,sequences_screened,sequences_passed,pass_fraction
+DPLM,1000,0,0.0
+ESM-3-Open,1000,1000,1.0
+ESM-IF1,1000,0,0.0
+EvoDiff,1000,0,0.0
+ProGen2,1000,956,0.956
+ProtMamba,1000,948,0.948
+ProteinMPNN,1000,1000,1.0
+SaProt,1000,0,0.0

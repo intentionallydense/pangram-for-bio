@@ -1,0 +1,18 @@
+{
+  "model": "DPLM",
+  "checkpoint": "airkingbd/dplm_150m",
+  "condition_type": "sequence inpainting with a fixed GFP chromophore motif",
+  "condition": "length 238; SYG fixed at zero-based positions 64-66 (P42212 residues 65-67)",
+  "sampling": {
+    "temperature": 1.0,
+    "strategy": "gumbel_argmax",
+    "max_iter": 500
+  },
+  "seed": 20261127,
+  "seed_detail": "batch seed",
+  "requested": 1000,
+  "sequences_written": 1000,
+  "status": "complete",
+  "source_fasta": "DPLM_corrected/iter_500_L_238.fasta",
+  "source_manifest": null
+}

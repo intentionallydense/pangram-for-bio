@@ -1,0 +1,22 @@
+{
+  "model": "ProteinMPNN",
+  "checkpoint": "ProteinMPNN v_48_020",
+  "condition_type": "structure-conditioned inverse folding",
+  "condition": "PDB 1GFL chain A; SYG at positions 65-67 held fixed (native reference record excluded)",
+  "sampling": {
+    "temperature": 0.2,
+    "chain": "A",
+    "fixed_positions_1_based": [
+      65,
+      66,
+      67
+    ]
+  },
+  "seed": 20261126,
+  "seed_detail": "batch seed",
+  "requested": 1000,
+  "sequences_written": 1000,
+  "status": "complete",
+  "source_fasta": "ProteinMPNN_GFP1GFL_corrected/run/seqs/1GFL.fa",
+  "source_manifest": null
+}

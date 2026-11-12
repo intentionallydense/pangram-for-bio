@@ -1,0 +1,21 @@
+{
+  "model": "EvoDiff",
+  "checkpoint": "oa_dm_640M",
+  "condition_type": "scaffold-conditioned generation",
+  "condition": "PDB 1GFL chain A scaffold; supplied positions 64-66; target length 238",
+  "sampling": {
+    "num_seqs": 1000,
+    "scaffold_min": 235,
+    "scaffold_max": 235,
+    "max_seq_length": 238,
+    "chain": "A"
+  },
+  "seed": 20261125,
+  "seed_detail": "batch seed",
+  "requested": 1000,
+  "sequences_written": 1000,
+  "status": "complete",
+  "source_fasta": "generated_samples_string.fasta",
+  "source_manifest": null,
+  "metadata_note": "Generation produced 1,000 sequences. EvoDiff's optional post-generation OmegaFold step failed because the 'omegafold' executable is not installed; raw sequences were saved before that step."
+}

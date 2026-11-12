@@ -1,0 +1,9 @@
+true_model,DPLM,ESM-3-Open,ESM-IF1,EvoDiff,ProGen2,ProtMamba,ProteinMPNN,SaProt
+DPLM,183,0,0,17,0,0,0,0
+ESM-3-Open,1,197,0,2,0,0,0,0
+ESM-IF1,0,0,200,0,0,0,0,0
+EvoDiff,1,0,0,199,0,0,0,0
+ProGen2,0,0,0,0,174,26,0,0
+ProtMamba,0,0,0,0,28,172,0,0
+ProteinMPNN,0,0,0,0,0,0,200,0
+SaProt,0,0,0,0,0,0,0,200
