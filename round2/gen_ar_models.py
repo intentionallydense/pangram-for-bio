@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import random
 import sys
@@ -258,25 +259,37 @@ def _run_protgpt2_primed(manifest: Dict, cfg: Dict) -> None:
     print(f"[DONE] Saved {len(candidates[:target])} primed ProtGPT2 sequences to {out_file} in {time.time() - t0:.1f}s")
 
 
-def run_progen2(manifest: Dict, out_dir: Path, model_id: str = "hugohrban/progen2-large") -> None:
+def run_progen2(
+    manifest: Dict, out_dir: Path, model_id: str = "hugohrban/progen2-large", cfg: Optional[Dict] = None
+) -> None:
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    out_file = out_dir / "ProGen2.fasta"
-    target = int(manifest["target_count"])
+    cfg = cfg or {}
+    pilot = bool(cfg.get("pilot"))
+    tag = cfg.get("pilot_tag", "")
+    model_id = cfg.get("progen2_id") or model_id
+    temps = cfg.get("temps") or ([float(cfg["temp"])] if cfg.get("temp") is not None else [0.85, 0.95])
+    top_p = float(cfg.get("top_p", 0.95))
+    rep_pen = float(cfg.get("rep_penalty", 1.15))
+
+    out_file = Path(cfg["pilot_out"]) if pilot else out_dir / "ProGen2.fasta"
+    target = int(cfg.get("pilot_n", 200)) if pilot else int(manifest["target_count"])
     if out_file.exists() and sum(1 for l in open(out_file) if l.startswith(">")) >= target:
         print(f"[ProGen2] Already complete at {out_file}")
         return
 
     t0 = time.time()
-    seed = int(manifest["seeds"]["ProGen2"])
+    seed = int(manifest["seeds"]["ProGen2"]) + (pilot_seed_offset(tag) if pilot else 0)
     torch.manual_seed(seed)
     rng = random.Random(seed)
     mem_filter = MemorizationFilter(manifest.get("ref_memorization_fasta"))
-    target_lengths = manifest["target_lengths"]["ProGen2"]
+    target_lengths = list(manifest["target_lengths"]["ProGen2"])
+    if pilot:
+        target_lengths = target_lengths[:target]
 
     short_tag = model_id.split("/")[-1]
-    print(f"=== Running ProGen2 ({model_id}, custom bfloat16 KV-cache, strict '2' EOS) ===")
+    print(f"=== Running ProGen2 ({model_id}, temps={temps} top_p={top_p} rep={rep_pen}, strict '2' EOS) ===")
     tok = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
     model = AutoModelForCausalLM.from_pretrained(
         model_id, trust_remote_code=True, torch_dtype=torch.bfloat16
@@ -288,48 +301,111 @@ def run_progen2(manifest: Dict, out_dir: Path, model_id: str = "hugohrban/progen
 
     bos_id = tok_id("1")
     eos_id = tok_id("2")
+    stop_ids = [eos_id, bos_id]
     canonical_ids = sorted([tok_id(c) for c in CANONICAL_AA])
     id_to_aa = {tok_id(c): c for c in CANONICAL_AA}
 
-    batch_size = 48
     max_steps = 530
-    pool_goal = int(target * 3.2)
+    num_heads = model.config.n_head
+    head_dim = model.config.embed_dim // num_heads
+    rot_dim = model.config.rotary_dim or head_dim
+    inv_freq = 1.0 / (10000 ** (torch.arange(0, rot_dim, 2, device="cuda", dtype=torch.float32) / rot_dim))
+    t_pos = torch.arange(max_steps + 16, device="cuda", dtype=torch.float32)
+    freqs = torch.einsum("i,j->ij", t_pos, inv_freq)
+    sin_all = freqs.sin().repeat_interleave(2, dim=-1).to(torch.bfloat16)[None, None, :, :]
+    cos_all = freqs.cos().repeat_interleave(2, dim=-1).to(torch.bfloat16)[None, None, :, :]
+
+    def rotate_every_two(x):
+        x1 = x[..., ::2]
+        x2 = x[..., 1::2]
+        return torch.stack((-x2, x1), dim=-1).flatten(-2)
+
+    batch_size = 48 if "xlarge" in short_tag else 96
+    pool_goal = int(target * 1.45) if pilot else int(target * 2.5)
     candidates: List[Tuple[str, str]] = []
     seen = set()
     non_eos = 0
+    num_layers = len(model.transformer.h)
+    k_caches = torch.empty(
+        (num_layers, batch_size, num_heads, max_steps, head_dim), device="cuda", dtype=torch.bfloat16
+    )
+    v_caches = torch.empty(
+        (num_layers, batch_size, num_heads, max_steps, head_dim), device="cuda", dtype=torch.bfloat16
+    )
+    log_rep = math.log(max(1.0, rep_pen)) * 2.5
 
     while len(candidates) < pool_goal:
-        temp = rng.choice([0.85, 0.95])
+        temp = rng.choice(temps)
         curr = torch.full((batch_size, 1), bos_id, dtype=torch.long, device="cuda")
-        past = None
         finished = torch.zeros(batch_size, dtype=torch.bool, device="cuda")
 
-        with torch.no_grad(), torch.amp.autocast("cuda", dtype=torch.bfloat16):
+        with torch.no_grad():
             for step in range(max_steps):
-                inp = curr if step == 0 else curr[:, -1:]
-                out = model(input_ids=inp, past_key_values=past, use_cache=True)
-                past = out.past_key_values
-                logits = out.logits[:, -1, :].float()
+                inp = curr[:, -1:]
+                cos = cos_all[:, :, step : step + 1, :]
+                sin = sin_all[:, :, step : step + 1, :]
 
-                apply_window_rep_penalty(logits, curr[:, 1:], penalty=1.15, window=40)
+                x = model.transformer.wte(inp)
+                N, L_step, E = x.shape
+                for l_idx, block in enumerate(model.transformer.h):
+                    r = x
+                    h = block.ln_1(x)
+                    qkv = block.attn.qkv_proj(h).reshape(N, L_step, 8, 3 * E // 8)
+                    q_new, v_new, k_new = torch.split(qkv, E // 8, dim=-1)
+                    q_new = q_new.reshape(N, L_step, num_heads, head_dim).permute(0, 2, 1, 3)
+                    k_new = k_new.reshape(N, L_step, num_heads, head_dim).permute(0, 2, 1, 3)
+                    v_new = v_new.reshape(N, L_step, num_heads, head_dim).permute(0, 2, 1, 3)
+
+                    q_rot, q_pass = q_new[..., :rot_dim], q_new[..., rot_dim:]
+                    k_rot, k_pass = k_new[..., :rot_dim], k_new[..., rot_dim:]
+                    q_rot = (q_rot * cos) + (rotate_every_two(q_rot) * sin)
+                    k_rot = (k_rot * cos) + (rotate_every_two(k_rot) * sin)
+                    q_new = torch.cat([q_rot, q_pass], dim=-1)
+                    k_new = torch.cat([k_rot, k_pass], dim=-1)
+
+                    k_caches[l_idx, :, :, step : step + 1, :] = k_new
+                    v_caches[l_idx, :, :, step : step + 1, :] = v_new
+                    k_full = k_caches[l_idx, :, :, : step + 1, :]
+                    v_full = v_caches[l_idx, :, :, : step + 1, :]
+
+                    att_out = torch.nn.functional.scaled_dot_product_attention(q_new, k_full, v_full, is_causal=False)
+                    att_out = att_out.permute(0, 2, 1, 3).contiguous().view(N, L_step, E)
+                    att_out = block.attn.out_proj(att_out)
+                    x = att_out + block.mlp(h) + r
+
+                x = model.transformer.ln_f(x)
+                logits = model.lm_head(x[:, -1, :]).float()
+
+                # Shift-invariant additive repetition penalty on recent canonical tokens
+                if log_rep > 0.0 and curr.shape[1] > 1:
+                    recent = curr[:, 1:][:, -40:]
+                    for b in range(batch_size):
+                        u = torch.unique(recent[b])
+                        logits[b, u] -= log_rep
                 logits = logits / temp
 
                 mask = torch.full_like(logits, float("-inf"))
                 mask[:, canonical_ids] = logits[:, canonical_ids]
                 if step >= MIN_LEN:
-                    mask[:, eos_id] = logits[:, eos_id]
+                    mask[:, stop_ids] = logits[:, stop_ids]
 
-                next_tok = sample_top_p(mask, top_p=0.95)
+                if top_p < 1.0:
+                    next_tok = sample_top_p(mask, top_p=top_p)
+                else:
+                    probs = torch.softmax(mask, dim=-1)
+                    next_tok = torch.multinomial(probs, num_samples=1)
                 curr = torch.cat([curr, next_tok], dim=1)
-                finished |= (next_tok.squeeze(-1) == eos_id)
+                tok_sq = next_tok.squeeze(-1)
+                finished |= (tok_sq == eos_id) | (tok_sq == bos_id)
                 if finished.all():
                     break
 
         for row in curr[:, 1:].tolist():
-            if eos_id not in row:
+            hit_stops = [row.index(sid) for sid in stop_ids if sid in row]
+            if not hit_stops:
                 non_eos += 1
                 continue
-            stop_idx = row.index(eos_id)
+            stop_idx = min(hit_stops)
             aa_chars = [id_to_aa[tid] for tid in row[:stop_idx] if tid in id_to_aa]
             if len(aa_chars) != stop_idx:
                 continue
@@ -341,7 +417,10 @@ def run_progen2(manifest: Dict, out_dir: Path, model_id: str = "hugohrban/progen
             if mem_filter.is_memorized(s):
                 continue
             seen.add(s)
-            candidates.append((f"model={short_tag} dir=N2C T={temp}", s))
+            meta = f"model={short_tag} dir=N2C T={temp}"
+            if pilot:
+                meta = f"{meta} topp={top_p} rep={rep_pen}"
+            candidates.append((tag_header(meta, tag), s))
 
         print(
             f"[ProGen2] EOS pool: {len(candidates)}/{pool_goal} "
@@ -353,25 +432,37 @@ def run_progen2(manifest: Dict, out_dir: Path, model_id: str = "hugohrban/progen
     print(f"[DONE] Saved {len(selected)} ProGen2 sequences to {out_file} in {time.time() - t0:.1f}s")
 
 
-def run_rita(manifest: Dict, out_dir: Path, model_id: str = "lightonai/RITA_xl") -> None:
+def run_rita(
+    manifest: Dict, out_dir: Path, model_id: str = "lightonai/RITA_xl", cfg: Optional[Dict] = None
+) -> None:
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    out_file = out_dir / "RITA.fasta"
-    target = int(manifest["target_count"])
+    cfg = cfg or {}
+    pilot = bool(cfg.get("pilot"))
+    tag = cfg.get("pilot_tag", "")
+    model_id = cfg.get("rita_id") or model_id
+    temps = cfg.get("temps") or ([float(cfg["temp"])] if cfg.get("temp") is not None else [0.9, 1.0])
+    top_p = float(cfg.get("top_p", 0.95))
+    rep_pen = float(cfg.get("rep_penalty", 1.15))
+
+    out_file = Path(cfg["pilot_out"]) if pilot else out_dir / "RITA.fasta"
+    target = int(cfg.get("pilot_n", 200)) if pilot else int(manifest["target_count"])
     if out_file.exists() and sum(1 for l in open(out_file) if l.startswith(">")) >= target:
         print(f"[RITA] Already complete at {out_file}")
         return
 
     t0 = time.time()
-    seed = int(manifest["seeds"]["RITA"])
+    seed = int(manifest["seeds"]["RITA"]) + (pilot_seed_offset(tag) if pilot else 0)
     torch.manual_seed(seed)
     rng = random.Random(seed)
     mem_filter = MemorizationFilter(manifest.get("ref_memorization_fasta"))
-    target_lengths = manifest["target_lengths"]["RITA"]
+    target_lengths = list(manifest["target_lengths"]["RITA"])
+    if pilot:
+        target_lengths = target_lengths[:target]
 
     short_tag = model_id.split("/")[-1]
-    print(f"=== Running RITA ({model_id}, unforced <EOS> prompt + N->C canonicalization, strict <EOS>) ===")
+    print(f"=== Running RITA ({model_id}, temps={temps} top_p={top_p} rep={rep_pen}, strict <EOS>) ===")
     tok = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
     model = AutoModelForCausalLM.from_pretrained(
         model_id, trust_remote_code=True, torch_dtype=torch.bfloat16
@@ -397,13 +488,13 @@ def run_rita(manifest: Dict, out_dir: Path, model_id: str = "lightonai/RITA_xl")
         return torch.cat((-x2, x1), dim=-1)
 
     batch_size = 96
-    pool_goal = int(target * 3.4)
+    pool_goal = int(target * 2.4) if pilot else int(target * 3.4)
     candidates: List[Tuple[str, str]] = []
     seen = set()
     non_eos = 0
 
     while len(candidates) < pool_goal:
-        temp = rng.choice([0.9, 1.0])
+        temp = rng.choice(temps)
         curr = torch.full((batch_size, 1), eos_id, dtype=torch.long, device="cuda")
         k_caches = [None] * len(model.transformer.layers)
         v_caches = [None] * len(model.transformer.layers)
@@ -443,7 +534,7 @@ def run_rita(manifest: Dict, out_dir: Path, model_id: str = "lightonai/RITA_xl")
                 x = model.transformer.final_norm(x)
                 logits = model.lm_head(x[:, -1, :]).float()
 
-                apply_window_rep_penalty(logits, curr[:, 1:], penalty=1.15, window=35)
+                apply_window_rep_penalty(logits, curr[:, 1:], penalty=rep_pen, window=35)
                 logits = logits / temp
 
                 mask = torch.full_like(logits, float("-inf"))
@@ -451,7 +542,11 @@ def run_rita(manifest: Dict, out_dir: Path, model_id: str = "lightonai/RITA_xl")
                 if step >= MIN_LEN:
                     mask[:, eos_id] = logits[:, eos_id]
 
-                next_tok = sample_top_p(mask, top_p=0.95)
+                if top_p < 1.0:
+                    next_tok = sample_top_p(mask, top_p=top_p)
+                else:
+                    probs = torch.softmax(mask, dim=-1)
+                    next_tok = torch.multinomial(probs, num_samples=1)
                 curr = torch.cat([curr, next_tok], dim=1)
                 finished |= (next_tok.squeeze(-1) == eos_id)
                 if finished.all():
@@ -477,7 +572,10 @@ def run_rita(manifest: Dict, out_dir: Path, model_id: str = "lightonai/RITA_xl")
             if mem_filter.is_memorized(s):
                 continue
             seen.add(s)
-            candidates.append((f"model={short_tag}_1.2B T={temp} orient={orient}", s))
+            meta = f"model={short_tag} T={temp} orient={orient}"
+            if pilot:
+                meta = f"{meta} topp={top_p} rep={rep_pen}"
+            candidates.append((tag_header(meta, tag), s))
 
         print(
             f"[RITA] EOS pool: {len(candidates)}/{pool_goal} "
@@ -489,24 +587,33 @@ def run_rita(manifest: Dict, out_dir: Path, model_id: str = "lightonai/RITA_xl")
     print(f"[DONE] Saved {len(selected)} RITA sequences to {out_file} in {time.time() - t0:.1f}s")
 
 
-def run_zymctrl(manifest: Dict, out_dir: Path) -> None:
+def run_zymctrl(manifest: Dict, out_dir: Path, cfg: Optional[Dict] = None) -> None:
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    out_file = out_dir / "ZymCTRL.fasta"
-    target = int(manifest["target_count"])
+    cfg = cfg or {}
+    pilot = bool(cfg.get("pilot"))
+    tag = cfg.get("pilot_tag", "")
+    temp = float(cfg.get("temp", 0.95))
+    top_k = int(cfg.get("top_k", 9))
+    rep_pen = float(cfg.get("rep_penalty", 1.2))
+
+    out_file = Path(cfg["pilot_out"]) if pilot else out_dir / "ZymCTRL.fasta"
+    target = int(cfg.get("pilot_n", 200)) if pilot else int(manifest["target_count"])
     if out_file.exists() and sum(1 for l in open(out_file) if l.startswith(">")) >= target:
         print(f"[ZymCTRL] Already complete at {out_file}")
         return
 
     t0 = time.time()
-    seed = int(manifest["seeds"]["ZymCTRL"])
+    seed = int(manifest["seeds"]["ZymCTRL"]) + (pilot_seed_offset(tag) if pilot else 0)
     torch.manual_seed(seed)
     mem_filter = MemorizationFilter(manifest.get("ref_memorization_fasta"))
-    target_lengths = manifest["target_lengths"]["ZymCTRL"]
+    target_lengths = list(manifest["target_lengths"]["ZymCTRL"])
+    if pilot:
+        target_lengths = target_lengths[:target]
     ec_pool = list(manifest["zymctrl_ecs"])
 
-    print(f"=== Running ZymCTRL on {len(ec_pool)} distinct 4-digit EC classes (strict <end> EOS) ===")
+    print(f"=== Running ZymCTRL on {len(ec_pool)} distinct 4-digit EC classes (T={temp} top_k={top_k} rep={rep_pen}, strict <end> EOS) ===")
     tok = AutoTokenizer.from_pretrained("nferruz/ZymCTRL")
     tok.padding_side = "left"
     if tok.pad_token_id is None:
@@ -523,6 +630,7 @@ def run_zymctrl(manifest: Dict, out_dir: Path) -> None:
     candidates: List[Tuple[str, str]] = []
     seen_seqs = set()
     accepted_ecs = set()
+    ec_goal = int(target * 1.4) if pilot else target + 220
 
     for start in range(0, len(ec_pool), ec_Batch):
         chunk = ec_pool[start : start + ec_Batch]
@@ -546,9 +654,9 @@ def run_zymctrl(manifest: Dict, out_dir: Path) -> None:
                 min_new_tokens=45,
                 max_new_tokens=530,
                 do_sample=True,
-                top_k=9,
-                temperature=0.95,
-                repetition_penalty=1.2,
+                top_k=(top_k if top_k > 0 else 0),
+                temperature=temp,
+                repetition_penalty=rep_pen,
                 pad_token_id=tok.pad_token_id,
                 eos_token_id=stop_ids,
             )
@@ -570,14 +678,17 @@ def run_zymctrl(manifest: Dict, out_dir: Path) -> None:
                 continue
             seen_seqs.add(s)
             accepted_ecs.add(ec)
-            candidates.append((f"model=ZymCTRL_738M EC={ec}", s))
+            meta = f"model=ZymCTRL_738M EC={ec}"
+            if pilot:
+                meta = f"{meta} T={temp} topk={top_k} rep={rep_pen}"
+            candidates.append((tag_header(meta, tag), s))
 
-        if (start // ec_Batch + 1) % 8 == 0 or len(accepted_ecs) >= target + 180:
+        if (start // ec_Batch + 1) % 8 == 0 or len(accepted_ecs) >= ec_goal:
             print(
                 f"[ZymCTRL] Distinct ECs with clean EOS: {len(accepted_ecs)}/{len(ec_pool)} "
                 f"(total candidates={len(candidates)}, {time.time() - t0:.1f}s)"
             )
-        if len(accepted_ecs) >= target + 220:
+        if len(accepted_ecs) >= ec_goal:
             break
 
     selected = match_target_lengths(candidates, target_lengths, seed=seed + 9, unique_group_key="EC=")
@@ -585,14 +696,22 @@ def run_zymctrl(manifest: Dict, out_dir: Path) -> None:
     print(f"[DONE] Saved {len(selected)} ZymCTRL sequences ({len({m for m,_ in selected})} distinct ECs) to {out_file}")
 
 
-def run_protmamba(manifest: Dict, out_dir: Path, weights_bin: str) -> None:
+def run_protmamba(
+    manifest: Dict, out_dir: Path, weights_bin: str, cfg: Optional[Dict] = None
+) -> None:
     import torch
     import torch.nn as nn
     import torch.nn.functional as F
     from transformers.models.mamba.modeling_mamba import MambaBlock, MambaConfig, MambaRMSNorm
 
-    out_file = out_dir / "ProtMamba.fasta"
-    target = int(manifest["target_count"])
+    cfg = cfg or {}
+    pilot = bool(cfg.get("pilot"))
+    tag = cfg.get("pilot_tag", "")
+    temp = float(cfg.get("temp", 0.92))
+    top_p = float(cfg.get("top_p", 0.95))
+
+    out_file = Path(cfg["pilot_out"]) if pilot else out_dir / "ProtMamba.fasta"
+    target = int(cfg.get("pilot_n", 200)) if pilot else int(manifest["target_count"])
     if out_file.exists() and sum(1 for l in open(out_file) if l.startswith(">")) >= target:
         print(f"[ProtMamba] Already complete at {out_file}")
         return
@@ -679,13 +798,15 @@ def run_protmamba(manifest: Dict, out_dir: Path, weights_bin: str) -> None:
             return self.lm_head(x[:, 0, :512])
 
     t0 = time.time()
-    seed = int(manifest["seeds"]["ProtMamba"])
+    seed = int(manifest["seeds"]["ProtMamba"]) + (pilot_seed_offset(tag) if pilot else 0)
     torch.manual_seed(seed)
     mem_filter = MemorizationFilter(manifest.get("ref_memorization_fasta"))
-    target_lengths = manifest["target_lengths"]["ProtMamba"]
+    target_lengths = list(manifest["target_lengths"]["ProtMamba"])
+    if pilot:
+        target_lengths = target_lengths[:target]
 
     clusters_data = json.loads(Path(manifest["protmamba_clusters_json"]).read_text(encoding="utf-8"))
-    print(f"=== Running ProtMamba on {len(clusters_data)} disjoint full-length homolog clusters (top_p=0.95, strict <cls> EOS) ===")
+    print(f"=== Running ProtMamba on {len(clusters_data)} disjoint full-length homolog clusters (T={temp} top_p={top_p}, strict <cls> EOS) ===")
 
     model = ProtMambaFast()
     model.load_protmamba_weights(weights_bin)
@@ -718,6 +839,7 @@ def run_protmamba(manifest: Dict, out_dir: Path, weights_bin: str) -> None:
     candidates: List[Tuple[str, str]] = []
     seen_seqs = set()
     accepted_clusters = set()
+    cluster_goal = int(target * 1.4) if pilot else target + 180
 
     for start in range(0, len(encoded_prompts), cluster_batch):
         chunk = encoded_prompts[start : start + cluster_batch]
@@ -756,13 +878,16 @@ def run_protmamba(manifest: Dict, out_dir: Path, weights_bin: str) -> None:
             cur_pos = torch.ones((B_exp, 1), dtype=torch.long, device="cuda")
 
             for step in range(1, max_new_tokens + 1):
-                next_logits = logits.float() / 0.92
+                next_logits = logits.float() / temp
                 mask = torch.full_like(next_logits, float("-inf"))
                 mask[:, CANONICAL_IDS] = next_logits[:, CANONICAL_IDS]
                 if step >= MIN_LEN:
                     mask[:, cls_id] = next_logits[:, cls_id]
-                # Full 20-AA top_p=0.95 sampling (no top_k=10 truncation that erased Cysteine!)
-                next_tok = sample_top_p(mask, top_p=0.95)
+                if top_p < 1.0:
+                    next_tok = sample_top_p(mask, top_p=top_p)
+                else:
+                    probs = torch.softmax(mask, dim=-1)
+                    next_tok = torch.multinomial(probs, num_samples=1)
                 gen_tokens.append(next_tok)
                 finished |= (next_tok.squeeze(-1) == cls_id)
                 if finished.all():
@@ -786,13 +911,16 @@ def run_protmamba(manifest: Dict, out_dir: Path, weights_bin: str) -> None:
                 continue
             seen_seqs.add(s)
             accepted_clusters.add(cid)
-            candidates.append((f"model=ProtMamba-Long-foundation ctx={cid}", s))
+            meta = f"model=ProtMamba-Long-foundation ctx={cid}"
+            if pilot:
+                meta = f"{meta} T={temp} topp={top_p}"
+            candidates.append((tag_header(meta, tag), s))
 
         print(
             f"[ProtMamba] Distinct clusters with clean <cls> EOS: {len(accepted_clusters)}/{len(encoded_prompts)} "
             f"(candidates={len(candidates)}, {time.time() - t0:.1f}s)"
         )
-        if len(accepted_clusters) >= target + 180:
+        if len(accepted_clusters) >= cluster_goal:
             break
 
     selected = match_target_lengths(candidates, target_lengths, seed=seed + 9, unique_group_key="ctx=")
@@ -817,10 +945,11 @@ def main() -> None:
     ap.add_argument("--pilot-n", type=int, default=200, help="Post-filter sequences per pilot cell")
     ap.add_argument("--pilot-tag", default="", help="Cell id, appended to each header as cell=<tag>")
     ap.add_argument("--protocol", default="base", choices=["base", "primed"])
-    ap.add_argument("--temp", type=float, default=1.0)
-    ap.add_argument("--top-k", type=int, default=950, help="0 disables top-k (full distribution)")
-    ap.add_argument("--top-p", type=float, default=1.0, help="<1.0 enables nucleus truncation")
-    ap.add_argument("--rep-penalty", type=float, default=1.2)
+    ap.add_argument("--temp", type=float, default=None)
+    ap.add_argument("--temps", nargs="+", type=float, default=None)
+    ap.add_argument("--top-k", type=int, default=None, help="0 disables top-k (full distribution)")
+    ap.add_argument("--top-p", type=float, default=None, help="<1.0 enables nucleus truncation")
+    ap.add_argument("--rep-penalty", type=float, default=None)
     ap.add_argument("--prime-frac", type=float, default=0.15)
     ap.add_argument("--prime-fasta", default=None)
     args = ap.parse_args()
@@ -829,32 +958,40 @@ def main() -> None:
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    cfg = {
+    cfg: Dict = {
         "pilot": args.pilot,
         "pilot_out": args.pilot_out,
         "pilot_n": args.pilot_n,
         "pilot_tag": args.pilot_tag,
         "protocol": args.protocol,
-        "temp": args.temp,
-        "top_k": args.top_k,
-        "top_p": args.top_p,
-        "rep_penalty": args.rep_penalty,
         "prime_frac": args.prime_frac,
         "prime_fasta": args.prime_fasta,
+        "progen2_id": args.progen2_id,
+        "rita_id": args.rita_id,
     }
-    if args.pilot and args.model != "protgpt2":
-        ap.error("--pilot is only wired for --model protgpt2 in gen_ar_models.py")
+    if args.temp is not None:
+        cfg["temp"] = args.temp
+    if args.temps is not None:
+        cfg["temps"] = args.temps
+    if args.top_k is not None:
+        cfg["top_k"] = args.top_k
+    if args.top_p is not None:
+        cfg["top_p"] = args.top_p
+    if args.rep_penalty is not None:
+        cfg["rep_penalty"] = args.rep_penalty
+
+    pilot_cfg = cfg if args.pilot else None
 
     if args.model == "protgpt2":
-        run_protgpt2(manifest, out_dir, cfg=cfg if args.pilot else None)
+        run_protgpt2(manifest, out_dir, cfg=pilot_cfg)
     elif args.model == "progen2":
-        run_progen2(manifest, out_dir, model_id=args.progen2_id)
+        run_progen2(manifest, out_dir, model_id=args.progen2_id, cfg=pilot_cfg)
     elif args.model == "rita":
-        run_rita(manifest, out_dir, model_id=args.rita_id)
+        run_rita(manifest, out_dir, model_id=args.rita_id, cfg=pilot_cfg)
     elif args.model == "zymctrl":
-        run_zymctrl(manifest, out_dir)
+        run_zymctrl(manifest, out_dir, cfg=pilot_cfg)
     elif args.model == "protmamba":
-        run_protmamba(manifest, out_dir, weights_bin=args.protmamba_bin)
+        run_protmamba(manifest, out_dir, weights_bin=args.protmamba_bin, cfg=pilot_cfg)
 
 
 if __name__ == "__main__":

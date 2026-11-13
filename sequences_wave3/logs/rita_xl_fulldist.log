@@ -1,0 +1,10 @@
+=== Running RITA (lightonai/RITA_xl, temps=[1.0] top_p=1.0 rep=1.0, strict <EOS>) ===
+/venv/main/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+[RITA] EOS pool: 88/480 (dropped_non_eos=6, 78.5s)
+[RITA] EOS pool: 178/480 (dropped_non_eos=9, 90.0s)
+[RITA] EOS pool: 267/480 (dropped_non_eos=15, 101.5s)
+[RITA] EOS pool: 350/480 (dropped_non_eos=22, 112.9s)
+[RITA] EOS pool: 439/480 (dropped_non_eos=27, 142.3s)
+[RITA] EOS pool: 520/480 (dropped_non_eos=34, 167.1s)
+[DONE] Saved 200 RITA sequences to /root/plm_gen/sequences_wave3/rita_xl_fulldist.fasta in 167.1s

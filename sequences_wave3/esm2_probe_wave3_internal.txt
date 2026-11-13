@@ -1,0 +1,108 @@
+====================================================================================================
+ESM-2 LINEAR PROBE: DE-CONFOUNDED SYNTHETIC vs NATURAL & LEAVE-ONE-MODEL-OUT STUDY
+====================================================================================================
+
+Model: esm2_t33_650M_UR50D (1280-dim embeddings)
+Classifier: Logistic Regression (L2, C=1.0, 5-fold stratified CV, strictly disjoint train/test)
+Natural Pool: 3000 quality-filtered sequences ({'Pre2021_InDist': 1000, 'Post2021_Temporal': 1000, 'DarkMatter_Metagenomic': 1000})
+Symmetric N/C Trimming: strips first 10 N-term and last 5 C-term residues on BOTH Natural & Synthetic
+Residualized Mode: projects out [20-AA composition + length + log_length + L2_norm] inside each CV fold
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+1. PER-MODEL BINARY (5-fold CV vs Pooled Stratified Natural Pool)
+────────────────────────────────────────────────────────────────────────────────────────────────────
+Model               N |  Full (1..L) AUROC | Trimmed (N-10,C-5) AUROC | Trim + AA/Norm-Residualized
+----------------------------------------------------------------------------------------------------
+dplm_150m_base    200 | 0.966±0.012 (0.93) | 0.968±0.010 (0.92)     | 0.883±0.044 (Acc 0.828)
+dplm_650m_base    200 | 0.943±0.025 (0.86) | 0.941±0.028 (0.87)     | 0.870±0.059 (Acc 0.770)
+evo_38m_base      200 | 0.926±0.013 (0.87) | 0.926±0.016 (0.87)     | 0.727±0.060 (Acc 0.665)
+evo_640m_qlfix    200 | 0.949±0.027 (0.88) | 0.949±0.025 (0.88)     | 0.671±0.043 (Acc 0.665)
+progen2_large_fulldist   200 | 0.911±0.031 (0.84) | 0.912±0.032 (0.84)     | 0.768±0.039 (Acc 0.710)
+progen2_xlarge_base   200 | 0.884±0.034 (0.82) | 0.878±0.033 (0.82)     | 0.668±0.037 (Acc 0.628)
+protmamba_base    200 | 0.849±0.024 (0.80) | 0.844±0.028 (0.79)     | 0.663±0.051 (Acc 0.653)
+rita_m_base       200 | 0.947±0.022 (0.88) | 0.949±0.020 (0.88)     | 0.786±0.027 (Acc 0.703)
+rita_xl_base      200 | 0.932±0.016 (0.85) | 0.932±0.016 (0.86)     | 0.760±0.057 (Acc 0.690)
+rita_xl_fulldist   200 | 0.877±0.041 (0.83) | 0.882±0.039 (0.83)     | 0.797±0.053 (Acc 0.742)
+zymctrl_base      200 | 0.950±0.026 (0.87) | 0.948±0.027 (0.86)     | 0.801±0.025 (Acc 0.730)
+zymctrl_fulldist   200 | 0.938±0.021 (0.84) | 0.940±0.018 (0.84)     | 0.841±0.046 (Acc 0.755)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+2. NATURAL STRATUM ABLATION (Trimmed N-10/C-5 Embeddings: Per-Model AUROC vs Each Natural Stratum)
+   - Pre2021_InDist        : Swiss-Prot <30% ID, disjoint from all synthetic conditioning templates
+   - Post2021_Temporal     : Created >=2021-06 (post-ESM-2 training cutoff), <25% ID to Pre-2021 Swiss-Prot
+   - DarkMatter_Metagenomic: Post-2023 uncultured/MAG unannotated proteins, <25% ID to Swiss-Prot
+────────────────────────────────────────────────────────────────────────────────────────────────────
+Model           | Pre2021_InDist           | Post2021_Temporal        | DarkMatter_Metagenomic  
+------------------------------------------------------------------------------------------------
+dplm_150m_base  | 0.968±0.013 (Acc 0.92)   | 0.988±0.008 (Acc 0.94)   | 0.978±0.010 (Acc 0.93)  
+dplm_650m_base  | 0.971±0.007 (Acc 0.92)   | 0.975±0.010 (Acc 0.94)   | 0.974±0.006 (Acc 0.91)  
+evo_38m_base    | 0.978±0.006 (Acc 0.93)   | 0.977±0.003 (Acc 0.93)   | 0.901±0.025 (Acc 0.84)  
+evo_640m_qlfix  | 0.975±0.004 (Acc 0.92)   | 0.957±0.026 (Acc 0.90)   | 0.920±0.037 (Acc 0.83)  
+progen2_large_fulldist | 0.946±0.031 (Acc 0.88)   | 0.938±0.024 (Acc 0.88)   | 0.912±0.032 (Acc 0.84)  
+progen2_xlarge_base | 0.896±0.043 (Acc 0.81)   | 0.952±0.006 (Acc 0.89)   | 0.949±0.028 (Acc 0.90)  
+protmamba_base  | 0.853±0.079 (Acc 0.80)   | 0.881±0.021 (Acc 0.81)   | 0.966±0.018 (Acc 0.90)  
+rita_m_base     | 0.964±0.013 (Acc 0.92)   | 0.984±0.011 (Acc 0.93)   | 0.927±0.036 (Acc 0.86)  
+rita_xl_base    | 0.963±0.017 (Acc 0.89)   | 0.975±0.014 (Acc 0.93)   | 0.941±0.015 (Acc 0.86)  
+rita_xl_fulldist | 0.903±0.013 (Acc 0.82)   | 0.950±0.017 (Acc 0.89)   | 0.877±0.028 (Acc 0.80)  
+zymctrl_base    | 0.959±0.021 (Acc 0.90)   | 0.967±0.035 (Acc 0.91)   | 0.981±0.011 (Acc 0.93)  
+zymctrl_fulldist | 0.916±0.022 (Acc 0.84)   | 0.964±0.011 (Acc 0.89)   | 0.970±0.011 (Acc 0.93)  
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+2b. ESM-2 PRETRAINING MEMORIZATION TEST (Train Probe on Pre2021_InDist ONLY -> Test on Unseen Natural Strata)
+    Asks: Does a probe trained against Pre-2021 Swiss-Prot falsely flag unseen Post-2021 or Dark-Matter naturals as synthetic?
+────────────────────────────────────────────────────────────────────────────────────────────────────
+Model           |  InDist Test AUROC | Post2021_Temporal AUROC (Spec.) | DarkMatter_Metagenomic AUROC (Spec.)
+----------------------------------------------------------------------------------------------------
+dplm_150m_base  |              0.986 |       0.975 (Nat Spec 92.3%) |       0.962 (Nat Spec 84.2%)
+dplm_650m_base  |              0.969 |       0.960 (Nat Spec 91.5%) |       0.919 (Nat Spec 83.5%)
+evo_38m_base    |              0.959 |       0.919 (Nat Spec 83.3%) |       0.781 (Nat Spec 55.7%)
+evo_640m_qlfix  |              0.977 |       0.955 (Nat Spec 84.3%) |       0.861 (Nat Spec 58.1%)
+progen2_large_fulldist |              0.955 |       0.959 (Nat Spec 84.0%) |       0.872 (Nat Spec 56.2%)
+progen2_xlarge_base |              0.847 |       0.904 (Nat Spec 87.4%) |       0.772 (Nat Spec 64.0%)
+protmamba_base  |              0.822 |       0.836 (Nat Spec 74.3%) |       0.770 (Nat Spec 63.0%)
+rita_m_base     |              0.947 |       0.952 (Nat Spec 89.4%) |       0.835 (Nat Spec 55.0%)
+rita_xl_base    |              0.934 |       0.928 (Nat Spec 88.8%) |       0.799 (Nat Spec 57.8%)
+rita_xl_fulldist |              0.932 |       0.916 (Nat Spec 82.9%) |       0.760 (Nat Spec 46.8%)
+zymctrl_base    |              0.940 |       0.911 (Nat Spec 84.3%) |       0.858 (Nat Spec 69.9%)
+zymctrl_fulldist |              0.949 |       0.943 (Nat Spec 86.7%) |       0.870 (Nat Spec 68.8%)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+3. POOLED BINARY: All Synthetic Models (equally weighted) vs Stratified Natural (5-fold CV)
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  Full Embeddings (1..L)                 : AUROC 0.881±0.004  Acc 0.800±0.008
+  Symmetric N/C-Trimmed (N-10, C-5)        : AUROC 0.876±0.003  Acc 0.802±0.010
+  Trimmed + AA/Length/Norm Residualized  : AUROC 0.811±0.007  Acc 0.749±0.006
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+4. DE-CONFOUNDED LEAVE-ONE-MODEL-OUT (5-fold CV over disjoint natural splits, 50:50 balanced train & test)
+────────────────────────────────────────────────────────────────────────────────────────────────────
+Held-out model  |   Full (1..L) LOMO | Trimmed (N-10,C-5) LOMO | Trim + AA/Norm-Residualized LOMO
+----------------------------------------------------------------------------------------------------
+dplm_150m_base  | 0.875±0.012 (0.80) | 0.858±0.011 (0.78)     | 0.809±0.009 (Acc 0.739)
+dplm_650m_base  | 0.855±0.018 (0.77) | 0.841±0.022 (0.75)     | 0.771±0.014 (Acc 0.710)
+evo_38m_base    | 0.840±0.021 (0.77) | 0.833±0.020 (0.77)     | 0.780±0.004 (Acc 0.739)
+evo_640m_qlfix  | 0.820±0.014 (0.74) | 0.809±0.019 (0.73)     | 0.773±0.007 (Acc 0.717)
+progen2_large_fulldist | 0.841±0.021 (0.77) | 0.834±0.021 (0.78)     | 0.752±0.008 (Acc 0.696)
+progen2_xlarge_base | 0.784±0.017 (0.69) | 0.774±0.022 (0.70)     | 0.679±0.011 (Acc 0.623)
+protmamba_base  | 0.554±0.015 (0.55) | 0.543±0.017 (0.55)     | 0.531±0.017 (Acc 0.545)
+rita_m_base     | 0.899±0.011 (0.82) | 0.893±0.011 (0.82)     | 0.805±0.007 (Acc 0.749)
+rita_xl_base    | 0.890±0.010 (0.81) | 0.881±0.012 (0.80)     | 0.795±0.007 (Acc 0.735)
+rita_xl_fulldist | 0.848±0.016 (0.78) | 0.841±0.017 (0.78)     | 0.776±0.012 (Acc 0.734)
+zymctrl_base    | 0.908±0.010 (0.82) | 0.902±0.009 (0.82)     | 0.819±0.005 (Acc 0.751)
+zymctrl_fulldist | 0.860±0.014 (0.79) | 0.857±0.019 (0.78)     | 0.796±0.012 (Acc 0.738)
+
+====================================================================================================
+RANKING: most natural-like -> most distinguishable (De-confounded Symmetric N/C-Trimmed ESM-2 AUROC)
+====================================================================================================
+  1. protmamba_base    AUROC 0.844±0.028  ->  strongly distinguishable
+  2. progen2_xlarge_base  AUROC 0.878±0.033  ->  strongly distinguishable
+  3. rita_xl_fulldist  AUROC 0.882±0.039  ->  strongly distinguishable
+  4. progen2_large_fulldist  AUROC 0.912±0.032  ->  strongly distinguishable
+  5. evo_38m_base      AUROC 0.926±0.016  ->  strongly distinguishable
+  6. rita_xl_base      AUROC 0.932±0.016  ->  strongly distinguishable
+  7. zymctrl_fulldist  AUROC 0.940±0.018  ->  strongly distinguishable
+  8. dplm_650m_base    AUROC 0.941±0.028  ->  strongly distinguishable
+  9. zymctrl_base      AUROC 0.948±0.027  ->  strongly distinguishable
+  10. rita_m_base       AUROC 0.949±0.020  ->  strongly distinguishable
+  11. evo_640m_qlfix    AUROC 0.949±0.025  ->  strongly distinguishable
+  12. dplm_150m_base    AUROC 0.968±0.010  ->  trivially distinguishable

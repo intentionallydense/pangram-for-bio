@@ -1,0 +1,7 @@
+=== Running ProGen2 (hugohrban/progen2-small, temps=[0.85, 0.95] top_p=0.95 rep=1.15, strict '2' EOS) ===
+[ProGen2] EOS pool: 96/480 (dropped_non_eos=0, 54.1s)
+[ProGen2] EOS pool: 192/480 (dropped_non_eos=0, 59.6s)
+[ProGen2] EOS pool: 288/480 (dropped_non_eos=0, 66.3s)
+[ProGen2] EOS pool: 384/480 (dropped_non_eos=0, 72.7s)
+[ProGen2] EOS pool: 480/480 (dropped_non_eos=0, 78.9s)
+[DONE] Saved 200 ProGen2 sequences to /root/plm_gen/sequences_wave3/progen2_small_base.fasta in 78.9s

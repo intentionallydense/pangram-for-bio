@@ -1,0 +1,65 @@
+=== Running DPLM (airkingbd/dplm_3b, T=1.0) on 200 continuous i.i.d. Q(L) lengths ===
+Traceback (most recent call last):
+  File "/venv/main/lib/python3.12/site-packages/huggingface_hub/utils/_http.py", line 403, in hf_raise_for_status
+    response.raise_for_status()
+  File "/venv/main/lib/python3.12/site-packages/requests/models.py", line 1167, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://huggingface.co/api/resolve-cache/models/airkingbd/dplm_3b/53849d4a7fe944ae0b9cf2bbc0d2cc0054795b51/pytorch_model.bin.index.json
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/venv/main/lib/python3.12/site-packages/transformers/utils/hub.py", line 424, in cached_files
+    hf_hub_download(
+  File "/venv/main/lib/python3.12/site-packages/huggingface_hub/utils/_validators.py", line 114, in _inner_fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/huggingface_hub/file_download.py", line 1014, in hf_hub_download
+    return _hf_hub_download_to_cache_dir(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/huggingface_hub/file_download.py", line 1175, in _hf_hub_download_to_cache_dir
+    _download_to_tmp_and_move(
+  File "/venv/main/lib/python3.12/site-packages/huggingface_hub/file_download.py", line 1742, in _download_to_tmp_and_move
+    http_get(
+  File "/venv/main/lib/python3.12/site-packages/huggingface_hub/file_download.py", line 423, in http_get
+    r = _request_wrapper(
+        ^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/huggingface_hub/file_download.py", line 307, in _request_wrapper
+    hf_raise_for_status(response)
+  File "/venv/main/lib/python3.12/site-packages/huggingface_hub/utils/_http.py", line 476, in hf_raise_for_status
+    raise _format(HfHubHTTPError, str(e), response) from e
+huggingface_hub.errors.HfHubHTTPError: 429 Client Error: Too Many Requests for url: https://huggingface.co/api/resolve-cache/models/airkingbd/dplm_3b/53849d4a7fe944ae0b9cf2bbc0d2cc0054795b51/pytorch_model.bin.index.json (Request ID: Root=1-6af4c2a5-1c5eb90a05050a3821c57624;94e89cfa-3f48-43a0-968f-5eddc91013c6)
+
+maximum queue size reached
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/root/plm_gen/round2/gen_diffusion_models.py", line 486, in <module>
+    main()
+  File "/root/plm_gen/round2/gen_diffusion_models.py", line 480, in main
+    run_dplm(manifest, out_dir, args.dplm_src, cfg=pilot_cfg)
+  File "/root/plm_gen/round2/gen_diffusion_models.py", line 67, in run_dplm
+    model = DiffusionProteinLanguageModel.from_pretrained(model_name).to(device="cuda", dtype=torch.bfloat16).eval()
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/plm_gen/repos/dplm/src/byprot/models/dplm/dplm.py", line 103, in from_pretrained
+    net = net_class.from_pretrained(net_name, **net_override)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/transformers/modeling_utils.py", line 272, in _wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/transformers/modeling_utils.py", line 4317, in from_pretrained
+    checkpoint_files, sharded_metadata = _get_resolved_checkpoint_files(
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/transformers/modeling_utils.py", line 1061, in _get_resolved_checkpoint_files
+    resolved_archive_file = cached_file(
+                            ^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/transformers/utils/hub.py", line 266, in cached_file
+    file = cached_files(path_or_repo_id=path_or_repo_id, filenames=[filename], **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/venv/main/lib/python3.12/site-packages/transformers/utils/hub.py", line 501, in cached_files
+    raise EnvironmentError(
+OSError: There was a specific connection error when trying to load airkingbd/dplm_3b:
+429 Client Error: Too Many Requests for url: https://huggingface.co/api/resolve-cache/models/airkingbd/dplm_3b/53849d4a7fe944ae0b9cf2bbc0d2cc0054795b51/pytorch_model.bin.index.json (Request ID: Root=1-6af4c2a5-1c5eb90a05050a3821c57624;94e89cfa-3f48-43a0-968f-5eddc91013c6)
+
+maximum queue size reached

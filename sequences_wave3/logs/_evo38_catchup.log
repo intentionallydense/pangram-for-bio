@@ -1,0 +1,3 @@
+[RUN ] evo_38m_base (tier 3, attempt 1/3) -> /root/plm_gen/sequences_wave3/evo_38m_base.fasta  (log: /root/plm_gen/sequences_wave3/logs/evo_38m_base.log)
+[DONE] evo_38m_base -> 200 seqs
+=== run_pilot.sh (evo_38m_base, N=200) complete ===

@@ -1,0 +1,36 @@
+[Stream B] Starting rita_m_base at Wed Nov 11 17:57:13 UTC 2026
+[RUN ] rita_m_base (tier 3, attempt 1/3) -> /root/plm_gen/sequences_wave3/rita_m_base.fasta  (log: /root/plm_gen/sequences_wave3/logs/rita_m_base.log)
+[DONE] rita_m_base -> 200 seqs
+=== run_pilot.sh (rita_m_base, N=200) complete ===
+[Stream B] Starting rita_xl_base at Wed Nov 11 18:00:27 UTC 2026
+[RUN ] rita_xl_base (tier 3, attempt 1/3) -> /root/plm_gen/sequences_wave3/rita_xl_base.fasta  (log: /root/plm_gen/sequences_wave3/logs/rita_xl_base.log)
+[DONE] rita_xl_base -> 200 seqs
+=== run_pilot.sh (rita_xl_base, N=200) complete ===
+[Stream B] Starting rita_xl_fulldist at Wed Nov 11 18:03:54 UTC 2026
+[RUN ] rita_xl_fulldist (tier 3, attempt 1/3) -> /root/plm_gen/sequences_wave3/rita_xl_fulldist.fasta  (log: /root/plm_gen/sequences_wave3/logs/rita_xl_fulldist.log)
+[DONE] rita_xl_fulldist -> 200 seqs
+=== run_pilot.sh (rita_xl_fulldist, N=200) complete ===
+[Stream B] Starting progen2_small_base at Wed Nov 11 18:06:47 UTC 2026
+[RUN ] progen2_small_base (tier 3, attempt 1/3) -> /root/plm_gen/sequences_wave3/progen2_small_base.fasta  (log: /root/plm_gen/sequences_wave3/logs/progen2_small_base.log)
+[DONE] progen2_small_base -> 200 seqs
+=== run_pilot.sh (progen2_small_base, N=200) complete ===
+[Stream B] Starting progen2_large_base at Wed Nov 11 18:08:12 UTC 2026
+[RUN ] progen2_large_base (tier 3, attempt 1/3) -> /root/plm_gen/sequences_wave3/progen2_large_base.fasta  (log: /root/plm_gen/sequences_wave3/logs/progen2_large_base.log)
+/root/plm_gen/round2/run_pilot.sh: line 84:  4034 Killed                  "$env" -u "$script" --model "$model" --pilot --pilot-tag "$tag" --pilot-out "$out" --pilot-n "$N" --manifest "$MANIFEST" $flags > "$log" 2>&1
+[FAIL] progen2_large_base attempt 1 (got=0, rc=137); see /root/plm_gen/sequences_wave3/logs/progen2_large_base.log
+[RUN ] progen2_large_base (tier 3, attempt 2/3) -> /root/plm_gen/sequences_wave3/progen2_large_base.fasta  (log: /root/plm_gen/sequences_wave3/logs/progen2_large_base.log)
+/root/plm_gen/round2/run_pilot.sh: line 84:  7021 Killed                  "$env" -u "$script" --model "$model" --pilot --pilot-tag "$tag" --pilot-out "$out" --pilot-n "$N" --manifest "$MANIFEST" $flags > "$log" 2>&1
+[FAIL] progen2_large_base attempt 2 (got=0, rc=137); see /root/plm_gen/sequences_wave3/logs/progen2_large_base.log
+Terminated
+[RUN ] progen2_large_base (tier 3, attempt 3/3) -> /root/plm_gen/sequences_wave3/progen2_large_base.fasta  (log: /root/plm_gen/sequences_wave3/logs/progen2_large_base.log)
+[OOM ] progen2_large_base attempt 3 (got=0, rc=1); waiting 90s then retrying
+[GIVEUP] progen2_large_base after 3 attempts; continuing to next cell
+=== run_pilot.sh (progen2_large_base, N=200) complete ===
+[Stream B] Starting progen2_large_fulldist at Wed Nov 11 18:49:36 UTC 2026
+[RUN ] progen2_large_fulldist (tier 3, attempt 1/3) -> /root/plm_gen/sequences_wave3/progen2_large_fulldist.fasta  (log: /root/plm_gen/sequences_wave3/logs/progen2_large_fulldist.log)
+[DONE] progen2_large_fulldist -> 200 seqs
+=== run_pilot.sh (progen2_large_fulldist, N=200) complete ===
+[Stream B] Starting progen2_xlarge_base at Wed Nov 11 19:14:57 UTC 2026
+[RUN ] progen2_xlarge_base (tier 3, attempt 1/3) -> /root/plm_gen/sequences_wave3/progen2_xlarge_base.fasta  (log: /root/plm_gen/sequences_wave3/logs/progen2_xlarge_base.log)
+[DONE] progen2_xlarge_base -> 200 seqs
+=== run_pilot.sh (progen2_xlarge_base, N=200) complete ===

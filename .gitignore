@@ -13,6 +13,12 @@ wheels/
 round2/.natural_build/
 round2/.natural_sprot_cache.fasta
 
+# Regenerable caches, cloned third-party repos, and ESM2 embedding blobs
+round2/inputs_cache/
+round2/repos_cache/
+**/.emb_cache/
+vast/_verify_cache/
+
 # Agent / tool directories
 .agents/
 .claude/

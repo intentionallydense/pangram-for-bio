@@ -1,0 +1,13 @@
+=== Running ProtMamba on 1350 disjoint full-length homolog clusters (T=0.92 top_p=0.95, strict <cls> EOS) ===
+The fast path is not available because one of `(selective_state_update, selective_scan_fn, causal_conv1d_fn, causal_conv1d_update, mamba_inner_fn)` is None. Falling back to the sequential implementation of Mamba, as use_mambapy is set to False. To install follow https://github.com/state-spaces/mamba/#installation and https://github.com/Dao-AILab/causal-conv1d. For the mamba.py backend, follow https://github.com/alxndrTL/mamba.py.
+[ProtMamba] Distinct clusters with clean <cls> EOS: 29/1350 (candidates=74, 77.0s)
+[ProtMamba] Distinct clusters with clean <cls> EOS: 60/1350 (candidates=147, 94.0s)
+[ProtMamba] Distinct clusters with clean <cls> EOS: 90/1350 (candidates=225, 112.8s)
+[ProtMamba] Distinct clusters with clean <cls> EOS: 121/1350 (candidates=302, 133.6s)
+[ProtMamba] Distinct clusters with clean <cls> EOS: 151/1350 (candidates=379, 153.9s)
+[ProtMamba] Distinct clusters with clean <cls> EOS: 183/1350 (candidates=467, 175.3s)
+[ProtMamba] Distinct clusters with clean <cls> EOS: 214/1350 (candidates=547, 199.5s)
+[ProtMamba] Distinct clusters with clean <cls> EOS: 241/1350 (candidates=622, 223.3s)
+[ProtMamba] Distinct clusters with clean <cls> EOS: 271/1350 (candidates=698, 248.8s)
+[ProtMamba] Distinct clusters with clean <cls> EOS: 301/1350 (candidates=786, 274.6s)
+[DONE] Saved 200 ProtMamba sequences (140 distinct clusters) to /root/plm_gen/sequences_wave3/protmamba_base.fasta

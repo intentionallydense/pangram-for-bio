@@ -1,0 +1,19 @@
+=== [Wave 3] Starting 2-way parallel generation on A100-40GB (Wed Nov 11 17:57:13 UTC 2026) ===
+=== [Wave 3] All generation streams finished at Wed Nov 11 19:56:14 UTC 2026 ===
+-rw-rw-r-- 1 root root 68K Nov 11 19:02 /root/plm_gen/sequences_wave3/dplm_150m_base.fasta
+-rw-rw-r-- 1 root root 68K Nov 11 19:14 /root/plm_gen/sequences_wave3/dplm_650m_base.fasta
+-rw-rw-r-- 1 root root 72K Nov 11 18:07 /root/plm_gen/sequences_wave3/evo_38m_base.fasta
+-rw-rw-r-- 1 root root 72K Nov 11 18:27 /root/plm_gen/sequences_wave3/evo_640m_qlfix.fasta
+-rw-rw-r-- 1 root root 69K Nov 11 19:14 /root/plm_gen/sequences_wave3/progen2_large_fulldist.fasta
+-rw-rw-r-- 1 root root 70K Nov 11 19:56 /root/plm_gen/sequences_wave3/progen2_xlarge_base.fasta
+-rw-rw-r-- 1 root root 48K Nov 11 17:35 /root/plm_gen/sequences_wave3/protmamba_base.fasta
+-rw-rw-r-- 1 root root 68K Nov 11 18:00 /root/plm_gen/sequences_wave3/rita_m_base.fasta
+-rw-rw-r-- 1 root root 68K Nov 11 18:03 /root/plm_gen/sequences_wave3/rita_xl_base.fasta
+-rw-rw-r-- 1 root root 69K Nov 11 18:06 /root/plm_gen/sequences_wave3/rita_xl_fulldist.fasta
+-rw-rw-r-- 1 root root 65K Nov 11 19:22 /root/plm_gen/sequences_wave3/zymctrl_base.fasta
+-rw-rw-r-- 1 root root 66K Nov 11 19:28 /root/plm_gen/sequences_wave3/zymctrl_fulldist.fasta
+=== [Eval 1/4] Running MMseqs2 identity_filter.py on Wave 3 ===
+=== [Eval 2/4] Running natural_vs_synthetic.py on Wave 3 ===
+=== [Eval 3/4] Running esm2_probe.py (Within-Wave3 CV + Train on Round2 -> Test on Wave3) ===
+Terminated
+=== [Eval 4a/4] Cross-Wave Transfer: Train on Round 2 Baselines (6 models x 1000) -> Test on Wave 3 ===

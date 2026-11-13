@@ -50,6 +50,22 @@ CELLS=(
   "mpnn_partial|$PY_GPT|$STRUCT|mpnn|--protocol partial --partial-frac 0.5 --mpnn-variant v_48_020 --mpnn-sampling-temp 0.3 0.5|2"
   "if1_partial|$PY_EVO|$STRUCT|esm_if1|--protocol partial --partial-frac 0.5 --temps 0.6 0.8|2"
   "esm3_condtrack|$PY_ESM3|$STRUCT|esm3|--protocol condtrack --temps 0.7 1.0|2"
+  # ---- Tier 3 (Wave 3: Missing Families + Multi-Scale Extremes + Full-Dist vs Truncated) ----
+  "progen2_small_base|$PY_GPT|$AR|progen2|--progen2-id hugohrban/progen2-small --temps 0.85 0.95 --top-p 0.95 --rep-penalty 1.15|3"
+  "progen2_large_base|$PY_GPT|$AR|progen2|--progen2-id hugohrban/progen2-large --temps 0.85 0.95 --top-p 0.95 --rep-penalty 1.15|3"
+  "progen2_large_fulldist|$PY_GPT|$AR|progen2|--progen2-id hugohrban/progen2-large --temp 1.0 --top-p 1.0 --rep-penalty 1.0|3"
+  "progen2_xlarge_base|$PY_GPT|$AR|progen2|--progen2-id hugohrban/progen2-xlarge --temps 0.85 0.95 --top-p 0.95 --rep-penalty 1.15|3"
+  "rita_m_base|$PY_GPT|$AR|rita|--rita-id lightonai/RITA_m --temps 0.9 1.0 --top-p 0.95 --rep-penalty 1.15|3"
+  "rita_xl_base|$PY_GPT|$AR|rita|--rita-id lightonai/RITA_xl --temps 0.9 1.0 --top-p 0.95 --rep-penalty 1.15|3"
+  "rita_xl_fulldist|$PY_GPT|$AR|rita|--rita-id lightonai/RITA_xl --temp 1.0 --top-p 1.0 --rep-penalty 1.0|3"
+  "dplm_150m_base|$PY_GPT|$DIFF|dplm|--dplm-id airkingbd/dplm_150m --temp 1.0|3"
+  "dplm_650m_base|$PY_GPT|$DIFF|dplm|--dplm-id airkingbd/dplm_650m --temp 1.0|3"
+  "dplm_3b_base|$PY_GPT|$DIFF|dplm|--dplm-id airkingbd/dplm_3b --temp 1.0|3"
+  "evo_38m_base|$PY_EVO|$DIFF|evodiff|--evodiff-size 38M --temp 1.0 --decode-order random|3"
+  "evo_640m_qlfix|$PY_EVO|$DIFF|evodiff|--evodiff-size 640M --temp 1.0 --decode-order random|3"
+  "zymctrl_base|$PY_GPT|$AR|zymctrl|--temp 0.95 --top-k 9 --rep-penalty 1.2|3"
+  "zymctrl_fulldist|$PY_GPT|$AR|zymctrl|--temp 1.0 --top-k 0 --rep-penalty 1.0|3"
+  "protmamba_base|$PY_GPT|$AR|protmamba|--temp 0.92 --top-p 0.95|3"
 )
 
 ATTEMPTS="${ATTEMPTS:-3}"      # retry a cell this many times (transient OOM on the shared box)
@@ -92,7 +108,8 @@ want_tier=""
 case "$SEL" in
   tier1) want_tier=1 ;;
   tier2) want_tier=2 ;;
-  all)   want_tier="12" ;;
+  tier3) want_tier=3 ;;
+  all)   want_tier="123" ;;
 esac
 
 ran=0
@@ -106,6 +123,6 @@ for row in "${CELLS[@]}"; do
 done
 
 if [ "$ran" -eq 0 ]; then
-  echo "No cells matched '$SEL'. Use: tier1 | tier2 | all | <cell-tag>"; exit 2
+  echo "No cells matched '$SEL'. Use: tier1 | tier2 | tier3 | all | <cell-tag>"; exit 2
 fi
 echo "=== run_pilot.sh ($SEL, N=$N) complete ==="

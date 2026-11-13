@@ -1,0 +1,16 @@
+=== Running RITA (lightonai/RITA_xl, temps=[0.9, 1.0] top_p=0.95 rep=1.15, strict <EOS>) ===
+A new version of the following files was downloaded from https://huggingface.co/lightonai/RITA_xl:
+- rita_configuration.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+A new version of the following files was downloaded from https://huggingface.co/lightonai/RITA_xl:
+- rita_modeling.py
+. Make sure to double-check they do not contain any added malicious code. To avoid downloading new versions of the code file, you can pin a revision.
+/venv/main/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+[RITA] EOS pool: 85/480 (dropped_non_eos=7, 95.7s)
+[RITA] EOS pool: 169/480 (dropped_non_eos=16, 116.4s)
+[RITA] EOS pool: 245/480 (dropped_non_eos=30, 142.3s)
+[RITA] EOS pool: 328/480 (dropped_non_eos=37, 161.5s)
+[RITA] EOS pool: 418/480 (dropped_non_eos=42, 181.0s)
+[RITA] EOS pool: 501/480 (dropped_non_eos=53, 200.2s)
+[DONE] Saved 200 RITA sequences to /root/plm_gen/sequences_wave3/rita_xl_base.fasta in 200.2s

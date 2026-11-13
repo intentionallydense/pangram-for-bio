@@ -103,8 +103,7 @@ def residualize_embeddings(
 @torch.no_grad()
 def extract_embeddings_DualPool(
     sequences: List[str],
-    model,
-    batch_converter,
+    get_model,
     device: str = "cuda",
     batch_size: int = 16,
     max_len: int = 512,
@@ -128,6 +127,9 @@ def extract_embeddings_DualPool(
         except Exception:
             pass
 
+    # Cache miss: load the ESM-2 weights now (lazily, so fully-cached runs
+    # never need the weights or network access).
+    model, batch_converter = get_model()
     n_layers = model.num_layers
     embs_full = []
     embs_trimmed = []
@@ -290,9 +292,82 @@ def run_lomo_cv(
     }
 
 
+def run_cross_transfer_cv(
+    eval_name: str,
+    eval_embs: Dict[str, np.ndarray],
+    eval_Z: Dict[str, np.ndarray],
+    train_model_names: List[str],
+    train_embs: Dict[str, np.ndarray],
+    train_Z: Dict[str, np.ndarray],
+    nat_embs: np.ndarray,
+    nat_Z: np.ndarray,
+    residualize: bool = False,
+    n_folds: int = 5,
+    seed: int = 42,
+) -> Dict[str, Tuple[float, float]]:
+    """Train probe on balanced `train_embs` vs 80% natural fold; test on unseen `eval_embs[eval_name]` vs 20% natural fold."""
+    n_train_models = len(train_model_names)
+    skf = StratifiedKFold(n_splits=n_folds, shuffle=True, random_state=seed)
+    dummy_y = np.zeros(len(nat_embs), dtype=int)
+    accs, aurocs, tprs = [], [], []
+
+    for fold_i, (nat_tr_idx, nat_te_idx) in enumerate(skf.split(nat_embs, dummy_y)):
+        f_rng = np.random.RandomState(seed + 100 * fold_i)
+        n_train_nat = len(nat_tr_idx)
+        n_per_model = max(1, n_train_nat // n_train_models)
+
+        syn_tr_list, syn_Z_tr_list = [], []
+        for m in train_model_names:
+            m_len = len(train_embs[m])
+            take = min(n_per_model, m_len)
+            idx = f_rng.choice(m_len, take, replace=False)
+            syn_tr_list.append(train_embs[m][idx])
+            syn_Z_tr_list.append(train_Z[m][idx])
+
+        X_train_syn = np.vstack(syn_tr_list)
+        Z_train_syn = np.vstack(syn_Z_tr_list)
+        nat_tr_sub = f_rng.choice(nat_tr_idx, min(len(X_train_syn), len(nat_tr_idx)), replace=False)
+
+        X_tr = np.vstack([X_train_syn[: len(nat_tr_sub)], nat_embs[nat_tr_sub]])
+        Z_tr = np.vstack([Z_train_syn[: len(nat_tr_sub)], nat_Z[nat_tr_sub]])
+        y_tr = np.concatenate([np.ones(len(nat_tr_sub)), np.zeros(len(nat_tr_sub))])
+
+        X_held = eval_embs[eval_name]
+        Z_held = eval_Z[eval_name]
+        n_test_each = min(len(X_held), len(nat_te_idx))
+        te_syn_idx = f_rng.choice(len(X_held), n_test_each, replace=False)
+        te_nat_idx = f_rng.choice(nat_te_idx, n_test_each, replace=False)
+
+        X_te = np.vstack([X_held[te_syn_idx], nat_embs[te_nat_idx]])
+        Z_te = np.vstack([Z_held[te_syn_idx], nat_Z[te_nat_idx]])
+        y_te = np.concatenate([np.ones(n_test_each), np.zeros(n_test_each)])
+
+        if residualize:
+            X_tr, X_te = residualize_embeddings(X_tr, Z_tr, X_te, Z_te)
+
+        scaler = StandardScaler()
+        X_tr_s = scaler.fit_transform(X_tr)
+        X_te_s = scaler.transform(X_te)
+
+        clf = LogisticRegression(max_iter=2000, C=1.0, solver="lbfgs", random_state=seed)
+        clf.fit(X_tr_s, y_tr)
+        probs = clf.predict_proba(X_te_s)[:, 1]
+        preds = clf.predict(X_te_s)
+        accs.append(accuracy_score(y_te, preds))
+        aurocs.append(roc_auc_score(y_te, probs))
+        tprs.append(float(np.mean(preds[:n_test_each] == 1)))
+
+    return {
+        "acc": (float(np.mean(accs)), float(np.std(accs))),
+        "auroc": (float(np.mean(aurocs)), float(np.std(aurocs))),
+        "tpr": (float(np.mean(tprs)), float(np.std(tprs))),
+    }
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--synthetic-dir", required=True)
+    ap.add_argument("--eval-dir", default=None, help="Optional held-out synthetic FASTA directory to evaluate transfer on")
     ap.add_argument("--natural", required=True)
     ap.add_argument("--model-name", default="esm2_t33_650M_UR50D")
     ap.add_argument("--batch-size", type=int, default=16)
@@ -346,15 +421,21 @@ def main():
         for s in nat_seqs
     ]
 
-    # 3. Load ESM-2
-    print(f"\nLoading {args.model_name}...")
-    t0 = time.time()
-    import esm
-    model, alphabet = esm.pretrained.load_model_and_alphabet(args.model_name)
-    model = model.to(device).eval()
-    batch_converter = alphabet.get_batch_converter()
-    emb_dim = model.embed_dim
-    print(f"  Model loaded in {time.time() - t0:.1f}s (dim={emb_dim})")
+    # 3. Load ESM-2 lazily: only instantiated on the first embedding cache
+    #    miss, so a fully-cached run needs neither the weights nor network.
+    _model_cache: Dict[str, tuple] = {}
+
+    def get_model():
+        if "m" not in _model_cache:
+            print(f"\nLoading {args.model_name}...")
+            t0 = time.time()
+            import esm
+            model, alphabet = esm.pretrained.load_model_and_alphabet(args.model_name)
+            model = model.to(device).eval()
+            batch_converter = alphabet.get_batch_converter()
+            _model_cache["m"] = (model, batch_converter)
+            print(f"  Model loaded in {time.time() - t0:.1f}s (dim={model.embed_dim})")
+        return _model_cache["m"]
 
     # 4. Extract Dual-Pooled Embeddings (Full 1..L and Symmetric Interior Trimmed 1+trim_nterm .. L-trim_cterm)
     model_names = sorted(model_seqs.keys())
@@ -367,7 +448,7 @@ def main():
     for name in model_names:
         c_path = cache_dir / f"{name}_{args.model_name}_{m_tag}.npz"
         ef, et = extract_embeddings_DualPool(
-            model_seqs[name], model, batch_converter,
+            model_seqs[name], get_model,
             device=device, batch_size=args.batch_size,
             trim_nterm=args.trim_nterm, trim_cterm=args.trim_cterm,
             cache_path=c_path,
@@ -379,13 +460,49 @@ def main():
 
     nat_c_path = cache_dir / f"Natural_{Path(args.natural).stem}_{args.model_name}_{m_tag}.npz"
     nat_embs_full, nat_embs_trim = extract_embeddings_DualPool(
-        nat_seqs, model, batch_converter,
+        nat_seqs, get_model,
         device=device, batch_size=args.batch_size,
         trim_nterm=args.trim_nterm, trim_cterm=args.trim_cterm,
         cache_path=nat_c_path,
     )
     nat_Z_full = aa_comp_and_norm_features(nat_seqs, nat_embs_full)
     nat_Z_trim = aa_comp_and_norm_features(nat_seqs_trimmed, nat_embs_trim)
+    emb_dim = nat_embs_full.shape[1]
+
+    # Optional held-out evaluation directory (--eval-dir)
+    eval_names: List[str] = []
+    eval_embs_full: Dict[str, np.ndarray] = {}
+    eval_embs_trim: Dict[str, np.ndarray] = {}
+    eval_Z_full: Dict[str, np.ndarray] = {}
+    eval_Z_trim: Dict[str, np.ndarray] = {}
+    if args.eval_dir:
+        eval_dir = Path(args.eval_dir)
+        eval_cache = eval_dir / ".emb_cache"
+        eval_cache.mkdir(parents=True, exist_ok=True)
+        for f in sorted(eval_dir.glob("*.fasta")):
+            recs = parse_fasta(f)
+            raw_s = [s for _, s in recs if is_valid_synthetic_seq(s)]
+            if not raw_s:
+                continue
+            ename = f.stem
+            eval_names.append(ename)
+            es = [preprocess_seq(s, force_m_start=args.force_m_start) for s in raw_s]
+            es_trim = [
+                preprocess_seq(s, force_m_start=False, slice_nterm=args.trim_nterm, slice_cterm=args.trim_cterm)
+                for s in es
+            ]
+            c_path = eval_cache / f"{ename}_{args.model_name}_{m_tag}.npz"
+            ef, et = extract_embeddings_DualPool(
+                es, get_model,
+                device=device, batch_size=args.batch_size,
+                trim_nterm=args.trim_nterm, trim_cterm=args.trim_cterm,
+                cache_path=c_path,
+            )
+            eval_embs_full[ename] = ef
+            eval_embs_trim[ename] = et
+            eval_Z_full[ename] = aa_comp_and_norm_features(es, ef)
+            eval_Z_trim[ename] = aa_comp_and_norm_features(es_trim, et)
+        eval_names.sort()
 
     # Organize natural indices by stratum
     stratum_indices: Dict[str, np.ndarray] = defaultdict(list)
@@ -481,15 +598,16 @@ def main():
             p("-" * 100)
             for name in model_names:
                 X_syn = model_embs_trim[name]
-                # Split Pre2021_InDist 80/20 for train/test
-                n_ind = len(indist_idx)
-                perm = rng.permutation(n_ind)
-                tr_nat_i = indist_idx[perm[: int(0.8 * n_ind)]]
-                te_nat_ind = indist_idx[perm[int(0.8 * n_ind) :]]
+                # Balance 80/20 split to min(len(X_syn), len(indist_idx)) so te_syn_i is never empty when N_syn=200!
+                n_avail = min(len(X_syn), len(indist_idx))
+                n_tr = int(0.8 * n_avail)
+                perm = rng.permutation(len(indist_idx))
+                tr_nat_i = indist_idx[perm[:n_tr]]
+                te_nat_ind = indist_idx[perm[n_tr:n_avail]]
 
                 syn_perm = rng.permutation(len(X_syn))
-                tr_syn_i = syn_perm[: len(tr_nat_i)]
-                te_syn_i = syn_perm[len(tr_nat_i) :]
+                tr_syn_i = syn_perm[:n_tr]
+                te_syn_i = syn_perm[n_tr:n_avail]
 
                 X_tr = np.vstack([X_syn[tr_syn_i], nat_embs_trim[tr_nat_i]])
                 y_tr = np.concatenate([np.ones(len(tr_syn_i)), np.zeros(len(tr_nat_i))])
@@ -524,7 +642,7 @@ def main():
     p(f"\n{'─' * 100}")
     p("3. POOLED BINARY: All Synthetic Models (equally weighted) vs Stratified Natural (5-fold CV)")
     p(f"{'─' * 100}")
-    n_per_m = len(nat_seqs) // len(model_names)
+    n_per_m = max(1, len(nat_seqs) // len(model_names))
     pooled_syn_full, pooled_syn_trim, pooled_Z_trim = [], [], []
     for name in model_names:
         take = min(n_per_m, len(model_embs_trim[name]))
@@ -536,7 +654,10 @@ def main():
     X_pf = np.vstack(pooled_syn_full)
     X_pt = np.vstack(pooled_syn_trim)
     Z_pt = np.vstack(pooled_Z_trim)
-    nat_sub = rng.choice(len(nat_seqs), len(X_pt), replace=False)
+    nat_sub = rng.choice(len(nat_seqs), min(len(X_pt), len(nat_seqs)), replace=False)
+    X_pf = X_pf[: len(nat_sub)]
+    X_pt = X_pt[: len(nat_sub)]
+    Z_pt = Z_pt[: len(nat_sub)]
     y_pool = np.concatenate([np.ones(len(X_pt)), np.zeros(len(X_pt))])
 
     res_pf = run_cv(np.vstack([X_pf, nat_embs_full[nat_sub]]), y_pool, seed=args.seed)
@@ -575,6 +696,38 @@ def main():
             f"{lomo_t['auroc'][0]:.3f}±{lomo_t['auroc'][1]:.3f} ({lomo_t['acc'][0]:.2f})     | "
             f"{lomo_r['auroc'][0]:.3f}±{lomo_r['auroc'][1]:.3f} (Acc {lomo_r['acc'][0]:.3f})"
         )
+
+    # ──────────────────────────────────────────────────────────────────────────
+    # SECTION 5: CROSS-DATASET TRANSFER (Train on --synthetic-dir -> Test on --eval-dir)
+    # ──────────────────────────────────────────────────────────────────────────
+    if eval_names:
+        p(f"\n{'─' * 100}")
+        p(f"5. CROSS-DATASET TRANSFER: Train on {syn_dir.name} ({len(model_names)} models) -> Test on Held-Out {Path(args.eval_dir).name}")
+        p(f"{'─' * 100}")
+        p(f"{'Eval Cell':<22} {'N':>4} | {'Full Transfer AUROC':>21} | {'Trimmed Transfer AUROC (TPR)':>30} | {'Residualized Transfer AUROC (TPR)':>33}")
+        p("-" * 118)
+        for ename in eval_names:
+            tr_f = run_cross_transfer_cv(
+                ename, eval_embs_full, eval_Z_full,
+                model_names, model_embs_full, model_Z_full,
+                nat_embs_full, nat_Z_full, residualize=False, seed=args.seed,
+            )
+            tr_t = run_cross_transfer_cv(
+                ename, eval_embs_trim, eval_Z_trim,
+                model_names, model_embs_trim, model_Z_trim,
+                nat_embs_trim, nat_Z_trim, residualize=False, seed=args.seed,
+            )
+            tr_r = run_cross_transfer_cv(
+                ename, eval_embs_trim, eval_Z_trim,
+                model_names, model_embs_trim, model_Z_trim,
+                nat_embs_trim, nat_Z_trim, residualize=True, seed=args.seed,
+            )
+            p(
+                f"{ename:<22} {len(eval_embs_trim[ename]):>4} | "
+                f"{tr_f['auroc'][0]:.3f}±{tr_f['auroc'][1]:.3f} ({tr_f['acc'][0]:.2f})  | "
+                f"{tr_t['auroc'][0]:.3f}±{tr_t['auroc'][1]:.3f} (TPR {tr_t['tpr'][0]*100:4.1f}%)   | "
+                f"{tr_r['auroc'][0]:.3f}±{tr_r['auroc'][1]:.3f} (TPR {tr_r['tpr'][0]*100:4.1f}%)"
+            )
 
     # Overall ranking by de-confounded (Symmetric N/C-trimmed) AUROC
     p(f"\n{'=' * 100}")

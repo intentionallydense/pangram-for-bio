@@ -1,0 +1,39 @@
+================================================================================================
+MAX-IDENTITY-TO-NATURAL FILTER  (de-novo labelling guard)
+================================================================================================
+Natural reference : sprot_nonviral_50_500.fasta  (430,760 seqs)
+Lead metric       : near_nat_id = best % identity to a natural protein over >= 80% of the synthetic length
+Aux metric        : global_id   = best (identity x query-coverage), coverage-weighted
+MMseqs            : easy-search -s 6.0, prefilter min-seq-id 0.40, cov-mode 2 -c 0.5
+
+Model               N | >=0.95 | >=0.90 | >=0.80 | >=0.70 | >=0.50   (near_nat_id)
+----------------------------------------------------------------------------------
+dplm_150m_base    200 |     0 |     0 |     0 |     0 |     4
+dplm_650m_base    200 |     0 |     1 |     1 |     1 |     5
+evo_38m_base      200 |     0 |     0 |     0 |     0 |     0
+evo_640m_qlfix    200 |     0 |     0 |     0 |     0 |     0
+progen2_large_fulldist   200 |     0 |     0 |     0 |     1 |    10
+progen2_xlarge_base   200 |     0 |     0 |     0 |     4 |    35
+protmamba_base    200 |     0 |     6 |    73 |   102 |   161
+rita_m_base       200 |     0 |     0 |     0 |     3 |    13
+rita_xl_base      200 |     0 |     1 |     3 |     3 |    11
+rita_xl_fulldist   200 |     0 |     0 |     3 |     3 |     7
+zymctrl_base      200 |     0 |     1 |    16 |    27 |    64
+zymctrl_fulldist   200 |     0 |     1 |    17 |    28 |    59
+
+Distribution of near_nat_id per model (percentiles):
+Model             median      p90      p99      max
+dplm_150m_base     0.000    0.000    0.557    0.572
+dplm_650m_base     0.000    0.000    0.600    0.932
+evo_38m_base       0.000    0.000    0.000    0.000
+evo_640m_qlfix     0.000    0.000    0.000    0.000
+progen2_large_fulldist    0.000    0.000    0.672    0.725
+progen2_xlarge_base    0.000    0.568    0.786    0.786
+protmamba_base     0.710    0.883    0.923    0.940
+rita_m_base        0.000    0.403    0.764    0.770
+rita_xl_base       0.000    0.000    0.863    0.930
+rita_xl_fulldist    0.000    0.000    0.888    0.897
+zymctrl_base       0.000    0.775    0.894    0.945
+zymctrl_fulldist    0.000    0.777    0.898    0.922
+
+Flagged (near_nat_id >= 0.50): 369 sequences -> see identity_filter_report.txt.flagged.tsv

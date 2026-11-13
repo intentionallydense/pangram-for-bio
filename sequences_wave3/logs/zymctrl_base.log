@@ -1,0 +1,5 @@
+=== Running ZymCTRL on 1246 distinct 4-digit EC classes (T=0.95 top_k=9 rep=1.2, strict <end> EOS) ===
+[ZymCTRL] Distinct ECs with clean EOS: 117/1246 (total candidates=285, 265.2s)
+[ZymCTRL] Distinct ECs with clean EOS: 234/1246 (total candidates=546, 405.3s)
+[ZymCTRL] Distinct ECs with clean EOS: 289/1246 (total candidates=670, 477.5s)
+[DONE] Saved 200 ZymCTRL sequences (192 distinct ECs) to /root/plm_gen/sequences_wave3/zymctrl_base.fasta

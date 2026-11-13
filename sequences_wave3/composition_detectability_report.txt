@@ -1,0 +1,424 @@
+==========================================================================================
+ROUND 2: SYNTHETIC vs NATURAL DISTINGUISHABILITY REPORT
+==========================================================================================
+
+Natural pool: 3000 sequences, [50,500] aa (from natural_strata_combined.fasta)
+Evaluation: 5-fold stratified CV, classes balanced by subsampling
+
+Classifiers:
+  NB-AA     = Gaussian Naive Bayes on 20-dim AA composition
+  NB-Full   = Gaussian NB on 20-dim AA + 8 scalar features (28 total)
+  NC-DP     = Nearest-centroid on 400-dim dipeptide composition (cosine)
+  Len-Bin   = Empirical Bayes on length bins (len // 10)
+
+Model                N       NB-AA    NB-Full      NC-DP    Len-Bin   JSD(AA)  KS(len)
+--------------------------------------------------------------------------------------
+dplm_150m_base     200  0.878±0.02 0.922±0.02 0.810±0.03 0.508±0.06   0.00608   0.050 
+dplm_650m_base     200  0.862±0.07 0.896±0.07 0.775±0.10 0.528±0.02   0.01038   0.050 
+evo_38m_base       200  0.617±0.09 0.626±0.10 0.599±0.04 0.470±0.06   0.00187   0.080 
+evo_640m_qlfix     200  0.571±0.04 0.573±0.03 0.607±0.03 0.470±0.07   0.00112   0.080 
+progen2_large_fulldist   200  0.699±0.05 0.840±0.03 0.714±0.07 0.487±0.10   0.00659   0.032 
+progen2_xlarge_base   200  0.791±0.03 0.798±0.02 0.735±0.04 0.542±0.05   0.00862   0.044 
+protmamba_base     200  0.683±0.04 0.879±0.04 0.640±0.06 0.840±0.04   0.00157   0.585*
+rita_m_base        200  0.819±0.02 0.837±0.03 0.706±0.05 0.552±0.02   0.00956   0.064 
+rita_xl_base       200  0.816±0.04 0.842±0.03 0.699±0.04 0.478±0.02   0.00878   0.068 
+rita_xl_fulldist   200  0.619±0.04 0.661±0.08 0.646±0.04 0.517±0.07   0.00331   0.064 
+zymctrl_base       200  0.777±0.03 0.790±0.03 0.770±0.04 0.455±0.05   0.01153   0.108 
+zymctrl_fulldist   200  0.754±0.05 0.785±0.03 0.733±0.04 0.450±0.07   0.00518   0.108 
+
+  Summary table reports AUROC where available, accuracy for Len-Bin.
+  * = KS p < 0.01 (length distributions significantly different)
+
+  Interpretation:
+    AUROC ~0.50 = indistinguishable (coin flip)
+    AUROC  0.55-0.65 = weakly distinguishable
+    AUROC  0.65-0.80 = moderately distinguishable
+    AUROC  0.80-0.95 = strongly distinguishable
+    AUROC >0.95 = trivially distinguishable
+
+──────────────────────────────────────────────────────────────────────────────────────────
+  dplm_150m_base  (200 synthetic sequences, balanced to 200 each)
+──────────────────────────────────────────────────────────────────────────────────────────
+  NB on AA comp (20-dim)                         AUROC 0.878±0.022, Acc 0.828±0.016
+  NB on AA+scalars (28-dim)                      AUROC 0.922±0.024, Acc 0.810±0.045
+  Nearest-centroid on dipeptides (400-dim)       AUROC 0.810±0.031, Acc 0.705±0.019
+  Length-bin lookup                              Acc 0.508±0.065
+
+  JSD(AA composition) = 0.00608
+  KS(length)         = 0.0500  (p = 7.26e-01)
+
+  Largest AA composition shifts (synthetic − natural):
+    R  +0.0201  +++++++++++
+    E  +0.0144  ++++++++
+    P  +0.0144  ++++++++
+    M  -0.0091  -++++
+    L  -0.0081  -++++
+    C  -0.0081  -++++
+    F  -0.0078  -+++
+    I  -0.0068  -+++
+
+  Feature importance (AUROC drop when removed from NB-Full):
+    M_start               +0.0333
+    AA_R                  +0.0068
+    AA_K                  +0.0068
+    alphabet_coverage     +0.0056
+    AA_W                  +0.0044
+    entropy               +0.0028
+    AA_M                  +0.0018
+    AA_T                  +0.0018
+
+──────────────────────────────────────────────────────────────────────────────────────────
+  dplm_650m_base  (200 synthetic sequences, balanced to 200 each)
+──────────────────────────────────────────────────────────────────────────────────────────
+  NB on AA comp (20-dim)                         AUROC 0.862±0.071, Acc 0.782±0.082
+  NB on AA+scalars (28-dim)                      AUROC 0.896±0.066, Acc 0.792±0.038
+  Nearest-centroid on dipeptides (400-dim)       AUROC 0.775±0.097, Acc 0.705±0.099
+  Length-bin lookup                              Acc 0.528±0.019
+
+  JSD(AA composition) = 0.01038
+  KS(length)         = 0.0500  (p = 7.26e-01)
+
+  Largest AA composition shifts (synthetic − natural):
+    R  +0.0223  ++++++++++++
+    T  +0.0184  ++++++++++
+    I  -0.0182  -+++++++++
+    F  -0.0148  -+++++++
+    A  +0.0126  +++++++
+    P  +0.0126  +++++++
+    Y  -0.0122  -++++++
+    L  -0.0119  -+++++
+
+  Feature importance (AUROC drop when removed from NB-Full):
+    M_start               +0.0279
+    alphabet_coverage     +0.0049
+    AA_R                  +0.0046
+    entropy               +0.0042
+    AA_T                  +0.0034
+    AA_V                  +0.0030
+    AA_L                  +0.0013
+
+──────────────────────────────────────────────────────────────────────────────────────────
+  evo_38m_base  (200 synthetic sequences, balanced to 200 each)
+──────────────────────────────────────────────────────────────────────────────────────────
+  NB on AA comp (20-dim)                         AUROC 0.617±0.087, Acc 0.583±0.077
+  NB on AA+scalars (28-dim)                      AUROC 0.626±0.097, Acc 0.537±0.041
+  Nearest-centroid on dipeptides (400-dim)       AUROC 0.599±0.045, Acc 0.585±0.026
+  Length-bin lookup                              Acc 0.470±0.060
+
+  JSD(AA composition) = 0.00187
+  KS(length)         = 0.0797  (p = 1.77e-01)
+
+  Largest AA composition shifts (synthetic − natural):
+    R  +0.0106  ++++++
+    K  -0.0098  -++++
+    G  +0.0085  +++++
+    A  +0.0083  +++++
+    S  -0.0077  -+++
+    N  -0.0072  -+++
+    I  -0.0070  -+++
+    D  +0.0042  +++
+
+  Feature importance (AUROC drop when removed from NB-Full):
+    M_start               +0.0429
+    AA_S                  +0.0211
+    AA_R                  +0.0090
+    AA_I                  +0.0082
+    AA_F                  +0.0080
+    AA_M                  +0.0069
+    AA_H                  +0.0050
+    AA_Q                  +0.0047
+
+──────────────────────────────────────────────────────────────────────────────────────────
+  evo_640m_qlfix  (200 synthetic sequences, balanced to 200 each)
+──────────────────────────────────────────────────────────────────────────────────────────
+  NB on AA comp (20-dim)                         AUROC 0.571±0.037, Acc 0.547±0.030
+  NB on AA+scalars (28-dim)                      AUROC 0.573±0.029, Acc 0.525±0.015
+  Nearest-centroid on dipeptides (400-dim)       AUROC 0.607±0.027, Acc 0.585±0.030
+  Length-bin lookup                              Acc 0.470±0.066
+
+  JSD(AA composition) = 0.00112
+  KS(length)         = 0.0797  (p = 1.77e-01)
+
+  Largest AA composition shifts (synthetic − natural):
+    R  +0.0097  +++++
+    K  -0.0077  -+++
+    D  +0.0058  +++
+    G  +0.0055  +++
+    P  +0.0045  +++
+    Q  -0.0037  -+
+    L  -0.0035  -+
+    N  -0.0034  -+
+
+  Feature importance (AUROC drop when removed from NB-Full):
+    M_start               +0.0223
+    AA_R                  +0.0116
+    AA_D                  +0.0115
+    AA_S                  +0.0066
+    entropy               +0.0052
+    AA_M                  +0.0049
+    AA_I                  +0.0042
+    AA_C                  +0.0026
+
+──────────────────────────────────────────────────────────────────────────────────────────
+  progen2_large_fulldist  (200 synthetic sequences, balanced to 200 each)
+──────────────────────────────────────────────────────────────────────────────────────────
+  NB on AA comp (20-dim)                         AUROC 0.699±0.052, Acc 0.628±0.045
+  NB on AA+scalars (28-dim)                      AUROC 0.840±0.034, Acc 0.762±0.032
+  Nearest-centroid on dipeptides (400-dim)       AUROC 0.714±0.075, Acc 0.662±0.091
+  Length-bin lookup                              Acc 0.487±0.097
+
+  JSD(AA composition) = 0.00659
+  KS(length)         = 0.0323  (p = 9.88e-01)
+
+  Largest AA composition shifts (synthetic − natural):
+    A  +0.0238  ++++++++++++
+    K  -0.0195  -+++++++++
+    G  +0.0163  +++++++++
+    R  +0.0162  +++++++++
+    I  -0.0113  -+++++
+    N  -0.0109  -+++++
+    V  +0.0100  +++++
+    Y  -0.0072  -+++
+
+  Feature importance (AUROC drop when removed from NB-Full):
+    M_start               +0.1389
+    AA_K                  +0.0088
+    AA_V                  +0.0044
+    AA_F                  +0.0029
+    AA_R                  +0.0026
+    AA_C                  +0.0024
+    cysteine_frac         +0.0024
+    max_homopolymer       +0.0019
+
+──────────────────────────────────────────────────────────────────────────────────────────
+  progen2_xlarge_base  (200 synthetic sequences, balanced to 200 each)
+──────────────────────────────────────────────────────────────────────────────────────────
+  NB on AA comp (20-dim)                         AUROC 0.791±0.030, Acc 0.720±0.048
+  NB on AA+scalars (28-dim)                      AUROC 0.798±0.021, Acc 0.537±0.009
+  Nearest-centroid on dipeptides (400-dim)       AUROC 0.735±0.043, Acc 0.688±0.055
+  Length-bin lookup                              Acc 0.542±0.047
+
+  JSD(AA composition) = 0.00862
+  KS(length)         = 0.0437  (p = 8.60e-01)
+
+  Largest AA composition shifts (synthetic − natural):
+    A  +0.0320  +++++++++++++++++
+    K  -0.0214  -++++++++++
+    G  +0.0159  ++++++++
+    N  -0.0143  -+++++++
+    L  +0.0140  +++++++
+    S  -0.0132  -++++++
+    V  +0.0128  +++++++
+    R  +0.0093  +++++
+
+  Feature importance (AUROC drop when removed from NB-Full):
+    AA_S                  +0.0122
+    M_start               +0.0107
+    AA_V                  +0.0064
+    AA_G                  +0.0050
+    AA_L                  +0.0050
+    AA_M                  +0.0048
+    AA_W                  +0.0035
+    AA_C                  +0.0034
+
+──────────────────────────────────────────────────────────────────────────────────────────
+  protmamba_base  (200 synthetic sequences, balanced to 200 each)
+──────────────────────────────────────────────────────────────────────────────────────────
+  NB on AA comp (20-dim)                         AUROC 0.683±0.037, Acc 0.637±0.055
+  NB on AA+scalars (28-dim)                      AUROC 0.879±0.039, Acc 0.662±0.040
+  Nearest-centroid on dipeptides (400-dim)       AUROC 0.640±0.063, Acc 0.617±0.038
+  Length-bin lookup                              Acc 0.840±0.039
+
+  JSD(AA composition) = 0.00157
+  KS(length)         = 0.5847  (p = 3.83e-57)
+
+  Largest AA composition shifts (synthetic − natural):
+    E  +0.0116  ++++++
+    S  -0.0087  -++++
+    R  +0.0067  ++++
+    N  -0.0065  -+++
+    K  +0.0064  ++++
+    I  -0.0054  -++
+    V  +0.0050  +++
+    D  -0.0038  -+
+
+  Feature importance (AUROC drop when removed from NB-Full):
+    M_start               +0.0460
+    length                +0.0158
+    log_length            +0.0107
+    AA_W                  +0.0039
+    AA_N                  +0.0022
+    AA_L                  +0.0019
+    AA_V                  +0.0015
+    charge_balance        +0.0011
+
+──────────────────────────────────────────────────────────────────────────────────────────
+  rita_m_base  (200 synthetic sequences, balanced to 200 each)
+──────────────────────────────────────────────────────────────────────────────────────────
+  NB on AA comp (20-dim)                         AUROC 0.819±0.022, Acc 0.742±0.034
+  NB on AA+scalars (28-dim)                      AUROC 0.837±0.031, Acc 0.570±0.021
+  Nearest-centroid on dipeptides (400-dim)       AUROC 0.706±0.050, Acc 0.662±0.036
+  Length-bin lookup                              Acc 0.552±0.024
+
+  JSD(AA composition) = 0.00956
+  KS(length)         = 0.0643  (p = 4.08e-01)
+
+  Largest AA composition shifts (synthetic − natural):
+    A  +0.0263  ++++++++++++++
+    V  +0.0173  +++++++++
+    G  +0.0156  ++++++++
+    C  -0.0129  -++++++
+    K  -0.0127  -++++++
+    N  -0.0114  -+++++
+    S  -0.0094  -++++
+    Y  -0.0087  -++++
+
+  Feature importance (AUROC drop when removed from NB-Full):
+    AA_V                  +0.0128
+    AA_W                  +0.0096
+    alphabet_coverage     +0.0086
+    AA_S                  +0.0075
+    AA_C                  +0.0055
+    cysteine_frac         +0.0055
+    AA_P                  +0.0036
+    M_start               +0.0021
+
+──────────────────────────────────────────────────────────────────────────────────────────
+  rita_xl_base  (200 synthetic sequences, balanced to 200 each)
+──────────────────────────────────────────────────────────────────────────────────────────
+  NB on AA comp (20-dim)                         AUROC 0.816±0.039, Acc 0.733±0.037
+  NB on AA+scalars (28-dim)                      AUROC 0.842±0.032, Acc 0.613±0.042
+  Nearest-centroid on dipeptides (400-dim)       AUROC 0.699±0.043, Acc 0.642±0.048
+  Length-bin lookup                              Acc 0.478±0.019
+
+  JSD(AA composition) = 0.00878
+  KS(length)         = 0.0680  (p = 3.40e-01)
+
+  Largest AA composition shifts (synthetic − natural):
+    A  +0.0287  +++++++++++++++
+    V  +0.0139  +++++++
+    C  -0.0126  -++++++
+    K  -0.0120  -++++++
+    G  +0.0119  ++++++
+    N  -0.0105  -+++++
+    S  -0.0099  -++++
+    R  +0.0093  +++++
+
+  Feature importance (AUROC drop when removed from NB-Full):
+    AA_M                  +0.0142
+    M_start               +0.0127
+    AA_W                  +0.0104
+    AA_V                  +0.0071
+    AA_C                  +0.0069
+    AA_S                  +0.0069
+    cysteine_frac         +0.0069
+    alphabet_coverage     +0.0054
+
+──────────────────────────────────────────────────────────────────────────────────────────
+  rita_xl_fulldist  (200 synthetic sequences, balanced to 200 each)
+──────────────────────────────────────────────────────────────────────────────────────────
+  NB on AA comp (20-dim)                         AUROC 0.619±0.036, Acc 0.588±0.035
+  NB on AA+scalars (28-dim)                      AUROC 0.661±0.079, Acc 0.568±0.068
+  Nearest-centroid on dipeptides (400-dim)       AUROC 0.646±0.039, Acc 0.613±0.047
+  Length-bin lookup                              Acc 0.517±0.071
+
+  JSD(AA composition) = 0.00331
+  KS(length)         = 0.0637  (p = 4.21e-01)
+
+  Largest AA composition shifts (synthetic − natural):
+    A  +0.0212  +++++++++++
+    K  -0.0127  -++++++
+    S  -0.0102  -+++++
+    R  +0.0095  +++++
+    N  -0.0090  -++++
+    G  +0.0077  ++++
+    F  -0.0065  -+++
+    V  +0.0056  +++
+
+  Feature importance (AUROC drop when removed from NB-Full):
+    M_start               +0.0529
+    AA_S                  +0.0127
+    AA_F                  +0.0046
+    AA_C                  +0.0042
+    cysteine_frac         +0.0042
+    AA_N                  +0.0039
+    AA_L                  +0.0029
+    AA_R                  +0.0021
+
+──────────────────────────────────────────────────────────────────────────────────────────
+  zymctrl_base  (200 synthetic sequences, balanced to 200 each)
+──────────────────────────────────────────────────────────────────────────────────────────
+  NB on AA comp (20-dim)                         AUROC 0.777±0.032, Acc 0.720±0.042
+  NB on AA+scalars (28-dim)                      AUROC 0.790±0.034, Acc 0.590±0.026
+  Nearest-centroid on dipeptides (400-dim)       AUROC 0.770±0.043, Acc 0.700±0.051
+  Length-bin lookup                              Acc 0.455±0.046
+
+  JSD(AA composition) = 0.01153
+  KS(length)         = 0.1080  (p = 2.32e-02)
+
+  Largest AA composition shifts (synthetic − natural):
+    A  +0.0370  +++++++++++++++++++
+    K  -0.0212  -++++++++++
+    S  -0.0198  -+++++++++
+    V  +0.0192  ++++++++++
+    G  +0.0183  ++++++++++
+    N  -0.0169  -++++++++
+    R  +0.0130  +++++++
+    Q  -0.0102  -+++++
+
+  Feature importance (AUROC drop when removed from NB-Full):
+    AA_S                  +0.0309
+    AA_V                  +0.0094
+    charge_balance        +0.0063
+    AA_D                  +0.0044
+    AA_F                  +0.0039
+    M_start               +0.0035
+    length                +0.0029
+    max_homopolymer       +0.0017
+
+──────────────────────────────────────────────────────────────────────────────────────────
+  zymctrl_fulldist  (200 synthetic sequences, balanced to 200 each)
+──────────────────────────────────────────────────────────────────────────────────────────
+  NB on AA comp (20-dim)                         AUROC 0.754±0.048, Acc 0.685±0.038
+  NB on AA+scalars (28-dim)                      AUROC 0.785±0.034, Acc 0.520±0.007
+  Nearest-centroid on dipeptides (400-dim)       AUROC 0.733±0.036, Acc 0.682±0.050
+  Length-bin lookup                              Acc 0.450±0.073
+
+  JSD(AA composition) = 0.00518
+  KS(length)         = 0.1080  (p = 2.32e-02)
+
+  Largest AA composition shifts (synthetic − natural):
+    A  +0.0195  ++++++++++
+    S  -0.0171  -++++++++
+    K  -0.0158  -+++++++
+    V  +0.0129  +++++++
+    G  +0.0125  +++++++
+    N  -0.0118  -+++++
+    R  +0.0077  ++++
+    F  -0.0058  -++
+
+  Feature importance (AUROC drop when removed from NB-Full):
+    AA_S                  +0.0180
+    M_start               +0.0159
+    AA_V                  +0.0114
+    charge_balance        +0.0095
+    AA_D                  +0.0069
+    AA_G                  +0.0061
+    AA_H                  +0.0045
+    AA_T                  +0.0036
+
+==========================================================================================
+OVERALL RANKING: most natural-like → most distinguishable (by best AUROC across methods)
+==========================================================================================
+  1. evo_640m_qlfix    best AUROC 0.607  →  near-indistinguishable
+  2. evo_38m_base      best AUROC 0.626  →  weakly distinguishable
+  3. rita_xl_fulldist  best AUROC 0.661  →  weakly distinguishable
+  4. zymctrl_fulldist  best AUROC 0.785  →  moderately distinguishable
+  5. zymctrl_base      best AUROC 0.790  →  moderately distinguishable
+  6. progen2_xlarge_base  best AUROC 0.798  →  moderately distinguishable
+  7. rita_m_base       best AUROC 0.837  →  strongly distinguishable
+  8. progen2_large_fulldist  best AUROC 0.840  →  strongly distinguishable
+  9. rita_xl_base      best AUROC 0.842  →  strongly distinguishable
+  10. protmamba_base    best AUROC 0.879  →  strongly distinguishable
+  11. dplm_650m_base    best AUROC 0.896  →  strongly distinguishable
+  12. dplm_150m_base    best AUROC 0.922  →  strongly distinguishable
