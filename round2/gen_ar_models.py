@@ -30,8 +30,10 @@ from common import (
     match_target_lengths,
     parse_fasta,
     pilot_seed_offset,
+    resolve_input_path,
     save_fasta,
     tag_header,
+    window_sort,
 )
 
 
@@ -800,16 +802,26 @@ def run_protmamba(
     t0 = time.time()
     seed = int(manifest["seeds"]["ProtMamba"]) + (pilot_seed_offset(tag) if pilot else 0)
     torch.manual_seed(seed)
-    mem_filter = MemorizationFilter(manifest.get("ref_memorization_fasta"))
+    m_path = manifest.get("_manifest_path")
+    ref_fasta = resolve_input_path(
+        manifest.get("ref_memorization_fasta"), m_path, ("sprot_nonviral_50_500.fasta",)
+    )
+    mem_filter = MemorizationFilter(ref_fasta)
     target_lengths = list(manifest["target_lengths"]["ProtMamba"])
     if pilot:
         target_lengths = target_lengths[:target]
 
-    clusters_data = json.loads(Path(manifest["protmamba_clusters_json"]).read_text(encoding="utf-8"))
+    clusters_path = resolve_input_path(
+        manifest.get("protmamba_clusters_json"), m_path, ("protmamba_clusters.json",)
+    )
+    weights_path = resolve_input_path(
+        weights_bin, m_path, ("protmamba_pytorch_model.bin",)
+    )
+    clusters_data = json.loads(Path(clusters_path).read_text(encoding="utf-8"))
     print(f"=== Running ProtMamba on {len(clusters_data)} disjoint full-length homolog clusters (T={temp} top_p={top_p}, strict <cls> EOS) ===")
 
     model = ProtMambaFast()
-    model.load_protmamba_weights(weights_bin)
+    model.load_protmamba_weights(str(weights_path))
     model = model.to(device="cuda", dtype=torch.bfloat16).eval()
 
     # Encode each cluster's full-length homologs (up to ~1800 context tokens) ending with <cls> (pos=0)
@@ -830,16 +842,23 @@ def run_protmamba(
         pos.append(0)
         encoded_prompts.append((cid, toks, pos))
 
-    # Sort by context token length so batches have minimal left-padding
-    encoded_prompts.sort(key=lambda x: len(x[1]))
-
+    # Shuffle globally first, then sort only within local batch windows to minimize padding
+    # without sorting short-context clusters ahead of long-context clusters (which skewed pilot Q(L)).
+    rng = random.Random(seed)
     cluster_batch = 32
+    encoded_prompts = window_sort(
+        encoded_prompts,
+        key=lambda x: len(x[1]),
+        window_size=cluster_batch * 4,
+        rng=rng,
+    )
+
     reps_per_cluster = 3
     max_new_tokens = 520
     candidates: List[Tuple[str, str]] = []
     seen_seqs = set()
     accepted_clusters = set()
-    cluster_goal = int(target * 1.4) if pilot else target + 180
+    cluster_goal = max(int(target * 1.8), target + 160) if pilot else target + 180
 
     for start in range(0, len(encoded_prompts), cluster_batch):
         chunk = encoded_prompts[start : start + cluster_batch]
@@ -955,6 +974,7 @@ def main() -> None:
     args = ap.parse_args()
 
     manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
+    manifest["_manifest_path"] = args.manifest
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 

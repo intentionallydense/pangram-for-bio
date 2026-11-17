@@ -324,3 +324,143 @@ def match_target_lengths(
 
     rng.shuffle(selected)
     return selected
+
+
+def get_target_lengths_and_seed(
+    manifest: Dict,
+    model_key: str,
+    default_seed_base: int,
+    target: int,
+    pilot: bool,
+    tag: str = "",
+) -> Tuple[List[int], int]:
+    """Return (target_lengths, seed) from manifest or derive from q_length_pmf for new models."""
+    offset = pilot_seed_offset(tag) if pilot else 0
+    seeds = manifest.get("seeds") or {}
+    t_map = manifest.get("target_lengths") or {}
+    if model_key in seeds and model_key in t_map:
+        seed = int(seeds[model_key]) + offset
+        raw_lengths = [int(x) for x in t_map[model_key]]
+        if pilot:
+            if target <= len(raw_lengths):
+                return raw_lengths[:target], seed
+            pmf = {int(k): float(v) for k, v in manifest["q_length_pmf"].items()}
+            extra = sample_target_lengths(pmf, target - len(raw_lengths), seed=seed + 17)
+            return raw_lengths + extra, seed
+        return raw_lengths, seed
+
+    seed = int(default_seed_base) + offset
+    pmf = {int(k): float(v) for k, v in manifest["q_length_pmf"].items()}
+    return sample_target_lengths(pmf, target, seed=seed), seed
+
+
+def resolve_input_path(
+    raw_path: Optional[str | Path],
+    manifest_path: Optional[str | Path] = None,
+    extra_basenames: Sequence[str] = (),
+) -> Optional[Path]:
+    """Resolve a manifest-referenced file across Spark (/home/shan/...), Vast (/root/...), or local repo."""
+    candidates: List[Path] = []
+    if raw_path:
+        p = Path(raw_path)
+        candidates.append(p)
+        if manifest_path:
+            mdir = Path(manifest_path).resolve().parent
+            candidates.append(mdir / p.name)
+            # Check relative tail like inputs_round2/X -> mdir/X
+            parts = p.parts
+            if len(parts) >= 2:
+                candidates.append(mdir / parts[-2] / parts[-1])
+        repo_inputs = Path(__file__).resolve().parent / "inputs_cache"
+        candidates.append(repo_inputs / p.name)
+    for name in extra_basenames:
+        if manifest_path:
+            candidates.append(Path(manifest_path).resolve().parent / name)
+        candidates.append(Path(__file__).resolve().parent / "inputs_cache" / name)
+
+    for c in candidates:
+        if c.exists():
+            return c
+    return Path(raw_path) if raw_path else None
+
+
+def resolve_or_fetch_afdb_pdb(
+    entry: Dict,
+    manifest_path: Optional[str | Path] = None,
+    pool_subdir: str = "",
+) -> Optional[Path]:
+    """Find an AFDB monomer PDB locally across hosts, or fetch AF-{acc}-F1-model_v4.pdb on demand."""
+    import urllib.request
+
+    acc = entry["acc"]
+    candidates: List[Path] = []
+    raw_pdb = entry.get("pdb_path")
+    if raw_pdb:
+        candidates.append(Path(raw_pdb))
+    if manifest_path:
+        mdir = Path(manifest_path).resolve().parent
+        if pool_subdir:
+            candidates.append(mdir / "pdbs" / pool_subdir / f"{acc}.pdb")
+        for sub in ("ESM-IF1", "ProteinMPNN", "Saprot", "ESM-3_Open", "fetched"):
+            candidates.append(mdir / "pdbs" / sub / f"{acc}.pdb")
+    for c in candidates:
+        if c.is_file() and c.stat().st_size > 100:
+            return c
+
+    if manifest_path:
+        dest = Path(manifest_path).resolve().parent / "pdbs" / "fetched" / f"{acc}.pdb"
+    else:
+        dest = Path(__file__).resolve().parent / "inputs_cache" / "pdbs" / "fetched" / f"{acc}.pdb"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    for ver in ("v4", "v6", "v3"):
+        url = f"https://alphafold.ebi.ac.uk/files/AF-{acc}-F1-model_{ver}.pdb"
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "pangram-bio/1.0"})
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                data = resp.read()
+            if data and b"ATOM" in data:
+                tmp = dest.with_suffix(".pdb.tmp")
+                tmp.write_bytes(data)
+                tmp.replace(dest)
+                return dest
+        except Exception:
+            continue
+    return None
+
+
+def get_afdb_pool(
+    manifest: Dict,
+    model_key: str = "",
+    rng: Optional[random.Random] = None,
+) -> List[Dict]:
+    """Return AFDB monomer pool for a model, deduplicating across existing pools if model_key is new."""
+    pools = manifest.get("afdb_pools") or {}
+    if model_key in pools:
+        return list(pools[model_key])
+    # Collect unique entries across all existing AFDB pools and shuffle deterministically
+    seen_acc: Set[str] = set()
+    combined: List[Dict] = []
+    for k in ("ESM-IF1", "ProteinMPNN", "Saprot", "ESM-3_Open"):
+        for e in pools.get(k, []):
+            acc = e["acc"]
+            if acc not in seen_acc:
+                seen_acc.add(acc)
+                combined.append(dict(e))
+    if rng is not None:
+        rng.shuffle(combined)
+    return combined
+
+
+def window_sort(items: Sequence, key, window_size: int, rng: random.Random) -> List:
+    """Shuffle globally, then sort only inside local windows to preserve length unbiasedness."""
+    shuffled = list(items)
+    rng.shuffle(shuffled)
+    if window_size <= 1:
+        return shuffled
+    out: List = []
+    for i in range(0, len(shuffled), window_size):
+        chunk = shuffled[i : i + window_size]
+        chunk.sort(key=key)
+        out.extend(chunk)
+    return out
+
