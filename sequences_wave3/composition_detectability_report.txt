@@ -1,3 +1,7 @@
+# [QUARANTINED CELL NOTICE 2026-11-17] The `protmamba_base` row in this report
+# was computed on length-bugged data (Q(L) skew; see round2/quarantine_length_bug/).
+# It is superseded by `protmamba_qlfix`. Do not cite the protmamba_base row.
+# ---------------------------------------------------------------------------
 ==========================================================================================
 ROUND 2: SYNTHETIC vs NATURAL DISTINGUISHABILITY REPORT
 ==========================================================================================
