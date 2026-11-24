@@ -1,0 +1,1020 @@
+{
+  "evaluation": "5-fold stratified group CV by >=90% identity clusters; every family and remaining source class represented in each train/test fold",
+  "seed": 20261123,
+  "original_rows": 27063,
+  "excluded_evodiff640m_rows": 400,
+  "excluded_evodiff640m_family_counts": {
+    "GFP": 200,
+    "Thioredoxin": 200
+  },
+  "rows_after_exclusion": 26663,
+  "ai_rows_after_exclusion": 22798,
+  "natural_rows": 3865,
+  "families": [
+    "Ankyrin-repeat",
+    "Aquaporin",
+    "GFP",
+    "Globin",
+    "Lysozyme-C",
+    "Outer-membrane porin",
+    "Rossmann-fold dehydrogenase",
+    "SH3-domain",
+    "Serine protease",
+    "TIM-barrel enzyme",
+    "Thioredoxin",
+    "Ubiquitin-like"
+  ],
+  "source_classes": [
+    "DPLM-150M",
+    "ESM-IF1",
+    "ESM3-open",
+    "EvoDiff_OA_DM_38M",
+    "ProGen2-small",
+    "ProtGPT2",
+    "ProtMamba-Long-foundation",
+    "ProteinMPNN-v_48_020",
+    "RITA-L",
+    "RITA-s",
+    "SaProt-IF-650M",
+    "ZymCTRL"
+  ],
+  "embedding": "Cached ESM-2 8M layer-6 mean, 320 dimensions",
+  "classifier": "Per-stage, per-fold Ridge length residualization on log1p(length), StandardScaler, balanced logistic regression C=1",
+  "cluster_method": "Reuse sequence clusters computed over original full pilot cohort, then filter excluded rows. This retains conservative cluster connections; no excluded sequences are fit or scored.",
+  "cluster_count_remaining": 22354,
+  "stage1_natural_vs_ai": {
+    "n": 26663,
+    "accuracy": 0.9153133555863932,
+    "balanced_accuracy": 0.9148099053649312,
+    "macro_f1_present_classes": 0.8532567042748398,
+    "per_class": {
+      "AI-generated": {
+        "precision": 0.9843425768722882,
+        "recall": 0.9155189051671199,
+        "f1-score": 0.9486841507204218,
+        "support": 22798.0
+      },
+      "natural": {
+        "precision": 0.6471881296940831,
+        "recall": 0.9141009055627426,
+        "f1-score": 0.7578292578292578,
+        "support": 3865.0
+      },
+      "accuracy": 0.9153133555863932,
+      "macro avg": {
+        "precision": 0.8157653532831857,
+        "recall": 0.9148099053649312,
+        "f1-score": 0.8532567042748398,
+        "support": 26663.0
+      },
+      "weighted avg": {
+        "precision": 0.9354695341410214,
+        "recall": 0.9153133555863932,
+        "f1-score": 0.9210183156296837,
+        "support": 26663.0
+      }
+    }
+  },
+  "stage1_by_family": [
+    {
+      "family": "Ankyrin-repeat",
+      "n": 2040,
+      "accuracy": 0.9563725490196079,
+      "balanced_accuracy": 0.9465159297811832,
+      "macro_f1_present_classes": 0.9048726317052456,
+      "per_class": {
+        "AI-generated": {
+          "precision": 0.9908151549942594,
+          "recall": 0.9594219010561423,
+          "f1-score": 0.9748658571025134,
+          "support": 1799.0
+        },
+        "natural": {
+          "precision": 0.7550335570469798,
+          "recall": 0.9336099585062241,
+          "f1-score": 0.8348794063079777,
+          "support": 241.0
+        },
+        "accuracy": 0.9563725490196079,
+        "macro avg": {
+          "precision": 0.8729243560206197,
+          "recall": 0.9465159297811832,
+          "f1-score": 0.9048726317052456,
+          "support": 2040.0
+        },
+        "weighted avg": {
+          "precision": 0.9629605642563701,
+          "recall": 0.9563725490196079,
+          "f1-score": 0.9583282420821786,
+          "support": 2040.0
+        }
+      }
+    },
+    {
+      "family": "Aquaporin",
+      "n": 2132,
+      "accuracy": 0.9235459662288931,
+      "balanced_accuracy": 0.9387550200803212,
+      "macro_f1_present_classes": 0.8747176771167141,
+      "per_class": {
+        "AI-generated": {
+          "precision": 0.9921828021647625,
+          "recall": 0.9166666666666666,
+          "f1-score": 0.9529309846953509,
+          "support": 1800.0
+        },
+        "natural": {
+          "precision": 0.6801705756929638,
+          "recall": 0.9608433734939759,
+          "f1-score": 0.7965043695380774,
+          "support": 332.0
+        },
+        "accuracy": 0.9235459662288931,
+        "macro avg": {
+          "precision": 0.8361766889288631,
+          "recall": 0.9387550200803212,
+          "f1-score": 0.8747176771167141,
+          "support": 2132.0
+        },
+        "weighted avg": {
+          "precision": 0.9435955323764712,
+          "recall": 0.9235459662288931,
+          "f1-score": 0.9285718682637305,
+          "support": 2132.0
+        }
+      }
+    },
+    {
+      "family": "GFP",
+      "n": 2170,
+      "accuracy": 0.947926267281106,
+      "balanced_accuracy": 0.9439189189189189,
+      "macro_f1_present_classes": 0.9139955337022396,
+      "per_class": {
+        "AI-generated": {
+          "precision": 0.986728216964801,
+          "recall": 0.95,
+          "f1-score": 0.9680158505519388,
+          "support": 1800.0
+        },
+        "natural": {
+          "precision": 0.7940503432494279,
+          "recall": 0.9378378378378378,
+          "f1-score": 0.8599752168525403,
+          "support": 370.0
+        },
+        "accuracy": 0.947926267281106,
+        "macro avg": {
+          "precision": 0.8903892801071145,
+          "recall": 0.9439189189189189,
+          "f1-score": 0.9139955337022396,
+          "support": 2170.0
+        },
+        "weighted avg": {
+          "precision": 0.9538753076216268,
+          "recall": 0.947926267281106,
+          "f1-score": 0.9495941756815345,
+          "support": 2170.0
+        }
+      }
+    },
+    {
+      "family": "Globin",
+      "n": 2221,
+      "accuracy": 0.9419180549302116,
+      "balanced_accuracy": 0.9477889944576405,
+      "macro_f1_present_classes": 0.9126242549278829,
+      "per_class": {
+        "AI-generated": {
+          "precision": 0.9894551845342706,
+          "recall": 0.9383333333333334,
+          "f1-score": 0.9632164242942686,
+          "support": 1800.0
+        },
+        "natural": {
+          "precision": 0.7840466926070039,
+          "recall": 0.9572446555819477,
+          "f1-score": 0.8620320855614974,
+          "support": 421.0
+        },
+        "accuracy": 0.9419180549302116,
+        "macro avg": {
+          "precision": 0.8867509385706372,
+          "recall": 0.9477889944576405,
+          "f1-score": 0.9126242549278829,
+          "support": 2221.0
+        },
+        "weighted avg": {
+          "precision": 0.9505191309091562,
+          "recall": 0.9419180549302116,
+          "f1-score": 0.9440365023642836,
+          "support": 2221.0
+        }
+      }
+    },
+    {
+      "family": "Lysozyme-C",
+      "n": 2600,
+      "accuracy": 0.9080769230769231,
+      "balanced_accuracy": 0.8873863636363637,
+      "macro_f1_present_classes": 0.8428575944365417,
+      "per_class": {
+        "AI-generated": {
+          "precision": 0.9725301204819277,
+          "recall": 0.9172727272727272,
+          "f1-score": 0.944093567251462,
+          "support": 2200.0
+        },
+        "natural": {
+          "precision": 0.6533333333333333,
+          "recall": 0.8575,
+          "f1-score": 0.7416216216216216,
+          "support": 400.0
+        },
+        "accuracy": 0.9080769230769231,
+        "macro avg": {
+          "precision": 0.8129317269076305,
+          "recall": 0.8873863636363637,
+          "f1-score": 0.8428575944365417,
+          "support": 2600.0
+        },
+        "weighted avg": {
+          "precision": 0.923422922459067,
+          "recall": 0.9080769230769231,
+          "f1-score": 0.9129440371545635,
+          "support": 2600.0
+        }
+      }
+    },
+    {
+      "family": "Outer-membrane porin",
+      "n": 2174,
+      "accuracy": 0.9231830726770929,
+      "balanced_accuracy": 0.9440790255496139,
+      "macro_f1_present_classes": 0.8827160434004071,
+      "per_class": {
+        "AI-generated": {
+          "precision": 0.9945487583282859,
+          "recall": 0.9122222222222223,
+          "f1-score": 0.9516082294986961,
+          "support": 1800.0
+        },
+        "natural": {
+          "precision": 0.6978967495219885,
+          "recall": 0.9759358288770054,
+          "f1-score": 0.8138238573021181,
+          "support": 374.0
+        },
+        "accuracy": 0.9231830726770929,
+        "macro avg": {
+          "precision": 0.8462227539251372,
+          "recall": 0.9440790255496139,
+          "f1-score": 0.8827160434004071,
+          "support": 2174.0
+        },
+        "weighted avg": {
+          "precision": 0.94351478809206,
+          "recall": 0.9231830726770929,
+          "f1-score": 0.927904754245007,
+          "support": 2174.0
+        }
+      }
+    },
+    {
+      "family": "Rossmann-fold dehydrogenase",
+      "n": 2324,
+      "accuracy": 0.8932874354561101,
+      "balanced_accuracy": 0.900496913580247,
+      "macro_f1_present_classes": 0.8194827078596082,
+      "per_class": {
+        "AI-generated": {
+          "precision": 0.9839779005524862,
+          "recall": 0.8905,
+          "f1-score": 0.9349081364829396,
+          "support": 2000.0
+        },
+        "natural": {
+          "precision": 0.5739299610894941,
+          "recall": 0.9104938271604939,
+          "f1-score": 0.7040572792362768,
+          "support": 324.0
+        },
+        "accuracy": 0.8932874354561101,
+        "macro avg": {
+          "precision": 0.7789539308209902,
+          "recall": 0.900496913580247,
+          "f1-score": 0.8194827078596082,
+          "support": 2324.0
+        },
+        "weighted avg": {
+          "precision": 0.9268111482349263,
+          "recall": 0.8932874354561101,
+          "f1-score": 0.9027241099132672,
+          "support": 2324.0
+        }
+      }
+    },
+    {
+      "family": "SH3-domain",
+      "n": 2147,
+      "accuracy": 0.8979972054028877,
+      "balanced_accuracy": 0.8879883125200128,
+      "macro_f1_present_classes": 0.8357074346812023,
+      "per_class": {
+        "AI-generated": {
+          "precision": 0.9736369083283404,
+          "recall": 0.9027777777777778,
+          "f1-score": 0.9368694148169501,
+          "support": 1800.0
+        },
+        "natural": {
+          "precision": 0.6338912133891214,
+          "recall": 0.8731988472622478,
+          "f1-score": 0.7345454545454545,
+          "support": 347.0
+        },
+        "accuracy": 0.8979972054028877,
+        "macro avg": {
+          "precision": 0.8037640608587309,
+          "recall": 0.8879883125200128,
+          "f1-score": 0.8357074346812023,
+          "support": 2147.0
+        },
+        "weighted avg": {
+          "precision": 0.918726914782039,
+          "recall": 0.8979972054028877,
+          "f1-score": 0.9041696410795449,
+          "support": 2147.0
+        }
+      }
+    },
+    {
+      "family": "Serine protease",
+      "n": 2229,
+      "accuracy": 0.9295648272768058,
+      "balanced_accuracy": 0.9124148471615721,
+      "macro_f1_present_classes": 0.8408975492658709,
+      "per_class": {
+        "AI-generated": {
+          "precision": 0.9867934495509773,
+          "recall": 0.934,
+          "f1-score": 0.9596712047264321,
+          "support": 2000.0
+        },
+        "natural": {
+          "precision": 0.6071428571428571,
+          "recall": 0.8908296943231441,
+          "f1-score": 0.7221238938053097,
+          "support": 229.0
+        },
+        "accuracy": 0.9295648272768058,
+        "macro avg": {
+          "precision": 0.7969681533469172,
+          "recall": 0.9124148471615721,
+          "f1-score": 0.8408975492658709,
+          "support": 2229.0
+        },
+        "weighted avg": {
+          "precision": 0.9477894182986402,
+          "recall": 0.9295648272768058,
+          "f1-score": 0.935266389023903,
+          "support": 2229.0
+        }
+      }
+    },
+    {
+      "family": "TIM-barrel enzyme",
+      "n": 2383,
+      "accuracy": 0.7998321443558539,
+      "balanced_accuracy": 0.8374751958224543,
+      "macro_f1_present_classes": 0.7284155296799235,
+      "per_class": {
+        "AI-generated": {
+          "precision": 0.9744548286604361,
+          "recall": 0.782,
+          "f1-score": 0.8676837725381414,
+          "support": 2000.0
+        },
+        "natural": {
+          "precision": 0.43958868894601544,
+          "recall": 0.8929503916449086,
+          "f1-score": 0.5891472868217055,
+          "support": 383.0
+        },
+        "accuracy": 0.7998321443558539,
+        "macro avg": {
+          "precision": 0.7070217588032257,
+          "recall": 0.8374751958224543,
+          "f1-score": 0.7284155296799235,
+          "support": 2383.0
+        },
+        "weighted avg": {
+          "precision": 0.8884901910143501,
+          "recall": 0.7998321443558539,
+          "f1-score": 0.8229168929622308,
+          "support": 2383.0
+        }
+      }
+    },
+    {
+      "family": "Thioredoxin",
+      "n": 2294,
+      "accuracy": 0.977332170880558,
+      "balanced_accuracy": 0.9565357142857143,
+      "macro_f1_present_classes": 0.9500054484036178,
+      "per_class": {
+        "AI-generated": {
+          "precision": 0.9894472361809046,
+          "recall": 0.9845,
+          "f1-score": 0.9869674185463659,
+          "support": 2000.0
+        },
+        "natural": {
+          "precision": 0.8980263157894737,
+          "recall": 0.9285714285714286,
+          "f1-score": 0.9130434782608695,
+          "support": 294.0
+        },
+        "accuracy": 0.977332170880558,
+        "macro avg": {
+          "precision": 0.9437367759851891,
+          "recall": 0.9565357142857143,
+          "f1-score": 0.9500054484036178,
+          "support": 2294.0
+        },
+        "weighted avg": {
+          "precision": 0.977730692765438,
+          "recall": 0.977332170880558,
+          "f1-score": 0.9774932954234644,
+          "support": 2294.0
+        }
+      }
+    },
+    {
+      "family": "Ubiquitin-like",
+      "n": 1949,
+      "accuracy": 0.8948178553104156,
+      "balanced_accuracy": 0.833029460811562,
+      "macro_f1_present_classes": 0.7336979161459531,
+      "per_class": {
+        "AI-generated": {
+          "precision": 0.978391356542617,
+          "recall": 0.906058921623124,
+          "f1-score": 0.9408369408369408,
+          "support": 1799.0
+        },
+        "natural": {
+          "precision": 0.4028268551236749,
+          "recall": 0.76,
+          "f1-score": 0.5265588914549654,
+          "support": 150.0
+        },
+        "accuracy": 0.8948178553104156,
+        "macro avg": {
+          "precision": 0.6906091058331459,
+          "recall": 0.833029460811562,
+          "f1-score": 0.7336979161459531,
+          "support": 1949.0
+        },
+        "weighted avg": {
+          "precision": 0.9340944477622982,
+          "recall": 0.8948178553104156,
+          "f1-score": 0.908953047862443,
+          "support": 1949.0
+        }
+      }
+    }
+  ],
+  "stage2_source_given_true_ai": {
+    "n": 22798,
+    "accuracy": 0.8038424423195017,
+    "balanced_accuracy": 0.8080727342229638,
+    "macro_f1_present_classes": 0.802703095968413,
+    "per_class": {
+      "DPLM-150M": {
+        "precision": 0.9279089376053963,
+        "recall": 0.9170833333333334,
+        "f1-score": 0.9224643755238894,
+        "support": 2400.0
+      },
+      "ESM-IF1": {
+        "precision": 0.9000774593338497,
+        "recall": 0.9683333333333334,
+        "f1-score": 0.9329586511441188,
+        "support": 2400.0
+      },
+      "ESM3-open": {
+        "precision": 0.6322274881516587,
+        "recall": 0.5558333333333333,
+        "f1-score": 0.5915742793791574,
+        "support": 2400.0
+      },
+      "EvoDiff_OA_DM_38M": {
+        "precision": 0.531371700562527,
+        "recall": 0.614,
+        "f1-score": 0.5697054047784736,
+        "support": 2000.0
+      },
+      "ProGen2-small": {
+        "precision": 0.8492631578947368,
+        "recall": 0.8404166666666667,
+        "f1-score": 0.8448167539267015,
+        "support": 2400.0
+      },
+      "ProtGPT2": {
+        "precision": 0.8483312209547951,
+        "recall": 0.8366666666666667,
+        "f1-score": 0.842458569330816,
+        "support": 2400.0
+      },
+      "ProtMamba-Long-foundation": {
+        "precision": 0.6948924731182796,
+        "recall": 0.8616666666666667,
+        "f1-score": 0.7693452380952381,
+        "support": 600.0
+      },
+      "ProteinMPNN-v_48_020": {
+        "precision": 0.9353687549563838,
+        "recall": 0.9837364470391994,
+        "f1-score": 0.9589430894308943,
+        "support": 2398.0
+      },
+      "RITA-L": {
+        "precision": 0.8737864077669902,
+        "recall": 0.9,
+        "f1-score": 0.8866995073891626,
+        "support": 200.0
+      },
+      "RITA-s": {
+        "precision": 0.5614538498326159,
+        "recall": 0.5336363636363637,
+        "f1-score": 0.5471917967839665,
+        "support": 2200.0
+      },
+      "SaProt-IF-650M": {
+        "precision": 0.9946380697050938,
+        "recall": 0.9275,
+        "f1-score": 0.9598965071151359,
+        "support": 2400.0
+      },
+      "ZymCTRL": {
+        "precision": 0.8613636363636363,
+        "recall": 0.758,
+        "f1-score": 0.8063829787234043,
+        "support": 1000.0
+      },
+      "accuracy": 0.8038424423195017,
+      "macro avg": {
+        "precision": 0.8008902630204969,
+        "recall": 0.8080727342229638,
+        "f1-score": 0.802703095968413,
+        "support": 22798.0
+      },
+      "weighted avg": {
+        "precision": 0.8053287019773443,
+        "recall": 0.8038424423195017,
+        "f1-score": 0.8033210913853365,
+        "support": 22798.0
+      }
+    }
+  },
+  "end_to_end_cascade_13_way": {
+    "n": 26663,
+    "accuracy": 0.7673555113828151,
+    "balanced_accuracy": 0.7630833163813688,
+    "macro_f1_present_classes": 0.7666903814154595,
+    "per_class": {
+      "natural": {
+        "precision": 0.6471881296940831,
+        "recall": 0.9141009055627426,
+        "f1-score": 0.7578292578292578,
+        "support": 3865.0
+      },
+      "DPLM-150M": {
+        "precision": 0.928476821192053,
+        "recall": 0.87625,
+        "f1-score": 0.9016077170418006,
+        "support": 2400.0
+      },
+      "ESM-IF1": {
+        "precision": 0.8972292191435768,
+        "recall": 0.7420833333333333,
+        "f1-score": 0.8123147092360319,
+        "support": 2400.0
+      },
+      "ESM3-open": {
+        "precision": 0.6237974683544304,
+        "recall": 0.5133333333333333,
+        "f1-score": 0.5632,
+        "support": 2400.0
+      },
+      "EvoDiff_OA_DM_38M": {
+        "precision": 0.5189814814814815,
+        "recall": 0.5605,
+        "f1-score": 0.5389423076923077,
+        "support": 2000.0
+      },
+      "ProGen2-small": {
+        "precision": 0.8450954283177985,
+        "recall": 0.7933333333333333,
+        "f1-score": 0.8183967332903503,
+        "support": 2400.0
+      },
+      "ProtGPT2": {
+        "precision": 0.8396268325188805,
+        "recall": 0.7875,
+        "f1-score": 0.8127284454955923,
+        "support": 2400.0
+      },
+      "ProtMamba-Long-foundation": {
+        "precision": 0.6698369565217391,
+        "recall": 0.8216666666666667,
+        "f1-score": 0.7380239520958084,
+        "support": 600.0
+      },
+      "ProteinMPNN-v_48_020": {
+        "precision": 0.9356136820925554,
+        "recall": 0.969557964970809,
+        "f1-score": 0.952283432316199,
+        "support": 2398.0
+      },
+      "RITA-L": {
+        "precision": 0.8483412322274881,
+        "recall": 0.895,
+        "f1-score": 0.8710462287104623,
+        "support": 200.0
+      },
+      "RITA-s": {
+        "precision": 0.5530222693531283,
+        "recall": 0.4740909090909091,
+        "f1-score": 0.5105237395986295,
+        "support": 2200.0
+      },
+      "SaProt-IF-650M": {
+        "precision": 0.9923319801533604,
+        "recall": 0.9166666666666666,
+        "f1-score": 0.9529997834091402,
+        "support": 2400.0
+      },
+      "ZymCTRL": {
+        "precision": 0.841025641025641,
+        "recall": 0.656,
+        "f1-score": 0.7370786516853932,
+        "support": 1000.0
+      },
+      "accuracy": 0.7673555113828151,
+      "macro avg": {
+        "precision": 0.7800436263135553,
+        "recall": 0.7630833163813688,
+        "f1-score": 0.7666903814154596,
+        "support": 26663.0
+      },
+      "weighted avg": {
+        "precision": 0.7769542192207121,
+        "recall": 0.7673555113828151,
+        "f1-score": 0.7664073283473687,
+        "support": 26663.0
+      }
+    }
+  },
+  "esm_if1_recall_by_backbone_group": [
+    {
+      "backbone_group": "PDB 1EMA",
+      "n": 200,
+      "correct": 191,
+      "recall": 0.955,
+      "families": [
+        "GFP"
+      ]
+    },
+    {
+      "backbone_group": "PDB 1LYZ",
+      "n": 200,
+      "correct": 171,
+      "recall": 0.855,
+      "families": [
+        "Lysozyme-C"
+      ]
+    },
+    {
+      "backbone_group": "PDB 2TRX (legacy thioredoxin)",
+      "n": 200,
+      "correct": 195,
+      "recall": 0.975,
+      "families": [
+        "Thioredoxin"
+      ]
+    },
+    {
+      "backbone_group": "Predicted backbone",
+      "n": 1800,
+      "correct": 1767,
+      "recall": 0.9816666666666667,
+      "families": [
+        "Ankyrin-repeat",
+        "Aquaporin",
+        "Globin",
+        "Outer-membrane porin",
+        "Rossmann-fold dehydrogenase",
+        "SH3-domain",
+        "Serine protease",
+        "TIM-barrel enzyme",
+        "Ubiquitin-like"
+      ]
+    }
+  ],
+  "esm_if1_recall_by_family": [
+    {
+      "family": "Ankyrin-repeat",
+      "backbone_group": "Predicted backbone",
+      "n": 200,
+      "recall": 0.995,
+      "predicted_as": {
+        "ESM-IF1": 199,
+        "ProteinMPNN-v_48_020": 1
+      }
+    },
+    {
+      "family": "Aquaporin",
+      "backbone_group": "Predicted backbone",
+      "n": 200,
+      "recall": 0.99,
+      "predicted_as": {
+        "ESM-IF1": 198,
+        "ProGen2-small": 1,
+        "ESM3-open": 1
+      }
+    },
+    {
+      "family": "GFP",
+      "backbone_group": "PDB 1EMA",
+      "n": 200,
+      "recall": 0.955,
+      "predicted_as": {
+        "ESM-IF1": 191,
+        "EvoDiff_OA_DM_38M": 3,
+        "ProteinMPNN-v_48_020": 2,
+        "RITA-s": 2,
+        "ProtMamba-Long-foundation": 1,
+        "ESM3-open": 1
+      }
+    },
+    {
+      "family": "Globin",
+      "backbone_group": "Predicted backbone",
+      "n": 200,
+      "recall": 0.97,
+      "predicted_as": {
+        "ESM-IF1": 194,
+        "RITA-s": 2,
+        "EvoDiff_OA_DM_38M": 2,
+        "ESM3-open": 1,
+        "ProteinMPNN-v_48_020": 1
+      }
+    },
+    {
+      "family": "Lysozyme-C",
+      "backbone_group": "PDB 1LYZ",
+      "n": 200,
+      "recall": 0.855,
+      "predicted_as": {
+        "ESM-IF1": 171,
+        "ZymCTRL": 9,
+        "ProtMamba-Long-foundation": 7,
+        "EvoDiff_OA_DM_38M": 5,
+        "ProtGPT2": 5,
+        "ProteinMPNN-v_48_020": 3
+      }
+    },
+    {
+      "family": "Outer-membrane porin",
+      "backbone_group": "Predicted backbone",
+      "n": 200,
+      "recall": 0.995,
+      "predicted_as": {
+        "ESM-IF1": 199,
+        "ProteinMPNN-v_48_020": 1
+      }
+    },
+    {
+      "family": "Rossmann-fold dehydrogenase",
+      "backbone_group": "Predicted backbone",
+      "n": 200,
+      "recall": 0.975,
+      "predicted_as": {
+        "ESM-IF1": 195,
+        "ZymCTRL": 5
+      }
+    },
+    {
+      "family": "SH3-domain",
+      "backbone_group": "Predicted backbone",
+      "n": 200,
+      "recall": 0.98,
+      "predicted_as": {
+        "ESM-IF1": 196,
+        "ESM3-open": 2,
+        "ProteinMPNN-v_48_020": 2
+      }
+    },
+    {
+      "family": "Serine protease",
+      "backbone_group": "Predicted backbone",
+      "n": 200,
+      "recall": 0.985,
+      "predicted_as": {
+        "ESM-IF1": 197,
+        "DPLM-150M": 3
+      }
+    },
+    {
+      "family": "TIM-barrel enzyme",
+      "backbone_group": "Predicted backbone",
+      "n": 200,
+      "recall": 0.98,
+      "predicted_as": {
+        "ESM-IF1": 196,
+        "RITA-s": 2,
+        "ZymCTRL": 2
+      }
+    },
+    {
+      "family": "Thioredoxin",
+      "backbone_group": "PDB 2TRX (legacy thioredoxin)",
+      "n": 200,
+      "recall": 0.975,
+      "predicted_as": {
+        "ESM-IF1": 195,
+        "ESM3-open": 2,
+        "RITA-L": 2,
+        "ProtMamba-Long-foundation": 1
+      }
+    },
+    {
+      "family": "Ubiquitin-like",
+      "backbone_group": "Predicted backbone",
+      "n": 200,
+      "recall": 0.965,
+      "predicted_as": {
+        "ESM-IF1": 193,
+        "EvoDiff_OA_DM_38M": 3,
+        "ProtGPT2": 2,
+        "RITA-s": 1,
+        "ESM3-open": 1
+      }
+    }
+  ],
+  "folds": [
+    {
+      "fold": 1,
+      "train_n": 21298,
+      "test_n": 5365,
+      "train_ai_n": 18196,
+      "test_ai_n": 4602,
+      "train_clusters": 17862,
+      "test_clusters": 4492,
+      "all_families_in_train_and_test": true,
+      "test_origin_counts": {
+        "AI-generated": 4602,
+        "natural": 763
+      },
+      "test_source_counts": {
+        "DPLM-150M": 480,
+        "ESM-IF1": 480,
+        "ESM3-open": 480,
+        "EvoDiff_OA_DM_38M": 400,
+        "ProGen2-small": 480,
+        "ProtGPT2": 480,
+        "ProtMamba-Long-foundation": 120,
+        "ProteinMPNN-v_48_020": 440,
+        "RITA-L": 13,
+        "RITA-s": 440,
+        "SaProt-IF-650M": 640,
+        "ZymCTRL": 149
+      }
+    },
+    {
+      "fold": 2,
+      "train_n": 21300,
+      "test_n": 5363,
+      "train_ai_n": 18200,
+      "test_ai_n": 4598,
+      "train_clusters": 17857,
+      "test_clusters": 4497,
+      "all_families_in_train_and_test": true,
+      "test_origin_counts": {
+        "AI-generated": 4598,
+        "natural": 765
+      },
+      "test_source_counts": {
+        "DPLM-150M": 480,
+        "ESM-IF1": 480,
+        "ESM3-open": 480,
+        "EvoDiff_OA_DM_38M": 400,
+        "ProGen2-small": 480,
+        "ProtGPT2": 480,
+        "ProtMamba-Long-foundation": 120,
+        "ProteinMPNN-v_48_020": 439,
+        "RITA-L": 13,
+        "RITA-s": 440,
+        "SaProt-IF-650M": 440,
+        "ZymCTRL": 346
+      }
+    },
+    {
+      "fold": 3,
+      "train_n": 21304,
+      "test_n": 5359,
+      "train_ai_n": 18203,
+      "test_ai_n": 4595,
+      "train_clusters": 17864,
+      "test_clusters": 4490,
+      "all_families_in_train_and_test": true,
+      "test_origin_counts": {
+        "AI-generated": 4595,
+        "natural": 764
+      },
+      "test_source_counts": {
+        "DPLM-150M": 480,
+        "ESM-IF1": 480,
+        "ESM3-open": 480,
+        "EvoDiff_OA_DM_38M": 400,
+        "ProGen2-small": 480,
+        "ProtGPT2": 480,
+        "ProtMamba-Long-foundation": 120,
+        "ProteinMPNN-v_48_020": 632,
+        "RITA-L": 14,
+        "RITA-s": 440,
+        "SaProt-IF-650M": 440,
+        "ZymCTRL": 149
+      }
+    },
+    {
+      "fold": 4,
+      "train_n": 21387,
+      "test_n": 5276,
+      "train_ai_n": 18326,
+      "test_ai_n": 4472,
+      "train_clusters": 17914,
+      "test_clusters": 4440,
+      "all_families_in_train_and_test": true,
+      "test_origin_counts": {
+        "AI-generated": 4472,
+        "natural": 804
+      },
+      "test_source_counts": {
+        "DPLM-150M": 480,
+        "ESM-IF1": 480,
+        "ESM3-open": 480,
+        "EvoDiff_OA_DM_38M": 400,
+        "ProGen2-small": 480,
+        "ProtGPT2": 480,
+        "ProtMamba-Long-foundation": 120,
+        "ProteinMPNN-v_48_020": 444,
+        "RITA-L": 75,
+        "RITA-s": 440,
+        "SaProt-IF-650M": 440,
+        "ZymCTRL": 153
+      }
+    },
+    {
+      "fold": 5,
+      "train_n": 21363,
+      "test_n": 5300,
+      "train_ai_n": 18267,
+      "test_ai_n": 4531,
+      "train_clusters": 17919,
+      "test_clusters": 4435,
+      "all_families_in_train_and_test": true,
+      "test_origin_counts": {
+        "AI-generated": 4531,
+        "natural": 769
+      },
+      "test_source_counts": {
+        "DPLM-150M": 480,
+        "ESM-IF1": 480,
+        "ESM3-open": 480,
+        "EvoDiff_OA_DM_38M": 400,
+        "ProGen2-small": 480,
+        "ProtGPT2": 480,
+        "ProtMamba-Long-foundation": 120,
+        "ProteinMPNN-v_48_020": 443,
+        "RITA-L": 85,
+        "RITA-s": 440,
+        "SaProt-IF-650M": 440,
+        "ZymCTRL": 203
+      }
+    }
+  ],
+  "all_data_refit": {
+    "checkpoint": "all_families_cascade_no_evodiff640m.joblib",
+    "training_rows": 26663,
+    "not_test_scored": true
+  },
+  "limitations": [
+    "All families and their known conditions appear in both train and test; this evaluates held-out clusters within known families, not transfer to unseen families/backbones.",
+    "The 1,000 OA_DM_38M GFP cohort from the separate earlier three-family evaluation is not in this 12-family pilot input.",
+    "PDB 1EMA is only GFP and PDB 1LYZ only lysozyme, so family/scaffold effects remain confounded.",
+    "Stage 2 is conditional on true AI origin; end-to-end metrics include Stage 1 routing errors."
+  ]
+}
