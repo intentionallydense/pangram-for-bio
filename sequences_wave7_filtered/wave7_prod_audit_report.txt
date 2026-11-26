@@ -1,0 +1,57 @@
+================================================================================================================
+  WAVE-7 CANARY STATISTICAL PARITY AUDIT
+================================================================================================================
+Cell                   | Raw->Conf | Strata | W7 fident (Prior med[IQR])  | L_syn/L_nat   | JSD(W7||Prior) [p95]  | Status
+----------------------------------------------------------------------------------------------------------------
+ProteinMPNN            |  715->664 |    4/4 | 0.39 (0.42[0.36-0.47])      | 1.00[1.00,1.00] | 0.0006 [p95=0.0000]   | PASS
+Saprot                 |  736->614 |    4/4 | 0.26 (0.35[0.27-0.43])      | 1.00[1.00,1.00] | 0.0014 [p95=0.0000]   | PASS
+ESM-IF1                |  717->659 |    4/4 | 0.49 (0.53[0.45-0.60])      | 1.00[1.00,1.00] | 0.0004 [p95=0.0002]   | PASS
+ESM-3_Open             |  656->517 |    4/4 | 0.43 (0.50[0.43-0.57])      | 1.00[1.00,1.00] | 0.0027 [p95=0.0002]   | PASS
+dplm2_650m_invfold     |  672->589 |    4/4 | 0.40 (0.46[0.41-0.50])      | 1.00[1.00,1.00] | 0.0018 [p95=0.0000]   | PASS
+poet2_struct           |  735->720 |    4/4 | 0.26 (0.27[0.23-0.30])      | 1.00[1.00,1.00] | 0.0002 [p95=0.0001]   | PASS
+protmamba_qlfix        | 3106->1919 |    4/4 | 0.59 (0.54[0.41-0.71])      | 0.99[0.51,1.95] | 0.0003 [p95=0.0000]   | PASS
+dayhoff_3b_homolog     | 3574->3031 |    4/4 | 0.59 (0.56[0.43-0.72])      | 1.00[0.64,1.75] | 0.0009 [p95=0.0000]   | PASS
+poet2_homolog          | 4708->3572 |    4/4 | 0.61 (0.56[0.43-0.70])      | 1.01[0.51,1.93] | 0.0007 [p95=0.0000]   | PASS
+----------------------------------------------------------------------------------------------------------------
+VERDICT: 9/9 PASS, 0 WARN, 0 FAIL
+
+PER-CELL STATISTICAL BREAKDOWN:
+  [ProteinMPNN] (structure, raw=715, confirmed=664, drift=0, prior_N=1000)
+    - Pair identity  : W7 mean=0.388 min=0.024 max=0.642 | Prior mean=0.405 p10=0.288 p90=0.510
+    - Entropy / runs : W7 H=3.72b (min 2.85b), max_run=9 | Prior H=3.73b
+    - Biophysics     : Hydrophobic 42.4% (prior 41.1%), Charged 26.1% (prior 27.1%), Dipep cos-dist=0.0036 (null95=0.0005), JSD(W7||PairedNat)=0.0236
+  [Saprot] (structure, raw=736, confirmed=614, drift=0, prior_N=1000)
+    - Pair identity  : W7 mean=0.258 min=0.000 max=0.856 | Prior mean=0.345 p10=0.150 p90=0.512
+    - Entropy / runs : W7 H=3.81b (min 2.94b), max_run=9 | Prior H=3.88b
+    - Biophysics     : Hydrophobic 39.1% (prior 38.7%), Charged 25.7% (prior 26.2%), Dipep cos-dist=0.0055 (null95=0.0006), JSD(W7||PairedNat)=0.0107
+  [ESM-IF1] (structure, raw=717, confirmed=659, drift=0, prior_N=2400)
+    - Pair identity  : W7 mean=0.486 min=0.056 max=0.726 | Prior mean=0.509 p10=0.344 p90=0.649
+    - Entropy / runs : W7 H=3.76b (min 2.86b), max_run=9 | Prior H=3.77b
+    - Biophysics     : Hydrophobic 40.6% (prior 40.7%), Charged 27.8% (prior 27.5%), Dipep cos-dist=0.0026 (null95=0.0015), JSD(W7||PairedNat)=0.0089
+  [ESM-3_Open] (structure, raw=656, confirmed=517, drift=0, prior_N=889)
+    - Pair identity  : W7 mean=0.428 min=0.064 max=0.698 | Prior mean=0.494 p10=0.376 p90=0.623
+    - Entropy / runs : W7 H=3.52b (min 2.85b), max_run=9 | Prior H=3.66b
+    - Biophysics     : Hydrophobic 40.9% (prior 39.7%), Charged 29.2% (prior 28.8%), Dipep cos-dist=0.0119 (null95=0.0013), JSD(W7||PairedNat)=0.0272
+  [dplm2_650m_invfold] (structure, raw=672, confirmed=589, drift=0, prior_N=200)
+    - Pair identity  : W7 mean=0.404 min=0.083 max=0.704 | Prior mean=0.449 p10=0.351 p90=0.557
+    - Entropy / runs : W7 H=3.55b (min 2.87b), max_run=9 | Prior H=3.64b
+    - Biophysics     : Hydrophobic 45.1% (prior 43.8%), Charged 21.7% (prior 23.3%), Dipep cos-dist=0.0091 (null95=0.0000), JSD(W7||PairedNat)=0.0277
+  [poet2_struct] (structure, raw=735, confirmed=720, drift=0, prior_N=1730)
+    - Pair identity  : W7 mean=0.259 min=0.033 max=0.464 | Prior mean=0.261 p10=0.180 p90=0.327
+    - Entropy / runs : W7 H=3.94b (min 2.97b), max_run=9 | Prior H=3.96b
+    - Biophysics     : Hydrophobic 40.0% (prior 40.4%), Charged 23.3% (prior 23.2%), Dipep cos-dist=0.0019 (null95=0.0007), JSD(W7||PairedNat)=0.0021
+  [protmamba_qlfix] (homolog, raw=3106, confirmed=1919, drift=1031, prior_N=2485)
+    - Pair identity  : W7 mean=0.591 min=0.251 max=0.899 | Prior mean=0.558 p10=0.327 p90=0.807
+    - Entropy / runs : W7 H=3.91b (min 2.89b), max_run=9 | Prior H=3.94b
+    - Biophysics     : Hydrophobic 36.9% (prior 37.1%), Charged 24.0% (prior 24.2%), Dipep cos-dist=0.0019 (null95=0.0001), JSD(W7||PairedNat)=0.0009
+    - Prompt regimes : {'n_ctx=1': 858, 'n_ctx>=2': 1061}
+  [dayhoff_3b_homolog] (homolog, raw=3574, confirmed=3031, drift=314, prior_N=2174)
+    - Pair identity  : W7 mean=0.594 min=0.250 max=0.899 | Prior mean=0.574 p10=0.354 p90=0.823
+    - Entropy / runs : W7 H=3.92b (min 3.00b), max_run=9 | Prior H=3.98b
+    - Biophysics     : Hydrophobic 36.6% (prior 37.2%), Charged 23.8% (prior 23.5%), Dipep cos-dist=0.0040 (null95=0.0000), JSD(W7||PairedNat)=0.0006
+    - Prompt regimes : {'n_ctx=1': 1839, 'n_ctx>=2': 1192}
+  [poet2_homolog] (homolog, raw=4708, confirmed=3572, drift=330, prior_N=2315)
+    - Pair identity  : W7 mean=0.606 min=0.250 max=0.899 | Prior mean=0.570 p10=0.358 p90=0.805
+    - Entropy / runs : W7 H=3.91b (min 2.88b), max_run=9 | Prior H=3.99b
+    - Biophysics     : Hydrophobic 36.9% (prior 37.6%), Charged 23.4% (prior 23.4%), Dipep cos-dist=0.0038 (null95=0.0000), JSD(W7||PairedNat)=0.0004
+    - Prompt regimes : {'n_ctx=1': 2409, 'n_ctx>=2': 1163}

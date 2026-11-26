@@ -1,0 +1,19 @@
+Cell                       | Staged90 | Confirmed |  Drift
+----------------------------------------------------------
+w7_dayhoff_3b_homolog      |     3440 |      3031 |    314
+w7_dplm2_invfold           |      671 |       589 |      0
+w7_esm3                    |      656 |       517 |      0
+w7_esm_if1                 |      717 |       659 |      0
+w7_poet2_homolog           |     4215 |      3572 |    330
+w7_poet2_struct            |      735 |       720 |      0
+w7_proteinmpnn             |      715 |       664 |      0
+w7_protmamba_qlfix         |     3063 |      1919 |   1031
+w7_saprot                  |      736 |       614 |      0
+----------------------------------------------------------
+TOTAL                      |    14948 |     12285 |   1675
+
+Confirmed 1:1 Matched-Family Pairs by Stratum:
+  DarkMatter_Metagenomic    :  7,448
+  Post2021_Temporal         :  1,360
+  Excised_Domains           :    805
+  Pre2021_InDist            :  2,672

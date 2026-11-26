@@ -1,0 +1,15 @@
+Cell                         | Staged90 |  <90%Hold | <90%Dedup
+----------------------------------------------------------------
+w6_EvoDiff                   |     2000 |      2000 |      2000
+w6_dayhoff_170m_fulldist     |     1500 |      1500 |      1500
+w6_dayhoff_3b_homolog        |      581 |       581 |       581
+w6_dplm_150m_base            |     1197 |      1189 |      1184
+w6_dplm_650m_base            |     1600 |      1600 |      1600
+w6_evo_38m_base              |     1200 |      1200 |      1200
+w6_evo_640m_qlfix            |     1600 |      1600 |      1600
+w6_pg2_fulldist_clean        |     1500 |      1500 |      1500
+w6_poet2_fulldist            |     2000 |      2000 |      2000
+w6_poet2_homolog             |      533 |       533 |       533
+w6_poet2_struct              |      600 |       600 |       600
+w6_progen2_xlarge_base       |     1195 |      1195 |      1195
+w6_protmamba_qlfix           |      880 |       880 |       880
