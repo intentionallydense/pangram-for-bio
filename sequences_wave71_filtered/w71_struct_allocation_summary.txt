@@ -1,0 +1,27 @@
+Wave 7.1 Structure Pool & Weighted 6-Cell Allocation Summary
+============================================================================
+AFDB input entries       : 1,005
+ESMFold candidate entries: 2,120
+Merge stats              : {'afdb_valid': 1005, 'esmfold_valid': 627, 'esmfold_failed_or_missing': 1493}
+ESMFold QC cache         : total=2,120, pass=627, fail=1,493, fail_reasons={'low_plddt': 1493}
+
+Cell             | Target | Actual | Count |  AFDB |  ESMF | Shards |   Len Q25/Med/Q75
+----------------------------------------------------------------------------------------
+poet2_struct     | 28.00% | 28.00% |   457 |   280 |   177 |      2 |  160 /  233 /  363
+esm_if1          | 24.00% | 24.02% |   392 |   241 |   151 |      2 |  159 /  234 /  365
+dplm2_invfold    | 18.00% | 18.01% |   294 |   182 |   112 |      2 |  158 /  232 /  364
+esm3             | 12.00% | 12.01% |   196 |   120 |    76 |      2 |  159 /  232 /  366
+saprot           | 10.00% |  9.99% |   163 |   101 |    62 |      1 |  161 /  232 /  366
+proteinmpnn      |  8.00% |  7.97% |   130 |    81 |    49 |      1 |  159 /  232 /  360
+----------------------------------------------------------------------------------------
+TOTAL            | 100.00% | 100.00% |  1632
+
+Per-Cell Stratum Breakdown:
+  Cell             | DarkMatter_Met | Post2021_Tempo | Excised_Domain | Pre2021_InDist
+  ------------------------------------------------------------------------------------
+  poet2_struct     |            236 |             53 |             79 |             89
+  esm_if1          |            202 |             45 |             68 |             77
+  dplm2_invfold    |            151 |             35 |             50 |             58
+  esm3             |            101 |             23 |             34 |             38
+  saprot           |             84 |             19 |             28 |             32
+  proteinmpnn      |             67 |             15 |             23 |             25

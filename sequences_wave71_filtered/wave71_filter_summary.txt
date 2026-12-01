@@ -1,0 +1,36 @@
+=== Wave 7.1 Matched-Family Cells (7 cells) ===
+Cell                         | Staged90 | Confirmed |  Drift
+------------------------------------------------------------
+w71_poet2_struct             |      457 |       440 |      0
+w71_esm_if1                  |      366 |       309 |      0
+w71_dplm2_invfold            |      250 |       187 |      0
+w71_esm3                     |      151 |       100 |      0
+w71_saprot                   |      163 |       123 |      0
+w71_proteinmpnn              |      124 |       106 |      0
+w71_protmamba_qlfix          |      882 |       697 |    158
+------------------------------------------------------------
+MATCHED TOTAL                |     2393 |      1962 |    158
+
+Confirmed Wave 7.1 1:1 Matched-Family Pairs by Stratum:
+  DarkMatter_Metagenomic    :  1,337
+  Post2021_Temporal         :    166
+  Excised_Domains           :    179
+  Pre2021_InDist            :    280
+
+=== Wave 7.1 Starved/Hard Non-W7 Cells (10 cells) ===
+Cell                         | Staged90 |     Clean
+---------------------------------------------------
+w71_dplm2_650m_uncond        |      914 |       840
+w71_dplm2_650m_uncond_soft   |      893 |       877
+w71_progen2_xlarge_base      |     1195 |      1194
+w71_rita_xl_base             |      917 |       916
+w71_rita_m_base              |      918 |       918
+w71_progen3_762m_uncond      |      919 |       919
+w71_poet2_uncond             |      920 |       920
+w71_dayhoff_170m_uncond      |      920 |       920
+w71_zymctrl_base             |      937 |       936
+w71_zymctrl_fulldist         |      945 |       945
+---------------------------------------------------
+STARVED/HARD TOTAL           |     9478 |      9385
+
+GRAND TOTAL (17 cells): 11,347 clean filtered Wave 7.1 sequences (1,962 matched + 9,385 starved/hard)

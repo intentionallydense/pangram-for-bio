@@ -23,3 +23,34 @@ vast/_verify_cache/
 .agents/
 .claude/
 .gemini/
+
+# Model checkpoints, binary weights, and activation caches (>50 MB)
+**/checkpoints/
+*.pt
+*.npz
+
+# Runtime runner logs, PID/status files, and completion markers
+*.pid
+*.status
+_ALL_DONE
+round2/*.log
+round2/pangram_lora_v3/*.log
+round2/ablation_*/*.log
+round2/ablation_*/*/*.log
+round2/archive_*/*.log
+round2/v3_run*_backup/*.log
+round2/pilot_*/*.log
+round2/vast_*_watcher.json
+sequences_wave*_filtered/*.log
+
+# Raw unfiltered and canary generation directories (filtered outputs are tracked)
+sequences_wave4/
+sequences_wave5/
+sequences_wave55/
+sequences_wave6/
+sequences_wave7/
+sequences_wave71/
+sequences_wave7_canary/
+sequences_wave7_canary_filtered/
+sequences_wave71_canary/
+sequences_wave71_canary_filtered/
