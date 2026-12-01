@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    color: var(--foreground);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 640px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 8px);
+    padding: 10px 12px;
+  }
+  .kpi .lbl { font-size: 11px; color: var(--muted-foreground); }
+  .kpi .val { font-size: 18px; font-weight: 700; font-family: var(--font-mono, monospace); margin: 2px 0; }
+  .kpi .sub { font-size: 11px; color: var(--success, #22c55e); font-weight: 600; }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 8px);
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .panel:last-child { margin-bottom: 0; }
+  h3 { margin: 0 0 4px 0; font-size: 13px; font-weight: 600; }
+  .desc { margin: 0 0 10px 0; font-size: 11.5px; color: var(--muted-foreground); }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    margin-bottom: 8px;
+    font-size: 11px;
+    color: var(--muted-foreground);
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  svg { width: 100%; display: block; overflow: visible; }
+  .axis-txt { fill: var(--muted-foreground); font-size: 10.5px; font-family: var(--font-mono, monospace); }
+  .lbl-txt { fill: var(--foreground); font-size: 11px; }
+  .val-txt { fill: var(--foreground); font-size: 10px; font-family: var(--font-mono, monospace); font-weight: 600; }
+  .grid-line { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2,3; }
+</style>
+</head>
+<body>
+
+<div class="kpi-row">
+  <div class="kpi">
+    <div class="lbl">LOFO_SSM (No SSMs)</div>
+    <div class="val">39.0%</div>
+    <div class="sub">87% of in-dist · 3.2× surface</div>
+  </div>
+  <div class="kpi">
+    <div class="lbl">LOFO_Diffusion (No Diff)</div>
+    <div class="val">39.5%</div>
+    <div class="sub">73% of in-dist · 2.1× surface</div>
+  </div>
+  <div class="kpi">
+    <div class="lbl">LOFO_Structure (No InvF)</div>
+    <div class="val">35.4%</div>
+    <div class="sub">49% of in-dist · 1.8× surface</div>
+  </div>
+  <div class="kpi">
+    <div class="lbl">LOCO_Homolog (No Hom)</div>
+    <div class="val">15.7%</div>
+    <div class="sub">64% of in-dist · 4.1× surface</div>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>Stricter Family &amp; Conditioning Holdouts (Fold 0, Part-B TPR @ 1% Pooled FPR)</h3>
+  <p class="desc">Comparing the 96d confounder surface ceiling against zero-shot <code>v3 + add_bg</code> head-only (entire family/conditioning excluded across Waves 2–7.1 + template-sibling naturals blocked) and Fold-0 in-distribution sensitivity.</p>
+  <div class="legend">
+    <span class="leg-item"><span class="swatch" style="background:var(--chart-5, #94a3b8)"></span>96d Confounders HGB (Surface Ceiling)</span>
+    <span class="leg-item"><span class="swatch" style="background:var(--chart-1, #22c55e)"></span>v3 Zero-Shot Holdout (Part-B)</span>
+    <span class="leg-item"><span class="swatch" style="background:var(--chart-3, #a855f7)"></span>v3 Zero-Shot Clean W5.5 (&lt;25%-ID)</span>
+    <span class="leg-item"><span class="swatch" style="background:var(--chart-2, #60a5fa)"></span>v3 In-Distribution (Fold 0)</span>
+  </div>
+  <svg viewBox="0 0 680 220" style="height:220px">
+    <g id="chart-lofo"></g>
+  </svg>
+</div>
+
+<div class="panel">
+  <h3>Zero-Shot Generalization Summary: 4-Arch Mini-LOAO vs 4 LOFO/LOCO Holdouts (Part-B pAUC@2%)</h3>
+  <p class="desc">Surface features stall near 0.50–0.60 pAUC@2% across all 8 unseen-generator holdouts; neural <code>v3 + add_bg</code> clears 0.63–0.69 on every architecture/family holdout and 0.5714 on leave-all-homolog-out.</p>
+  <div class="legend">
+    <span class="leg-item"><span class="swatch" style="background:var(--chart-5, #94a3b8)"></span>96d Confounders HGB</span>
+    <span class="leg-item"><span class="swatch" style="background:var(--chart-1, #22c55e)"></span>v3 + add_bg Head-Only Zero-Shot</span>
+  </div>
+  <svg viewBox="0 0 680 190" style="height:190px">
+    <g id="chart-all8"></g>
+  </svg>
+</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, text) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+// Chart 1: 4 LOFO/LOCO TPR@1%
+{
+  const g = document.getElementById("chart-lofo");
+  const groups = [
+    { lbl: "LOFO_SSM (4 cells)",       vals: [12.2, 39.0, 21.9, 44.7] },
+    { lbl: "LOFO_Diffusion (8 cells)", vals: [19.0, 39.5, 28.4, 54.4] },
+    { lbl: "LOFO_Structure (6 cells)", vals: [20.0, 35.4, 24.2, 72.9] },
+    { lbl: "LOCO_Homolog (3 cells)",   vals: [3.8,  15.7, 11.4, 24.7] },
+  ];
+  const colors = ["var(--chart-5, #94a3b8)", "var(--chart-1, #22c55e)", "var(--chart-3, #a855f7)", "var(--chart-2, #60a5fa)"];
+  const x0 = 36, y0 = 14, w = 636, h = 175, maxV = 80;
+  for (const t of [0, 20, 40, 60, 80]) {
+    const y = y0 + h - (t / maxV) * h;
+    g.appendChild(el("line", { x1: x0, x2: x0 + w, y1: y, y2: y, class: "grid-line" }));
+    g.appendChild(el("text", { x: x0 - 6, y: y + 3.5, "text-anchor": "end", class: "axis-txt" }, t + "%"));
+  }
+  const gw = w / groups.length, bw = 24, gap = 5;
+  groups.forEach((gr, gi) => {
+    const gx = x0 + gi * gw + (gw - (4 * bw + 3 * gap)) / 2;
+    gr.vals.forEach((v, vi) => {
+      const bh = (v / maxV) * h;
+      const bx = gx + vi * (bw + gap);
+      const by = y0 + h - bh;
+      g.appendChild(el("rect", { x: bx, y: by, width: bw, height: bh, rx: 2, fill: colors[vi] }));
+      g.appendChild(el("text", { x: bx + bw / 2, y: by - 4, "text-anchor": "middle", class: "val-txt" }, v.toFixed(1)));
+    });
+    g.appendChild(el("text", { x: x0 + gi * gw + gw / 2, y: y0 + h + 18, "text-anchor": "middle", class: "lbl-txt" }, gr.lbl));
+  });
+}
+
+// Chart 2: All 8 holdouts pAUC@2% (0.48 to 0.72 scale)
+{
+  const g = document.getElementById("chart-all8");
+  const groups = [
+    { lbl: "PoET-2",    v0: 0.5526, v1: 0.6363 },
+    { lbl: "EvoDiff",   v0: 0.4988, v1: 0.6517 },
+    { lbl: "Dayhoff",   v0: 0.5485, v1: 0.6867 },
+    { lbl: "ProtMamba", v0: 0.5397, v1: 0.6798 },
+    { lbl: "LOFO_SSM",  v0: 0.5455, v1: 0.6777 },
+    { lbl: "LOFO_Diff", v0: 0.5868, v1: 0.6841 },
+    { lbl: "LOFO_Str",  v0: 0.5964, v1: 0.6563 },
+    { lbl: "LOCO_Hom",  v0: 0.5150, v1: 0.5714 },
+  ];
+  const x0 = 42, y0 = 14, w = 630, h = 146, minV = 0.48, maxV = 0.72;
+  for (const t of [0.50, 0.55, 0.60, 0.65, 0.70]) {
+    const y = y0 + h - ((t - minV) / (maxV - minV)) * h;
+    g.appendChild(el("line", { x1: x0, x2: x0 + w, y1: y, y2: y, class: "grid-line" }));
+    g.appendChild(el("text", { x: x0 - 6, y: y + 3.5, "text-anchor": "end", class: "axis-txt" }, t.toFixed(2)));
+  }
+  const gw = w / groups.length, bw = 20, gap = 4;
+  groups.forEach((gr, gi) => {
+    const gx = x0 + gi * gw + (gw - (2 * bw + gap)) / 2;
+    [gr.v0, gr.v1].forEach((v, vi) => {
+      const bh = Math.max(2, ((v - minV) / (maxV - minV)) * h);
+      const bx = gx + vi * (bw + gap);
+      const by = y0 + h - bh;
+      g.appendChild(el("rect", {
+        x: bx, y: by, width: bw, height: bh, rx: 2,
+        fill: vi === 0 ? "var(--chart-5, #94a3b8)" : "var(--chart-1, #22c55e)"
+      }));
+      if (vi === 1) {
+        g.appendChild(el("text", { x: bx + bw / 2, y: by - 4, "text-anchor": "middle", class: "val-txt" }, v.toFixed(3)));
+      }
+    });
+    g.appendChild(el("text", { x: x0 + gi * gw + gw / 2, y: y0 + h + 17, "text-anchor": "middle", class: "lbl-txt" }, gr.lbl));
+  });
+}
+</script>
+</body>
+</html>

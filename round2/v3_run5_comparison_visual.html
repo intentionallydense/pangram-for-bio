@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+    color: var(--foreground);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 8px);
+    padding: 14px 16px;
+  }
+  .panel.full { grid-column: 1 / -1; }
+  h3 {
+    margin: 0 0 4px 0;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .sub {
+    margin: 0 0 10px 0;
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 640px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 8px);
+    padding: 10px 12px;
+  }
+  .kpi .lbl { font-size: 11px; color: var(--muted-foreground); }
+  .kpi .val { font-size: 19px; font-weight: 700; font-family: var(--font-mono, monospace); margin: 2px 0; }
+  .kpi .delta { font-size: 11px; font-weight: 600; color: var(--success, #22c55e); }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    margin-bottom: 8px;
+    font-size: 11px;
+    color: var(--muted-foreground);
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  svg { width: 100%; display: block; overflow: visible; }
+  .axis-txt { fill: var(--muted-foreground); font-size: 10.5px; font-family: var(--font-mono, monospace); }
+  .lbl-txt { fill: var(--foreground); font-size: 11px; }
+  .val-txt { fill: var(--foreground); font-size: 10px; font-family: var(--font-mono, monospace); font-weight: 600; }
+  .grid-line { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2,3; }
+</style>
+</head>
+<body>
+
+<div class="kpi-row">
+  <div class="kpi">
+    <div class="lbl">Part-B CB pAUC@2%</div>
+    <div class="val">0.7463</div>
+    <div class="delta">+0.0097 vs Run 4 · beats v2.7 LoRA</div>
+  </div>
+  <div class="kpi">
+    <div class="lbl">Clean W5.5 @1%Pool</div>
+    <div class="val">39.0%</div>
+    <div class="delta">+2.8 pp vs Run 4 · 7.1× 96d-HGB</div>
+  </div>
+  <div class="kpi">
+    <div class="lbl">Low-Confounder(9) @1%</div>
+    <div class="val">32.7%</div>
+    <div class="delta">+2.5 pp vs Run 4 · 12.1× 96d-HGB</div>
+  </div>
+  <div class="kpi">
+    <div class="lbl">DarkMatter q99 / Gap</div>
+    <div class="val">+4.71</div>
+    <div class="delta">-1.05 q99 · Dark–InD gap -0.38</div>
+  </div>
+</div>
+
+<div class="grid">
+  <!-- Panel 1: Headline + Conditioning TPR@1%Pool -->
+  <div class="panel full">
+    <h3>TPR @ 1% Pooled FPR Across Regimes (Folds 0 &amp; 1, Zero Lockbox Touch)</h3>
+    <p class="sub">Run 5 (head-only + <code>--matched-family-additive-bg</code>) beats both Run 4 and v2.7 Head+LoRA across Part-B, Clean W5.5, DarkMatter@1%, and Low-Confounder cells.</p>
+    <div class="legend">
+      <span class="leg-item"><span class="swatch" style="background:var(--chart-5, #94a3b8)"></span>96d Confounders HGB (v3)</span>
+      <span class="leg-item"><span class="swatch" style="background:var(--chart-4, #f59e0b)"></span>v2.7 Head+LoRA Ens</span>
+      <span class="leg-item"><span class="swatch" style="background:var(--chart-2, #60a5fa)"></span>v3 Run 4 Head Ens (pre-add_bg)</span>
+      <span class="leg-item"><span class="swatch" style="background:var(--chart-1, #22c55e)"></span>v3 Run 5 Head Ens (+add_bg)</span>
+    </div>
+    <svg viewBox="0 0 680 215" style="height:215px">
+      <g id="chart-regimes"></g>
+    </svg>
+  </div>
+
+  <!-- Panel 2: Per-Stratum Natural q99 Compression -->
+  <div class="panel">
+    <h3>Natural Right-Tail Calibration (q99 Logit)</h3>
+    <p class="sub">Additive-bg pulls DarkMatter q99 down -1.05 logits and shrinks the Dark–InD gap (+1.13 → +0.75).</p>
+    <div class="legend">
+      <span class="leg-item"><span class="swatch" style="background:var(--chart-2, #60a5fa)"></span>Run 4 (pre-add_bg)</span>
+      <span class="leg-item"><span class="swatch" style="background:var(--chart-1, #22c55e)"></span>Run 5 (+add_bg)</span>
+    </div>
+    <svg viewBox="0 0 310 185" style="height:185px">
+      <g id="chart-q99"></g>
+    </svg>
+  </div>
+
+  <!-- Panel 3: Fold-0 4-Arch Mini-LOAO Part-B -->
+  <div class="panel">
+    <h3>4-Arch Mini-LOAO Zero-Shot (Part-B @1%Pool)</h3>
+    <p class="sub">Unseen-architecture TPR@1% improves across all 4 held-out architectures (mean 34.0% → 36.6%).</p>
+    <div class="legend">
+      <span class="leg-item"><span class="swatch" style="background:var(--chart-5, #94a3b8)"></span>96d-HGB</span>
+      <span class="leg-item"><span class="swatch" style="background:var(--chart-2, #60a5fa)"></span>v3 Run 4</span>
+      <span class="leg-item"><span class="swatch" style="background:var(--chart-1, #22c55e)"></span>v3 Run 5</span>
+    </div>
+    <svg viewBox="0 0 310 185" style="height:185px">
+      <g id="chart-loao"></g>
+    </svg>
+  </div>
+</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, text) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+// 1. Grouped bars: Regimes
+{
+  const g = document.getElementById("chart-regimes");
+  const groups = [
+    { lbl: "Part-B All", vals: [20.2, 50.8, 49.7, 52.5] },
+    { lbl: "PB@1%Dark",  vals: [22.3, 46.9, 44.5, 48.0] },
+    { lbl: "Clean W5.5", vals: [5.5,  36.3, 36.2, 39.0] },
+    { lbl: "LowConf(9)", vals: [2.7,  31.3, 30.2, 32.7] },
+    { lbl: "Homolog",    vals: [4.1,  23.9, 19.1, 21.0] },
+    { lbl: "Uncond",     vals: [17.6, 49.2, 49.7, 52.3] },
+    { lbl: "Structure",  vals: [39.8, 68.7, 66.3, 70.3] },
+  ];
+  const colors = ["var(--chart-5, #94a3b8)", "var(--chart-4, #f59e0b)", "var(--chart-2, #60a5fa)", "var(--chart-1, #22c55e)"];
+  const x0 = 36, y0 = 14, w = 636, h = 170, maxV = 80;
+  for (const tick of [0, 20, 40, 60, 80]) {
+    const y = y0 + h - (tick / maxV) * h;
+    g.appendChild(el("line", { x1: x0, x2: x0 + w, y1: y, y2: y, class: "grid-line" }));
+    g.appendChild(el("text", { x: x0 - 6, y: y + 3.5, "text-anchor": "end", class: "axis-txt" }, tick + "%"));
+  }
+  const gw = w / groups.length;
+  const bw = 15, gap = 3;
+  groups.forEach((gr, gi) => {
+    const gx = x0 + gi * gw + (gw - (4 * bw + 3 * gap)) / 2;
+    gr.vals.forEach((v, vi) => {
+      const bh = (v / maxV) * h;
+      const bx = gx + vi * (bw + gap);
+      const by = y0 + h - bh;
+      g.appendChild(el("rect", { x: bx, y: by, width: bw, height: bh, rx: 2, fill: colors[vi] }));
+      if (vi === 3 || vi === 0) {
+        g.appendChild(el("text", { x: bx + bw / 2, y: by - 4, "text-anchor": "middle", class: "val-txt" }, v.toFixed(1)));
+      }
+    });
+    g.appendChild(el("text", { x: x0 + gi * gw + gw / 2, y: y0 + h + 18, "text-anchor": "middle", class: "lbl-txt" }, gr.lbl));
+  });
+}
+
+// 2. Horizontal bars: Natural q99
+{
+  const g = document.getElementById("chart-q99");
+  const rows = [
+    { lbl: "Pre2021 InD",  v4: 4.64, v5: 3.96 },
+    { lbl: "Post2021",     v4: 4.45, v5: 3.68 },
+    { lbl: "Excised Dom",  v4: 4.50, v5: 4.01 },
+    { lbl: "DarkMatter",   v4: 5.76, v5: 4.71 },
+  ];
+  const x0 = 86, y0 = 10, w = 185, rh = 42, maxV = 6.5;
+  for (const t of [0, 2, 4, 6]) {
+    const x = x0 + (t / maxV) * w;
+    g.appendChild(el("line", { x1: x, x2: x, y1: y0, y2: y0 + rows.length * rh - 8, class: "grid-line" }));
+    g.appendChild(el("text", { x: x, y: y0 + rows.length * rh + 6, "text-anchor": "middle", class: "axis-txt" }, "+" + t));
+  }
+  rows.forEach((r, i) => {
+    const ry = y0 + i * rh;
+    g.appendChild(el("text", { x: x0 - 6, y: ry + 18, "text-anchor": "end", class: "lbl-txt" }, r.lbl));
+    const w4 = (r.v4 / maxV) * w, w5 = (r.v5 / maxV) * w;
+    g.appendChild(el("rect", { x: x0, y: ry + 2, width: w4, height: 12, rx: 2, fill: "var(--chart-2, #60a5fa)" }));
+    g.appendChild(el("text", { x: x0 + w4 + 4, y: ry + 11.5, class: "axis-txt" }, "+" + r.v4.toFixed(2)));
+    g.appendChild(el("rect", { x: x0, y: ry + 16, width: w5, height: 12, rx: 2, fill: "var(--chart-1, #22c55e)" }));
+    g.appendChild(el("text", { x: x0 + w5 + 4, y: ry + 25.5, class: "val-txt" }, "+" + r.v5.toFixed(2)));
+  });
+}
+
+// 3. Mini-LOAO grouped bars
+{
+  const g = document.getElementById("chart-loao");
+  const groups = [
+    { lbl: "PoET-2",    vals: [11.5, 28.1, 30.3] },
+    { lbl: "EvoDiff",   vals: [0.5,  33.8, 36.2] },
+    { lbl: "Dayhoff",   vals: [12.5, 38.5, 40.0] },
+    { lbl: "ProtMamba", vals: [7.7,  35.7, 39.9] },
+  ];
+  const colors = ["var(--chart-5, #94a3b8)", "var(--chart-2, #60a5fa)", "var(--chart-1, #22c55e)"];
+  const x0 = 32, y0 = 14, w = 270, h = 142, maxV = 48;
+  for (const tick of [0, 15, 30, 45]) {
+    const y = y0 + h - (tick / maxV) * h;
+    g.appendChild(el("line", { x1: x0, x2: x0 + w, y1: y, y2: y, class: "grid-line" }));
+    g.appendChild(el("text", { x: x0 - 5, y: y + 3.5, "text-anchor": "end", class: "axis-txt" }, tick + "%"));
+  }
+  const gw = w / groups.length, bw = 15, gap = 3;
+  groups.forEach((gr, gi) => {
+    const gx = x0 + gi * gw + (gw - (3 * bw + 2 * gap)) / 2;
+    gr.vals.forEach((v, vi) => {
+      const bh = Math.max(1.5, (v / maxV) * h);
+      const bx = gx + vi * (bw + gap);
+      const by = y0 + h - bh;
+      g.appendChild(el("rect", { x: bx, y: by, width: bw, height: bh, rx: 2, fill: colors[vi] }));
+      if (vi === 2) {
+        g.appendChild(el("text", { x: bx + bw / 2, y: by - 4, "text-anchor": "middle", class: "val-txt" }, v.toFixed(1)));
+      }
+    });
+    g.appendChild(el("text", { x: x0 + gi * gw + gw / 2, y: y0 + h + 17, "text-anchor": "middle", class: "lbl-txt" }, gr.lbl));
+  });
+}
+</script>
+</body>
+</html>

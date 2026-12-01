@@ -1,0 +1,243 @@
+====================================================================================================================
+GRAND POOLED BENCHMARK & CROSS-FAMILY / CROSS-ARCHITECTURE GENERALIZATION STUDY (OPTION 1)
+====================================================================================================================
+Embeddings      : esm2_t33_650M_UR50D (1280-dim, cached *_raw.npz, CPU-only)
+Classifier      : LogisticRegression(L2, C=1.0, max_iter=2000), 5-fold stratified CV over 3,000 naturals
+Natural Pool    : 3000 seqs (Pre2021_InDist=1000, Post2021_Temporal=1000, DarkMatter_Metagenomic=1000)
+Clean Pool      : 27 Q(L)-matched cells across 15 base architectures (6 R2 + 11 W3 + 10 W4_filtered)
+Total Cell Grid : 47 clean cells (6 R2 + 20 Pilot + 11 W3 + 10 W4_filtered) + 1 superseded W3 (protmamba_base)
+De-confounding  : Symmetric N-10/C-5 interior pooling + within-fold Ridge residualization [20-AA, len, log(len), L2_norm]
+
+====================================================================================================================
+1. UNIFIED CLEAN BENCHMARK POOL (27 clean Q(L)-matched cells across 15 base architectures)
+====================================================================================================================
+
+1a. Pooled 5-Fold Stratified CV (50:50 balanced train & test, zero natural or synthetic fold overlap):
+  Weighting Scheme                             | Full (1..L)              | Trimmed (N-10,C-5)       | Trim + Residualized     
+  ----------------------------------------------------------------------------------------------------------------
+  Per-Cell Equal (27 cells, R2=200/cell)       | 0.864±0.010 (Acc 0.787) | 0.856±0.004 (Acc 0.780) | 0.782±0.008 (Acc 0.718)
+  Per-Arch Equal (15 archs, R2=200/cell)       | 0.870±0.005 (Acc 0.795) | 0.859±0.013 (Acc 0.777) | 0.779±0.015 (Acc 0.706)
+  Per-Arch Equal (15 archs, R2 full pool)      | 0.872±0.014 (Acc 0.788) | 0.865±0.007 (Acc 0.791) | 0.788±0.006 (Acc 0.721)
+
+1b. Pooled Natural-Stratum Specificity (Train on Pre2021_InDist ONLY vs 27-cell Pool -> Unseen Natural Strata):
+  [Per-Cell Equal (27 cells)]
+  Mode                   | InDist Test AUROC (Spec)    | Post2021_Temporal AUROC (Spec)   | DarkMatter_Metagenomic AUROC (Spec)
+  ----------------------------------------------------------------------------------------------------------------
+  Full (1..L)            | 0.868±0.010 (Spec 79.0%) | 0.871±0.010 (Spec 77.5%)      | 0.755±0.016 (Spec 51.2%)
+  Trimmed (N-10,C-5)     | 0.865±0.013 (Spec 77.6%) | 0.868±0.012 (Spec 76.1%)      | 0.753±0.020 (Spec 51.8%)
+  Trim + Residualized    | 0.752±0.025 (Spec 68.4%) | 0.787±0.007 (Spec 71.2%)      | 0.701±0.023 (Spec 54.6%)
+  [Per-Arch Equal (15 archs)]
+  Mode                   | InDist Test AUROC (Spec)    | Post2021_Temporal AUROC (Spec)   | DarkMatter_Metagenomic AUROC (Spec)
+  ----------------------------------------------------------------------------------------------------------------
+  Full (1..L)            | 0.848±0.013 (Spec 77.5%) | 0.844±0.011 (Spec 76.4%)      | 0.726±0.017 (Spec 52.6%)
+  Trimmed (N-10,C-5)     | 0.847±0.013 (Spec 77.0%) | 0.844±0.010 (Spec 76.2%)      | 0.722±0.021 (Spec 52.1%)
+  Trim + Residualized    | 0.730±0.007 (Spec 67.4%) | 0.754±0.021 (Spec 69.1%)      | 0.664±0.020 (Spec 54.3%)
+
+====================================================================================================================
+2. LEAVE-ONE-CELL-OUT (LOCO) & LEAVE-ONE-ARCHITECTURE-OUT (LOAO) OVER THE 27-CELL CLEAN POOL
+====================================================================================================================
+
+2a. Leave-One-Cell-Out (LOCO: train on 26 other clean cells, per-cell equal weight -> test held-out cell):
+  Held-out Cell            Wave Arch            N | Full AUROC (TPR@50%)   | Trim AUROC (TPR@50%)   | Resid AUROC (TPR@50%) 
+  ------------------------------------------------------------------------------------------------------------------
+  ESM-3_Open               R2   ESM-3         889 | 0.859±0.012 (77.5%) | 0.861±0.007 (78.6%) | 0.729±0.010 (61.4%)
+  ESM-IF1                  R2   ESM-IF1      1000 | 0.842±0.015 (74.1%) | 0.826±0.018 (72.8%) | 0.698±0.022 (56.0%)
+  EvoDiff                  R2   EvoDiff      1000 | 0.823±0.012 (69.4%) | 0.814±0.011 (71.1%) | 0.805±0.016 (77.5%)
+  ProtGPT2                 R2   ProtGPT2     1000 | 0.811±0.013 (67.3%) | 0.810±0.012 (69.4%) | 0.755±0.014 (66.1%)
+  ProteinMPNN              R2   ProteinMPNN  1000 | 0.921±0.008 (88.7%) | 0.908±0.013 (87.4%) | 0.797±0.009 (72.8%)
+  Saprot                   R2   Saprot       1000 | 0.894±0.008 (84.6%) | 0.885±0.016 (84.0%) | 0.813±0.010 (77.0%)
+  dplm_150m_base           W3   DPLM          200 | 0.909±0.013 (86.8%) | 0.905±0.011 (85.9%) | 0.864±0.013 (82.5%)
+  dplm_650m_base           W3   DPLM          200 | 0.876±0.013 (82.2%) | 0.869±0.011 (79.7%) | 0.801±0.023 (73.6%)
+  evo_38m_base             W3   EvoDiff       200 | 0.834±0.025 (75.4%) | 0.842±0.011 (74.8%) | 0.835±0.017 (80.9%)
+  evo_640m_qlfix           W3   EvoDiff       200 | 0.830±0.024 (72.0%) | 0.821±0.014 (69.1%) | 0.827±0.016 (78.4%)
+  progen2_large_fulldist   W3   ProGen2       200 | 0.873±0.016 (79.8%) | 0.871±0.009 (80.0%) | 0.832±0.021 (79.1%)
+  progen2_xlarge_base      W3   ProGen2       200 | 0.820±0.014 (69.6%) | 0.812±0.006 (69.8%) | 0.739±0.015 (61.9%)
+  rita_m_base              W3   RITA          200 | 0.914±0.012 (89.5%) | 0.920±0.010 (90.0%) | 0.855±0.018 (82.6%)
+  rita_xl_base             W3   RITA          200 | 0.903±0.017 (86.2%) | 0.907±0.010 (87.0%) | 0.838±0.021 (80.5%)
+  rita_xl_fulldist         W3   RITA          200 | 0.865±0.018 (80.2%) | 0.868±0.013 (80.8%) | 0.823±0.026 (77.6%)
+  zymctrl_base             W3   ZymCTRL       200 | 0.898±0.013 (85.8%) | 0.900±0.005 (84.1%) | 0.837±0.028 (79.6%)
+  zymctrl_fulldist         W3   ZymCTRL       200 | 0.871±0.013 (82.4%) | 0.865±0.011 (81.0%) | 0.837±0.017 (79.9%)
+  dayhoff_170m_uncond      W4   Dayhoff       200 | 0.892±0.015 (83.9%) | 0.887±0.013 (83.3%) | 0.821±0.016 (77.6%)
+  dayhoff_3b_homolog       W4   Dayhoff       186 | 0.714±0.021 (51.7%) | 0.703±0.024 (51.0%) | 0.684±0.023 (54.9%)
+  dplm2_650m_invfold       W4   DPLM-2        200 | 0.925±0.012 (88.9%) | 0.919±0.019 (88.3%) | 0.801±0.032 (71.2%)
+  dplm2_650m_uncond        W4   DPLM-2        197 | 0.880±0.008 (79.3%) | 0.885±0.008 (82.8%) | 0.792±0.031 (69.9%)
+  poet2_homolog            W4   PoET-2        185 | 0.673±0.031 (43.7%) | 0.659±0.012 (44.9%) | 0.631±0.026 (45.9%)
+  poet2_struct             W4   PoET-2        200 | 0.808±0.013 (65.9%) | 0.797±0.012 (62.8%) | 0.722±0.036 (58.1%)
+  poet2_uncond             W4   PoET-2        200 | 0.895±0.014 (85.7%) | 0.893±0.007 (83.5%) | 0.812±0.022 (76.4%)
+  progen3_762m_fulldist    W4   ProGen3       200 | 0.862±0.019 (76.6%) | 0.860±0.007 (76.2%) | 0.809±0.019 (75.2%)
+  progen3_762m_uncond      W4   ProGen3       200 | 0.913±0.009 (87.1%) | 0.912±0.013 (86.4%) | 0.806±0.026 (73.9%)
+  protmamba_qlfix          W4   ProtMamba     197 | 0.812±0.013 (68.4%) | 0.815±0.011 (70.7%) | 0.783±0.023 (71.7%)
+
+2b. Leave-One-Architecture-Out (LOAO: hold out ALL cells/scales/protocols of a base architecture):
+    Training pool uses per-architecture equal weighting across the 14 remaining base architectures.
+  Held-out Architecture  #Cells | Full AUROC (TPR@50%)   | Trim AUROC (TPR@50%)   | Resid AUROC (TPR@50%) 
+  ----------------------------------------------------------------------------------------------------------
+  DPLM                        2 | 0.872±0.012 (81.2%) | 0.867±0.007 (80.5%) | 0.795±0.012 (74.8%)
+  DPLM-2                      2 | 0.908±0.004 (86.9%) | 0.904±0.011 (86.3%) | 0.811±0.011 (75.0%)
+  Dayhoff                     2 | 0.807±0.009 (69.0%) | 0.800±0.013 (68.6%) | 0.746±0.013 (66.3%)
+  ESM-3                       1 | 0.884±0.004 (83.5%) | 0.895±0.014 (84.8%) | 0.726±0.017 (60.9%)
+  ESM-IF1                     1 | 0.844±0.011 (74.0%) | 0.835±0.012 (72.8%) | 0.698±0.025 (55.5%)
+  EvoDiff                     3 | 0.778±0.010 (58.9%) | 0.786±0.008 (60.3%) | 0.792±0.006 (73.6%)
+  PoET-2                      3 | 0.797±0.013 (65.1%) | 0.794±0.008 (65.9%) | 0.738±0.006 (63.7%)
+  ProGen2                     2 | 0.837±0.013 (73.6%) | 0.830±0.011 (72.7%) | 0.770±0.013 (69.3%)
+  ProGen3                     2 | 0.872±0.008 (79.5%) | 0.867±0.008 (77.1%) | 0.802±0.012 (73.2%)
+  ProtGPT2                    1 | 0.789±0.014 (64.3%) | 0.797±0.014 (64.5%) | 0.744±0.018 (63.3%)
+  ProtMamba                   1 | 0.793±0.016 (67.1%) | 0.802±0.012 (68.0%) | 0.768±0.015 (67.6%)
+  ProteinMPNN                 1 | 0.934±0.008 (91.5%) | 0.930±0.008 (91.1%) | 0.792±0.020 (71.7%)
+  RITA                        3 | 0.882±0.010 (83.3%) | 0.882±0.009 (82.9%) | 0.826±0.011 (79.0%)
+  Saprot                      1 | 0.905±0.008 (87.0%) | 0.900±0.010 (85.5%) | 0.811±0.004 (75.0%)
+  ZymCTRL                     2 | 0.864±0.016 (79.1%) | 0.861±0.011 (78.6%) | 0.812±0.015 (77.2%)
+  ----------------------------------------------------------------------------------------------------------
+  [SuperFam] DPLM+DPLM-2      4 | 0.883±0.008 (82.6%) | 0.880±0.009 (82.2%) | 0.761±0.019 (69.2%)
+
+2c. Per-Cell Breakdown Under Architecture-Level Holdout (LOAO per cell across all 27 clean cells):
+  Held-out Cell            Held-out Arch  | Full AUROC (TPR@50%)   | Trim AUROC (TPR@50%)   | Resid AUROC (TPR@50%) 
+  ----------------------------------------------------------------------------------------------------------------
+  ESM-3_Open               ESM-3          | 0.890±0.005 (84.2%) | 0.899±0.011 (85.5%) | 0.731±0.014 (61.5%)
+  ESM-IF1                  ESM-IF1        | 0.846±0.011 (75.2%) | 0.841±0.010 (73.8%) | 0.699±0.028 (55.4%)
+  EvoDiff                  EvoDiff        | 0.773±0.013 (57.0%) | 0.784±0.013 (58.9%) | 0.779±0.014 (71.3%)
+  ProtGPT2                 ProtGPT2       | 0.793±0.014 (64.5%) | 0.803±0.015 (66.0%) | 0.743±0.016 (64.4%)
+  ProteinMPNN              ProteinMPNN    | 0.933±0.007 (90.9%) | 0.929±0.007 (90.6%) | 0.788±0.018 (70.7%)
+  Saprot                   Saprot         | 0.901±0.006 (86.1%) | 0.899±0.010 (85.1%) | 0.809±0.009 (74.9%)
+  dplm_150m_base           DPLM           | 0.889±0.017 (85.1%) | 0.874±0.007 (82.9%) | 0.821±0.010 (78.6%)
+  dplm_650m_base           DPLM           | 0.848±0.008 (77.3%) | 0.846±0.006 (78.0%) | 0.762±0.010 (70.9%)
+  evo_38m_base             EvoDiff        | 0.788±0.022 (65.4%) | 0.799±0.026 (64.8%) | 0.807±0.019 (78.5%)
+  evo_640m_qlfix           EvoDiff        | 0.774±0.023 (58.8%) | 0.778±0.017 (59.3%) | 0.796±0.022 (73.2%)
+  progen2_large_fulldist   ProGen2        | 0.841±0.017 (77.0%) | 0.840±0.017 (75.9%) | 0.803±0.018 (77.3%)
+  progen2_xlarge_base      ProGen2        | 0.813±0.025 (70.1%) | 0.806±0.016 (69.4%) | 0.726±0.024 (61.3%)
+  rita_m_base              RITA           | 0.895±0.006 (87.7%) | 0.900±0.008 (85.6%) | 0.843±0.022 (80.8%)
+  rita_xl_base             RITA           | 0.886±0.010 (84.0%) | 0.888±0.014 (84.3%) | 0.822±0.010 (80.2%)
+  rita_xl_fulldist         RITA           | 0.852±0.022 (78.3%) | 0.855±0.015 (78.8%) | 0.801±0.012 (76.1%)
+  zymctrl_base             ZymCTRL        | 0.874±0.015 (82.0%) | 0.872±0.013 (80.5%) | 0.810±0.030 (78.6%)
+  zymctrl_fulldist         ZymCTRL        | 0.842±0.022 (76.1%) | 0.843±0.016 (76.6%) | 0.802±0.024 (75.7%)
+  dayhoff_170m_uncond      Dayhoff        | 0.886±0.017 (83.7%) | 0.876±0.009 (82.7%) | 0.826±0.013 (80.3%)
+  dayhoff_3b_homolog       Dayhoff        | 0.719±0.014 (53.2%) | 0.705±0.010 (53.4%) | 0.678±0.010 (51.2%)
+  dplm2_650m_invfold       DPLM-2         | 0.933±0.011 (91.8%) | 0.925±0.011 (90.4%) | 0.810±0.015 (75.3%)
+  dplm2_650m_uncond        DPLM-2         | 0.874±0.015 (81.9%) | 0.867±0.008 (82.1%) | 0.802±0.038 (74.7%)
+  poet2_homolog            PoET-2         | 0.675±0.015 (48.4%) | 0.657±0.007 (45.9%) | 0.636±0.020 (48.6%)
+  poet2_struct             PoET-2         | 0.806±0.026 (63.9%) | 0.816±0.012 (68.0%) | 0.757±0.016 (64.9%)
+  poet2_uncond             PoET-2         | 0.875±0.016 (81.8%) | 0.875±0.009 (82.4%) | 0.804±0.017 (76.4%)
+  progen3_762m_fulldist    ProGen3        | 0.830±0.025 (73.1%) | 0.824±0.018 (69.1%) | 0.803±0.018 (77.2%)
+  progen3_762m_uncond      ProGen3        | 0.890±0.018 (85.9%) | 0.891±0.010 (85.2%) | 0.784±0.010 (69.3%)
+  protmamba_qlfix          ProtMamba      | 0.786±0.003 (67.1%) | 0.793±0.011 (68.0%) | 0.758±0.013 (67.6%)
+
+====================================================================================================================
+3. TARGETED HOMOLOG-CONDITIONING & SSM RESCUE ABLATION (The Key Scientific Question)
+====================================================================================================================
+
+  >>> Target Held-Out Cell: poet2_homolog  (Arch: PoET-2, Family: Retrieval AR Tf, Cond: homolog, N=185)
+  Training Pool Configuration                                          #Tr | Full AUROC (TPR)     | Trim AUROC (TPR)     | Resid AUROC (TPR)   
+  --------------------------------------------------------------------------------------------------------------------------------------------
+  (a) Round-2 only (6 models)                                            6 | 0.564 (27.0%)     | 0.574 (29.5%)     | 0.591 (41.5%)
+  (b) Uncond+Struct excl. all 3 homologs                                24 | 0.604 (35.6%)     | 0.587 (32.2%)     | 0.584 (40.1%)
+  (b') Uncond+Struct excl. target arch & homologs                       22 | 0.603 (34.8%)     | 0.602 (33.9%)     | 0.585 (39.0%)
+  (c) Leave-1-Homolog-Model-Out (26 cells, +2 homologs)                 26 | 0.665 (45.1%)     | 0.666 (44.0%)     | 0.643 (47.6%)
+  (c-arch) Leave-1-Homolog-Arch-Out (+2 homologs, no same arch)         24 | 0.676 (44.8%)     | 0.659 (43.4%)     | 0.642 (46.2%)
+  (d1) No-SSM Pool (non-SSM cells; excl. poet2_homolog when target)     23 | 0.620 (35.8%)     | 0.594 (34.6%)     | 0.598 (41.2%)
+  (d2) Leave-1-SSM-Out (26 cells: other SSMs + all others)              26 | 0.665 (45.1%)     | 0.666 (44.0%)     | 0.643 (47.6%)
+
+  >>> Target Held-Out Cell: dayhoff_3b_homolog  (Arch: Dayhoff, Family: SSM/Hybrid, Cond: homolog, N=186)
+  Training Pool Configuration                                          #Tr | Full AUROC (TPR)     | Trim AUROC (TPR)     | Resid AUROC (TPR)   
+  --------------------------------------------------------------------------------------------------------------------------------------------
+  (a) Round-2 only (6 models)                                            6 | 0.624 (40.2%)     | 0.631 (42.4%)     | 0.616 (50.5%)
+  (b) Uncond+Struct excl. all 3 homologs                                24 | 0.668 (46.0%)     | 0.668 (45.5%)     | 0.646 (46.6%)
+  (b') Uncond+Struct excl. target arch & homologs                       23 | 0.657 (45.7%)     | 0.651 (45.8%)     | 0.623 (47.4%)
+  (c) Leave-1-Homolog-Model-Out (26 cells, +2 homologs)                 26 | 0.714 (52.8%)     | 0.698 (52.7%)     | 0.687 (53.5%)
+  (c-arch) Leave-1-Homolog-Arch-Out (+2 homologs, no same arch)         25 | 0.703 (54.3%)     | 0.697 (51.8%)     | 0.656 (52.5%)
+  (d1) No-SSM Pool (24 non-SSM cells, incl. poet2_homolog)              24 | 0.688 (51.6%)     | 0.691 (52.8%)     | 0.655 (54.2%)
+  (d2) Leave-1-SSM-Out (26 cells: other SSMs + all others)              26 | 0.714 (52.8%)     | 0.698 (52.7%)     | 0.687 (53.5%)
+  (d3) Cross-SSM only (no Dayhoff in train; protmamba_qlfix is only SSM)  25 | 0.703 (54.3%)     | 0.697 (51.8%)     | 0.656 (52.5%)
+
+  >>> Target Held-Out Cell: protmamba_qlfix  (Arch: ProtMamba, Family: SSM/Mamba, Cond: homolog, N=197)
+  Training Pool Configuration                                          #Tr | Full AUROC (TPR)     | Trim AUROC (TPR)     | Resid AUROC (TPR)   
+  --------------------------------------------------------------------------------------------------------------------------------------------
+  (a) Round-2 only (6 models)                                            6 | 0.696 (50.3%)     | 0.707 (50.2%)     | 0.698 (60.4%)
+  (b) Uncond+Struct excl. all 3 homologs                                24 | 0.753 (58.8%)     | 0.756 (60.5%)     | 0.731 (64.6%)
+  (b') Uncond+Struct excl. target arch & homologs                       24 | 0.753 (58.8%)     | 0.756 (60.5%)     | 0.731 (64.6%)
+  (c) Leave-1-Homolog-Model-Out (26 cells, +2 homologs)                 26 | 0.795 (67.5%)     | 0.807 (68.9%)     | 0.778 (69.6%)
+  (c-arch) Leave-1-Homolog-Arch-Out (+2 homologs, no same arch)         26 | 0.795 (67.5%)     | 0.807 (68.9%)     | 0.778 (69.6%)
+  (d1) No-SSM Pool (24 non-SSM cells, incl. poet2_homolog)              24 | 0.791 (65.3%)     | 0.789 (66.8%)     | 0.762 (69.9%)
+  (d2) Leave-1-SSM-Out (26 cells: other SSMs + all others)              26 | 0.795 (67.5%)     | 0.807 (68.9%)     | 0.778 (69.6%)
+  (d3) Dayhoff SSMs + Uncond/Struct (excl. poet2_homolog)               25 | 0.782 (63.6%)     | 0.782 (64.6%)     | 0.759 (64.6%)
+
+  >>> Target Held-Out Cell: dayhoff_170m_uncond  (Arch: Dayhoff, Family: SSM/Hybrid, Cond: uncond, N=200)
+  Training Pool Configuration                                          #Tr | Full AUROC (TPR)     | Trim AUROC (TPR)     | Resid AUROC (TPR)   
+  --------------------------------------------------------------------------------------------------------------------------------------------
+  (a) Round-2 only (6 models)                                            6 | 0.854 (70.8%)     | 0.854 (69.1%)     | 0.778 (70.0%)
+  (b) Uncond+Struct excl. all 3 homologs                                23 | 0.903 (85.5%)     | 0.903 (85.3%)     | 0.838 (80.3%)
+  (b') Uncond+Struct excl. target arch & homologs                       23 | 0.903 (85.5%)     | 0.903 (85.3%)     | 0.838 (80.3%)
+  (c) Leave-1-Homolog-Model-Out (26 cells, +2 homologs)                 26 | 0.887 (83.6%)     | 0.891 (84.7%)     | 0.823 (76.9%)
+  (c-arch) Leave-1-Homolog-Arch-Out (+2 homologs, no same arch)         25 | 0.900 (85.0%)     | 0.891 (85.0%)     | 0.840 (81.2%)
+  (d1) No-SSM Pool (24 non-SSM cells, incl. poet2_homolog)              24 | 0.904 (85.7%)     | 0.890 (83.0%)     | 0.826 (78.5%)
+  (d2) Leave-1-SSM-Out (26 cells: other SSMs + all others)              26 | 0.887 (83.6%)     | 0.891 (84.7%)     | 0.823 (76.9%)
+  (d3) Cross-SSM only (no Dayhoff in train; protmamba_qlfix is only SSM)  25 | 0.900 (85.0%)     | 0.891 (85.0%)     | 0.840 (81.2%)
+  (d4) Uncond+Struct + Dayhoff_3b + ProtMamba (no poet2_homolog)        25 | 0.899 (85.7%)     | 0.897 (84.9%)     | 0.831 (79.2%)
+
+  --- Summary Matrix: Trimmed AUROC / Residualized AUROC (Trimmed TPR@50%) ---
+  Target Cell          | (a) R2-Only        | (b) Uncond+Struct  | (c) LOMO-Homolog   | (c-arch) LOAO-Hom  | (d1) No-SSM       
+  ------------------------------------------------------------------------------------------------------------------------
+  poet2_homolog        | 0.574/0.591(30%)   | 0.587/0.584(32%)   | 0.666/0.643(44%)   | 0.659/0.642(43%)   | 0.594/0.598(35%)  
+  dayhoff_3b_homolog   | 0.631/0.616(42%)   | 0.668/0.646(45%)   | 0.698/0.687(53%)   | 0.697/0.656(52%)   | 0.691/0.655(53%)  
+  protmamba_qlfix      | 0.707/0.698(50%)   | 0.756/0.731(61%)   | 0.807/0.778(69%)   | 0.807/0.778(69%)   | 0.789/0.762(67%)  
+  dayhoff_170m_uncond  | 0.854/0.778(69%)   | 0.903/0.838(85%)   | 0.891/0.823(85%)   | 0.891/0.840(85%)   | 0.890/0.826(83%)  
+
+====================================================================================================================
+4. PROTOCOL RECOMMENDATIONS TABLE (ALL 47 CLEAN CELLS: ROUND 2 + PILOT 20 + WAVE 3 + WAVE 4)
+   - Within-Cell: 5-fold CV vs balanced stratified Natural Pool (Full / Trimmed / Resid)
+   - LOAO: Trained on 27-cell clean pool EXCLUDING all cells of target's base architecture (arch-weighted)
+   - Natural-Stratum Spec: Probe trained on Pre2021_InDist ONLY -> specificity on Post2021_Temporal & DarkMatter
+====================================================================================================================
+
+  Cell                     Wave  Arch         Cond         N | Within Full/Trim/Res | LOAO Trim (TPR)  | LOAO Res (TPR)  | InDist TempSp DarkSp | Recommendation
+  ---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  ESM-3_Open               R2    ESM-3        structure  889 | 0.996 / 0.995 / 0.685 | 0.899 (85.5%)   | 0.731 (61.5%)  |  0.991  97.3%  97.5% | KEEP (R2 baseline anchor; subsample to 200)
+  ESM-IF1                  R2    ESM-IF1      structure 1000 | 0.969 / 0.963 / 0.728 | 0.841 (73.8%)   | 0.699 (55.4%)  |  0.959  89.1%  82.4% | KEEP (R2 baseline anchor; subsample to 200)
+  EvoDiff                  R2    EvoDiff      uncond    1000 | 0.929 / 0.929 / 0.678 | 0.784 (58.9%)   | 0.779 (71.3%)  |  0.967  86.0%  55.6% | KEEP (R2 baseline anchor; subsample to 200)
+  ProtGPT2                 R2    ProtGPT2     uncond    1000 | 0.935 / 0.933 / 0.857 | 0.803 (66.0%)   | 0.743 (64.4%)  |  0.951  84.6%  50.7% | KEEP (R2 baseline anchor; subsample to 200)
+  ProteinMPNN              R2    ProteinMPNN  structure 1000 | 0.999 / 0.999 / 0.663 | 0.929 (90.6%)   | 0.788 (70.7%)  |  0.999  96.6%  95.6% | KEEP (R2 baseline anchor; subsample to 200)
+  Saprot                   R2    Saprot       structure 1000 | 0.985 / 0.983 / 0.725 | 0.899 (85.1%)   | 0.809 (74.9%)  |  0.979  94.4%  89.9% | KEEP (R2 baseline anchor; subsample to 200)
+  dplm_150m_base           W3    DPLM         uncond     200 | 0.966 / 0.968 / 0.883 | 0.874 (82.9%)   | 0.821 (78.6%)  |  0.951  91.9%  78.3% | KEEP (clean W3 scale/protocol anchor)
+  dplm_650m_base           W3    DPLM         uncond     200 | 0.973 / 0.970 / 0.875 | 0.846 (78.0%)   | 0.762 (70.9%)  |  0.951  93.6%  83.5% | KEEP (clean W3 scale/protocol anchor)
+  evo_38m_base             W3    EvoDiff      uncond     200 | 0.963 / 0.962 / 0.701 | 0.799 (64.8%)   | 0.807 (78.5%)  |  0.950  87.7%  60.5% | KEEP (EvoDiff Q(L)-clean scale pair)
+  evo_640m_qlfix           W3    EvoDiff      uncond     200 | 0.938 / 0.937 / 0.644 | 0.778 (59.3%)   | 0.796 (73.2%)  |  0.943  84.9%  53.7% | KEEP (EvoDiff Q(L)-clean scale pair)
+  progen2_large_fulldist   W3    ProGen2      uncond     200 | 0.921 / 0.919 / 0.804 | 0.840 (75.9%)   | 0.803 (77.3%)  |  0.926  84.2%  57.9% | KEEP (clean W3 scale/protocol anchor)
+  progen2_xlarge_base      W3    ProGen2      uncond     200 | 0.922 / 0.923 / 0.733 | 0.806 (69.4%)   | 0.726 (61.3%)  |  0.871  85.0%  62.6% | KEEP (clean W3 scale/protocol anchor)
+  rita_m_base              W3    RITA         uncond     200 | 0.964 / 0.965 / 0.772 | 0.900 (85.6%)   | 0.843 (80.8%)  |  0.940  88.7%  61.4% | KEEP (clean W3 scale/protocol anchor)
+  rita_xl_base             W3    RITA         uncond     200 | 0.950 / 0.952 / 0.769 | 0.888 (84.3%)   | 0.822 (80.2%)  |  0.944  88.0%  54.4% | KEEP (clean W3 scale/protocol anchor)
+  rita_xl_fulldist         W3    RITA         uncond     200 | 0.889 / 0.889 / 0.787 | 0.855 (78.8%)   | 0.801 (76.1%)  |  0.889  81.1%  47.9% | KEEP (clean W3 scale/protocol anchor)
+  zymctrl_base             W3    ZymCTRL      ec_tag     200 | 0.948 / 0.947 / 0.792 | 0.872 (80.5%)   | 0.810 (78.6%)  |  0.948  87.2%  75.0% | KEEP (clean W3 scale/protocol anchor)
+  zymctrl_fulldist         W3    ZymCTRL      ec_tag     200 | 0.947 / 0.948 / 0.843 | 0.843 (76.6%)   | 0.802 (75.7%)  |  0.921  85.1%  67.9% | KEEP (clean W3 scale/protocol anchor)
+  dayhoff_170m_uncond      W4    Dayhoff      uncond     200 | 0.949 / 0.947 / 0.740 | 0.876 (82.7%)   | 0.826 (80.3%)  |  0.958  88.1%  61.6% | KEEP (unconditional SSM anchor)
+  dayhoff_3b_homolog       W4    Dayhoff      homolog    186 | 0.766 / 0.768 / 0.605 | 0.705 (53.4%)   | 0.678 (51.2%)  |  0.644  64.8%  59.3% | MUST-INCLUDE (critical homolog/SSM blind-spot coverage)
+  dplm2_650m_invfold       W4    DPLM-2       structure  200 | 0.993 / 0.994 / 0.642 | 0.925 (90.4%)   | 0.810 (75.3%)  |  0.977  95.9%  95.1% | KEEP (clean W4 de-novo-filtered anchor)
+  dplm2_650m_uncond        W4    DPLM-2       uncond     197 | 0.997 / 0.997 / 0.702 | 0.867 (82.1%)   | 0.802 (74.7%)  |  0.992  96.7%  95.8% | KEEP (clean W4 de-novo-filtered anchor)
+  poet2_homolog            W4    PoET-2       homolog    185 | 0.812 / 0.810 / 0.600 | 0.657 (45.9%)   | 0.636 (48.6%)  |  0.706  74.2%  74.4% | MUST-INCLUDE (critical homolog/SSM blind-spot coverage)
+  poet2_struct             W4    PoET-2       structure  200 | 0.959 / 0.960 / 0.827 | 0.816 (68.0%)   | 0.757 (64.9%)  |  0.973  80.9%  53.0% | KEEP (clean W4 de-novo-filtered anchor)
+  poet2_uncond             W4    PoET-2       uncond     200 | 0.974 / 0.972 / 0.655 | 0.875 (82.4%)   | 0.804 (76.4%)  |  0.976  91.6%  63.4% | KEEP (clean W4 de-novo-filtered anchor)
+  progen3_762m_fulldist    W4    ProGen3      uncond     200 | 0.921 / 0.925 / 0.841 | 0.824 (69.1%)   | 0.803 (77.2%)  |  0.920  85.0%  46.2% | KEEP (clean W4 de-novo-filtered anchor)
+  progen3_762m_uncond      W4    ProGen3      uncond     200 | 0.956 / 0.954 / 0.707 | 0.891 (85.2%)   | 0.784 (69.3%)  |  0.935  88.8%  59.7% | KEEP (clean W4 de-novo-filtered anchor)
+  protmamba_qlfix          W4    ProtMamba    homolog    197 | 0.859 / 0.858 / 0.716 | 0.793 (68.0%)   | 0.758 (67.6%)  |  0.758  75.9%  62.7% | MUST-INCLUDE (critical homolog/SSM blind-spot coverage)
+  esm3_condtrack           Pilot ESM-3        structure  200 | 0.991 / 0.992 / 0.615 | 0.890 (84.7%)   | 0.738 (62.8%)  |  0.981  92.9%  94.9% | DROP-REDUNDANT (covered by R2/W3/W4 canonical cell)
+  esm3_fewsteps            Pilot ESM-3        structure  200 | 0.989 / 0.989 / 0.659 | 0.894 (85.8%)   | 0.718 (61.5%)  |  0.976  92.4%  92.4% | DROP-REDUNDANT (covered by R2/W3/W4 canonical cell)
+  esm3_t710                Pilot ESM-3        structure  200 | 0.979 / 0.977 / 0.671 | 0.879 (82.3%)   | 0.709 (58.8%)  |  0.981  92.1%  92.3% | DROP-REDUNDANT (covered by R2/W3/W4 canonical cell)
+  evo_base                 Pilot EvoDiff      uncond     200 | 0.957 / 0.957 / 0.574 | 0.707 (48.7%)   | 0.717 (61.9%)  |  0.933  89.5%  69.0% | DROP-REDUNDANT (covered by R2/W3/W4 canonical cell)
+  evo_order_entropy        Pilot EvoDiff      uncond     200 | 0.947 / 0.945 / 0.581 | 0.718 (45.7%)   | 0.715 (59.4%)  |  0.921  85.2%  68.0% | DROP-REDUNDANT (covered by R2/W3/W4 canonical cell)
+  evo_scaffold             Pilot EvoDiff      scaffold   200 | 0.860 / 0.858 / 0.780 | 0.762 (56.3%)   | 0.761 (65.3%)  |  0.860  79.4%  51.8% | AUX/STRESS ONLY (donor-hybrid / high near-nat ID)
+  evo_temp08               Pilot EvoDiff      uncond     200 | 0.974 / 0.972 / 0.601 | 0.813 (67.2%)   | 0.722 (59.9%)  |  0.948  88.7%  66.8% | OPT-DIAL (clean temp/noise ablation)
+  if1_partial              Pilot ESM-IF1      partial    200 | 0.911 / 0.911 / 0.657 | 0.739 (58.4%)   | 0.674 (55.2%)  |  0.881  76.2%  58.6% | AUX/STRESS ONLY (donor-hybrid / high near-nat ID)
+  if1_t68                  Pilot ESM-IF1      structure  200 | 0.962 / 0.962 / 0.674 | 0.812 (69.3%)   | 0.732 (60.8%)  |  0.935  81.3%  64.2% | DROP-REDUNDANT (covered by R2/W3/W4 canonical cell)
+  mpnn_bbnoise             Pilot ProteinMPNN  structure  200 | 0.998 / 0.997 / 0.666 | 0.926 (90.5%)   | 0.793 (72.7%)  |  0.996  94.4%  90.8% | DROP-REDUNDANT (covered by R2/W3/W4 canonical cell)
+  mpnn_partial             Pilot ProteinMPNN  partial    200 | 0.937 / 0.933 / 0.767 | 0.768 (60.5%)   | 0.667 (51.1%)  |  0.916  78.7%  69.7% | AUX/STRESS ONLY (donor-hybrid / high near-nat ID)
+  mpnn_t35                 Pilot ProteinMPNN  structure  200 | 0.996 / 0.995 / 0.693 | 0.915 (88.2%)   | 0.799 (73.1%)  |  0.997  93.2%  91.9% | DROP-REDUNDANT (covered by R2/W3/W4 canonical cell)
+  mpnn_v002                Pilot ProteinMPNN  structure  200 | 0.994 / 0.994 / 0.628 | 0.890 (82.7%)   | 0.784 (70.6%)  |  0.995  91.6%  90.7% | OPT-DIAL (clean temp/noise ablation)
+  mpnn_v030                Pilot ProteinMPNN  structure  200 | 1.000 / 1.000 / 0.624 | 0.926 (90.0%)   | 0.804 (74.4%)  |  0.999  94.4%  94.5% | DROP-REDUNDANT (covered by R2/W3/W4 canonical cell)
+  pg2_base                 Pilot ProtGPT2     uncond     200 | 0.892 / 0.885 / 0.819 | 0.788 (63.0%)   | 0.755 (66.8%)  |  0.903  81.1%  40.7% | DROP-REDUNDANT (covered by R2/W3/W4 canonical cell)
+  pg2_fulldist             Pilot ProtGPT2     uncond     200 | 0.906 / 0.910 / 0.778 | 0.793 (64.1%)   | 0.769 (70.0%)  |  0.923  83.1%  43.4% | KEEP-DIAL (top-k=0 reduces comp tell vs R2 ProtGPT2)
+  pg2_primed               Pilot ProtGPT2     primed     200 | 0.870 / 0.871 / 0.824 | 0.764 (59.5%)   | 0.744 (65.6%)  |  0.865  73.9%  48.7% | AUX/STRESS ONLY (donor-hybrid / high near-nat ID)
+  pg2_reppen_off           Pilot ProtGPT2     uncond     200 | 0.913 / 0.913 / 0.855 | 0.800 (67.0%)   | 0.734 (62.3%)  |  0.894  81.2%  49.4% | DROP-REDUNDANT (covered by R2/W3/W4 canonical cell)
+  sap_iter                 Pilot Saprot       structure  200 | 0.964 / 0.959 / 0.728 | 0.814 (71.1%)   | 0.737 (62.5%)  |  0.903  85.6%  80.3% | DROP-REDUNDANT (covered by R2/W3/W4 canonical cell)
+  sap_t68                  Pilot Saprot       structure  200 | 0.971 / 0.968 / 0.830 | 0.842 (75.5%)   | 0.767 (70.9%)  |  0.943  85.5%  78.3% | DROP-REDUNDANT (covered by R2/W3/W4 canonical cell)
+  ---------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  protmamba_base           W3_superseded ProtMamba    homolog    200 | 0.904 / 0.901 / 0.654 | 0.630 (43.1%)   | 0.623 (48.4%)  |  0.863  70.2%  70.7% | DROP (length-bugged; use protmamba_qlfix)
+
+Completed in 191.4s (CPU-only, zero GPU forward passes).

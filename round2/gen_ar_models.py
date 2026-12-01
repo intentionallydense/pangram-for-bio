@@ -31,10 +31,28 @@ from common import (
     parse_fasta,
     pilot_seed_offset,
     resolve_input_path,
+    sample_target_lengths,
     save_fasta,
     tag_header,
     window_sort,
 )
+
+
+def _resolve_ar_target_lengths(
+    manifest: Dict,
+    model_key: str,
+    target: int,
+    pilot: bool,
+    tag: str,
+    seed: int,
+    cfg: Dict,
+) -> List[int]:
+    """Return target_lengths from manifest, or draw fresh i.i.d. Q(L) lengths for fresh_lengths/w5_*/w55_*."""
+    if pilot and (cfg.get("fresh_lengths") or str(tag).startswith(("w5_", "w55_"))):
+        pmf = {int(k): float(v) for k, v in manifest["q_length_pmf"].items()}
+        return sample_target_lengths(pmf, target, seed=seed + 31)
+    lengths = list(manifest["target_lengths"][model_key])
+    return lengths[:target] if pilot else lengths
 
 
 def sample_top_p(logits, top_p: float = 0.95):
@@ -89,10 +107,14 @@ def run_protgpt2(manifest: Dict, out_dir: Path, cfg: Optional[Dict] = None) -> N
     t0 = time.time()
     seed = int(manifest["seeds"]["ProtGPT2"]) + (pilot_seed_offset(tag) if pilot else 0)
     torch.manual_seed(seed)
-    mem_filter = MemorizationFilter(manifest.get("ref_memorization_fasta"))
-    target_lengths = list(manifest["target_lengths"]["ProtGPT2"])
-    if pilot:
-        target_lengths = target_lengths[:target]
+    mem_filter = MemorizationFilter(
+        resolve_input_path(
+            manifest.get("ref_memorization_fasta"),
+            manifest.get("_manifest_path"),
+            ("sprot_all_with_viral_ref.fasta", "sprot_nonviral_50_500.fasta"),
+        )
+    )
+    target_lengths = _resolve_ar_target_lengths(manifest, "ProtGPT2", target, pilot, tag, seed, cfg)
 
     print(f"=== Running ProtGPT2 (nferruz/ProtGPT2, T={temp} top_k={top_k} top_p={top_p} rep={rep_pen}) ===")
     tok = AutoTokenizer.from_pretrained("nferruz/ProtGPT2")
@@ -121,7 +143,7 @@ def run_protgpt2(manifest: Dict, out_dir: Path, cfg: Optional[Dict] = None) -> N
     if pilot:
         base_meta = f"{base_meta} T={temp} topk={top_k} topp={top_p} rep={rep_pen}"
 
-    pool_goal = int(target * 3.8)
+    pool_goal = int(target * 2.3) if (pilot and target >= 300) else int(target * 3.8)
     candidates: List[Tuple[str, str]] = []
     seen = set()
     truncated_dropped = 0
@@ -285,10 +307,14 @@ def run_progen2(
     seed = int(manifest["seeds"]["ProGen2"]) + (pilot_seed_offset(tag) if pilot else 0)
     torch.manual_seed(seed)
     rng = random.Random(seed)
-    mem_filter = MemorizationFilter(manifest.get("ref_memorization_fasta"))
-    target_lengths = list(manifest["target_lengths"]["ProGen2"])
-    if pilot:
-        target_lengths = target_lengths[:target]
+    mem_filter = MemorizationFilter(
+        resolve_input_path(
+            manifest.get("ref_memorization_fasta"),
+            manifest.get("_manifest_path"),
+            ("sprot_all_with_viral_ref.fasta", "sprot_nonviral_50_500.fasta"),
+        )
+    )
+    target_lengths = _resolve_ar_target_lengths(manifest, "ProGen2", target, pilot, tag, seed, cfg)
 
     short_tag = model_id.split("/")[-1]
     print(f"=== Running ProGen2 ({model_id}, temps={temps} top_p={top_p} rep={rep_pen}, strict '2' EOS) ===")
@@ -322,7 +348,7 @@ def run_progen2(
         x2 = x[..., 1::2]
         return torch.stack((-x2, x1), dim=-1).flatten(-2)
 
-    batch_size = 48 if "xlarge" in short_tag else 96
+    batch_size = 16 if "xlarge" in short_tag.lower() else (48 if "large" in short_tag.lower() else 96)
     pool_goal = int(target * 1.45) if pilot else int(target * 2.5)
     candidates: List[Tuple[str, str]] = []
     seen = set()
@@ -458,10 +484,14 @@ def run_rita(
     seed = int(manifest["seeds"]["RITA"]) + (pilot_seed_offset(tag) if pilot else 0)
     torch.manual_seed(seed)
     rng = random.Random(seed)
-    mem_filter = MemorizationFilter(manifest.get("ref_memorization_fasta"))
-    target_lengths = list(manifest["target_lengths"]["RITA"])
-    if pilot:
-        target_lengths = target_lengths[:target]
+    mem_filter = MemorizationFilter(
+        resolve_input_path(
+            manifest.get("ref_memorization_fasta"),
+            manifest.get("_manifest_path"),
+            ("sprot_all_with_viral_ref.fasta", "sprot_nonviral_50_500.fasta"),
+        )
+    )
+    target_lengths = _resolve_ar_target_lengths(manifest, "RITA", target, pilot, tag, seed, cfg)
 
     short_tag = model_id.split("/")[-1]
     print(f"=== Running RITA ({model_id}, temps={temps} top_p={top_p} rep={rep_pen}, strict <EOS>) ===")
@@ -609,11 +639,28 @@ def run_zymctrl(manifest: Dict, out_dir: Path, cfg: Optional[Dict] = None) -> No
     t0 = time.time()
     seed = int(manifest["seeds"]["ZymCTRL"]) + (pilot_seed_offset(tag) if pilot else 0)
     torch.manual_seed(seed)
-    mem_filter = MemorizationFilter(manifest.get("ref_memorization_fasta"))
-    target_lengths = list(manifest["target_lengths"]["ZymCTRL"])
-    if pilot:
-        target_lengths = target_lengths[:target]
+    mem_filter = MemorizationFilter(
+        resolve_input_path(
+            manifest.get("ref_memorization_fasta"),
+            manifest.get("_manifest_path"),
+            ("sprot_all_with_viral_ref.fasta", "sprot_nonviral_50_500.fasta"),
+        )
+    )
+    target_lengths = _resolve_ar_target_lengths(manifest, "ZymCTRL", target, pilot, tag, seed, cfg)
     ec_pool = list(manifest["zymctrl_ecs"])
+    if cfg.get("exclude_ecs"):
+        excl_path = resolve_input_path(cfg["exclude_ecs"], manifest.get("_manifest_path"))
+        if excl_path is None or not Path(excl_path).exists():
+            raise FileNotFoundError(f"--exclude-ecs file not found: {cfg['exclude_ecs']}")
+        excl_ecs = {
+            line.strip()
+            for line in Path(excl_path).read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.strip().startswith("#")
+        }
+        before_n = len(ec_pool)
+        ec_pool = [e for e in ec_pool if str(e["ec"]).strip() not in excl_ecs]
+        random.Random(seed).shuffle(ec_pool)
+        print(f"[ZymCTRL] Excluded {before_n - len(ec_pool)} ECs ({len(ec_pool)} remaining)")
 
     print(f"=== Running ZymCTRL on {len(ec_pool)} distinct 4-digit EC classes (T={temp} top_k={top_k} rep={rep_pen}, strict <end> EOS) ===")
     tok = AutoTokenizer.from_pretrained("nferruz/ZymCTRL")
@@ -807,13 +854,14 @@ def run_protmamba(
         manifest.get("ref_memorization_fasta"), m_path, ("sprot_nonviral_50_500.fasta",)
     )
     mem_filter = MemorizationFilter(ref_fasta)
-    target_lengths = list(manifest["target_lengths"]["ProtMamba"])
-    if pilot:
-        target_lengths = target_lengths[:target]
+    target_lengths = _resolve_ar_target_lengths(manifest, "ProtMamba", target, pilot, tag, seed, cfg)
 
-    clusters_path = resolve_input_path(
-        manifest.get("protmamba_clusters_json"), m_path, ("protmamba_clusters.json",)
-    )
+    if cfg.get("clusters_json"):
+        clusters_path = resolve_input_path(cfg["clusters_json"], m_path)
+    else:
+        clusters_path = resolve_input_path(
+            manifest.get("protmamba_clusters_json"), m_path, ("protmamba_clusters.json",)
+        )
     weights_path = resolve_input_path(
         weights_bin, m_path, ("protmamba_pytorch_model.bin",)
     )
@@ -858,7 +906,14 @@ def run_protmamba(
     candidates: List[Tuple[str, str]] = []
     seen_seqs = set()
     accepted_clusters = set()
-    cluster_goal = max(int(target * 1.8), target + 160) if pilot else target + 180
+    if pilot:
+        cluster_goal = (
+            min(len(encoded_prompts), max(int(target * 1.35), target + 120))
+            if target >= 400
+            else min(len(encoded_prompts), max(int(target * 1.8), target + 160))
+        )
+    else:
+        cluster_goal = target + 180
 
     for start in range(0, len(encoded_prompts), cluster_batch):
         chunk = encoded_prompts[start : start + cluster_batch]
@@ -924,7 +979,7 @@ def run_protmamba(
             if len(chars) != stop_pos or not (MIN_LEN <= len(chars) <= MAX_LEN):
                 continue
             s = "".join(chars)
-            if not is_valid_synthetic_seq(s, max_run=10) or s in seen_seqs:
+            if not is_valid_synthetic_seq(s, max_run=9) or s in seen_seqs:
                 continue
             if mem_filter.is_memorized(s):
                 continue
@@ -971,6 +1026,9 @@ def main() -> None:
     ap.add_argument("--rep-penalty", type=float, default=None)
     ap.add_argument("--prime-frac", type=float, default=0.15)
     ap.add_argument("--prime-fasta", default=None)
+    ap.add_argument("--clusters-json", default=None)
+    ap.add_argument("--exclude-ecs", default=None)
+    ap.add_argument("--fresh-lengths", action="store_true")
     args = ap.parse_args()
 
     manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
@@ -988,6 +1046,9 @@ def main() -> None:
         "prime_fasta": args.prime_fasta,
         "progen2_id": args.progen2_id,
         "rita_id": args.rita_id,
+        "clusters_json": args.clusters_json,
+        "exclude_ecs": args.exclude_ecs,
+        "fresh_lengths": args.fresh_lengths,
     }
     if args.temp is not None:
         cfg["temp"] = args.temp

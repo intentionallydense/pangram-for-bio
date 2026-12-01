@@ -10,6 +10,7 @@ Models supported via --model:
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import glob
 import json
 import os
@@ -28,8 +29,12 @@ from common import (
     is_valid_synthetic_seq,
     match_target_lengths,
     pilot_seed_offset,
+    resolve_input_path,
+    resolve_or_fetch_afdb_pdb,
+    sample_target_lengths,
     save_fasta,
     tag_header,
+    window_sort,
 )
 
 
@@ -305,29 +310,63 @@ def run_esm_if1(manifest: Dict, out_dir: Path, cfg: Optional[Dict] = None) -> No
         return
 
     t0 = time.time()
+    m_path = manifest.get("_manifest_path")
     base_seed = int(manifest["seeds"]["ESM-IF1"]) + (pilot_seed_offset(tag) if pilot else 0)
     rng = random.Random(base_seed)
-    pool = list(manifest["afdb_pools"]["ESM-IF1"])
+    torch.manual_seed(base_seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(base_seed)
+    if cfg.get("afdb_json"):
+        afdb_path = resolve_input_path(cfg["afdb_json"], m_path)
+        if afdb_path is None or not Path(afdb_path).exists():
+            raise FileNotFoundError(f"--afdb-json file not found: {cfg['afdb_json']}")
+        pool = json.loads(Path(afdb_path).read_text(encoding="utf-8"))
+        rng.shuffle(pool)
+    else:
+        pool = list(manifest["afdb_pools"]["ESM-IF1"])
     if pilot:
         pool = pool[: max(target * 3, 600)]
-    target_lengths = list(manifest["target_lengths"]["ESM-IF1"])
-    if pilot:
-        target_lengths = target_lengths[:target]
+    if pilot and (cfg.get("fresh_lengths") or str(tag).startswith(("w5_", "w55_"))):
+        pmf = {int(k): float(v) for k, v in manifest["q_length_pmf"].items()}
+        target_lengths = sample_target_lengths(pmf, target, seed=base_seed + 31)
+    else:
+        target_lengths = list(manifest["target_lengths"]["ESM-IF1"])
+        if pilot:
+            if target <= len(target_lengths):
+                target_lengths = target_lengths[:target]
+            else:
+                pmf = {int(k): float(v) for k, v in manifest["q_length_pmf"].items()}
+                target_lengths = target_lengths + sample_target_lengths(pmf, target - len(target_lengths), seed=base_seed + 17)
 
     print(f"=== Running ESM-IF1 (esm_if1_gvp4_t16_142M_UR50) protocol={protocol} temps={temps} on {len(pool)} monomers ===")
     model, _ = esm.pretrained.esm_if1_gvp4_t16_142M_UR50()
     model = model.cuda().eval()
 
+    with concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:
+        list(ex.map(lambda e: resolve_or_fetch_afdb_pdb(e, m_path, "ESM-IF1"), pool))
     loaded = []
+    load_errors = 0
     for entry in pool:
+        pdb_p = None
         try:
-            struct = esm.inverse_folding.util.load_structure(entry["pdb_path"])
+            pdb_p = resolve_or_fetch_afdb_pdb(entry, m_path, "ESM-IF1")
+            if pdb_p is None:
+                continue
+            struct = esm.inverse_folding.util.load_structure(str(pdb_p))
             coords, native_seq = esm.inverse_folding.util.extract_coords_from_structure(struct)
             if len(coords) == int(entry["length"]):
                 loaded.append((entry["acc"], coords, native_seq))
-        except Exception:
+        except Exception as exc:
+            load_errors += 1
+            if load_errors <= 3:
+                print(
+                    f"[ESM-IF1] WARN failed loading acc={entry.get('acc')} pdb={pdb_p or entry.get('pdb_path')}: {exc}",
+                    file=sys.stderr,
+                )
             continue
-    loaded.sort(key=lambda x: len(x[1]))
+    if pool and len(loaded) == 0:
+        raise RuntimeError("ESM-IF1 loaded 0 valid structures")
+    loaded = window_sort(loaded, key=lambda x: len(x[1]), window_size=64, rng=rng)
     print(f"[ESM-IF1] Loaded {len(loaded)} clean coordinate tensors.")
 
     dictionary = model.decoder.dictionary
@@ -341,9 +380,10 @@ def run_esm_if1(manifest: Dict, out_dir: Path, cfg: Optional[Dict] = None) -> No
     seen_seqs = set()
     accepted_accs = set()
     batch_size = 16
+    pilot_cap = max(int(target * 1.8), target + 140)
 
     for start in range(0, len(loaded), batch_size):
-        if pilot and len(candidates) >= target + 40:
+        if pilot and len(candidates) >= pilot_cap:
             break
         chunk = loaded[start : start + batch_size]
         B = len(chunk)
@@ -450,16 +490,20 @@ def run_esm3(manifest: Dict, out_dir: Path, cfg: Optional[Dict] = None) -> None:
     print(f"=== Running ESM-3 Open (esm3_sm_open_v1) protocol={protocol} temps={temps} steps_override={esm3_steps} on {len(pool)} monomers ===")
     model = ESM3.from_pretrained("esm3_sm_open_v1").to("cuda").eval()
 
+    m_path = manifest.get("_manifest_path")
     loaded = []
     for entry in pool:
         try:
-            prot = ESMProtein.from_pdb(entry["pdb_path"])
+            pdb_p = resolve_or_fetch_afdb_pdb(entry, m_path, "ESM-3_Open")
+            if pdb_p is None:
+                continue
+            prot = ESMProtein.from_pdb(str(pdb_p))
             wt = prot.sequence or entry["native_seq"]
             if len(wt) == int(entry["length"]) and prot.coordinates is not None:
                 loaded.append((entry["acc"], prot.coordinates, wt))
         except Exception:
             continue
-    loaded.sort(key=lambda x: len(x[2]))
+    loaded = window_sort(loaded, key=lambda x: len(x[2]), window_size=64, rng=rng)
     print(f"[ESM-3_Open] Loaded {len(loaded)} structure prompts.")
 
     def ss_for(coords, L):
@@ -477,10 +521,11 @@ def run_esm3(manifest: Dict, out_dir: Path, cfg: Optional[Dict] = None) -> None:
     seen_seqs = set()
     accepted_accs: set = set()
     batch_size = 16
+    pilot_cap = max(int(target * 1.8), target + 140)
 
     for pass_num in range(3):
         remaining = [(acc, coords, wt) for acc, coords, wt in loaded if acc not in accepted_accs]
-        if not remaining or (pilot and len(candidates) >= target + 40):
+        if not remaining or (pilot and len(candidates) >= pilot_cap):
             break
         pass_temps = temps if pass_num == 0 else ([0.9, 1.0, 1.1] if not pilot else temps)
         print(f"[ESM-3_Open] Pass {pass_num+1}: {len(remaining)} targets, temps={pass_temps}")
@@ -519,7 +564,7 @@ def run_esm3(manifest: Dict, out_dir: Path, cfg: Optional[Dict] = None) -> None:
 
             if (start // batch_size + 1) % 8 == 0 or start + batch_size >= len(remaining):
                 print(f"[ESM-3_Open] Progress: {len(candidates)}/{len(loaded)} valid designs ({time.time() - t0:.1f}s)")
-            if pilot and len(candidates) >= target + 40:
+            if pilot and len(candidates) >= pilot_cap:
                 break
 
     selected = match_target_lengths(
@@ -548,9 +593,12 @@ def main() -> None:
     ap.add_argument("--mpnn-bb-noise", type=float, default=0.0)
     ap.add_argument("--mpnn-sampling-temp", nargs="+", default=["0.2", "0.3", "0.4"])
     ap.add_argument("--esm3-steps", type=int, default=0, help="0 -> min(L,64); else min(L,this)")
+    ap.add_argument("--afdb-json", default=None)
+    ap.add_argument("--fresh-lengths", action="store_true")
     args = ap.parse_args()
 
     manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
+    manifest["_manifest_path"] = args.manifest
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -568,6 +616,8 @@ def main() -> None:
         "mpnn_bb_noise": args.mpnn_bb_noise,
         "mpnn_sampling_temp": " ".join(str(x) for x in args.mpnn_sampling_temp),
         "esm3_steps": args.esm3_steps,
+        "afdb_json": args.afdb_json,
+        "fresh_lengths": args.fresh_lengths,
     }
     cfg = cfg if args.pilot else None
 

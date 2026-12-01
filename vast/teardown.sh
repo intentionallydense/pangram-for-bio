@@ -25,7 +25,7 @@ fi
 
 for id in $ids; do
   echo "[teardown] destroying instance $id ..."
-  out="$(vastai destroy instance "$id" --raw 2>&1)" || true
+  out="$(vastai destroy instance "$id" -y --raw 2>&1)" || true
   printf '%s\n' "$out" | grep -qiE 'success|destroy' && echo "[teardown]   ok" \
     || { echo "[teardown]   WARNING: unclear result for $id:"; printf '%s\n' "$out"; }
 done

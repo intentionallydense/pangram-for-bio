@@ -1,0 +1,64 @@
+====================================================================================================================================
+SINGLE-STAGE UNSTRIPPED PER-TOKEN DETECTOR REPORT (STRICTLY FOLD-LOCAL PREPROCESSING, ZERO TRANSDUCTIVE LEAKAGE)
+====================================================================================================================================
+  Modes:
+    trim           : LogisticRegression(C=1.0) on standardized mean-pooled Layer 33
+    pertoken_only  : Single-Stage PerTokenDetector (L24+L33+LM Logits, fold-fit per-AA centered, NO policeman, NO Stage 2)
+    pertoken_fused : Single-Stage PerTokenDetector + standardized Layer-33 global vector (production architecture)
+
+1. LEAVE-ONE-ARCHITECTURE-OUT (LOAO) AUROC (and TPR@50%) ACROSS ALL 15 BASE ARCHITECTURES:
+  Architecture   |             trim |    pertoken_only |   pertoken_fused
+  ------------------------------------------------------------------------
+  DPLM           |  0.872 (83.5%) |  0.884 (84.2%) |  0.901 (86.0%)
+  DPLM-2         |  0.900 (86.6%) |  0.945 (92.4%) |  0.953 (93.0%)
+  Dayhoff        |  0.790 (67.9%) |  0.841 (74.6%) |  0.850 (73.6%)
+  ESM-3          |  0.885 (85.6%) |  0.930 (90.9%) |  0.953 (94.2%)
+  ESM-IF1        |  0.830 (73.8%) |  0.867 (79.6%) |  0.883 (79.1%)
+  EvoDiff        |  0.792 (63.7%) |  0.836 (67.6%) |  0.851 (66.4%)
+  PoET-2         |  0.810 (67.5%) |  0.843 (72.0%) |  0.852 (71.6%)
+  ProGen2        |  0.831 (73.2%) |  0.880 (81.5%) |  0.892 (81.0%)
+  ProGen3        |  0.869 (83.2%) |  0.908 (85.8%) |  0.916 (86.0%)
+  ProtGPT2       |  0.799 (66.4%) |  0.828 (69.3%) |  0.850 (71.6%)
+  ProtMamba      |  0.781 (69.0%) |  0.838 (71.0%) |  0.824 (69.5%)
+  ProteinMPNN    |  0.924 (92.3%) |  0.956 (94.6%) |  0.970 (96.3%)
+  RITA           |  0.892 (86.0%) |  0.927 (89.5%) |  0.930 (89.3%)
+  Saprot         |  0.891 (86.0%) |  0.937 (91.1%) |  0.945 (93.1%)
+  ZymCTRL        |  0.869 (82.4%) |  0.902 (87.7%) |  0.906 (86.7%)
+  ------------------------------------------------------------------------
+  MEAN (15 Arch) |  0.849 (77.8%) |  0.888 (82.1%) |  0.898 (82.5%)
+
+2. PER-CONDITIONING-PROTOCOL LOAO AUROC (and TPR@50%):
+  homolog   ( 3)  |  0.737 (57.8%) |  0.791 (61.4%) |  0.778 (59.5%)
+  structure ( 6)  |  0.885 (82.8%) |  0.925 (88.7%) |  0.932 (89.3%)
+  uncond    (16)  |  0.850 (77.9%) |  0.893 (81.8%) |  0.899 (82.2%)
+  ec_tag    ( 2)  |  0.867 (82.4%) |  0.901 (87.7%) |  0.901 (86.7%)
+
+  Hardest Homolog/Structure Cells (LOAO):
+    poet2_homolog      |  0.703 (52.4%) |  0.766 (51.9%) |  0.733 (51.9%)
+    dayhoff_3b_homolog |  0.700 (52.1%) |  0.767 (61.3%) |  0.767 (57.0%)
+    protmamba_qlfix    |  0.808 (69.0%) |  0.838 (71.0%) |  0.833 (69.5%)
+    ESM-IF1            |  0.842 (73.8%) |  0.870 (79.6%) |  0.886 (79.1%)
+    poet2_struct       |  0.813 (67.5%) |  0.877 (80.0%) |  0.860 (75.5%)
+    EvoDiff            |  0.794 (62.4%) |  0.835 (66.0%) |  0.842 (64.5%)
+
+3. PART B: HONEST OPERATING POINT (TPR @ 1% FPR) & Z-MATCHED NON-SURFACE ATTRIBUTION:
+  Mode            | bal.AUROC | Z-Match AUROC | OOS Nat R2 | TPR@1% Pool | TPR@1% InDist | TPR@1% Post21 | TPR@1% Dark
+  ----------------------------------------------------------------------------------------------------------------------
+  trim            |     0.871 |         0.825 |      -0.6% |       18.3% |         10.7% |         31.3% |       34.0%
+  pertoken_only   |     0.905 |         0.860 |      -2.8% |       29.4% |         22.7% |         47.6% |       37.8%
+  pertoken_fused  |     0.919 |         0.876 |     -14.9% |       40.8% |         31.6% |         54.3% |       50.8%
+
+4. SUBGROUP FALSE POSITIVE AUDIT (Actual FPR on Hard Natural Subgroups):
+  Mode            | DarkMatter @ InDist 1% | Post2021 @ InDist 1% | Top10% AA-Outlier @ Pool 1% | Top10% E+K+A @ Pool 1%
+  --------------------------------------------------------------------------------------------------------------------
+  trim            |                  0.20% |                0.20% |                       2.00% |                  3.00%
+  pertoken_only   |                  0.90% |                0.30% |                       1.00% |                  2.00%
+  pertoken_fused  |                  0.10% |                0.00% |                       1.00% |                  0.67%
+
+5. SAVED PRODUCTION CHECKPOINT THRESHOLDS (/root/plm_gen/round2/checkpoints/pertoken_detector_v1.pt):
+    logit_1pct_fpr               = +5.6716 (prob = 0.9966)
+    logit_0p5pct_fpr             = +5.8740 (prob = 0.9972)
+    logit_1pct_fpr_indist        = +5.9469 (prob = 0.9974)
+    logit_1pct_fpr_darkmatter    = +5.2726 (prob = 0.9949)
+
+Completed in 2215.5s.

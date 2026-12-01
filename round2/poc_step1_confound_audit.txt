@@ -1,0 +1,33 @@
+====================================================================================================================
+CONFOUND & LEAKAGE AUDIT OF STEP 1 RESULTS (CPU, CACHED 1280-DIM ESM-2 EMBEDDINGS)
+====================================================================================================================
+
+1. SURFACE LEAKAGE DIAGNOSTIC (How much of each detector's test score is explainable by 23-dim Z_comp?):
+   Pure 23-dim Z_comp LogisticRegression test AUROC = 0.751
+  Detector Variant                     | Test AUROC |  R^2(Z->s) All |  R^2(Z->s) Nat |  R^2(Z->s) Syn | Corr(s, s_Z)
+  --------------------------------------------------------------------------------------------------------------
+  trim (unresidualized linear)         |      0.885 |          30.1% |           9.3% |          28.4% |       +0.518
+  resid_nat (Within-Nat Ridge)         |      0.888 |          28.7% |           6.6% |          27.7% |       +0.494
+  resid_pool (Pooled Ridge linear)     |      0.810 |           3.3% |          14.3% |           8.4% |       -0.025
+  MLP+OffManifold on resid_pool        |      0.882 |          12.2% |          10.2% |          11.1% |       +0.248
+  MLP+OffManifold + Pooled Policeman   |      0.822 |           4.4% |          19.2% |          14.5% |       -0.099
+
+2. STRICT POOLED-RESIDUALIZATION BENCHMARK (Zero Marginal or Conditional Z Leakage, 23-dim & 424-dim Dipeptides):
+  Mode                   | bal.AUROC |  TPR @1%FPR InDist |  TPR @1%FPR Post2021 |  TPR @1%FPR DarkMatter |  FPR Dark@InDist1%
+  ----------------------------------------------------------------------------------------------------------------------
+  trim                   |     0.872 |              11.0% |                31.9% |                  36.8% |               0.3%
+  resid_pool_23          |     0.791 |               3.1% |                10.8% |                   9.6% |               0.3%
+  resid_pool_424         |     0.753 |               2.3% |                 8.0% |                   8.7% |               0.2%
+  mlp_pool_23_orth       |     0.808 |               5.1% |                12.7% |                  11.7% |               0.6%
+  mlp_pool_424_orth      |     0.753 |               4.2% |                 6.9% |                   8.2% |               1.0%
+
+3. PRE-2021 ONLY TRAINING AUDIT (Trained ONLY on Pre2021_InDist Naturals -> Tested on Unseen Natural Strata):
+  Mode                   |   Pre2021_InDist AUROC |  Post2021_Temporal AUROC |    DarkMatter_Meta AUROC
+  ----------------------------------------------------------------------------------------------------
+  trim                   |                  0.874 |                    0.875 |                    0.764
+  resid_pool_23          |                  0.714 |                    0.750 |                    0.648
+  resid_pool_424         |                  0.626 |                    0.647 |                    0.567
+  mlp_pool_23_orth       |                  0.740 |                    0.768 |                    0.660
+  mlp_pool_424_orth      |                  0.604 |                    0.643 |                    0.577
+
+Completed audit in 58.7s.

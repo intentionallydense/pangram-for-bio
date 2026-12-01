@@ -16,15 +16,29 @@ ROUND2_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OUT="${OUT_DIR:-$HOME/plm_gen/sequences_pilot}"
 LOGS="$OUT/logs"
 MANIFEST="${MANIFEST:-$HOME/plm_gen/inputs_round2/manifest.json}"
+W5_INPUTS="${W5_INPUTS:-$ROUND2_DIR/inputs_cache/wave5}"
+if [ ! -d "$W5_INPUTS" ] && [ -d "$(dirname "$MANIFEST")/wave5" ]; then
+  W5_INPUTS="$(dirname "$MANIFEST")/wave5"
+fi
+W55_INPUTS="${W55_INPUTS:-$ROUND2_DIR/inputs_cache/wave55}"
+if [ ! -d "$W55_INPUTS" ] && [ -d "$(dirname "$MANIFEST")/wave55" ]; then
+  W55_INPUTS="$(dirname "$MANIFEST")/wave55"
+fi
 mkdir -p "$OUT" "$LOGS"
 
 PY_GPT="${PY_GPT:-$HOME/miniforge3/envs/gptsovits/bin/python}"
 PY_EVO="${PY_EVO:-$HOME/plm_gen/envs/evodiff_env/bin/python}"
 PY_ESM3="${PY_ESM3:-$HOME/plm_gen/envs/esm3_env/bin/python}"
+PY_DPLM2="${PY_DPLM2:-$PY_GPT}"
+PY_POET2="${PY_POET2:-$HOME/plm_gen/envs/poet2_env/bin/python}"
+PY_PROGEN3="${PY_PROGEN3:-$HOME/plm_gen/envs/progen3_env/bin/python}"
+PY_DAYHOFF="${PY_DAYHOFF:-$HOME/plm_gen/envs/dayhoff_env/bin/python}"
+PY_LCPLM="${PY_LCPLM:-$HOME/plm_gen/envs/lcplm_env/bin/python}"
 
 AR="$ROUND2_DIR/gen_ar_models.py"
 DIFF="$ROUND2_DIR/gen_diffusion_models.py"
 STRUCT="$ROUND2_DIR/gen_structure_models.py"
+WAVE4="$ROUND2_DIR/gen_wave4_models.py"
 
 # tag | env | script | model | extra-flags
 CELLS=(
@@ -66,6 +80,56 @@ CELLS=(
   "zymctrl_base|$PY_GPT|$AR|zymctrl|--temp 0.95 --top-k 9 --rep-penalty 1.2|3"
   "zymctrl_fulldist|$PY_GPT|$AR|zymctrl|--temp 1.0 --top-k 0 --rep-penalty 1.0|3"
   "protmamba_base|$PY_GPT|$AR|protmamba|--temp 0.92 --top-p 0.95|3"
+  # ---- Tier 4 (Wave 4: ProtMamba length-fix + DPLM-2 + PoET-2 + ProGen3-762M + Dayhoff + LC-PLM) ----
+  "protmamba_qlfix|$PY_GPT|$AR|protmamba|--temp 0.92 --top-p 0.95|4"
+  "dplm2_650m_uncond|$PY_DPLM2|$DIFF|dplm2|--dplm2-id airkingbd/dplm2_650m --protocol base --dplm2-steps 300 --dplm2-sampling-strategy annealing@2.0:0.1|4"
+  "dplm2_650m_invfold|$PY_DPLM2|$DIFF|dplm2|--dplm2-id airkingbd/dplm2_650m --protocol invfold --dplm2-steps 300 --dplm2-sampling-strategy annealing@2.0:0.1|4"
+  "poet2_uncond|$PY_POET2|$WAVE4|poet2|--protocol base --temp 1.0 --top-p 0.95|4"
+  "poet2_homolog|$PY_POET2|$WAVE4|poet2|--protocol homolog --temp 1.0 --top-p 0.95|4"
+  "poet2_struct|$PY_POET2|$WAVE4|poet2|--protocol struct --temp 1.0 --top-p 0.95|4"
+  "progen3_762m_uncond|$PY_PROGEN3|$WAVE4|progen3|--progen3-id Profluent-Bio/progen3-762m --protocol base --temps 0.85 0.95 --top-p 0.95|4"
+  "progen3_762m_fulldist|$PY_PROGEN3|$WAVE4|progen3|--progen3-id Profluent-Bio/progen3-762m --protocol base --temp 1.0 --top-p 1.0|4"
+  "dayhoff_170m_uncond|$PY_DAYHOFF|$WAVE4|dayhoff|--dayhoff-id microsoft/Dayhoff-170m-UR90 --protocol base --temp 1.0 --top-p 0.95|4"
+  "dayhoff_3b_homolog|$PY_DAYHOFF|$WAVE4|dayhoff|--dayhoff-id microsoft/Dayhoff-3b-GR-HM-c --protocol homolog --temp 1.0 --top-p 0.95|4"
+  # ---- Tier 5 (Wave 5: Clean Delta-Generation Cells) ----
+  "w5_poet2_homolog|$PY_POET2|$WAVE4|poet2|--protocol homolog --temp 1.0 --top-p 0.95 --clusters-json $W5_INPUTS/clusters_poet2_w5.json --fresh-lengths|5"
+  "w5_dayhoff_3b_homolog|$PY_DAYHOFF|$WAVE4|dayhoff|--dayhoff-id microsoft/Dayhoff-3b-GR-HM-c --protocol homolog --temp 1.0 --top-p 0.95 --clusters-json $W5_INPUTS/clusters_dayhoff_w5.json --fresh-lengths|5"
+  "w5_protmamba_qlfix|$PY_GPT|$AR|protmamba|--temp 0.92 --top-p 0.95 --clusters-json $W5_INPUTS/clusters_protmamba_w5.json --fresh-lengths|5"
+  "dplm2_650m_uncond_soft|$PY_DPLM2|$DIFF|dplm2|--dplm2-id airkingbd/dplm2_650m --protocol base --dplm2-steps 300 --dplm2-sampling-strategy annealing@2.0:1.0|5"
+  "w5_pg2_fulldist|$PY_GPT|$AR|protgpt2|--temp 1.0 --top-k 0 --rep-penalty 1.2 --fresh-lengths|5"
+  "w5_progen2_large_fulldist|$PY_GPT|$AR|progen2|--progen2-id hugohrban/progen2-large --temp 1.0 --top-p 1.0 --rep-penalty 1.0 --fresh-lengths|5"
+  "w5_rita_xl_fulldist|$PY_GPT|$AR|rita|--rita-id lightonai/RITA_xl --temp 1.0 --top-p 1.0 --rep-penalty 1.0 --fresh-lengths|5"
+  "w5_progen3_762m_fulldist|$PY_PROGEN3|$WAVE4|progen3|--progen3-id Profluent-Bio/progen3-762m --protocol base --temp 1.0 --top-p 1.0 --fresh-lengths|5"
+  "w5_zymctrl_fulldist|$PY_GPT|$AR|zymctrl|--temp 1.0 --top-k 0 --rep-penalty 1.0 --exclude-ecs $W5_INPUTS/exclude_zymctrl_ecs.txt --fresh-lengths|5"
+  "poet2_fulldist|$PY_POET2|$WAVE4|poet2|--protocol base --temp 1.0 --top-p 1.0 --top-k 0 --fresh-lengths|5"
+  "dayhoff_170m_fulldist|$PY_DAYHOFF|$WAVE4|dayhoff|--dayhoff-id microsoft/Dayhoff-170m-UR90 --protocol base --temp 1.0 --top-p 1.0 --fresh-lengths|5"
+  "w5_poet2_struct|$PY_POET2|$WAVE4|poet2|--protocol struct --temp 1.0 --top-p 0.95 --exclude-accs $W5_INPUTS/exclude_poet2_struct_accs.txt --fresh-lengths|5"
+  # ---- Tier 5.5 (Wave 5.5: Big Hard-Generator Oversampling Pool on Disjoint <25%-ID Inputs) ----
+  "w55_poet2_fulldist|$PY_POET2|$WAVE4|poet2|--protocol base --temp 1.0 --top-p 1.0 --top-k 0 --fresh-lengths|55"
+  "w55_poet2_fulldist_a|$PY_POET2|$WAVE4|poet2|--protocol base --temp 1.0 --top-p 1.0 --top-k 0 --fresh-lengths|55"
+  "w55_poet2_fulldist_b|$PY_POET2|$WAVE4|poet2|--protocol base --temp 1.0 --top-p 1.0 --top-k 0 --fresh-lengths|55"
+  "w55_evodiff_640m|$PY_EVO|$DIFF|evodiff|--evodiff-size 640M --temp 1.0 --decode-order random --fresh-lengths|55"
+  "w55_evodiff_640m_a|$PY_EVO|$DIFF|evodiff|--evodiff-size 640M --temp 1.0 --decode-order random --fresh-lengths|55"
+  "w55_evodiff_640m_b|$PY_EVO|$DIFF|evodiff|--evodiff-size 640M --temp 1.0 --decode-order random --fresh-lengths|55"
+  "w55_poet2_homolog_a|$PY_POET2|$WAVE4|poet2|--protocol homolog --temp 1.0 --top-p 0.95 --clusters-json $W55_INPUTS/clusters_poet2_w55_a.json --fresh-lengths|55"
+  "w55_poet2_homolog_b|$PY_POET2|$WAVE4|poet2|--protocol homolog --temp 1.0 --top-p 0.95 --clusters-json $W55_INPUTS/clusters_poet2_w55_b.json --fresh-lengths|55"
+  "w55_poet2_homolog_c|$PY_POET2|$WAVE4|poet2|--protocol homolog --temp 1.0 --top-p 0.95 --clusters-json $W55_INPUTS/clusters_poet2_w55_c.json --fresh-lengths|55"
+  "w55_dayhoff_170m_fulldist|$PY_DAYHOFF|$WAVE4|dayhoff|--dayhoff-id microsoft/Dayhoff-170m-UR90 --protocol base --temp 1.0 --top-p 1.0 --fresh-lengths|55"
+  "w55_dayhoff_3b_homolog|$PY_DAYHOFF|$WAVE4|dayhoff|--dayhoff-id microsoft/Dayhoff-3b-GR-HM-c --protocol homolog --temp 1.0 --top-p 0.95 --clusters-json $W55_INPUTS/clusters_dayhoff_w55.json --fresh-lengths|55"
+  "w55_pg2_fulldist|$PY_GPT|$AR|protgpt2|--temp 1.0 --top-k 0 --rep-penalty 1.2 --fresh-lengths|55"
+  "w55_zymctrl_fulldist|$PY_GPT|$AR|zymctrl|--temp 1.0 --top-k 0 --rep-penalty 1.0 --exclude-ecs $W55_INPUTS/exclude_zymctrl_ecs_w55.txt --fresh-lengths|55"
+  "w55_rita_xl_fulldist|$PY_GPT|$AR|rita|--rita-id lightonai/RITA_xl --temp 1.0 --top-p 1.0 --rep-penalty 1.0 --fresh-lengths|55"
+  "w55_progen3_762m_fulldist|$PY_PROGEN3|$WAVE4|progen3|--progen3-id Profluent-Bio/progen3-762m --protocol base --temp 1.0 --top-p 1.0 --fresh-lengths|55"
+  "w55_progen2_large_fulldist|$PY_GPT|$AR|progen2|--progen2-id hugohrban/progen2-large --temp 1.0 --top-p 1.0 --rep-penalty 1.0 --fresh-lengths|55"
+  "w55_progen2_large_fulldist_a|$PY_GPT|$AR|progen2|--progen2-id hugohrban/progen2-large --temp 1.0 --top-p 1.0 --rep-penalty 1.0 --fresh-lengths|55"
+  "w55_progen2_large_fulldist_b|$PY_GPT|$AR|progen2|--progen2-id hugohrban/progen2-large --temp 1.0 --top-p 1.0 --rep-penalty 1.0 --fresh-lengths|55"
+  "w55_protmamba_qlfix|$PY_GPT|$AR|protmamba|--temp 0.92 --top-p 0.95 --clusters-json $W55_INPUTS/clusters_protmamba_w55.json --fresh-lengths|55"
+  "w55_poet2_struct_a|$PY_POET2|$WAVE4|poet2|--protocol struct --temp 1.0 --top-p 0.95 --afdb-json $W55_INPUTS/afdb_poet2_struct_w55_a.json --fresh-lengths|55"
+  "w55_poet2_struct_b|$PY_POET2|$WAVE4|poet2|--protocol struct --temp 1.0 --top-p 0.95 --afdb-json $W55_INPUTS/afdb_poet2_struct_w55_b.json --fresh-lengths|55"
+  "w55_esm_if1|$PY_EVO|$STRUCT|esm_if1|--afdb-json $W55_INPUTS/afdb_esm_if1_w55.json --fresh-lengths|55"
+  # ---- Deferred Infill (50% natural / 50% synthetic) ----
+  "progen3_762m_infill|$PY_PROGEN3|$WAVE4|progen3|--progen3-id Profluent-Bio/progen3-762m --protocol infill --temps 0.85 0.95 --top-p 0.95|infill"
+  "lcplm_infill|$PY_LCPLM|$WAVE4|lcplm|--protocol infill --mask-mode span --infill-frac 0.5 --lcplm-steps 16 --temp 1.0 --top-p 0.95|infill"
 )
 
 ATTEMPTS="${ATTEMPTS:-3}"      # retry a cell this many times (transient OOM on the shared box)
@@ -75,7 +139,10 @@ run_cell() {
   IFS='|' read -r tag env script model flags tier <<< "$1"
   local out="$OUT/$tag.fasta" log="$LOGS/$tag.log"
   local have=0
-  [ -f "$out" ] && have=$(grep -c '^>' "$out" 2>/dev/null || echo 0)
+  if [ -f "$out" ]; then
+    have=$(grep -c '^>' "$out" 2>/dev/null || true)
+    have="${have:-0}"
+  fi
   if [ "$have" -ge "$N" ]; then
     echo "[SKIP] $tag already has $have>=$N seqs"
     return 0
@@ -88,10 +155,18 @@ run_cell() {
         --pilot-out "$out" --pilot-n "$N" --manifest "$MANIFEST" $flags \
         > "$log" 2>&1
     local rc=$?
-    local got=0; [ -f "$out" ] && got=$(grep -c '^>' "$out" 2>/dev/null || echo 0)
+    local got=0
+    if [ -f "$out" ]; then
+      got=$(grep -c '^>' "$out" 2>/dev/null || true)
+      got="${got:-0}"
+    fi
     if [ $rc -eq 0 ] && [ "$got" -ge "$N" ]; then
       echo "[DONE] $tag -> $got seqs"
       return 0
+    fi
+    if [ $rc -eq 0 ] && [ "$got" -gt 0 ] && ! grep -qiE "out of memory|CUDA error|URLError|HTTPError|Timeout" "$log"; then
+      echo "[FAIL] $tag deterministic input pool exhausted ($got/$N seqs, rc=0); aborting without redundant retry"
+      return 1
     fi
     if grep -qiE "out of memory|CUDA error" "$log"; then
       echo "[OOM ] $tag attempt $attempt (got=$got, rc=$rc); waiting ${BACKOFF}s then retrying"
@@ -106,23 +181,31 @@ run_cell() {
 
 want_tier=""
 case "$SEL" in
-  tier1) want_tier=1 ;;
-  tier2) want_tier=2 ;;
-  tier3) want_tier=3 ;;
-  all)   want_tier="123" ;;
+  tier1)  want_tier=1 ;;
+  tier2)  want_tier=2 ;;
+  tier3)  want_tier=3 ;;
+  tier4)  want_tier=4 ;;
+  tier5)  want_tier=5 ;;
+  tier55) want_tier=55 ;;
+  infill) want_tier=infill ;;
+  all)    want_tier="1234" ;;
 esac
 
 ran=0
 for row in "${CELLS[@]}"; do
   tag="${row%%|*}"; tier="${row##*|}"
   if [ -n "$want_tier" ]; then
-    [[ "$want_tier" == *"$tier"* ]] && { run_cell "$row"; ran=1; }
+    if [ "$want_tier" = "1234" ]; then
+      [[ "$tier" == "1" || "$tier" == "2" || "$tier" == "3" || "$tier" == "4" ]] && { run_cell "$row"; ran=1; }
+    else
+      [ "$tier" = "$want_tier" ] && { run_cell "$row"; ran=1; }
+    fi
   elif [ "$tag" = "$SEL" ]; then
     run_cell "$row"; ran=1
   fi
 done
 
 if [ "$ran" -eq 0 ]; then
-  echo "No cells matched '$SEL'. Use: tier1 | tier2 | tier3 | all | <cell-tag>"; exit 2
+  echo "No cells matched '$SEL'. Use: tier1 | tier2 | tier3 | tier4 | tier5 | infill | all | <cell-tag>"; exit 2
 fi
 echo "=== run_pilot.sh ($SEL, N=$N) complete ==="

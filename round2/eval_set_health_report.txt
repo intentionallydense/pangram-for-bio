@@ -1,0 +1,241 @@
+======================================================================================================================
+PANGRAM-BIO HELD-OUT EVALUATION SET HEALTH AUDIT (PRE-4-BACKBONE ISO-COMPUTE SHOOTOUT)
+======================================================================================================================
+Active Fold-0 train syn: N=60,955 ({'partb_f0_tr': 11893, 'w55_mine': 13820, 'wave7': 10743, 'wave71_t12': 1767, 'wave6': 15267, 'wave71_t3': 7465})
+Active Fold-0 train nat: N=39,914 | OOB val: nat=1,962, syn=1,709
+Fold-0 eval sets: Part-B syn=3,064 (31 cells), Part-B nat=2,400 (600/stratum), W5.5 holdout=2,682 (clean_cov80=2,522, 13 cells)
+
+======================================================================================================================
+MODULE 1: CLEAN WAVE-5.5 HOLD-OUT (N=2,522 CLEAN / 2,682 FULL) LEAKAGE FROM ACTIVE FOLD-0 TRAINING MIX
+======================================================================================================================
+  'Clean' W5.5 holdout (2,522 seqs) NOW hitting active Fold-0 train syn (>=25%-ID):
+    - At cov>=80% (cov_mode=0, manifest def):    7 / 2522 (0.28%)
+    - At cov>=50% (holdout-cov, excl def)   :  233 / 2522 (9.24%) | >=50%-ID: 6 | >=70%-ID: 1
+    - Closest pool (cov80) among newly leaked clean W5.5: {'w55_mine': 1, 'partb_f0_tr': 6}
+    - Closest pool (cov50) among newly leaked clean W5.5: {'partb_f0_tr': 197, 'wave6': 14, 'w55_mine': 22}
+
+  Active Fold-0 TRAINING synthetics hitting W5.5 holdout (>=25%-ID, holdout cov>=50%) DESPITE exclusions:
+    - partb_f0_tr   :  448 train seqs hit Clean W5.5 (2,522) |  746 hit Full W5.5 (2,682)
+    - w55_mine      :   39 train seqs hit Clean W5.5 (2,522) |   57 hit Full W5.5 (2,682)
+    - wave6         :   30 train seqs hit Clean W5.5 (2,522) |   39 hit Full W5.5 (2,682)
+    - wave7         :    0 train seqs hit Clean W5.5 (2,522) |    1 hit Full W5.5 (2,682)
+    - wave71_t12    :    0 train seqs hit Clean W5.5 (2,522) |    0 hit Full W5.5 (2,682)
+    - wave71_t3     :    0 train seqs hit Clean W5.5 (2,522) |  252 hit Full W5.5 (2,682)
+  Top (pool, cell) active training leaks into Clean W5.5 (cov50):
+    - partb_f0_tr  | Saprot                  :   50 train seqs
+    - partb_f0_tr  | poet2_homolog           :   40 train seqs
+    - partb_f0_tr  | ESM-3_Open              :   35 train seqs
+    - partb_f0_tr  | ProteinMPNN             :   32 train seqs
+    - partb_f0_tr  | dayhoff_3b_homolog      :   29 train seqs
+    - partb_f0_tr  | ESM-IF1                 :   28 train seqs
+    - partb_f0_tr  | ProtGPT2                :   28 train seqs
+    - partb_f0_tr  | protmamba_qlfix         :   24 train seqs
+    - partb_f0_tr  | progen2_xlarge_base     :   19 train seqs
+    - partb_f0_tr  | dplm2_650m_uncond_soft  :   16 train seqs
+    - partb_f0_tr  | rita_xl_fulldist        :   16 train seqs
+    - partb_f0_tr  | pg2_fulldist_clean      :   16 train seqs
+    - wave6        | progen2_xlarge_base     :   14 train seqs
+    - partb_f0_tr  | dplm_150m_base          :   13 train seqs
+    - partb_f0_tr  | progen2_large_fulldist  :   12 train seqs
+
+  Per-Cell Clean W5.5 Contamination & v3 Score Inflation (v27_head16_ens, Fold-0 pooled 1% thr):
+  Cell                     | Cln N | Leak c80 | Leak c50 |   c50% | v3@1% Cln | v3@1% Lk50 | Δlogit(Lk-Cln)
+  --------------------------------------------------------------------------------------------------------
+  poet2_fulldist           |   375 |        0 |        4 |   1.1% |     38.3% |      75.0% |         +3.121
+  EvoDiff                  |   373 |        0 |       11 |   2.9% |     35.9% |     100.0% |         +3.877
+  poet2_homolog            |   124 |        0 |       23 |  18.5% |      5.9% |      17.4% |         +1.222
+  dayhoff_170m_fulldist    |   296 |        3 |       12 |   4.1% |     36.6% |     100.0% |         +4.304
+  dayhoff_3b_homolog       |    95 |        0 |       18 |  18.9% |      7.8% |      33.3% |         +2.132
+  pg2_fulldist_clean       |   285 |        0 |       26 |   9.1% |     39.4% |      84.6% |         +3.212
+  zymctrl_fulldist         |    55 |        0 |        6 |  10.9% |     53.1% |      66.7% |         +0.686
+  rita_xl_fulldist         |   196 |        0 |       25 |  12.8% |     50.3% |      68.0% |         +1.824
+  progen3_762m_fulldist    |   198 |        0 |       16 |   8.1% |     51.1% |      62.5% |         +1.155
+  progen2_large_fulldist   |   145 |        1 |       19 |  13.1% |     49.2% |      78.9% |         +1.964
+  protmamba_qlfix          |   104 |        0 |       16 |  15.4% |     25.0% |      37.5% |         +1.013
+  poet2_struct             |    89 |        0 |       13 |  14.6% |     36.8% |      69.2% |         +1.255
+  ESM-IF1                  |   187 |        3 |       44 |  23.5% |     57.3% |      75.0% |         +1.423
+  -> Overall Clean W5.5 v3 pAUC@2%: Orig(2522)=0.6853 | StrictlyClean<25%-ID(2289)=0.6730 | LeakedSubset(233)=0.8058
+  -> Overall Clean W5.5 v3 TPR@1% : Orig=41.28% | StrictlyClean=38.84% | LeakedSubset=65.24%
+
+======================================================================================================================
+MODULE 2: PART-B FOLD-0 TEST SYNTHETICS (N=3,063, 31 CELLS) HOMOLOGY LEAKAGE VS ACTIVE FOLD-0 TRAIN
+======================================================================================================================
+  Overall Part-B Fold-0 test syn hitting active Fold-0 train syn:
+    - cov>=80% (>=25%-ID)             :  677/3064 (22.1%) | >=50%-ID:  144 (4.7%) | >=70%-ID:   55 (1.8%)
+    - cov>=50% (>=25%-ID) ALL train   : 1279/3064 (41.7%) | >=50%-ID:  236 (7.7%) | >=70%-ID:   73 (2.4%)
+      * From Part-B F0 train ONLY     : 1020/3064 (33.3%)
+      * From W5.5-mine + Wave-6       :  710/3064 (23.2%)
+      * From Wave-7 + Wave-7.1        :  666/3064 (21.7%)
+      * NEWLY leaked ONLY by W7+W7.1  :   91/3064 (3.0%)
+
+  Part-B Fold-0 Leakage & Score Inflation by Conditioning (cov>=50% vs active Fold-0 train syn):
+  Conditioning |     N |  PB-tr |  W55/6 |  W7/71 |  ALL25 |  ALL50 | v3@1% <25 | v3@1% >=25 | v3@1% >=50 | ΔTPR(>=25-<25)
+  --------------------------------------------------------------------------------------------------------------------
+  structure    |   924 |  47.2% |  27.1% |  21.9% |  56.2% |   5.3% |     68.1% |      77.3% |      71.4% |          +9.1pp
+  homolog      |   499 |  43.1% |  32.7% |  29.7% |  57.9% |  10.2% |     19.5% |      28.7% |      17.6% |          +9.2pp
+  ec_tag       |   126 |  52.4% |  35.7% |  36.5% |  58.7% |  15.9% |     53.8% |      48.6% |      20.0% |          -5.2pp
+  uncond       |  1515 |  20.0% |  16.6% |  17.8% |  26.2% |   7.7% |     41.9% |      68.0% |      46.6% |         +26.1pp
+
+  Per-Cell Part-B Fold-0 Leakage & Eval Size (top 18 most leaked cells + summary):
+  Cell                     | Cond      |  TeN |   TrN |  PB-tr | W55-71 |  ALL25 |  ALL50 | v3@1% <25 | v3@1% >=25
+  ------------------------------------------------------------------------------------------------------------
+  dplm2_650m_uncond        | uncond    |   40 |   899 |  82.5% |  92.5% | 100.0% |  75.0% |       n/a |      65.0%
+  dplm2_650m_uncond_soft   | uncond    |   84 |  1112 |  75.0% |  77.4% |  84.5% |  69.0% |     69.2% |      38.0%
+  dplm2_650m_invfold       | structure |   40 |   821 |  70.0% |  50.0% |  75.0% |  22.5% |     80.0% |      83.3%
+  zymctrl_base             | ec_tag    |   40 |   382 |  65.0% |  55.0% |  70.0% |  20.0% |     83.3% |      42.9%
+  ESM-3_Open               | structure |  178 |  1215 |  58.4% |  47.8% |  68.0% |   5.6% |     84.2% |      82.6%
+  progen2_xlarge_base      | uncond    |   40 |  2181 |  47.5% |  52.5% |  60.0% |  12.5% |     37.5% |      29.2%
+  poet2_homolog            | homolog   |  163 |  5107 |  43.6% |  47.2% |  59.5% |  10.4% |      4.5% |      13.4%
+  dayhoff_3b_homolog       | homolog   |  168 |  4494 |  41.1% |  47.0% |  57.7% |   9.5% |     12.7% |      23.7%
+  protmamba_qlfix          | homolog   |  168 |  4359 |  44.6% |  41.7% |  56.5% |  10.7% |     39.7% |      49.5%
+  Saprot                   | structure |  200 |  1408 |  44.0% |  41.5% |  54.0% |   8.0% |     60.9% |      75.9%
+  zymctrl_fulldist         | ec_tag    |   86 |  1186 |  46.5% |  46.5% |  53.5% |  14.0% |     45.0% |      52.2%
+  ESM-IF1                  | structure |  200 |  2654 |  41.5% |  36.5% |  53.0% |   4.5% |     50.0% |      65.1%
+  poet2_struct             | structure |  106 |  2441 |  50.9% |  12.3% |  52.8% |   0.9% |     40.0% |      58.9%
+  ProteinMPNN              | structure |  200 |  1432 |  39.5% |  29.0% |  49.0% |   2.0% |     95.1% |      93.9%
+  dplm_150m_base           | uncond    |   40 |  1163 |  35.0% |  35.0% |  45.0% |  10.0% |     54.5% |      94.4%
+  progen3_762m_uncond      | uncond    |   40 |   934 |  30.0% |  30.0% |  37.5% |   2.5% |     52.0% |      73.3%
+  ProtGPT2                 | uncond    |  200 |   790 |  25.0% |  30.0% |  35.5% |   0.5% |     41.9% |      88.7%
+  dplm_650m_base           | uncond    |   40 |  1608 |  30.0% |  32.5% |  35.0% |   5.0% |     50.0% |      50.0%
+  rita_m_base              | uncond    |   40 |   988 |  27.5% |  27.5% |  35.0% |   5.0% |     69.2% |      85.7%
+  rita_xl_base             | uncond    |   40 |   976 |  25.0% |  27.5% |  32.5% |   5.0% |     66.7% |      76.9%
+  -> Part-B Fold-0 CB pAUC@2% (v3): All31=0.7459 | Clean<25%(30 cells w/ >=10)=0.7270 | Leaked>=25%(25 cells w/ >=10)=0.8095
+  -> Pooled Part-B Fold-0 v3 TPR@1%: <25%-ID(1785)=45.55% vs >=25%-ID(1279)=61.77% vs >=50%-ID(236)=43.22%
+  -> Pooled Part-B Fold-0 trim(frozen) TPR@1%: <25%-ID=16.25% vs >=25%-ID=40.27%
+
+======================================================================================================================
+MODULE 3: PART-B FOLD-0 TEST NATURALS (N=2,400, 600/STRATUM) HOMOLOGY & SYNTHETIC-HOMOLOG FP AUDIT
+======================================================================================================================
+  1) Cross-fold Natural-to-Natural homology (Nat12k F0-test vs Nat12k F0-train, >=25%-ID cov50):
+     - Pre2021_InDist          : >=25%-ID= 61/600 (10.2%) | >=50%-ID=  3/600 ( 0.5%)
+     - Post2021_Temporal       : >=25%-ID= 87/600 (14.5%) | >=50%-ID= 24/600 ( 4.0%)
+     - DarkMatter_Metagenomic  : >=25%-ID= 21/600 ( 3.5%) | >=50%-ID=  2/600 ( 0.3%)
+     - Excised_Domains         : >=25%-ID=141/600 (23.5%) | >=50%-ID=  0/600 ( 0.0%)
+     - TOTAL Nat12k F0-test  : >=25%-ID=310/2400 (12.9%) | >=50%-ID= 29/2400 (1.2%)
+
+  2) Eval Natural exposure to Active Training Synthetics (>=25%-ID cov50) by Wave & Stratum:
+  Stratum                  |  PB-tr |  +W55/6 |  W7/71 |   ALL25 |  ALL50 | v3 FPR(hit) | v3 FPR(no) | Δmed logit
+  ------------------------------------------------------------------------------------------------------------
+  Pre2021_InDist           |  14.7% |   19.5% |  10.3% |   22.5% |   2.2% |       2.96% |      0.43% |     -0.002
+  Post2021_Temporal        |   1.8% |    2.7% |   1.0% |    3.2% |   0.0% |       0.00% |      0.52% |     -0.094
+  DarkMatter_Metagenomic   |   0.5% |    1.3% |   0.5% |    1.8% |   0.0% |       0.00% |      1.87% |     -0.463
+  Excised_Domains          |   4.3% |    7.7% |   4.7% |   10.0% |   0.5% |       0.00% |      0.74% |     +0.749
+  ALL NAT (2400)           |   5.3% |    7.8% |   4.1% |    9.4% |   0.7% |       1.78% |      0.92% |     +0.011
+
+======================================================================================================================
+MODULE 4: MINI-LOAO CROSS-ARCHITECTURE HOMOLOGY AUDIT (DOES OTHER-ARCH TRAIN SHARE FAMILIES/PDBS WITH HELD-OUT ARCH?)
+======================================================================================================================
+  Held-Out Arch  | PB TeN |  PB >=25% |  PB >=50% | W55 ClnN |  W55 >=25% | Top Other-Arch Train Contributors
+  ----------------------------------------------------------------------------------------------------------------
+  PoET-2         |    394 |  148(37.6%) |   16( 4.1%) |      588 |   35( 6.0%) | DPLM-2:22, ESM-3:18, ESM-IF1:17, ProteinMPNN:17
+  EvoDiff        |    280 |    9( 3.2%) |    1( 0.4%) |      373 |   11( 2.9%) | DPLM-2:2, ProGen3:1, ProteinMPNN:1, RITA:1
+  Dayhoff        |    293 |  110(37.5%) |   15( 5.1%) |      391 |   29( 7.4%) | DPLM-2:23, ProGen2:14, ProtMamba:13, PoET-2:12
+  ProtMamba      |    168 |   92(54.8%) |   17(10.1%) |      104 |   15(14.4%) | DPLM-2:19, ESM-3:11, PoET-2:10, ProGen2:8
+
+======================================================================================================================
+MODULE 5: TRAINING MIX VS HELD-OUT COVERAGE, CELL SIZE IMBALANCE, WITHIN-CELL DRIFT & NATURAL WEIGHTS
+======================================================================================================================
+  5a. Part-B Fold-0 Cell Size Skew (31 cells equal-weighted in CB pAUC@2%):
+      - Tiny cells (<50 seqs/fold): 13 cells (min=40, max=40):
+        * dplm_150m_base          : Fold-0 eval N= 40 vs active train N= 1163 (train/eval ratio=29.1x)
+        * dplm_650m_base          : Fold-0 eval N= 40 vs active train N= 1608 (train/eval ratio=40.2x)
+        * evo_38m_base            : Fold-0 eval N= 40 vs active train N= 1278 (train/eval ratio=31.9x)
+        * evo_640m_qlfix          : Fold-0 eval N= 40 vs active train N= 1682 (train/eval ratio=42.0x)
+        * progen2_xlarge_base     : Fold-0 eval N= 40 vs active train N= 2181 (train/eval ratio=54.5x)
+        * rita_m_base             : Fold-0 eval N= 40 vs active train N=  988 (train/eval ratio=24.7x)
+        * rita_xl_base            : Fold-0 eval N= 40 vs active train N=  976 (train/eval ratio=24.4x)
+        * zymctrl_base            : Fold-0 eval N= 40 vs active train N=  382 (train/eval ratio=9.6x)
+        * dayhoff_170m_uncond     : Fold-0 eval N= 40 vs active train N=  991 (train/eval ratio=24.8x)
+        * dplm2_650m_invfold      : Fold-0 eval N= 40 vs active train N=  821 (train/eval ratio=20.5x)
+        * dplm2_650m_uncond       : Fold-0 eval N= 40 vs active train N=  899 (train/eval ratio=22.5x)
+        * poet2_uncond            : Fold-0 eval N= 40 vs active train N= 1020 (train/eval ratio=25.5x)
+        * progen3_762m_uncond     : Fold-0 eval N= 40 vs active train N=  934 (train/eval ratio=23.4x)
+      - Mid cells (50-79 seqs/fold): 0 cells | Large cells (>=80): 18 cells
+      - Clean W5.5 covers ONLY 13/31 cells -> MISSING 18 cells & 5 ENTIRE architectures:
+        Missing arches in W5.5: ['DPLM', 'DPLM-2', 'ESM-3', 'ProteinMPNN', 'Saprot']
+        W5.5 conditioning breakdown: {'uncond': 1868, 'homolog': 323, 'ec_tag': 55, 'structure': 276}
+        Part-B Fold-0 conditioning breakdown: {'structure': 924, 'uncond': 1515, 'ec_tag': 126, 'homolog': 499} (by cell: {'structure': 6, 'uncond': 20, 'ec_tag': 2, 'homolog': 3})
+
+  5b. Generator Family Share in Eval Sets (Home-Field Advantage Risk across 4 Backbones):
+      - Part-B by cell family (31 cells): {'Masked/Multimodal Tf': 1, 'Structure/InvFold': 3, 'Discrete Diffusion (CNN)': 3, 'Dense AR Tf': 9, 'Discrete Diffusion (Tf)': 2, 'SSM/Hybrid': 3, 'Multimodal Diffusion': 3, 'Retrieval AR Tf': 4, 'Sparse-MoE AR Tf': 2, 'SSM/Mamba': 1}
+      - Part-B ESM-lineage cells (ESM-3, ESM-IF1, DPLM, DPLM-2, SaProt): 8/31 (25.8% of CB weight!)
+      - Clean W5.5 by family (2,522 seqs): {'Retrieval AR Tf': 588, 'Discrete Diffusion (CNN)': 373, 'SSM/Hybrid': 391, 'Dense AR Tf': 681, 'Sparse-MoE AR Tf': 198, 'SSM/Mamba': 104, 'Structure/InvFold': 187}
+
+  5c. Within-Cell Distribution Drift: Old Part-B Eval (R2-W5) vs New W7+W7.1 Train (Same Cell!):
+  Cell                     | PB N |  W7+N | PB medL | W7+ medL |   L-KS | 28d HGB AUC |  ΔGC_axis |   ΔCys0% |    ΔEnt
+  ----------------------------------------------------------------------------------------------------------------
+  poet2_homolog            |  811 |  3572 |   243.0 |    217.0 |  0.078 |       0.742 |   +0.0058 |    +8.2pp |  -0.084
+  dayhoff_3b_homolog       |  837 |  3031 |   233.0 |    212.0 |  0.083 |       0.727 |   -0.0220 |    +9.5pp |  -0.071
+  ESM-3_Open               |  889 |   617 |   244.0 |    237.0 |  0.049 |       0.709 |   +0.0210 |   +17.0pp |  -0.145
+  protmamba_qlfix          |  837 |  2498 |   241.0 |    242.5 |  0.062 |       0.697 |   +0.0252 |    +4.2pp |  -0.041
+  Saprot                   | 1000 |   737 |   236.0 |    254.0 |  0.054 |       0.690 |   -0.0185 |   +12.0pp |  -0.060
+  dplm2_650m_invfold       |  200 |   776 |   224.5 |    250.0 |  0.094 |       0.628 |   -0.0001 |    +7.1pp |  -0.104
+  ESM-IF1                  | 1000 |   968 |   232.0 |    239.0 |  0.042 |       0.604 |   -0.0051 |    +6.0pp |  -0.030
+  poet2_struct             |  530 |  1160 |   240.0 |    241.0 |  0.061 |       0.599 |   -0.0213 |    +3.4pp |  -0.027
+  ProteinMPNN              | 1000 |   770 |   241.5 |    254.0 |  0.053 |       0.591 |   -0.0067 |    +3.3pp |  -0.027
+  zymctrl_fulldist         |  426 |   514 |   227.0 |    229.0 |  0.177 |       0.591 |   -0.0021 |    +4.3pp |  +0.002
+  dplm2_650m_uncond_soft   |  420 |   829 |   220.5 |    247.0 |  0.079 |       0.534 |   +0.0055 |    +0.5pp |  -0.019
+  dayhoff_170m_uncond      |  200 |   885 |   233.5 |    243.0 |  0.051 |       0.532 |   +0.0321 |    -0.6pp |  +0.005
+  zymctrl_base             |  199 |   246 |   206.0 |    221.0 |  0.182 |       0.530 |   -0.0151 |    -1.3pp |  -0.008
+  rita_xl_base             |  199 |   872 |   242.0 |    236.0 |  0.057 |       0.523 |   +0.0116 |    -0.7pp |  -0.008
+  progen2_xlarge_base      |  200 |  1077 |   241.5 |    239.0 |  0.030 |       0.509 |   -0.0010 |    +0.5pp |  +0.005
+  dplm2_650m_uncond        |  197 |   793 |   257.0 |    259.0 |  0.074 |       0.502 |   +0.0053 |    +4.4pp |  +0.008
+  poet2_uncond             |  200 |   916 |   252.0 |    232.0 |  0.079 |       0.480 |   +0.0173 |    +3.5pp |  -0.007
+  rita_m_base              |  200 |   882 |   243.5 |    230.5 |  0.079 |       0.477 |   -0.0069 |    +4.0pp |  -0.021
+  progen3_762m_uncond      |  200 |   826 |   238.5 |    234.5 |  0.067 |       0.437 |   -0.0139 |    +3.2pp |  +0.001
+
+  5d. Effective Weighted Training Natural Mix (`neg_canon`, N=39,914) vs Eval `Nat12k` (F0 test, N=2,400):
+  Stratum                  |    TrN |  EffWt% | Nat12k% |  Aux26% |  MF_v3% |   TrW GC |    Ev GC |      ΔGC | TrW K/KR |  Ev K/KR
+  --------------------------------------------------------------------------------------------------------------------
+  DarkMatter_Metagenomic   |  14532 |   41.5% |   12.6% |   84.5% |    3.0% |  -0.0010 |  -0.0578 |  +0.0568 |    0.487 |    0.547
+  Pre2021_InDist           |  16088 |   32.6% |   11.4% |   49.5% |   39.1% |  -0.0164 |  -0.0228 |  +0.0064 |    0.520 |    0.529
+  Post2021_Temporal        |   4952 |   13.5% |   44.7% |   49.6% |    5.8% |  +0.0482 |  +0.0514 |  -0.0032 |    0.477 |    0.468
+  Excised_Domains          |   4342 |   12.4% |   49.8% |   50.2% |    0.0% |  -0.0279 |  -0.0301 |  +0.0022 |    0.533 |    0.534
+
+  5e. OOB Validation Set Health (used for epoch selection, WiSE-FT, tau_nat anchor):
+      - Filter stats: {'oob_nat_before': 2588, 'oob_nat_dropped_id25': 626, 'oob_nat_dropped_vs_nat': 244, 'oob_nat_dropped_vs_syn': 382, 'oob_syn_before': 2486, 'oob_syn_dropped_id25': 777, 'oob_syn_dropped_vs_syn': 338, 'oob_syn_dropped_vs_nat': 439}
+      - Surviving OOB naturals by stratum: {'DarkMatter_Metagenomic': 610, 'Pre2021_InDist': 492, 'Post2021_Temporal': 529, 'Excised_Domains': 331} (1% tail = 20 seqs pooled, ~3 seqs/stratum)
+      - Surviving OOB syn cells: 29/31 (min cell N=9, med=47, max=197)
+      - Sequences >512 aa (MAX_LEN cap): Nat12k=0, Part-B F0=0, W5.5=0
+
+======================================================================================================================
+MODULE 6: STATISTICAL POWER, BOOTSTRAP CIs (B=1500), FOLD-0 VS FOLD-1 GAP & 4-BACKBONE MDE
+======================================================================================================================
+  6a. Fold-0 vs Fold-1 Metric Drift (Checking for Fold-0 Adaptive Overfitting / Reuse Bias):
+  Model              |  F0 pA2 |  F1 pA2 |   F0-F1 |  F0@1%P |  F1@1%P | F0 Dk@I1 | F1 Dk@I1
+  --------------------------------------------------------------------------------------
+  trim               |  0.6319 |  0.6623 | -0.0304 |  29.57% |  34.77% |    0.17% |    0.17%
+  v21_fused          |  0.6896 |  0.6737 | +0.0159 |  43.11% |  34.85% |    0.67% |    1.50%
+  v22_posneg_scr     |  0.6935 |  0.6771 | +0.0164 |  40.22% |  39.69% |    1.00% |    0.17%
+  v27_base_ens       |  0.7243 |  0.7533 | -0.0290 |  48.31% |  53.33% |    2.00% |    1.83%
+  v27_head16_best    |  0.7340 |  0.7292 | +0.0047 |  50.94% |  49.21% |    2.17% |    2.50%
+  v27_head16_ens     |  0.7459 |  0.7468 | -0.0009 |  53.52% |  51.43% |    2.33% |    4.00%
+
+  6b. Single-Model Uncertainty on `v27_head16_ens` (95% Stratified Bootstrap CI):
+  Metric             | Fold-0 (N_nat=2400) 95% CI (SE)      | Folds 0+1 (N_nat=4800) 95% CI (SE)   | Extrap 5-Fold SE
+  ----------------------------------------------------------------------------------------------------------------
+  cb_pauc2           | [0.7216, 0.7673] (SE=0.0113)         | [0.7317, 0.7614] (SE=0.0076)         | 0.0050
+  cb_tpr1_pool       | [49.52%, 57.32%] (SE=2.14%)          | [49.78%, 55.69%] (SE=1.50%)          | 0.96%
+  cb_tpr1_ind        | [49.80%, 60.70%] (SE=2.99%)          | [50.97%, 61.22%] (SE=3.00%)          | 1.34%
+  w55_pauc2          | [0.6614, 0.7096] (SE=0.0123)         | [0.6650, 0.6992] (SE=0.0088)         | 0.0055
+  w55_tpr1_pool      | [37.11%, 45.64%] (SE=2.26%)          | [36.42%, 43.06%] (SE=1.75%)          | 1.01%
+  dark_fpr_ind1      | [0.83%, 4.67%] (SE=1.03%)            | [1.33%, 4.92%] (SE=0.98%)            | 0.46%
+  post_fpr_ind1      | [0.00%, 1.33%] (SE=0.34%)            | [0.25%, 1.50%] (SE=0.34%)            | 0.15%
+  exdom_fpr_ind1     | [0.17%, 1.83%] (SE=0.47%)            | [0.42%, 2.25%] (SE=0.50%)            | 0.21%
+
+  6c. Paired Minimum Detectable Effect (MDE at 80% Power) for a 4-Backbone Shootout (6 Pairwise Tests, Bonferroni alpha=0.0083):
+      - Same-backbone close pair (`v3` vs `v2.7`, r_nat=0.88, r_syn=0.92) -> optimistic lower bound on SE
+      - More divergent pair (`v3` vs `v22`, r_nat=0.70, r_syn=0.77) -> realistic cross-backbone proxy
+  Metric           | F0 SE(div) | F0 MDE(a=.05) |  F0 MDE(4-bb) | F01 MDE(4-bb) | 5F MDE(4-bb)*
+  ------------------------------------------------------------------------------------------------
+  cb_pauc2         |   0.0121   |      0.0338   |      0.0419   |      0.0305   |      0.0188  
+  cb_tpr1_pool     |     2.57pp |        7.21pp |        8.95pp |        5.83pp |        4.00pp
+  cb_tpr1_ind      |     3.03pp |        8.48pp |       10.53pp |       12.35pp |        4.71pp
+  w55_pauc2        |   0.0122   |      0.0343   |      0.0426   |      0.0297   |      0.0190  
+  w55_tpr1_pool    |     2.51pp |        7.02pp |        8.72pp |        6.08pp |        3.90pp
+  dark_fpr_ind1    |     1.07pp |        2.99pp |        3.71pp |        3.35pp |        1.66pp
+  *Note: For W5.5, 5-fold shrinks ONLY the natural-threshold variance (W5.5 syn pool is fixed at 2,522 seqs).
+
+  6d. Fold-0 CB TPR@1%Pool Variance Decomposition (v3): Natural-tail threshold noise = 74.9% of variance (SE=1.88pp) vs Synthetic sampling = 25.1% (SE=1.09pp)
+
+Completed held-out evaluation set health audit in 474.4s.

@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v3 Detector Head Audit vs Prior Head Runs</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 10px);
+    padding: 16px;
+  }
+  .card-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    margin: 0 0 4px 0;
+    color: var(--foreground);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .card-sub {
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+    margin: 0 0 12px 0;
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 560px) {
+    .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .two-col { grid-template-columns: 1fr !important; }
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 10px);
+    padding: 12px 14px;
+  }
+  .kpi-lbl {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    margin-bottom: 4px;
+  }
+  .kpi-val {
+    font-size: 18px;
+    font-weight: 700;
+    font-family: var(--font-mono, monospace);
+    letter-spacing: -0.02em;
+  }
+  .kpi-delta {
+    font-size: 11px;
+    margin-top: 3px;
+    font-family: var(--font-mono, monospace);
+  }
+  .pos { color: var(--success, #22c55e); }
+  .neg { color: var(--destructive, #ef4444); }
+  .warn { color: var(--warning, #f59e0b); }
+  .muted { color: var(--muted-foreground); }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--muted-foreground);
+    margin-bottom: 8px;
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  svg {
+    width: 100%;
+    display: block;
+    overflow: visible;
+  }
+  .mono { font-family: var(--font-mono, monospace); }
+  .note-strip {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: var(--secondary);
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+  }
+</style>
+</head>
+<body>
+<div class="stack">
+
+  <!-- KPI Summary Strip -->
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-lbl">Part-B Large-N pAUC@2%</div>
+      <div class="kpi-val">0.7049</div>
+      <div class="kpi-delta neg">-0.0067 vs v2.7 head (F0+1)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Part-B CB AUROC</div>
+      <div class="kpi-val">0.9133</div>
+      <div class="kpi-delta neg">-0.0201 vs v2.7 head (0.9334)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">W5.5 Clean (excl. 2 struct)</div>
+      <div class="kpi-val">0.0000</div>
+      <div class="kpi-delta warn">+0.0461 on 2 struct; 0.00 on 11</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-lbl">Homolog-FP Ratio (Sec 3b)</div>
+      <div class="kpi-val">1.16×</div>
+      <div class="kpi-delta pos">down from 2.29× (genuine win)</div>
+    </div>
+  </div>
+
+  <!-- Panel 1: Head Evolution Comparison -->
+  <div class="card">
+    <div class="card-title">
+      <span>1. Frozen-Head Generations (Fold 0 Like-for-Like on Part-B; 2-Fold Shown Separately)</span>
+      <span class="mono muted" style="font-size:11px">Higher is better</span>
+    </div>
+    <div class="card-sub">v3 head matches v2.7 on all-31 CB pAUC@2%, but trails v2.7_main and Fold-0 v2.7_scalars192 on Large-N pAUC@2% and drops -0.020 in AUROC.</div>
+    <div class="legend">
+      <span class="legend-item"><span class="swatch" style="background:var(--chart-1)"></span>Part-B CB pAUC@2% (31 cells)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--chart-2)"></span>Part-B Large-N pAUC@2% (18 cells)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--chart-4)"></span>Part-B CB AUROC (scaled −0.20)</span>
+    </div>
+    <div id="chart-ladder" style="height:230px;"></div>
+  </div>
+
+  <!-- Panel 2: Where v3 Gained vs Lost (Attribution Diverging Chart) -->
+  <div class="card">
+    <div class="card-title">
+      <span>2. Where v3 Gained vs. Regressed (Δ pAUC@2% vs v2.7_main_head16_ens, Folds 0+1)</span>
+      <span class="mono muted" style="font-size:11px">v3 − v2.7</span>
+    </div>
+    <div class="card-sub">Every positive gain maps to either W7.1 Small-N (N=40) backfill cells or the 2 W5.5 structure cells. Untouched cells and Large-N cells are flat or down.</div>
+    <div id="chart-attrib" style="height:285px;"></div>
+  </div>
+
+  <!-- Panel 3: Two-Column Stratum Drift & Confounder Shift -->
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title"><span>3a. Natural Stratum Logit Drift</span></div>
+      <div class="card-sub">Median eval logit shift (v3 − v2.7): Pre2021 pushed down −1.03 while DarkMatter floated up +0.72 (1.75-logit split).</div>
+      <div id="chart-strata" style="height:195px;"></div>
+      <div class="note-strip">
+        Result: <span class="mono">Dark@InD1%</span> jumped <span class="mono neg">1.83% → 2.67%</span> and <span class="mono">Dark AUROC</span> fell <span class="mono neg">0.917 → 0.871</span>. That shift artificially inflates <span class="mono">@1%InD</span> (+3.9pp PB / +5.8pp W5.5).
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>3b. Surface-Shortcut Shift in Naturals</span></div>
+      <div class="card-sub">Spearman |ρ| with natural eval logits (N=4,800): GC/GARP dropped, but low-entropy &amp; zero-Cys shortcuts sharpened.</div>
+      <div id="chart-conf" style="height:195px;"></div>
+      <div class="note-strip">
+        Matches W7+W7.1 within-pair confounder shifts (<span class="mono">shannon_ent d_z=-0.63</span>, <span class="mono">aa_C d_z=-0.31</span>), raising <span class="mono">AA-Out@1%</span> (<span class="mono neg">1.67% → 2.50%</span>).
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, text) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, String(v));
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+// 1. Grouped Horizontal/Vertical Bar Chart: Head Generations (Fold 0 + 2-Fold)
+(function drawLadder() {
+  const data = [
+    { name: "v2.6 head\n(F0)", cb: 0.7254, lgn: 0.6995, auc: 0.9227 },
+    { name: "v2.7 pilot\n186d (F0+1)", cb: 0.7105, lgn: 0.6825, auc: 0.9256 },
+    { name: "v2.7 clean\n186d (F0)", cb: 0.7224, lgn: 0.7026, auc: 0.9348 },
+    { name: "v2.7 scal\n192d (F0)", cb: 0.7300, lgn: 0.7141, auc: 0.9330 },
+    { name: "v2.7 main\nhead (F0+1)", cb: 0.7336, lgn: 0.7116, auc: 0.9334 },
+    { name: "v3 best\n188d (F0+1)", cb: 0.7187, lgn: 0.6924, auc: 0.9124 },
+    { name: "v3 ens\n188d (F0+1)", cb: 0.7322, lgn: 0.7049, auc: 0.9133 },
+    { name: "v2.7 LoRA\nref (F0+1)", cb: 0.7388, lgn: 0.7164, auc: 0.9342 },
+  ];
+  const W = 680, H = 225, ml = 42, mr = 14, mt = 14, mb = 42;
+  const pw = W - ml - mr, ph = H - mt - mb;
+  const yMin = 0.66, yMax = 0.75;
+  const yScale = v => mt + ph * (1 - (v - yMin) / (yMax - yMin));
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H });
+
+  // Grid lines
+  for (let tick = 0.66; tick <= 0.751; tick += 0.02) {
+    const y = yScale(tick);
+    svg.appendChild(el("line", { x1: ml, x2: W - mr, y1: y, y2: y, stroke: "var(--border)", "stroke-dasharray": "2,3" }));
+    svg.appendChild(el("text", { x: ml - 6, y: y + 3.5, "text-anchor": "end", fill: "var(--muted-foreground)", "font-size": 10, class: "mono" }, tick.toFixed(2)));
+  }
+
+  const gw = pw / data.length;
+  const bw = Math.min(18, gw * 0.24);
+  data.forEach((d, i) => {
+    const cx = ml + gw * (i + 0.5);
+    const isV3 = d.name.startsWith("v3");
+    if (isV3) {
+      svg.appendChild(el("rect", {
+        x: ml + gw * i + 2, y: mt, width: gw - 4, height: ph,
+        fill: "var(--accent)", opacity: "0.08", rx: 4
+      }));
+    }
+    const vals = [
+      { v: d.cb, col: "var(--chart-1)", dx: -bw - 1.5, lbl: d.cb.toFixed(3).slice(1) },
+      { v: d.lgn, col: "var(--chart-2)", dx: 0, lbl: d.lgn.toFixed(3).slice(1) },
+      { v: d.auc - 0.20, col: "var(--chart-4)", dx: bw + 1.5, lbl: d.auc.toFixed(3).slice(1) },
+    ];
+    vals.forEach(item => {
+      const y = yScale(item.v);
+      const h = Math.max(2, mt + ph - y);
+      svg.appendChild(el("rect", {
+        x: cx + item.dx - bw / 2, y, width: bw, height: h,
+        fill: item.col, rx: 2.5, opacity: isV3 ? "1" : "0.85"
+      }));
+      svg.appendChild(el("text", {
+        x: cx + item.dx, y: y - 3, "text-anchor": "middle",
+        fill: "var(--foreground)", "font-size": 8.5, class: "mono"
+      }, item.lbl));
+    });
+    const parts = d.name.split("\n");
+    parts.forEach((line, li) => {
+      svg.appendChild(el("text", {
+        x: cx, y: mt + ph + 14 + li * 12, "text-anchor": "middle",
+        fill: isV3 ? "var(--foreground)" : "var(--muted-foreground)",
+        "font-weight": isV3 ? "700" : "400", "font-size": 10
+      }, line));
+    });
+  });
+  document.getElementById("chart-ladder").appendChild(svg);
+})();
+
+// 2. Diverging Bar Chart: Group Attribution (v3_head16_ens - v2.7_main_head16_ens)
+(function drawAttrib() {
+  const rows = [
+    { lbl: "W5.5: 2 Structure cells (poet2_struct, ESM-IF1)", val: +0.0461, tag: "W7+7.1 + logit2", col: "var(--success, #22c55e)" },
+    { lbl: "Part-B: 7 W7.1 Small-N (N=40) uncond cells", val: +0.0203, tag: "+450% W7.1 data", col: "var(--warning, #f59e0b)" },
+    { lbl: "W5.5: 3 Homolog cells (<25%-ID clean)", val: +0.0036, tag: "dAUC -0.056", col: "var(--chart-2)" },
+    { lbl: "W5.5: 6 Untouched cells (0 W7/W7.1 data)", val: +0.0003, tag: "flat (-1.5% @1%)", col: "var(--muted-foreground)" },
+    { lbl: "W5.5: Other 11 cells (excl. 2 structure)", val:  0.0000, tag: "zero net gain", col: "var(--muted-foreground)" },
+    { lbl: "Part-B: 6 Structure cells (W7+7.1)", val: -0.0001, tag: "poet2 +0.05 / Saprot -0.03", col: "var(--muted-foreground)" },
+    { lbl: "Part-B: ALL 31 cells (headline CB)", val: -0.0014, tag: "dAUC -0.020", col: "var(--muted-foreground)" },
+    { lbl: "Part-B: 12 Untouched cells (0 W7/W7.1 data)", val: -0.0045, tag: "-2.2% @1%Pool", col: "var(--destructive, #ef4444)" },
+    { lbl: "Part-B: 18 Large-N cells (>=80/fold)", val: -0.0067, tag: "-2.1% @1%Pool", col: "var(--destructive, #ef4444)" },
+    { lbl: "Part-B: 3 Homolog cells (88% paired)", val: -0.0193, tag: "dAUC -0.114 (P=0.000)", col: "var(--destructive, #ef4444)" },
+    { lbl: "Part-B: 2 EC-tag ZymCTRL cells", val: -0.0222, tag: "dAUC -0.069 (P=0.019)", col: "var(--destructive, #ef4444)" },
+  ];
+  const W = 680, H = 280, ml = 258, mr = 152, mt = 8, mb = 22;
+  const pw = W - ml - mr, ph = H - mt - mb;
+  const xMin = -0.030, xMax = 0.055;
+  const xScale = v => ml + pw * (v - xMin) / (xMax - xMin);
+  const x0 = xScale(0);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H });
+
+  [-0.02, 0, 0.02, 0.04].forEach(t => {
+    const x = xScale(t);
+    svg.appendChild(el("line", {
+      x1: x, x2: x, y1: mt, y2: mt + ph,
+      stroke: t === 0 ? "var(--foreground)" : "var(--border)",
+      "stroke-width": t === 0 ? 1.2 : 1,
+      "stroke-dasharray": t === 0 ? "" : "2,3",
+      opacity: t === 0 ? 0.6 : 1
+    }));
+    svg.appendChild(el("text", {
+      x, y: mt + ph + 14, "text-anchor": "middle",
+      fill: "var(--muted-foreground)", "font-size": 10, class: "mono"
+    }, (t >= 0 ? "+" : "") + t.toFixed(2)));
+  });
+
+  const rh = ph / rows.length;
+  rows.forEach((r, i) => {
+    const y = mt + i * rh;
+    const bh = rh * 0.62;
+    const by = y + (rh - bh) / 2;
+    const xv = xScale(r.val);
+    const bx = Math.min(x0, xv);
+    const bw = Math.max(2, Math.abs(xv - x0));
+    svg.appendChild(el("text", {
+      x: ml - 8, y: y + rh / 2 + 3.5, "text-anchor": "end",
+      fill: "var(--foreground)", "font-size": 10.5
+    }, r.lbl));
+    svg.appendChild(el("rect", { x: bx, y: by, width: bw, height: bh, fill: r.col, rx: 2.5, opacity: "0.9" }));
+    const valStr = (r.val >= 0 ? "+" : "") + r.val.toFixed(4);
+    svg.appendChild(el("text", {
+      x: W - mr + 8, y: y + rh / 2 + 3.5, "text-anchor": "start",
+      fill: "var(--foreground)", "font-size": 10, class: "mono"
+    }, `${valStr}`));
+    svg.appendChild(el("text", {
+      x: W - mr + 60, y: y + rh / 2 + 3.5, "text-anchor": "start",
+      fill: "var(--muted-foreground)", "font-size": 9.5
+    }, r.tag));
+  });
+  document.getElementById("chart-attrib").appendChild(svg);
+})();
+
+// 3a. Natural Stratum Logit Drift
+(function drawStrata() {
+  const rows = [
+    { st: "DarkMatter", d: +0.72, v27: -1.10, v3: -0.37, col: "var(--destructive, #ef4444)" },
+    { st: "Excised_Dom", d: -0.32, v27: -2.41, v3: -2.74, col: "var(--chart-2)" },
+    { st: "Post2021", d: -0.51, v27: -0.79, v3: -1.30, col: "var(--chart-2)" },
+    { st: "Pre2021_InD", d: -1.03, v27: -0.38, v3: -1.41, col: "var(--chart-1)" },
+  ];
+  const W = 315, H = 190, ml = 82, mr = 50, mt = 10, mb = 22;
+  const pw = W - ml - mr, ph = H - mt - mb;
+  const xMin = -1.25, xMax = 1.0;
+  const xScale = v => ml + pw * (v - xMin) / (xMax - xMin);
+  const x0 = xScale(0);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H });
+
+  [-1.0, -0.5, 0, 0.5].forEach(t => {
+    const x = xScale(t);
+    svg.appendChild(el("line", {
+      x1: x, x2: x, y1: mt, y2: mt + ph,
+      stroke: t === 0 ? "var(--foreground)" : "var(--border)",
+      "stroke-dasharray": t === 0 ? "" : "2,3", opacity: t === 0 ? 0.6 : 1
+    }));
+    svg.appendChild(el("text", { x, y: mt + ph + 14, "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": 9.5, class: "mono" }, (t > 0 ? "+" : "") + t.toFixed(1)));
+  });
+
+  const rh = ph / rows.length;
+  rows.forEach((r, i) => {
+    const y = mt + i * rh;
+    const bh = 20;
+    const by = y + (rh - bh) / 2;
+    const xv = xScale(r.d);
+    svg.appendChild(el("text", { x: ml - 7, y: y + rh / 2 + 3.5, "text-anchor": "end", fill: "var(--foreground)", "font-size": 10.5 }, r.st));
+    svg.appendChild(el("rect", { x: Math.min(x0, xv), y: by, width: Math.abs(xv - x0), height: bh, fill: r.col, rx: 3 }));
+    svg.appendChild(el("text", {
+      x: W - mr + 6, y: y + rh / 2 + 3.5, "text-anchor": "start",
+      fill: r.d > 0 ? "var(--destructive, #ef4444)" : "var(--foreground)", "font-size": 10, "font-weight": 600, class: "mono"
+    }, (r.d > 0 ? "+" : "") + r.d.toFixed(2)));
+  });
+  document.getElementById("chart-strata").appendChild(svg);
+})();
+
+// 3b. Surface Shortcut Shift |rho_Nat|
+(function drawConf() {
+  const rows = [
+    { f: "shannon_ent", a: 0.279, b: 0.372 },
+    { f: "max_1aa_frac", a: 0.207, b: 0.274 },
+    { f: "q10_ent20", a: 0.168, b: 0.222 },
+    { f: "cys_zero", a: 0.121, b: 0.167 },
+    { f: "aa_C", a: 0.082, b: 0.150 },
+    { f: "gc_axis", a: 0.139, b: 0.087 },
+    { f: "garp_frac", a: 0.141, b: 0.091 },
+  ];
+  const W = 315, H = 190, ml = 82, mr = 40, mt = 14, mb = 20;
+  const pw = W - ml - mr, ph = H - mt - mb;
+  const xScale = v => ml + pw * (v / 0.42);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H });
+
+  // Mini legend top
+  svg.appendChild(el("circle", { cx: ml + 4, cy: 5, r: 3.5, fill: "var(--muted-foreground)" }));
+  svg.appendChild(el("text", { x: ml + 11, y: 8.5, fill: "var(--muted-foreground)", "font-size": 9.5 }, "v2.7"));
+  svg.appendChild(el("circle", { cx: ml + 48, cy: 5, r: 3.5, fill: "var(--destructive, #ef4444)" }));
+  svg.appendChild(el("text", { x: ml + 55, y: 8.5, fill: "var(--muted-foreground)", "font-size": 9.5 }, "v3 (worse)"));
+  svg.appendChild(el("circle", { cx: ml + 122, cy: 5, r: 3.5, fill: "var(--success, #22c55e)" }));
+  svg.appendChild(el("text", { x: ml + 129, y: 8.5, fill: "var(--muted-foreground)", "font-size": 9.5 }, "v3 (better)"));
+
+  [0, 0.1, 0.2, 0.3, 0.4].forEach(t => {
+    const x = xScale(t);
+    svg.appendChild(el("line", { x1: x, x2: x, y1: mt, y2: mt + ph, stroke: "var(--border)", "stroke-dasharray": "2,3" }));
+    svg.appendChild(el("text", { x, y: mt + ph + 13, "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": 9.5, class: "mono" }, t.toFixed(1)));
+  });
+
+  const rh = ph / rows.length;
+  rows.forEach((r, i) => {
+    const yc = mt + (i + 0.5) * rh;
+    const xa = xScale(r.a), xb = xScale(r.b);
+    const worse = r.b > r.a;
+    const col = worse ? "var(--destructive, #ef4444)" : "var(--success, #22c55e)";
+    svg.appendChild(el("text", { x: ml - 6, y: yc + 3.5, "text-anchor": "end", fill: "var(--foreground)", "font-size": 10, class: "mono" }, r.f));
+    svg.appendChild(el("line", { x1: xa, x2: xb, y1: yc, y2: yc, stroke: col, "stroke-width": 2.2 }));
+    svg.appendChild(el("circle", { cx: xa, cy: yc, r: 3.2, fill: "var(--muted-foreground)" }));
+    svg.appendChild(el("circle", { cx: xb, cy: yc, r: 4, fill: col }));
+    const diff = r.b - r.a;
+    svg.appendChild(el("text", { x: W - mr + 4, y: yc + 3.5, "text-anchor": "start", fill: col, "font-size": 9.5, class: "mono" }, (diff > 0 ? "+" : "") + diff.toFixed(2)));
+  });
+  document.getElementById("chart-conf").appendChild(svg);
+})();
+</script>
+</body>
+</html>

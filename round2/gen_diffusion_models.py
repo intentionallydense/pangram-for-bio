@@ -3,6 +3,7 @@
 
 Models supported via --model:
   - dplm    : airkingbd/dplm_650m (upgraded from 150m; >=150..300 stochastic Gumbel steps)
+  - dplm2   : airkingbd/dplm2_650m (multimodal seq+struct co-gen and AFDB inverse folding)
   - evodiff : EvoDiff oa_dm_640M (upgraded from 38M; vectorized variable-length masked ByteNet)
 """
 from __future__ import annotations
@@ -22,11 +23,18 @@ from common import (
     MAX_LEN,
     MIN_LEN,
     MemorizationFilter,
+    get_afdb_pool,
+    get_target_lengths_and_seed,
     is_valid_synthetic_seq,
+    match_target_lengths,
     parse_fasta,
     pilot_seed_offset,
+    resolve_input_path,
+    resolve_or_fetch_afdb_pdb,
+    sample_target_lengths,
     save_fasta,
     tag_header,
+    window_sort,
 )
 
 
@@ -61,7 +69,12 @@ def run_dplm(
     torch.manual_seed(seed)
     rng = random.Random(seed)
 
-    mem_filter = MemorizationFilter(manifest.get("ref_memorization_fasta"))
+    ref_fasta = resolve_input_path(
+        manifest.get("ref_memorization_fasta"),
+        manifest.get("_manifest_path"),
+        ("sprot_all_with_viral_ref.fasta", "sprot_nonviral_50_500.fasta"),
+    )
+    mem_filter = MemorizationFilter(ref_fasta)
     short_tag = model_name.split("/")[-1]
     print(f"=== Running DPLM ({model_name}, T={temp}) on {target} continuous i.i.d. Q(L) lengths ===")
     model = DiffusionProteinLanguageModel.from_pretrained(model_name).to(device="cuda", dtype=torch.bfloat16).eval()
@@ -312,7 +325,15 @@ def run_evodiff(manifest: Dict, out_dir: Path, evodiff_repo: str, cfg: Optional[
         print(f"[EvoDiff] Already complete at {out_file}")
         return
 
-    sys.path.insert(0, evodiff_repo)
+    evo_path = Path(evodiff_repo)
+    if not evo_path.exists():
+        fallback = Path(__file__).resolve().parent / "repos_cache" / "evodiff"
+        if fallback.exists():
+            evo_path = fallback
+    sys.path.insert(0, str(evo_path))
+    import pkg_resources  # noqa: E402
+
+    pkg_resources.working_set.add_entry(str(evo_path))
     from evodiff.pretrained import OA_DM_38M, OA_DM_640M
 
     t0 = time.time()
@@ -320,7 +341,12 @@ def run_evodiff(manifest: Dict, out_dir: Path, evodiff_repo: str, cfg: Optional[
     torch.manual_seed(seed)
     rng = random.Random(seed)
 
-    mem_filter = MemorizationFilter(manifest.get("ref_memorization_fasta"))
+    ref_fasta = resolve_input_path(
+        manifest.get("ref_memorization_fasta"),
+        manifest.get("_manifest_path"),
+        ("sprot_all_with_viral_ref.fasta", "sprot_nonviral_50_500.fasta"),
+    )
+    mem_filter = MemorizationFilter(ref_fasta)
     model_label = f"oa_dm_{evodiff_size}"
     print(f"=== Running EvoDiff ({model_label}) protocol={protocol} order={order} T={temp} -> {target} seqs ===")
     model, _, tokenizer, _ = OA_DM_38M() if evodiff_size == "38M" else OA_DM_640M()
@@ -388,9 +414,17 @@ def run_evodiff(manifest: Dict, out_dir: Path, evodiff_repo: str, cfg: Optional[
             print(f"[EvoDiff] scaffold accepted {len(accepted)}/{target} (mem={mem_hits}, {time.time() - t0:.1f}s)")
     else:
         # Unconditional on Q(L) draws: slice BEFORE sorting so pilot gets i.i.d. Q(L), not shortest 200!
-        raw_lengths: List[int] = list(manifest["target_lengths"]["EvoDiff"])
-        if pilot:
-            raw_lengths = raw_lengths[:target]
+        if pilot and (cfg.get("fresh_lengths") or str(tag).startswith(("w5_", "w55_"))):
+            pmf = {int(k): float(v) for k, v in manifest["q_length_pmf"].items()}
+            raw_lengths = sample_target_lengths(pmf, target, seed=seed + 31)
+        else:
+            raw_lengths = list(manifest["target_lengths"]["EvoDiff"])
+            if pilot:
+                if target <= len(raw_lengths):
+                    raw_lengths = raw_lengths[:target]
+                else:
+                    pmf = {int(k): float(v) for k, v in manifest["q_length_pmf"].items()}
+                    raw_lengths = raw_lengths + sample_target_lengths(pmf, target - len(raw_lengths), seed=seed + 17)
         pending = sorted(raw_lengths)
         while pending and len(accepted) < target:
             pending.sort()
@@ -436,28 +470,314 @@ def run_evodiff(manifest: Dict, out_dir: Path, evodiff_repo: str, cfg: Optional[
     print(f"[DONE] Saved {len(accepted[:target])} EvoDiff sequences to {out_file} in {time.time() - t0:.1f}s")
 
 
+def run_dplm2(
+    manifest: Dict, out_dir: Path, dplm_src: str, cfg: Optional[Dict] = None
+) -> None:
+    import types
+    import torch
+
+    cfg = cfg or {}
+    pilot = bool(cfg.get("pilot"))
+    tag = cfg.get("pilot_tag", "")
+    protocol = cfg.get("protocol", "base")
+    model_name = cfg.get("dplm2_id") or "airkingbd/dplm2_650m"
+    steps = int(cfg.get("dplm2_steps", 300))
+    sampling_strategy = cfg.get("dplm2_sampling_strategy") or "annealing@2.0:0.1"
+    temp = float(cfg.get("temp", 1.0))
+
+    if protocol not in ("base", "invfold"):
+        raise ValueError(f"DPLM-2 supports --protocol base or invfold (got '{protocol}')")
+
+    out_file = (
+        Path(cfg["pilot_out"])
+        if pilot
+        else out_dir / ("DPLM-2_invfold.fasta" if protocol == "invfold" else "DPLM-2.fasta")
+    )
+    target = int(cfg.get("pilot_n", 200)) if pilot else int(manifest["target_count"])
+    if out_file.exists() and sum(1 for l in open(out_file) if l.startswith(">")) >= target:
+        print(f"[DPLM-2] Already complete at {out_file}")
+        return
+
+    dplm_src_path = Path(dplm_src)
+    if not dplm_src_path.exists():
+        fallback = Path(__file__).resolve().parent / "repos_cache" / "dplm" / "src"
+        if fallback.exists():
+            dplm_src_path = fallback
+    sys.path.insert(0, str(dplm_src_path))
+    openfold_path = dplm_src_path.parent / "vendor" / "openfold"
+    if openfold_path.exists():
+        sys.path.insert(0, str(openfold_path))
+    if "imp" not in sys.modules:
+        sys.modules["imp"] = types.ModuleType("imp")
+    try:
+        import attn_core_inplace_cuda  # noqa: F401
+    except ImportError:
+        _ac_mod = types.ModuleType("attn_core_inplace_cuda")
+
+        def _ac_forward(logits, _rows, _cols):
+            logits.copy_(torch.softmax(logits.float(), dim=-1).to(logits.dtype))
+
+        _ac_mod.forward_ = _ac_forward
+        _ac_mod.backward_ = lambda *a, **kw: None
+        sys.modules["attn_core_inplace_cuda"] = _ac_mod
+
+    from byprot.models.dplm2.dplm2 import MultimodalDiffusionProteinLanguageModel as DPLM2
+
+    t0 = time.time()
+    m_path = manifest.get("_manifest_path")
+    target_lengths, seed = get_target_lengths_and_seed(
+        manifest, "DPLM-2", 202612, target, pilot, tag
+    )
+    torch.manual_seed(seed)
+    rng = random.Random(seed)
+
+    ref_fasta = resolve_input_path(
+        manifest.get("ref_memorization_fasta"), m_path, ("sprot_nonviral_50_500.fasta",)
+    )
+    mem_filter = MemorizationFilter(ref_fasta)
+    short_tag = model_name.split("/")[-1]
+    print(
+        f"=== Running DPLM-2 ({model_name}) protocol={protocol} steps={steps} "
+        f"sampling={sampling_strategy} T={temp} -> {target} seqs ==="
+    )
+
+    model = DPLM2.from_pretrained(model_name).to(device="cuda", dtype=torch.bfloat16).eval()
+    try:
+        from peft.peft_model import PeftModel
+        if isinstance(model.net, PeftModel):
+            model.net = model.net.merge_and_unload()
+    except Exception:
+        pass
+    tokenizer = model.tokenizer
+    if not hasattr(tokenizer, "unk_token"):
+        tokenizer.__dict__["unk_token"] = getattr(tokenizer, "aa_unk_token", None) or "<unk_aa>"
+    struct_cls_tok = tokenizer.struct_cls_token or "<cls_struct>"
+    struct_eos_tok = tokenizer.struct_eos_token or "<eos_struct>"
+    aa_cls_tok = tokenizer.aa_cls_token or "<cls_aa>"
+    aa_eos_tok = tokenizer.aa_eos_token or "<eos_aa>"
+    aa_mask_tok = tokenizer.aa_mask_token or "<mask_aa>"
+    batch_size = 8 if "3b" in short_tag.lower() else 16
+    mem_hits = 0
+
+    if protocol == "invfold":
+        from byprot.datamodules.pdb_dataset import utils as du
+        from byprot.datamodules.pdb_dataset.pdb_datamodule import collate_fn
+        from byprot.utils import recursive_to
+
+        pool = get_afdb_pool(manifest, "DPLM-2", rng)
+        if pilot:
+            pool = pool[: max(target * 3, 600)]
+
+        struct_tok = model.struct_tokenizer
+        device = model.device
+        loaded: List[Tuple[str, str, str, int]] = []
+        for entry in pool:
+            try:
+                pdb_p = resolve_or_fetch_afdb_pdb(entry, m_path, "DPLM-2")
+                if pdb_p is None:
+                    continue
+                raw_chain_feats, _ = du.process_pdb_file(str(pdb_p))
+                feats = struct_tok.process_chain(raw_chain_feats)
+                batch = recursive_to(collate_fn([feats]), device)
+                with torch.no_grad():
+                    struct_ids = struct_tok.tokenize(
+                        batch["all_atom_positions"], batch["res_mask"], batch["seq_length"]
+                    )
+                struct_seq = struct_tok.struct_ids_to_seq(struct_ids.cpu().tolist()[0])
+                struct_str = "".join(struct_seq.split(","))
+                wt = du.aatype_to_seq(batch["aatype"].cpu().tolist()[0])
+                if len(wt) == int(entry["length"]) and len(struct_str) > 0:
+                    loaded.append((entry["acc"], struct_str, wt, len(wt)))
+            except Exception:
+                continue
+
+        loaded = window_sort(loaded, key=lambda x: x[3], window_size=batch_size * 4, rng=rng)
+        print(f"[DPLM-2 invfold] Tokenized {len(loaded)} AFDB monomer backbones.")
+
+        candidates: List[Tuple[str, str]] = []
+        seen = set()
+        accepted_accs = set()
+        pilot_cap = max(int(target * 1.8), target + 140)
+
+        for pass_num in range(3):
+            remaining = [x for x in loaded if x[0] not in accepted_accs]
+            if not remaining or (pilot and len(candidates) >= pilot_cap):
+                break
+            print(f"[DPLM-2 invfold] Pass {pass_num + 1}: {len(remaining)} targets")
+            for start in range(0, len(remaining), batch_size):
+                chunk = remaining[start : start + batch_size]
+                struct_strs = [
+                    struct_cls_tok + s_str + struct_eos_tok
+                    for _, s_str, _, _ in chunk
+                ]
+                aa_strs = [
+                    aa_cls_tok + (aa_mask_tok * L_b) + aa_eos_tok
+                    for _, _, _, L_b in chunk
+                ]
+                batch_struct = tokenizer.batch_encode_plus(
+                    struct_strs, add_special_tokens=False, padding="longest", return_tensors="pt"
+                )
+                batch_aa = tokenizer.batch_encode_plus(
+                    aa_strs, add_special_tokens=False, padding="longest", return_tensors="pt"
+                )
+                input_tokens = torch.concat(
+                    [batch_struct["input_ids"], batch_aa["input_ids"]], dim=1
+                ).to(device)
+                partial_mask = model.get_modality_type(input_tokens) == model.struct_type
+
+                with torch.no_grad(), torch.amp.autocast("cuda", dtype=torch.bfloat16):
+                    outputs = model.generate(
+                        input_tokens=input_tokens,
+                        max_iter=steps,
+                        temperature=temp,
+                        partial_masks=partial_mask,
+                        unmasking_strategy="stochastic1.0",
+                        sampling_strategy=sampling_strategy,
+                    )
+
+                _, aatype_tokens = outputs["output_tokens"].chunk(2, dim=-1)
+                decoded = tokenizer.batch_decode(aatype_tokens, skip_special_tokens=True)
+                for d, (acc, _, wt, L_b) in zip(decoded, chunk):
+                    if acc in accepted_accs:
+                        continue
+                    raw = "".join(d.split()).upper()
+                    if len(raw) != L_b or any(c not in CANONICAL_AA for c in raw):
+                        continue
+                    rec = sum(a == b for a, b in zip(raw, wt)) / L_b
+                    if rec >= 0.90 or not is_valid_synthetic_seq(raw, max_run=9, min_entropy=2.85) or raw in seen:
+                        continue
+                    if mem_filter.is_memorized(raw):
+                        mem_hits += 1
+                        continue
+                    seen.add(raw)
+                    accepted_accs.add(acc)
+                    meta = (
+                        f"model={short_tag} protocol=invfold pdb=AF-{acc} "
+                        f"steps={steps} sampling={sampling_strategy} rec={rec:.2f} target_L={L_b}"
+                    )
+                    candidates.append((tag_header(meta, tag), raw))
+
+                if (start // batch_size + 1) % 5 == 0 or start + batch_size >= len(remaining):
+                    print(
+                        f"[DPLM-2 invfold] Progress: {len(candidates)}/{len(loaded)} "
+                        f"(mem={mem_hits}, elapsed={time.time() - t0:.1f}s)"
+                    )
+                if pilot and len(candidates) >= pilot_cap:
+                    break
+
+        selected = match_target_lengths(
+            candidates, target_lengths, seed=seed + 9, unique_group_key="pdb="
+        )
+        save_fasta(out_file, "DPLM2", selected)
+        print(f"[DONE] Saved {len(selected)} DPLM-2 invfold sequences to {out_file} in {time.time() - t0:.1f}s")
+        return
+
+    # Base protocol: unconditional seq+struct co-generation matched to continuous Q(L) draws
+    pending: List[int] = sorted(target_lengths)
+    accepted: List[Tuple[str, str]] = []
+    seen = set()
+    wave = 0
+    dummy_struct = tokenizer.all_tokens[50]
+
+    while pending and wave < 10:
+        wave += 1
+        pending.sort()
+        still_needed: List[int] = []
+        for start in range(0, len(pending), batch_size):
+            chunk_lens = pending[start : start + batch_size]
+            reps = max(1, min(4, batch_size // len(chunk_lens))) if wave >= 2 else 1
+            exp_lens = [L for L in chunk_lens for _ in range(reps)]
+
+            init_struct_list = [
+                struct_cls_tok + (dummy_struct * L) + struct_eos_tok
+                for L in exp_lens
+            ]
+            init_aa_list = [
+                aa_cls_tok + ("A" * L) + aa_eos_tok
+                for L in exp_lens
+            ]
+            batch_struct = tokenizer.batch_encode_plus(
+                init_struct_list, add_special_tokens=False, padding="longest", return_tensors="pt"
+            )
+            batch_aa = tokenizer.batch_encode_plus(
+                init_aa_list, add_special_tokens=False, padding="longest", return_tensors="pt"
+            )
+            input_tokens = torch.concat(
+                [batch_struct["input_ids"], batch_aa["input_ids"]], dim=1
+            ).cuda()
+
+            with torch.no_grad(), torch.amp.autocast("cuda", dtype=torch.bfloat16):
+                outputs = model.generate(
+                    input_tokens=input_tokens,
+                    max_iter=steps,
+                    temperature=temp,
+                    unmasking_strategy="stochastic1.0",
+                    sampling_strategy=sampling_strategy,
+                )
+
+            _, aatype_tokens = outputs["output_tokens"].chunk(2, dim=-1)
+            decoded = tokenizer.batch_decode(aatype_tokens, skip_special_tokens=True)
+            for idx_c, req_L in enumerate(chunk_lens):
+                group_dec = decoded[idx_c * reps : (idx_c + 1) * reps]
+                matched = False
+                for d in group_dec:
+                    raw = "".join(d.split()).upper()
+                    if len(raw) != req_L or any(c not in CANONICAL_AA for c in raw):
+                        continue
+                    if not is_valid_synthetic_seq(raw, max_run=9, min_entropy=2.85) or raw in seen:
+                        continue
+                    if mem_filter.is_memorized(raw):
+                        mem_hits += 1
+                        continue
+                    seen.add(raw)
+                    meta = (
+                        f"model={short_tag} protocol=cogen steps={steps} "
+                        f"sampling={sampling_strategy} T={temp} target_L={req_L}"
+                    )
+                    accepted.append((tag_header(meta, tag), raw))
+                    matched = True
+                    break
+                if not matched:
+                    still_needed.append(req_L)
+
+            print(
+                f"[DPLM-2] Wave {wave}: accepted {len(accepted)}/{target} "
+                f"(memorized_filtered={mem_hits}, elapsed={time.time() - t0:.1f}s)"
+            )
+        pending = still_needed
+
+    rng.shuffle(accepted)
+    save_fasta(out_file, "DPLM2", accepted[:target])
+    print(f"[DONE] Saved {len(accepted[:target])} DPLM-2 sequences to {out_file} in {time.time() - t0:.1f}s")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", required=True, choices=["dplm", "evodiff"])
+    ap.add_argument("--model", required=True, choices=["dplm", "dplm2", "evodiff"])
     ap.add_argument("--manifest", default=os.path.expanduser("~/plm_gen/inputs_round2/manifest.json"))
     ap.add_argument("--out-dir", default=os.path.expanduser("~/plm_gen/sequences_round2"))
     ap.add_argument("--dplm-src", default=os.path.expanduser("~/plm_gen/repos/dplm/src"))
     ap.add_argument("--evodiff-repo", default=os.path.expanduser("~/plm_gen/repos/evodiff"))
     ap.add_argument("--dplm-id", default="airkingbd/dplm_650m")
+    ap.add_argument("--dplm2-id", default="airkingbd/dplm2_650m")
+    ap.add_argument("--dplm2-steps", type=int, default=300)
+    ap.add_argument("--dplm2-sampling-strategy", default="annealing@2.0:0.1")
     ap.add_argument("--evodiff-size", default="640M", choices=["38M", "640M"])
     # Pilot overrides (no effect unless --pilot is set)
     ap.add_argument("--pilot", action="store_true")
     ap.add_argument("--pilot-out", default=None)
     ap.add_argument("--pilot-n", type=int, default=200)
     ap.add_argument("--pilot-tag", default="")
-    ap.add_argument("--protocol", default="base", choices=["base", "scaffold"])
+    ap.add_argument("--protocol", default="base", choices=["base", "scaffold", "invfold"])
     ap.add_argument("--temp", type=float, default=1.0)
     ap.add_argument("--decode-order", default="random", choices=["random", "lr", "entropy"])
     ap.add_argument("--scaffold-frac", type=float, default=0.3)
     ap.add_argument("--scaffold-fasta", default=None)
+    ap.add_argument("--fresh-lengths", action="store_true")
     args = ap.parse_args()
 
     manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
+    manifest["_manifest_path"] = args.manifest
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -472,12 +792,18 @@ def main() -> None:
         "scaffold_frac": args.scaffold_frac,
         "scaffold_fasta": args.scaffold_fasta,
         "dplm_id": args.dplm_id,
+        "dplm2_id": args.dplm2_id,
+        "dplm2_steps": args.dplm2_steps,
+        "dplm2_sampling_strategy": args.dplm2_sampling_strategy,
         "evodiff_size": args.evodiff_size,
+        "fresh_lengths": args.fresh_lengths,
     }
     pilot_cfg = cfg if args.pilot else None
 
     if args.model == "dplm":
         run_dplm(manifest, out_dir, args.dplm_src, cfg=pilot_cfg)
+    elif args.model == "dplm2":
+        run_dplm2(manifest, out_dir, args.dplm_src, cfg=pilot_cfg)
     elif args.model == "evodiff":
         run_evodiff(manifest, out_dir, args.evodiff_repo, cfg=pilot_cfg)
 

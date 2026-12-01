@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PerTokenDetector v3 Fixed Head vs Prior Runs</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground, #e5e7eb);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 620px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .card {
+    background: var(--card, rgba(255,255,255,0.04));
+    border: 1px solid var(--border, rgba(255,255,255,0.12));
+    border-radius: var(--radius, 8px);
+    padding: 16px;
+  }
+  .kpi {
+    padding: 12px 14px;
+  }
+  .kpi-label {
+    font-size: 11px;
+    color: var(--muted-foreground, #9ca3af);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+  .kpi-val {
+    font-size: 20px;
+    font-weight: 700;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    letter-spacing: -0.02em;
+  }
+  .kpi-sub {
+    font-size: 11px;
+    margin-top: 3px;
+    color: var(--muted-foreground, #9ca3af);
+    font-family: var(--font-mono, ui-monospace, monospace);
+  }
+  .pos { color: var(--success, #22c55e); }
+  .neg { color: var(--destructive, #ef4444); }
+  .warn { color: var(--warning, #f59e0b); }
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .section-title {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .tabs {
+    display: inline-flex;
+    gap: 4px;
+    background: var(--secondary, rgba(255,255,255,0.06));
+    padding: 3px;
+    border-radius: var(--radius, 6px);
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted-foreground, #9ca3af);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 9px;
+    border-radius: calc(var(--radius, 6px) - 2px);
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: var(--primary, #3b82f6);
+    color: var(--primary-foreground, #ffffff);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--muted-foreground, #9ca3af);
+    margin-bottom: 8px;
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  svg {
+    width: 100%;
+    display: block;
+    overflow: visible;
+  }
+  .mono {
+    font-family: var(--font-mono, ui-monospace, monospace);
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 640px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+  .note {
+    font-size: 11px;
+    color: var(--muted-foreground, #9ca3af);
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="stack">
+  <div class="kpi-grid">
+    <div class="card kpi">
+      <div class="kpi-label">Part B CB pAUC@2%</div>
+      <div class="kpi-val">0.7366</div>
+      <div class="kpi-sub"><span class="pos">+0.0044</span> vs old v3 · <span class="pos">+0.0030</span> vs v2.7 hd</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">Clean W5.5 pAUC@2%</div>
+      <div class="kpi-val">0.6702</div>
+      <div class="kpi-sub"><span class="pos">+0.0093</span> vs v2.7 hd · <span class="pos">+0.0040</span> vs LoRA</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">Syn-Homolog FP Ratio</div>
+      <div class="kpi-val">1.16×</div>
+      <div class="kpi-sub"><span class="pos">1.15% / 0.99%</span> (vs 2.31× v2.7)</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">AA-Out / E+K+A FPR</div>
+      <div class="kpi-val">1.67 / 1.88%</div>
+      <div class="kpi-sub"><span class="pos">-0.83 / -0.83pp</span> vs old v3</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-head">
+      <div class="section-title">Headline Progression: Frozen Head vs Full Stage-B LoRA (Folds 0–1)</div>
+    </div>
+    <div class="legend">
+      <span class="legend-item"><span class="swatch" style="background:var(--chart-3,#94a3b8)"></span>v2.7 Head-Only</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--warning,#f59e0b)"></span>v3 Run 1 (w=0.25, sub_mf, drop)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--chart-1,#3b82f6)"></span>v3 Fixed (w=0.0, decoupled, no drop)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--chart-2,#10b981)"></span>v2.7 Stage-B LoRA+Head</span>
+    </div>
+    <div id="headline-chart" style="height:210px;"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-head">
+      <div class="section-title">Per-Cell Part B pAUC@2% Shift (31 Cells, Folds 0–1)</div>
+      <div class="tabs">
+        <button class="tab-btn active" id="btn-vs-old">v3 Fixed − v3 Old</button>
+        <button class="tab-btn" id="btn-vs-v27h">v3 Fixed − v2.7 Head</button>
+        <button class="tab-btn" id="btn-w55">Clean W5.5 (13 Cells)</button>
+      </div>
+    </div>
+    <div id="delta-chart" style="height:520px;"></div>
+    <div class="note" id="delta-note"></div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="section-head">
+        <div class="section-title">Natural Stratum Calibration (Median → q99)</div>
+      </div>
+      <div class="legend">
+        <span class="legend-item"><span class="swatch" style="background:var(--warning,#f59e0b)"></span>v3 Old</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--chart-1,#3b82f6)"></span>v3 Fixed</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--chart-3,#94a3b8)"></span>v2.7 Head</span>
+      </div>
+      <div id="stratum-chart" style="height:190px;"></div>
+      <div class="note">DarkMatter median normalized (-0.37 → -0.66, within 0.13 logits of Pre2021 -0.79); DarkMatter q99 tail (+5.76) remains above Pre2021 (+4.64).</div>
+    </div>
+    <div class="card">
+      <div class="section-head">
+        <div class="section-title">Mini-LOAO Zero-Shot (Fold 0, 4 Held-Out Arches)</div>
+      </div>
+      <div class="legend">
+        <span class="legend-item"><span class="swatch" style="background:var(--warning,#f59e0b)"></span>v3 Old (Head)</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--chart-1,#3b82f6)"></span>v3 Fixed (Head)</span>
+      </div>
+      <div id="loao-chart" style="height:190px;"></div>
+      <div class="note">All 4 held-out architectures improved on Clean W5.5 (+0.0028 to +0.0045; mean 0.6063 → 0.6100).</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var C_V27H = 'var(--chart-3, #94a3b8)';
+  var C_OLD  = 'var(--warning, #f59e0b)';
+  var C_FIX  = 'var(--chart-1, #3b82f6)';
+  var C_LORA = 'var(--chart-2, #10b981)';
+  var C_POS  = 'var(--success, #22c55e)';
+  var C_NEG  = 'var(--destructive, #ef4444)';
+  var C_TXT  = 'var(--foreground, #e5e7eb)';
+  var C_MUT  = 'var(--muted-foreground, #9ca3af)';
+  var C_GRID = 'var(--border, rgba(255,255,255,0.12))';
+
+  function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+
+  // 1. Headline grouped bar chart
+  var hlMetrics = [
+    { label: 'Part B pAUC@2%', min: 0.71, max: 0.745, vals: [0.7336, 0.7322, 0.7366, 0.7388], fmt: function(v){return v.toFixed(4);} },
+    { label: 'Clean W5.5 pAUC@2%', min: 0.65, max: 0.676, vals: [0.6609, 0.6679, 0.6702, 0.6662], fmt: function(v){return v.toFixed(4);} },
+    { label: 'Part B CB AUROC', min: 0.90, max: 0.94, vals: [0.931, 0.913, 0.928, 0.934], fmt: function(v){return v.toFixed(3);} },
+    { label: 'Part B Z-Match', min: 0.84, max: 0.90, vals: [0.892, 0.855, 0.874, 0.891], fmt: function(v){return v.toFixed(3);} }
+  ];
+  var hlColors = [C_V27H, C_OLD, C_FIX, C_LORA];
+  (function renderHeadline() {
+    var W = 680, H = 205, top = 16, bot = 30, groupW = W / hlMetrics.length;
+    var plotH = H - top - bot;
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '">';
+    for (var gi = 0; gi < hlMetrics.length; gi++) {
+      var m = hlMetrics[gi];
+      var gx = gi * groupW + 14;
+      var innerW = groupW - 28;
+      var barW = (innerW - 12) / 4;
+      svg += '<line x1="' + (gx - 4) + '" y1="' + (top + plotH) + '" x2="' + (gx + innerW + 4) + '" y2="' + (top + plotH) + '" stroke="' + C_GRID + '"/>';
+      for (var bi = 0; bi < 4; bi++) {
+        var v = m.vals[bi];
+        var frac = Math.max(0.05, Math.min(1, (v - m.min) / (m.max - m.min)));
+        var bh = frac * (plotH - 18);
+        var x = gx + bi * (barW + 4);
+        var y = top + plotH - bh;
+        svg += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + bh.toFixed(1) + '" rx="3" fill="' + hlColors[bi] + '" opacity="' + (bi === 2 ? '1' : '0.82') + '"/>';
+        svg += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (y - 4).toFixed(1) + '" text-anchor="middle" fill="' + (bi === 2 ? C_TXT : C_MUT) + '" font-size="9.5" font-weight="' + (bi === 2 ? '700' : '500') + '" class="mono">' + m.fmt(v) + '</text>';
+      }
+      svg += '<text x="' + (gx + innerW / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" fill="' + C_TXT + '" font-size="11" font-weight="600">' + esc(m.label) + '</text>';
+    }
+    svg += '</svg>';
+    document.getElementById('headline-chart').innerHTML = svg;
+  })();
+
+  // 2. Per-cell delta chart
+  var pbOld = [
+    ['dplm_150m_base', 0.0301, 0.8369], ['dayhoff_170m_fulldist', 0.0281, 0.6971], ['poet2_fulldist', 0.0227, 0.6408],
+    ['EvoDiff', 0.0219, 0.6689], ['evo_38m_base', 0.0214, 0.7064], ['progen2_large_fulldist', 0.0210, 0.7177],
+    ['zymctrl_fulldist', 0.0193, 0.7180], ['dplm2_650m_uncond', 0.0176, 0.7900], ['progen3_762m_fulldist', 0.0171, 0.7401],
+    ['progen2_xlarge_base', 0.0085, 0.6515], ['dplm_650m_base', 0.0082, 0.7330], ['rita_xl_base', 0.0053, 0.8136],
+    ['protmamba_qlfix', 0.0044, 0.6624], ['dayhoff_3b_homolog', 0.0001, 0.5724], ['evo_640m_qlfix', 0.0000, 0.6365],
+    ['zymctrl_base', -0.0001, 0.7263], ['rita_xl_fulldist', -0.0003, 0.7496], ['dayhoff_170m_uncond', -0.0005, 0.8173],
+    ['rita_m_base', -0.0009, 0.8677], ['pg2_fulldist_clean', -0.0011, 0.6629], ['ESM-3_Open', -0.0012, 0.8585],
+    ['Saprot', -0.0012, 0.7965], ['poet2_homolog', -0.0014, 0.5245], ['ESM-IF1', -0.0051, 0.7411],
+    ['progen3_762m_uncond', -0.0057, 0.8248], ['ProteinMPNN', -0.0061, 0.9228], ['dplm2_650m_uncond_soft', -0.0063, 0.6912],
+    ['ProtGPT2', -0.0065, 0.7193], ['dplm2_650m_invfold', -0.0072, 0.8887], ['poet2_struct', -0.0156, 0.6949],
+    ['poet2_uncond', -0.0297, 0.7634]
+  ];
+  var pbV27h = [
+    ['dayhoff_170m_uncond', 0.0401, 0.8173], ['poet2_struct', 0.0334, 0.6949], ['rita_xl_base', 0.0312, 0.8136],
+    ['poet2_uncond', 0.0304, 0.7634], ['progen3_762m_uncond', 0.0281, 0.8248], ['dayhoff_170m_fulldist', 0.0236, 0.6971],
+    ['rita_m_base', 0.0214, 0.8677], ['poet2_fulldist', 0.0199, 0.6408], ['EvoDiff', 0.0160, 0.6689],
+    ['progen2_large_fulldist', 0.0141, 0.7177], ['evo_38m_base', 0.0126, 0.7064], ['dplm_150m_base', 0.0118, 0.8369],
+    ['ProtGPT2', 0.0108, 0.7193], ['rita_xl_fulldist', 0.0070, 0.7496], ['ProteinMPNN', 0.0053, 0.9228],
+    ['pg2_fulldist_clean', 0.0042, 0.6629], ['evo_640m_qlfix', 0.0007, 0.6365], ['progen3_762m_fulldist', -0.0012, 0.7401],
+    ['progen2_xlarge_base', -0.0032, 0.6515], ['ESM-IF1', -0.0059, 0.7411], ['protmamba_qlfix', -0.0072, 0.6624],
+    ['zymctrl_base', -0.0088, 0.7263], ['dplm_650m_base', -0.0110, 0.7330], ['dplm2_650m_uncond', -0.0117, 0.7900],
+    ['zymctrl_fulldist', -0.0164, 0.7180], ['dplm2_650m_invfold', -0.0175, 0.8887], ['dayhoff_3b_homolog', -0.0201, 0.5724],
+    ['ESM-3_Open', -0.0249, 0.8585], ['Saprot', -0.0273, 0.7965], ['poet2_homolog', -0.0275, 0.5245],
+    ['dplm2_650m_uncond_soft', -0.0341, 0.6912]
+  ];
+  var w55V27h = [
+    ['poet2_struct', 0.0259, 0.6690], ['ESM-IF1', 0.0183, 0.7526], ['progen3_762m_fulldist', 0.0174, 0.7229],
+    ['poet2_fulldist', 0.0173, 0.6527], ['rita_xl_fulldist', 0.0133, 0.7179], ['EvoDiff', 0.0117, 0.6638],
+    ['pg2_fulldist_clean', 0.0091, 0.6810], ['protmamba_qlfix', 0.0053, 0.6136], ['progen2_large_fulldist', 0.0041, 0.7375],
+    ['dayhoff_170m_fulldist', 0.0034, 0.6748], ['dayhoff_3b_homolog', 0.0027, 0.5510], ['zymctrl_fulldist', -0.0022, 0.7411],
+    ['poet2_homolog', -0.0109, 0.5287]
+  ];
+
+  function renderDelta(rows, maxAbs, noteTxt) {
+    var rowH = rows.length > 20 ? 16 : 26;
+    var H = rows.length * rowH + 26;
+    document.getElementById('delta-chart').style.height = H + 'px';
+    var W = 680, left = 175, right = 74, mid = left + (W - left - right) / 2;
+    var halfW = (W - left - right) / 2 - 12;
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '">';
+    svg += '<line x1="' + mid + '" y1="10" x2="' + mid + '" y2="' + (H - 12) + '" stroke="' + C_MUT + '" stroke-dasharray="2,2" opacity="0.5"/>';
+    for (var i = 0; i < rows.length; i++) {
+      var name = rows[i][0], d = rows[i][1], absV = rows[i][2];
+      var y = 14 + i * rowH;
+      var bw = Math.min(halfW, Math.abs(d) / maxAbs * halfW);
+      var bx = d >= 0 ? mid : (mid - bw);
+      var col = d >= 0 ? C_POS : C_NEG;
+      svg += '<text x="' + (left - 8) + '" y="' + (y + rowH * 0.65) + '" text-anchor="end" fill="' + C_TXT + '" font-size="10.5" class="mono">' + esc(name) + '</text>';
+      svg += '<rect x="' + bx.toFixed(1) + '" y="' + (y + 2) + '" width="' + Math.max(1, bw).toFixed(1) + '" height="' + (rowH - 5) + '" rx="2" fill="' + col + '" opacity="0.85"/>';
+      var lblX = d >= 0 ? (mid + bw + 5) : (mid - bw - 5);
+      var anchor = d >= 0 ? 'start' : 'end';
+      svg += '<text x="' + lblX.toFixed(1) + '" y="' + (y + rowH * 0.65) + '" text-anchor="' + anchor + '" fill="' + col + '" font-size="9.5" class="mono">' + (d >= 0 ? '+' : '') + d.toFixed(4) + '</text>';
+      svg += '<text x="' + (W - 4) + '" y="' + (y + rowH * 0.65) + '" text-anchor="end" fill="' + C_MUT + '" font-size="9.5" class="mono">' + absV.toFixed(3) + '</text>';
+    }
+    svg += '</svg>';
+    document.getElementById('delta-chart').innerHTML = svg;
+    document.getElementById('delta-note').textContent = noteTxt;
+  }
+
+  function setTab(id) {
+    ['btn-vs-old', 'btn-vs-v27h', 'btn-w55'].forEach(function(b) {
+      document.getElementById(b).classList.toggle('active', b === id);
+    });
+    if (id === 'btn-vs-old') {
+      renderDelta(pbOld, 0.035, 'De-novo / fulldist / uncond cells recovered +0.017 to +0.030 pAUC@2% after removing w=0.25 hinge, subtract_mf drain, and colliding-syn censoring (overall +0.0044). Right column: v3 Fixed pAUC@2%.');
+    } else if (id === 'btn-vs-v27h') {
+      renderDelta(pbV27h, 0.045, 'v3 Fixed wins 17/31 Part B cells over v2.7 Head-Only (+0.0030 overall), led by W7.1 uncond + poet2_struct while cutting synthetic-homolog natural FP ratio from 2.31× to 1.16×.');
+    } else {
+      renderDelta(w55V27h, 0.030, 'Held-out Clean W5.5 (<25%-ID): v3 Fixed beats v2.7 Head-Only on 11/13 cells (+0.0093 overall) and beats full Stage-B LoRA+Head on 8/13 cells (+0.0040 overall).');
+    }
+  }
+  document.getElementById('btn-vs-old').onclick = function(){ setTab('btn-vs-old'); };
+  document.getElementById('btn-vs-v27h').onclick = function(){ setTab('btn-vs-v27h'); };
+  document.getElementById('btn-w55').onclick = function(){ setTab('btn-w55'); };
+  setTab('btn-vs-old');
+
+  // 3. Natural stratum calibration (median -> q99 range bars)
+  var stData = [
+    { name: 'DarkMatter', old: [-0.37, 5.89], fix: [-0.66, 5.76], v27: [-1.10, 5.23] },
+    { name: 'Pre2021_InD', old: [-1.41, 5.17], fix: [-0.79, 4.64], v27: [-0.38, 4.75] },
+    { name: 'Post2021',   old: [-1.30, 4.89], fix: [-0.88, 4.45], v27: [-0.79, 3.65] },
+    { name: 'ExcisedDom', old: [-2.74, 4.85], fix: [-2.14, 4.50], v27: [-2.41, 4.09] }
+  ];
+  (function renderStrata() {
+    var W = 320, H = 185, left = 76, right = 18, minX = -3.0, maxX = 6.3;
+    function sx(v) { return left + (v - minX) / (maxX - minX) * (W - left - right); }
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '">';
+    [-2, 0, 2, 4, 6].forEach(function(t) {
+      var x = sx(t);
+      svg += '<line x1="' + x + '" y1="8" x2="' + x + '" y2="' + (H - 22) + '" stroke="' + C_GRID + '"/>';
+      svg += '<text x="' + x + '" y="' + (H - 6) + '" text-anchor="middle" fill="' + C_MUT + '" font-size="9.5" class="mono">' + (t > 0 ? '+' + t : t) + '</text>';
+    });
+    for (var i = 0; i < stData.length; i++) {
+      var r = stData[i], baseY = 18 + i * 38;
+      svg += '<text x="' + (left - 6) + '" y="' + (baseY + 13) + '" text-anchor="end" fill="' + C_TXT + '" font-size="10" class="mono">' + r.name + '</text>';
+      var series = [[r.old, C_OLD, 0], [r.fix, C_FIX, 9], [r.v27, C_V27H, 18]];
+      series.forEach(function(s) {
+        var y = baseY + s[2];
+        var x1 = sx(s[0][0]), x2 = sx(s[0][1]);
+        svg += '<line x1="' + x1.toFixed(1) + '" y1="' + y + '" x2="' + x2.toFixed(1) + '" y2="' + y + '" stroke="' + s[1] + '" stroke-width="3" stroke-linecap="round"/>';
+        svg += '<circle cx="' + x1.toFixed(1) + '" cy="' + y + '" r="3" fill="' + s[1] + '"/>';
+        svg += '<circle cx="' + x2.toFixed(1) + '" cy="' + y + '" r="3" fill="' + s[1] + '"/>';
+      });
+    }
+    svg += '</svg>';
+    document.getElementById('stratum-chart').innerHTML = svg;
+  })();
+
+  // 4. Mini-LOAO Clean W5.5 comparison
+  var loao = [
+    { name: 'PoET-2', old: 0.5978, fix: 0.6019 },
+    { name: 'EvoDiff', old: 0.6292, fix: 0.6325 },
+    { name: 'Dayhoff', old: 0.6049, fix: 0.6094 },
+    { name: 'ProtMamba', old: 0.5933, fix: 0.5961 },
+    { name: '4-Arch Mean', old: 0.6063, fix: 0.6100 }
+  ];
+  (function renderLoao() {
+    var W = 320, H = 185, left = 76, right = 42, minV = 0.57, maxV = 0.645;
+    function sx(v) { return left + (v - minV) / (maxV - minV) * (W - left - right); }
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '">';
+    for (var i = 0; i < loao.length; i++) {
+      var r = loao[i], y = 14 + i * 33;
+      svg += '<text x="' + (left - 6) + '" y="' + (y + 13) + '" text-anchor="end" fill="' + C_TXT + '" font-size="10" font-weight="' + (i === 4 ? '700' : '400') + '">' + r.name + '</text>';
+      var w1 = Math.max(2, sx(r.old) - left), w2 = Math.max(2, sx(r.fix) - left);
+      svg += '<rect x="' + left + '" y="' + y + '" width="' + w1.toFixed(1) + '" height="8" rx="2" fill="' + C_OLD + '" opacity="0.8"/>';
+      svg += '<rect x="' + left + '" y="' + (y + 10) + '" width="' + w2.toFixed(1) + '" height="8" rx="2" fill="' + C_FIX + '"/>';
+      svg += '<text x="' + (left + w2 + 4).toFixed(1) + '" y="' + (y + 17) + '" fill="' + C_TXT + '" font-size="9.5" class="mono">' + r.fix.toFixed(4) + '</text>';
+    }
+    svg += '</svg>';
+    document.getElementById('loao-chart').innerHTML = svg;
+  })();
+})();
+</script>
+</body>
+</html>

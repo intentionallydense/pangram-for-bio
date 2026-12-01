@@ -1,0 +1,286 @@
+====================================================================================================================================
+PAIRED MODE COMPARISON   A-side file: oof_predictions_scalars192.tsv   (B from the same file)
+====================================================================================================================================
+  folds [0] | 31 Part-B cells, of which 13 have <80 eval seqs per fold (42% of the cell-balanced weight, dayhoff_170m_uncond, dplm2_650m_invfold, dplm2_650m_uncond, dplm_150m_base, dplm_650m_base, evo_38m_base, evo_640m_qlfix, poet2_uncond, progen2_xlarge_base, progen3_762m_uncond, rita_m_base, rita_xl_base, zymctrl_base) | 13 hold-out cells, 2522 clean evaders | bootstrap 2000 reps
+  PB = Part-B eval; LgN = Part-B cells with >=80 eval seqs per fold; W55c = clean (<25%-ID) Wave-5.5 hold-out.
+  Deltas are A - B on identical eval sequences and identical bootstrap resamples. The bootstrap covers eval sampling noise for
+  the trained models on disk only, NOT retraining (seed) variance.
+  W55c note: the hold-out logits stored in a TSV are averaged over every fold's model in that run, so W55c is a fold-ensemble
+  number with no per-fold split, and a W55c comparison between two different runs is like-for-like only if both average the
+  same number of folds. Part-B logits are per fold.
+
+1. SINGLE-MODE POINT ESTIMATES (check against the run's report)
+mode                                         folds   PB pAUC2  PB TPR@1% W55c pAUC2 W55c TPR@1%   PB pAUC2 | PB pAUC2 per fold | W55c pAUC2 per fold
+v21_fused                                        0     0.6899     41.50%     0.6109     25.10%     0.6770 | 0.6899 | 0.6109
+v22_posneg_scr                                   0     0.6909     41.42%     0.6157     25.68%     0.6778 | 0.6909 | 0.6157
+v24_lora_r8_qkv                                  0     0.7190     47.79%     0.6422     31.77%     0.7038 | 0.7190 | 0.6422
+v25_r32_ffn_wise                                 0     0.7100     46.81%     0.6445     33.21%     0.6972 | 0.7100 | 0.6445
+v26_r32_ffn_bestep                               0     0.7319     49.04%     0.6461     30.87%     0.7082 | 0.7319 | 0.6461
+v27_head16_ens                                   0     0.7300     49.13%     0.6604     35.19%     0.7141 | 0.7300 | 0.6604
+trim                                             0     0.6309     29.86%     0.5596     13.59%     0.6038 | 0.6309 | 0.5596
+v27_ens_head_lora                                0     0.7245     49.67%     0.6590     36.28%     0.7092 | 0.7245 | 0.6590
+
+2. PEARSON CORRELATION OF LOGITS between A-side modes (upper right: Part-B eval synthetics; lower left: clean hold-out evaders)
+                                    0      1      2      3      4      5      6      7
+ 0 v21_fused                        -  0.810  0.806  0.818  0.806  0.765  0.707  0.764
+ 1 v22_posneg_scr               0.825      -  0.834  0.833  0.845  0.809  0.632  0.804
+ 2 v24_lora_r8_qkv              0.825  0.832      -  0.958  0.892  0.807  0.702  0.798
+ 3 v25_r32_ffn_wise             0.841  0.827  0.952      -  0.899  0.820  0.725  0.814
+ 4 v26_r32_ffn_bestep           0.837  0.839  0.905  0.914      -  0.882  0.694  0.876
+ 5 v27_head16_ens               0.811  0.819  0.852  0.854  0.899      -  0.626  0.993
+ 6 trim                         0.723  0.610  0.674  0.692  0.683  0.642      -  0.628
+ 7 v27_ens_head_lora            0.809  0.811  0.843  0.849  0.893  0.994  0.642      -
+
+3. PAIRED COMPARISONS
+------------------------------------------------------------------------------------------------------------------------------------
+A = v21_fused
+B = trim      (compared on folds [0])
+metric                            A [boot]          B [boot] | delta A-B  95% CI                  P(A>B)   | point delta
+PB pAUC2 (all cells)       0.690  [  0.691]   0.631  [  0.632] |  +0.059 [ +0.032,  +0.084] P(A>B)=1.000 | point  +0.059
+PB TPR@1% (all cells)     41.499% [ 41.562]  29.856% [ 29.805] | +11.756 [ +6.396, +17.665] P(A>B)=1.000 | point +11.643
+PB pAUC2 (large cells)     0.677  [  0.678]   0.604  [  0.605] |  +0.073 [ +0.049,  +0.097] P(A>B)=1.000 | point  +0.073
+W55c pAUC2                 0.611  [  0.611]   0.560  [  0.561] |  +0.051 [ +0.030,  +0.070] P(A>B)=1.000 | point  +0.051
+W55c TPR@1%               25.100% [ 24.732]  13.590% [ 13.801] | +10.931 [ +5.803, +15.773] P(A>B)=1.000 | point +11.510
+  PB homolog   ( 3 cells, N=499/fold): pAUC2 A 0.6348 B 0.5843 |  +0.050 [ +0.028,  +0.074] P(A>B)=1.000 | TPR@1% A  30.4% B  19.8% (+10.6)
+  PB uncond    (20 cells, N=1515/fold): pAUC2 A 0.6655 B 0.6222 |  +0.043 [ +0.015,  +0.070] P(A>B)=0.999 | TPR@1% A  36.2% B  28.1% ( +8.1)
+  PB structure ( 6 cells, N=924/fold): pAUC2 A 0.7832 B 0.6531 |  +0.130 [ +0.099,  +0.161] P(A>B)=1.000 | TPR@1% A  61.8% B  35.1% (+26.7)
+  PB ec_tag    ( 2 cells, N=126/fold): pAUC2 A 0.7370 B 0.7215 |  +0.016 [ -0.028,  +0.058] P(A>B)=0.759 | TPR@1% A  50.3% B  46.9% ( +3.4)
+  W55c homolog   ( 3 hold-out cells): TPR@1% A  14.5% B   9.9% |  +4.003 [ -0.673,  +8.429] P(A>B)=0.954
+  W55c uncond    ( 7 hold-out cells): TPR@1% A  23.8% B  14.4% |  +9.120 [ +4.425, +13.793] P(A>B)=0.999
+  W55c structure ( 2 hold-out cells): TPR@1% A  40.9% B  14.1% | +26.466 [+18.614, +34.768] P(A>B)=1.000
+  W55c ec_tag    ( 1 hold-out cells): TPR@1% A  34.5% B  18.2% | +13.318 [ -3.636, +29.091] P(A>B)=0.927
+  Part-B cell (8 largest |delta|) cond       N/fold  A pAUC2  B pAUC2    delta |   A@1%   B@1%
+  ESM-3_Open                     structure     178   0.8211   0.6621  +0.1590 |  70.8%  37.6%
+  poet2_struct                   structure     106   0.6969   0.5495  +0.1473 |  44.3%   9.4%
+  ProteinMPNN                    structure     200   0.8363   0.6944  +0.1419 |  70.5%  43.5%
+  Saprot                         structure     200   0.7729   0.6537  +0.1192 |  61.5%  34.5%
+  dplm2_650m_invfold             structure      40   0.8624   0.7501  +0.1123 |  77.5%  60.0%
+  ProtGPT2                       uncond        200   0.7138   0.6016  +0.1121 |  46.5%  24.0%
+  ESM-IF1                        structure     200   0.7095   0.6090  +0.1006 |  46.0%  25.5%
+  poet2_uncond                   uncond         40   0.6688   0.5907  +0.0781 |  35.0%  17.5%
+  cell-balanced PB pAUC2 delta without those 8 cells: +0.0373 (with: +0.0590)
+  W55c delta per hold-out cell (pAUC2, TPR@1%): poet2_struct +0.119 (+25.8), ESM-IF1 +0.118 (+27.8), progen2_large_fulldist +0.077 (+18.6), pg2_fulldist_clean +0.073 (+16.8), zymctrl_fulldist +0.067 (+16.4), dayhoff_170m_fulldist +0.050 (+10.1), progen3_762m_fulldist +0.049 (+11.6), rita_xl_fulldist +0.036 (+5.6), protmamba_qlfix +0.031 (+6.7), dayhoff_3b_homolog +0.020 (+6.3), poet2_fulldist +0.012 (+2.1), EvoDiff +0.010 (+0.8), poet2_homolog +0.005 (+0.8)
+------------------------------------------------------------------------------------------------------------------------------------
+A = v22_posneg_scr
+B = v21_fused      (compared on folds [0])
+metric                            A [boot]          B [boot] | delta A-B  95% CI                  P(A>B)   | point delta
+PB pAUC2 (all cells)       0.691  [  0.692]   0.690  [  0.691] |  +0.001 [ -0.020,  +0.022] P(A>B)=0.561 | point  +0.001
+PB TPR@1% (all cells)     41.417% [ 41.575]  41.499% [ 41.562] |  +0.014 [ -5.757,  +4.839] P(A>B)=0.524 | point  -0.082
+PB pAUC2 (large cells)     0.678  [  0.679]   0.677  [  0.678] |  +0.001 [ -0.018,  +0.021] P(A>B)=0.549 | point  +0.001
+W55c pAUC2                 0.616  [  0.616]   0.611  [  0.611] |  +0.005 [ -0.011,  +0.022] P(A>B)=0.722 | point  +0.005
+W55c TPR@1%               25.684% [ 25.744]  25.100% [ 24.732] |  +1.012 [ -3.732,  +5.301] P(A>B)=0.678 | point  +0.584
+  PB homolog   ( 3 cells, N=499/fold): pAUC2 A 0.6272 B 0.6348 |  -0.007 [ -0.027,  +0.013] P(A>B)=0.247 | TPR@1% A  27.7% B  30.4% ( -2.6)
+  PB uncond    (20 cells, N=1515/fold): pAUC2 A 0.6679 B 0.6655 |  +0.003 [ -0.019,  +0.024] P(A>B)=0.613 | TPR@1% A  36.7% B  36.2% ( +0.5)
+  PB structure ( 6 cells, N=924/fold): pAUC2 A 0.7799 B 0.7832 |  -0.003 [ -0.028,  +0.023] P(A>B)=0.406 | TPR@1% A  59.6% B  61.8% ( -2.1)
+  PB ec_tag    ( 2 cells, N=126/fold): pAUC2 A 0.7497 B 0.7370 |  +0.013 [ -0.020,  +0.045] P(A>B)=0.779 | TPR@1% A  54.0% B  50.3% ( +3.7)
+  W55c homolog   ( 3 hold-out cells): TPR@1% A  13.9% B  14.5% |  +0.438 [ -3.709,  +4.922] P(A>B)=0.579
+  W55c uncond    ( 7 hold-out cells): TPR@1% A  24.0% B  23.8% |  +0.389 [ -3.966,  +4.463] P(A>B)=0.579
+  W55c structure ( 2 hold-out cells): TPR@1% A  41.2% B  40.9% |  -0.274 [ -8.238,  +6.874] P(A>B)=0.479
+  W55c ec_tag    ( 1 hold-out cells): TPR@1% A  41.8% B  34.5% |  +9.667 [ -1.864, +23.636] P(A>B)=0.905
+  Part-B cell (8 largest |delta|) cond       N/fold  A pAUC2  B pAUC2    delta |   A@1%   B@1%
+  progen3_762m_fulldist          uncond         85   0.6983   0.6627  +0.0357 |  43.5%  35.3%
+  ESM-3_Open                     structure     178   0.7880   0.8211  -0.0330 |  62.9%  70.8%
+  poet2_struct                   structure     106   0.6655   0.6969  -0.0314 |  34.9%  44.3%
+  poet2_homolog                  homolog       163   0.5685   0.5958  -0.0273 |  15.3%  21.5%
+  dplm_150m_base                 uncond         40   0.7259   0.7459  -0.0200 |  52.5%  55.0%
+  evo_38m_base                   uncond         40   0.5989   0.5794  +0.0195 |  20.0%  17.5%
+  dayhoff_170m_fulldist          uncond         85   0.6269   0.6083  +0.0186 |  29.4%  22.4%
+  dplm2_650m_uncond_soft         uncond         84   0.7001   0.7183  -0.0182 |  40.5%  52.4%
+  cell-balanced PB pAUC2 delta without those 8 cells: +0.0038 (with: +0.0010)
+  W55c delta per hold-out cell (pAUC2, TPR@1%): zymctrl_fulldist +0.034 (+7.3), dayhoff_170m_fulldist +0.009 (+1.4), pg2_fulldist_clean +0.007 (+0.7), progen3_762m_fulldist +0.006 (-0.5), poet2_fulldist +0.004 (+2.7), progen2_large_fulldist +0.003 (-2.1), poet2_homolog +0.003 (-0.8), dayhoff_3b_homolog +0.002 (-1.1), protmamba_qlfix +0.001 (+0.0), ESM-IF1 -0.001 (-0.5), poet2_struct -0.002 (+1.1), EvoDiff -0.002 (-1.1), rita_xl_fulldist -0.002 (+0.5)
+------------------------------------------------------------------------------------------------------------------------------------
+A = v24_lora_r8_qkv
+B = v22_posneg_scr      (compared on folds [0])
+metric                            A [boot]          B [boot] | delta A-B  95% CI                  P(A>B)   | point delta
+PB pAUC2 (all cells)       0.719  [  0.720]   0.691  [  0.692] |  +0.028 [ +0.007,  +0.047] P(A>B)=0.996 | point  +0.028
+PB TPR@1% (all cells)     47.788% [ 47.364]  41.417% [ 41.575] |  +5.789 [ -0.703, +11.070] P(A>B)=0.965 | point  +6.371
+PB pAUC2 (large cells)     0.704  [  0.704]   0.678  [  0.679] |  +0.026 [ +0.006,  +0.045] P(A>B)=0.995 | point  +0.026
+W55c pAUC2                 0.642  [  0.643]   0.616  [  0.616] |  +0.026 [ +0.009,  +0.045] P(A>B)=0.997 | point  +0.027
+W55c TPR@1%               31.770% [ 31.139]  25.684% [ 25.744] |  +5.395 [ -1.278, +10.572] P(A>B)=0.948 | point  +6.086
+  PB homolog   ( 3 cells, N=499/fold): pAUC2 A 0.6606 B 0.6272 |  +0.033 [ +0.013,  +0.053] P(A>B)=1.000 | TPR@1% A  35.6% B  27.7% ( +7.9)
+  PB uncond    (20 cells, N=1515/fold): pAUC2 A 0.6982 B 0.6679 |  +0.030 [ +0.009,  +0.051] P(A>B)=0.997 | TPR@1% A  43.8% B  36.7% ( +7.1)
+  PB structure ( 6 cells, N=924/fold): pAUC2 A 0.7976 B 0.7799 |  +0.017 [ -0.005,  +0.039] P(A>B)=0.939 | TPR@1% A  64.3% B  59.6% ( +4.6)
+  PB ec_tag    ( 2 cells, N=126/fold): pAUC2 A 0.7789 B 0.7497 |  +0.029 [ +0.000,  +0.059] P(A>B)=0.975 | TPR@1% A  56.3% B  54.0% ( +2.3)
+  W55c homolog   ( 3 hold-out cells): TPR@1% A  17.7% B  13.9% |  +3.166 [ -1.828,  +8.038] P(A>B)=0.885
+  W55c uncond    ( 7 hold-out cells): TPR@1% A  32.1% B  24.0% |  +7.408 [ -0.186, +13.375] P(A>B)=0.973
+  W55c structure ( 2 hold-out cells): TPR@1% A  42.1% B  41.2% |  +0.175 [ -7.944,  +8.078] P(A>B)=0.523
+  W55c ec_tag    ( 1 hold-out cells): TPR@1% A  50.9% B  41.8% |  +8.435 [ -5.455, +21.818] P(A>B)=0.862
+  Part-B cell (8 largest |delta|) cond       N/fold  A pAUC2  B pAUC2    delta |   A@1%   B@1%
+  evo_38m_base                   uncond         40   0.6701   0.5989  +0.0713 |  42.5%  20.0%
+  rita_m_base                    uncond         40   0.8056   0.7367  +0.0689 |  65.0%  50.0%
+  dayhoff_170m_uncond            uncond         40   0.7527   0.6938  +0.0589 |  52.5%  42.5%
+  EvoDiff                        uncond        200   0.6190   0.5622  +0.0568 |  27.0%  14.5%
+  evo_640m_qlfix                 uncond         40   0.5939   0.5389  +0.0550 |  22.5%  10.0%
+  poet2_uncond                   uncond         40   0.7267   0.6762  +0.0505 |  50.0%  42.5%
+  poet2_homolog                  homolog       163   0.6180   0.5685  +0.0494 |  28.2%  15.3%
+  dplm_150m_base                 uncond         40   0.6820   0.7259  -0.0439 |  37.5%  52.5%
+  cell-balanced PB pAUC2 delta without those 8 cells: +0.0219 (with: +0.0281)
+  W55c delta per hold-out cell (pAUC2, TPR@1%): EvoDiff +0.054 (+13.7), zymctrl_fulldist +0.047 (+9.1), rita_xl_fulldist +0.041 (+8.2), progen3_762m_fulldist +0.040 (+11.1), poet2_fulldist +0.034 (+7.5), dayhoff_170m_fulldist +0.030 (+8.1), progen2_large_fulldist +0.029 (+6.2), poet2_struct +0.023 (+4.5), protmamba_qlfix +0.022 (+2.9), dayhoff_3b_homolog +0.020 (+5.3), pg2_fulldist_clean +0.009 (+2.1), poet2_homolog +0.008 (+3.2), ESM-IF1 -0.012 (-2.7)
+------------------------------------------------------------------------------------------------------------------------------------
+A = v25_r32_ffn_wise
+B = v24_lora_r8_qkv      (compared on folds [0])
+metric                            A [boot]          B [boot] | delta A-B  95% CI                  P(A>B)   | point delta
+PB pAUC2 (all cells)       0.710  [  0.711]   0.719  [  0.720] |  -0.009 [ -0.025,  +0.007] P(A>B)=0.144 | point  -0.009
+PB TPR@1% (all cells)     46.814% [ 46.120]  47.788% [ 47.364] |  -1.244 [ -6.599,  +4.091] P(A>B)=0.306 | point  -0.974
+PB pAUC2 (large cells)     0.697  [  0.698]   0.704  [  0.704] |  -0.006 [ -0.023,  +0.009] P(A>B)=0.212 | point  -0.007
+W55c pAUC2                 0.644  [  0.645]   0.642  [  0.643] |  +0.003 [ -0.013,  +0.017] P(A>B)=0.652 | point  +0.002
+W55c TPR@1%               33.213% [ 32.406]  31.770% [ 31.139] |  +1.267 [ -3.549,  +6.609] P(A>B)=0.691 | point  +1.443
+  PB homolog   ( 3 cells, N=499/fold): pAUC2 A 0.6483 B 0.6606 |  -0.012 [ -0.028,  +0.001] P(A>B)=0.042 | TPR@1% A  33.2% B  35.6% ( -2.4)
+  PB uncond    (20 cells, N=1515/fold): pAUC2 A 0.6901 B 0.6982 |  -0.007 [ -0.025,  +0.009] P(A>B)=0.185 | TPR@1% A  43.1% B  43.8% ( -0.7)
+  PB structure ( 6 cells, N=924/fold): pAUC2 A 0.7901 B 0.7976 |  -0.007 [ -0.026,  +0.011] P(A>B)=0.231 | TPR@1% A  63.4% B  64.3% ( -0.8)
+  PB ec_tag    ( 2 cells, N=126/fold): pAUC2 A 0.7605 B 0.7789 |  -0.018 [ -0.045,  +0.008] P(A>B)=0.072 | TPR@1% A  54.5% B  56.3% ( -1.8)
+  W55c homolog   ( 3 hold-out cells): TPR@1% A  18.9% B  17.7% |  +0.555 [ -3.501,  +4.691] P(A>B)=0.605
+  W55c uncond    ( 7 hold-out cells): TPR@1% A  35.0% B  32.1% |  +2.726 [ -3.051,  +8.777] P(A>B)=0.825
+  W55c structure ( 2 hold-out cells): TPR@1% A  36.9% B  42.1% |  -4.763 [-10.859,  +1.154] P(A>B)=0.056
+  W55c ec_tag    ( 1 hold-out cells): TPR@1% A  56.4% B  50.9% |  +5.255 [ -3.636, +16.364] P(A>B)=0.802
+  Part-B cell (8 largest |delta|) cond       N/fold  A pAUC2  B pAUC2    delta |   A@1%   B@1%
+  dplm2_650m_uncond              uncond         40   0.7825   0.8224  -0.0400 |  62.5%  72.5%
+  dplm2_650m_uncond_soft         uncond         84   0.7040   0.7349  -0.0309 |  50.0%  52.4%
+  dplm_650m_base                 uncond         40   0.6152   0.6459  -0.0308 |  22.5%  32.5%
+  zymctrl_base                   ec_tag         40   0.8056   0.8345  -0.0289 |  62.5%  65.0%
+  poet2_fulldist                 uncond         85   0.6125   0.5853  +0.0272 |  28.2%  20.0%
+  ESM-IF1                        structure     200   0.7124   0.7317  -0.0194 |  48.0%  50.0%
+  dayhoff_3b_homolog             homolog       168   0.6236   0.6429  -0.0193 |  28.0%  32.1%
+  dayhoff_170m_uncond            uncond         40   0.7351   0.7527  -0.0176 |  52.5%  52.5%
+  cell-balanced PB pAUC2 delta without those 8 cells: -0.0052 (with: -0.0090)
+  W55c delta per hold-out cell (pAUC2, TPR@1%): rita_xl_fulldist +0.018 (+6.6), zymctrl_fulldist +0.016 (+5.5), poet2_fulldist +0.015 (+3.5), EvoDiff +0.012 (+2.9), poet2_homolog +0.007 (+0.8), pg2_fulldist_clean +0.006 (+3.5), dayhoff_170m_fulldist +0.006 (+0.7), progen2_large_fulldist +0.003 (+2.8), protmamba_qlfix +0.003 (+2.9), progen3_762m_fulldist +0.002 (+0.0), dayhoff_3b_homolog -0.009 (+0.0), ESM-IF1 -0.019 (-5.9), poet2_struct -0.031 (-4.5)
+------------------------------------------------------------------------------------------------------------------------------------
+A = v26_r32_ffn_bestep
+B = v25_r32_ffn_wise      (compared on folds [0])
+metric                            A [boot]          B [boot] | delta A-B  95% CI                  P(A>B)   | point delta
+PB pAUC2 (all cells)       0.732  [  0.733]   0.710  [  0.711] |  +0.022 [ +0.005,  +0.039] P(A>B)=0.996 | point  +0.022
+PB TPR@1% (all cells)     49.035% [ 49.621]  46.814% [ 46.120] |  +3.500 [ -1.113,  +8.178] P(A>B)=0.931 | point  +2.221
+PB pAUC2 (large cells)     0.708  [  0.709]   0.697  [  0.698] |  +0.011 [ -0.005,  +0.028] P(A>B)=0.914 | point  +0.011
+W55c pAUC2                 0.646  [  0.647]   0.644  [  0.645] |  +0.002 [ -0.013,  +0.018] P(A>B)=0.610 | point  +0.002
+W55c TPR@1%               30.871% [ 31.601]  33.213% [ 32.406] |  -0.805 [ -5.351,  +3.821] P(A>B)=0.363 | point  -2.342
+  PB homolog   ( 3 cells, N=499/fold): pAUC2 A 0.6315 B 0.6483 |  -0.017 [ -0.032,  -0.001] P(A>B)=0.015 | TPR@1% A  27.6% B  33.2% ( -5.6)
+  PB uncond    (20 cells, N=1515/fold): pAUC2 A 0.7181 B 0.6901 |  +0.028 [ +0.010,  +0.046] P(A>B)=0.998 | TPR@1% A  46.6% B  43.1% ( +3.5)
+  PB structure ( 6 cells, N=924/fold): pAUC2 A 0.8160 B 0.7901 |  +0.026 [ +0.007,  +0.047] P(A>B)=0.995 | TPR@1% A  65.5% B  63.4% ( +2.0)
+  PB ec_tag    ( 2 cells, N=126/fold): pAUC2 A 0.7682 B 0.7605 |  +0.008 [ -0.017,  +0.033] P(A>B)=0.743 | TPR@1% A  56.3% B  54.5% ( +1.8)
+  W55c homolog   ( 3 hold-out cells): TPR@1% A  15.2% B  18.9% |  -2.742 [ -7.015,  +1.560] P(A>B)=0.104
+  W55c uncond    ( 7 hold-out cells): TPR@1% A  33.4% B  35.0% |  +0.029 [ -5.435,  +5.623] P(A>B)=0.511
+  W55c structure ( 2 hold-out cells): TPR@1% A  36.3% B  36.9% |  +1.605 [ -4.468,  +7.436] P(A>B)=0.686
+  W55c ec_tag    ( 1 hold-out cells): TPR@1% A  49.1% B  56.4% |  -5.648 [-16.364,  +3.636] P(A>B)=0.067
+  Part-B cell (8 largest |delta|) cond       N/fold  A pAUC2  B pAUC2    delta |   A@1%   B@1%
+  dplm_150m_base                 uncond         40   0.8574   0.6757  +0.1818 |  75.0%  40.0%
+  dplm_650m_base                 uncond         40   0.7441   0.6152  +0.1289 |  52.5%  22.5%
+  ESM-3_Open                     structure     178   0.8477   0.7949  +0.0527 |  73.6%  65.7%
+  ProteinMPNN                    structure     200   0.8675   0.8349  +0.0326 |  73.0%  72.5%
+  progen2_large_fulldist         uncond         85   0.7019   0.6697  +0.0322 |  44.7%  35.3%
+  dayhoff_170m_uncond            uncond         40   0.7656   0.7351  +0.0305 |  55.0%  52.5%
+  dplm2_650m_invfold             structure      40   0.9179   0.8903  +0.0276 |  85.0%  82.5%
+  poet2_homolog                  homolog       163   0.5840   0.6094  -0.0254 |  18.4%  25.8%
+  cell-balanced PB pAUC2 delta without those 8 cells: +0.0095 (with: +0.0219)
+  W55c delta per hold-out cell (pAUC2, TPR@1%): ESM-IF1 +0.020 (+2.1), pg2_fulldist_clean +0.015 (-0.7), poet2_struct +0.011 (-3.4), rita_xl_fulldist +0.010 (+1.0), progen3_762m_fulldist +0.009 (-2.0), progen2_large_fulldist +0.008 (-1.4), dayhoff_170m_fulldist +0.005 (-1.0), poet2_fulldist +0.004 (-1.6), protmamba_qlfix +0.001 (+0.0), EvoDiff -0.008 (-5.1), dayhoff_3b_homolog -0.015 (-6.3), zymctrl_fulldist -0.017 (-7.3), poet2_homolog -0.021 (-4.8)
+------------------------------------------------------------------------------------------------------------------------------------
+A = v26_r32_ffn_bestep
+B = v24_lora_r8_qkv      (compared on folds [0])
+metric                            A [boot]          B [boot] | delta A-B  95% CI                  P(A>B)   | point delta
+PB pAUC2 (all cells)       0.732  [  0.733]   0.719  [  0.720] |  +0.013 [ -0.001,  +0.029] P(A>B)=0.969 | point  +0.013
+PB TPR@1% (all cells)     49.035% [ 49.621]  47.788% [ 47.364] |  +2.256 [ -2.341,  +7.751] P(A>B)=0.818 | point  +1.247
+PB pAUC2 (large cells)     0.708  [  0.709]   0.704  [  0.704] |  +0.005 [ -0.009,  +0.020] P(A>B)=0.738 | point  +0.004
+W55c pAUC2                 0.646  [  0.647]   0.642  [  0.643] |  +0.005 [ -0.010,  +0.020] P(A>B)=0.733 | point  +0.004
+W55c TPR@1%               30.871% [ 31.601]  31.770% [ 31.139] |  +0.462 [ -4.562,  +6.362] P(A>B)=0.552 | point  -0.899
+  PB homolog   ( 3 cells, N=499/fold): pAUC2 A 0.6315 B 0.6606 |  -0.029 [ -0.046,  -0.014] P(A>B)=0.001 | TPR@1% A  27.6% B  35.6% ( -8.0)
+  PB uncond    (20 cells, N=1515/fold): pAUC2 A 0.7181 B 0.6982 |  +0.021 [ +0.005,  +0.038] P(A>B)=0.995 | TPR@1% A  46.6% B  43.8% ( +2.8)
+  PB structure ( 6 cells, N=924/fold): pAUC2 A 0.8160 B 0.7976 |  +0.019 [ +0.003,  +0.035] P(A>B)=0.991 | TPR@1% A  65.5% B  64.3% ( +1.2)
+  PB ec_tag    ( 2 cells, N=126/fold): pAUC2 A 0.7682 B 0.7789 |  -0.010 [ -0.036,  +0.017] P(A>B)=0.233 | TPR@1% A  56.3% B  56.3% ( +0.0)
+  W55c homolog   ( 3 hold-out cells): TPR@1% A  15.2% B  17.7% |  -2.188 [ -6.041,  +2.102] P(A>B)=0.137
+  W55c uncond    ( 7 hold-out cells): TPR@1% A  33.4% B  32.1% |  +2.754 [ -3.108,  +9.634] P(A>B)=0.794
+  W55c structure ( 2 hold-out cells): TPR@1% A  36.3% B  42.1% |  -3.158 [ -9.951,  +4.360] P(A>B)=0.185
+  W55c ec_tag    ( 1 hold-out cells): TPR@1% A  49.1% B  50.9% |  -0.394 [-12.727, +10.909] P(A>B)=0.409
+  Part-B cell (8 largest |delta|) cond       N/fold  A pAUC2  B pAUC2    delta |   A@1%   B@1%
+  dplm_150m_base                 uncond         40   0.8574   0.6820  +0.1755 |  75.0%  37.5%
+  dplm_650m_base                 uncond         40   0.7441   0.6459  +0.0981 |  52.5%  32.5%
+  ESM-3_Open                     structure     178   0.8477   0.7996  +0.0481 |  73.6%  67.4%
+  dayhoff_3b_homolog             homolog       168   0.6085   0.6429  -0.0344 |  23.2%  32.1%
+  poet2_homolog                  homolog       163   0.5840   0.6180  -0.0340 |  18.4%  28.2%
+  dplm2_650m_invfold             structure      40   0.9179   0.8861  +0.0318 |  85.0%  80.0%
+  zymctrl_base                   ec_tag         40   0.8061   0.8345  -0.0284 |  65.0%  65.0%
+  progen2_large_fulldist         uncond         85   0.7019   0.6742  +0.0277 |  44.7%  37.6%
+  cell-balanced PB pAUC2 delta without those 8 cells: +0.0050 (with: +0.0129)
+  W55c delta per hold-out cell (pAUC2, TPR@1%): rita_xl_fulldist +0.029 (+7.7), pg2_fulldist_clean +0.021 (+2.8), poet2_fulldist +0.019 (+1.9), progen3_762m_fulldist +0.011 (-2.0), progen2_large_fulldist +0.011 (+1.4), dayhoff_170m_fulldist +0.010 (-0.3), EvoDiff +0.004 (-2.1), protmamba_qlfix +0.003 (+2.9), ESM-IF1 +0.001 (-3.7), zymctrl_fulldist -0.001 (-1.8), poet2_homolog -0.014 (-4.0), poet2_struct -0.020 (-7.9), dayhoff_3b_homolog -0.023 (-6.3)
+------------------------------------------------------------------------------------------------------------------------------------
+A = v27_head16_ens
+B = v22_posneg_scr      (compared on folds [0])
+metric                            A [boot]          B [boot] | delta A-B  95% CI                  P(A>B)   | point delta
+PB pAUC2 (all cells)       0.730  [  0.731]   0.691  [  0.692] |  +0.039 [ +0.016,  +0.061] P(A>B)=1.000 | point  +0.039
+PB TPR@1% (all cells)     49.130% [ 49.885]  41.417% [ 41.575] |  +8.309 [ +3.197, +14.750] P(A>B)=1.000 | point  +7.713
+PB pAUC2 (large cells)     0.714  [  0.715]   0.678  [  0.679] |  +0.036 [ +0.013,  +0.058] P(A>B)=1.000 | point  +0.036
+W55c pAUC2                 0.660  [  0.661]   0.616  [  0.616] |  +0.045 [ +0.024,  +0.065] P(A>B)=1.000 | point  +0.045
+W55c TPR@1%               35.190% [ 35.529]  25.684% [ 25.744] |  +9.786 [ +4.859, +16.029] P(A>B)=1.000 | point  +9.506
+  PB homolog   ( 3 cells, N=499/fold): pAUC2 A 0.6177 B 0.6272 |  -0.010 [ -0.029,  +0.008] P(A>B)=0.154 | TPR@1% A  25.9% B  27.7% ( -1.8)
+  PB uncond    (20 cells, N=1515/fold): pAUC2 A 0.7174 B 0.6679 |  +0.049 [ +0.024,  +0.074] P(A>B)=1.000 | TPR@1% A  46.4% B  36.7% ( +9.6)
+  PB structure ( 6 cells, N=924/fold): pAUC2 A 0.8268 B 0.7799 |  +0.047 [ +0.020,  +0.073] P(A>B)=1.000 | TPR@1% A  69.4% B  59.6% ( +9.8)
+  PB ec_tag    ( 2 cells, N=126/fold): pAUC2 A 0.7346 B 0.7497 |  -0.015 [ -0.048,  +0.017] P(A>B)=0.192 | TPR@1% A  50.6% B  54.0% ( -3.4)
+  W55c homolog   ( 3 hold-out cells): TPR@1% A  16.1% B  13.9% |  +2.052 [ -2.467,  +6.820] P(A>B)=0.814
+  W55c uncond    ( 7 hold-out cells): TPR@1% A  38.5% B  24.0% | +14.796 [ +9.402, +22.196] P(A>B)=1.000
+  W55c structure ( 2 hold-out cells): TPR@1% A  43.6% B  41.2% |  +3.284 [ -4.201, +11.530] P(A>B)=0.774
+  W55c ec_tag    ( 1 hold-out cells): TPR@1% A  52.7% B  41.8% | +10.918 [ -1.818, +25.455] P(A>B)=0.931
+  Part-B cell (8 largest |delta|) cond       N/fold  A pAUC2  B pAUC2    delta |   A@1%   B@1%
+  evo_38m_base                   uncond         40   0.6970   0.5989  +0.0981 |  47.5%  20.0%
+  poet2_fulldist                 uncond         85   0.6467   0.5492  +0.0975 |  31.8%  12.9%
+  evo_640m_qlfix                 uncond         40   0.6349   0.5389  +0.0960 |  27.5%  10.0%
+  ESM-3_Open                     structure     178   0.8817   0.7880  +0.0937 |  81.5%  62.9%
+  dplm_150m_base                 uncond         40   0.8169   0.7259  +0.0910 |  67.5%  52.5%
+  dplm_650m_base                 uncond         40   0.7277   0.6451  +0.0826 |  50.0%  32.5%
+  EvoDiff                        uncond        200   0.6420   0.5622  +0.0798 |  31.0%  14.5%
+  ProteinMPNN                    structure     200   0.9217   0.8493  +0.0724 |  90.0%  72.5%
+  cell-balanced PB pAUC2 delta without those 8 cells: +0.0219 (with: +0.0392)
+  W55c delta per hold-out cell (pAUC2, TPR@1%): rita_xl_fulldist +0.087 (+17.3), EvoDiff +0.083 (+19.3), poet2_fulldist +0.077 (+15.7), progen2_large_fulldist +0.064 (+14.5), progen3_762m_fulldist +0.061 (+14.6), dayhoff_170m_fulldist +0.057 (+12.2), zymctrl_fulldist +0.057 (+10.9), ESM-IF1 +0.034 (+5.9), pg2_fulldist_clean +0.033 (+7.7), protmamba_qlfix +0.022 (+3.8), dayhoff_3b_homolog +0.010 (+1.1), poet2_struct -0.001 (-1.1), poet2_homolog -0.003 (+1.6)
+------------------------------------------------------------------------------------------------------------------------------------
+A = v27_head16_ens
+B = v24_lora_r8_qkv      (compared on folds [0])
+metric                            A [boot]          B [boot] | delta A-B  95% CI                  P(A>B)   | point delta
+PB pAUC2 (all cells)       0.730  [  0.731]   0.719  [  0.720] |  +0.011 [ -0.011,  +0.032] P(A>B)=0.849 | point  +0.011
+PB TPR@1% (all cells)     49.130% [ 49.885]  47.788% [ 47.364] |  +2.520 [ -2.818,  +9.173] P(A>B)=0.772 | point  +1.342
+PB pAUC2 (large cells)     0.714  [  0.715]   0.704  [  0.704] |  +0.011 [ -0.012,  +0.032] P(A>B)=0.826 | point  +0.010
+W55c pAUC2                 0.660  [  0.661]   0.642  [  0.643] |  +0.019 [ -0.002,  +0.039] P(A>B)=0.962 | point  +0.018
+W55c TPR@1%               35.190% [ 35.529]  31.770% [ 31.139] |  +4.390 [ -1.137, +11.126] P(A>B)=0.925 | point  +3.420
+  PB homolog   ( 3 cells, N=499/fold): pAUC2 A 0.6177 B 0.6606 |  -0.043 [ -0.064,  -0.023] P(A>B)=0.000 | TPR@1% A  25.9% B  35.6% ( -9.7)
+  PB uncond    (20 cells, N=1515/fold): pAUC2 A 0.7174 B 0.6982 |  +0.020 [ -0.004,  +0.042] P(A>B)=0.952 | TPR@1% A  46.4% B  43.8% ( +2.6)
+  PB structure ( 6 cells, N=924/fold): pAUC2 A 0.8268 B 0.7976 |  +0.029 [ +0.005,  +0.052] P(A>B)=0.995 | TPR@1% A  69.4% B  64.3% ( +5.2)
+  PB ec_tag    ( 2 cells, N=126/fold): pAUC2 A 0.7346 B 0.7789 |  -0.044 [ -0.078,  -0.008] P(A>B)=0.007 | TPR@1% A  50.6% B  56.3% ( -5.8)
+  W55c homolog   ( 3 hold-out cells): TPR@1% A  16.1% B  17.7% |  -1.114 [ -5.433,  +3.916] P(A>B)=0.306
+  W55c uncond    ( 7 hold-out cells): TPR@1% A  38.5% B  32.1% |  +7.388 [ +0.998, +15.068] P(A>B)=0.989
+  W55c structure ( 2 hold-out cells): TPR@1% A  43.6% B  42.1% |  +3.109 [ -4.390, +11.312] P(A>B)=0.781
+  W55c ec_tag    ( 1 hold-out cells): TPR@1% A  52.7% B  50.9% |  +2.484 [-10.909, +16.364] P(A>B)=0.593
+  Part-B cell (8 largest |delta|) cond       N/fold  A pAUC2  B pAUC2    delta |   A@1%   B@1%
+  dplm_150m_base                 uncond         40   0.8169   0.6820  +0.1349 |  67.5%  37.5%
+  zymctrl_base                   ec_tag         40   0.7412   0.8345  -0.0934 |  50.0%  65.0%
+  ESM-3_Open                     structure     178   0.8817   0.7996  +0.0822 |  81.5%  67.4%
+  dplm_650m_base                 uncond         40   0.7277   0.6459  +0.0818 |  50.0%  32.5%
+  ProteinMPNN                    structure     200   0.9217   0.8427  +0.0790 |  90.0%  73.0%
+  poet2_fulldist                 uncond         85   0.6467   0.5853  +0.0614 |  31.8%  20.0%
+  poet2_homolog                  homolog       163   0.5580   0.6180  -0.0600 |  12.9%  28.2%
+  dayhoff_3b_homolog             homolog       168   0.5883   0.6429  -0.0546 |  19.6%  32.1%
+  cell-balanced PB pAUC2 delta without those 8 cells: +0.0048 (with: +0.0111)
+  W55c delta per hold-out cell (pAUC2, TPR@1%): ESM-IF1 +0.047 (+8.6), rita_xl_fulldist +0.046 (+9.2), poet2_fulldist +0.043 (+8.3), progen2_large_fulldist +0.035 (+8.3), EvoDiff +0.030 (+5.6), dayhoff_170m_fulldist +0.027 (+4.1), pg2_fulldist_clean +0.025 (+5.6), progen3_762m_fulldist +0.021 (+3.5), zymctrl_fulldist +0.009 (+1.8), protmamba_qlfix -0.000 (+1.0), dayhoff_3b_homolog -0.010 (-4.2), poet2_homolog -0.011 (-1.6), poet2_struct -0.024 (-5.6)
+------------------------------------------------------------------------------------------------------------------------------------
+A = v27_head16_ens
+B = v26_r32_ffn_bestep      (compared on folds [0])
+metric                            A [boot]          B [boot] | delta A-B  95% CI                  P(A>B)   | point delta
+PB pAUC2 (all cells)       0.730  [  0.731]   0.732  [  0.733] |  -0.002 [ -0.022,  +0.016] P(A>B)=0.426 | point  -0.002
+PB TPR@1% (all cells)     49.130% [ 49.885]  49.035% [ 49.621] |  +0.264 [ -4.282,  +6.035] P(A>B)=0.506 | point  +0.095
+PB pAUC2 (large cells)     0.714  [  0.715]   0.708  [  0.709] |  +0.006 [ -0.014,  +0.024] P(A>B)=0.717 | point  +0.006
+W55c pAUC2                 0.660  [  0.661]   0.646  [  0.647] |  +0.014 [ -0.004,  +0.031] P(A>B)=0.934 | point  +0.014
+W55c TPR@1%               35.190% [ 35.529]  30.871% [ 31.601] |  +3.928 [ -0.908,  +9.887] P(A>B)=0.942 | point  +4.319
+  PB homolog   ( 3 cells, N=499/fold): pAUC2 A 0.6177 B 0.6315 |  -0.014 [ -0.030,  +0.001] P(A>B)=0.035 | TPR@1% A  25.9% B  27.6% ( -1.6)
+  PB uncond    (20 cells, N=1515/fold): pAUC2 A 0.7174 B 0.7181 |  -0.001 [ -0.023,  +0.019] P(A>B)=0.478 | TPR@1% A  46.4% B  46.6% ( -0.2)
+  PB structure ( 6 cells, N=924/fold): pAUC2 A 0.8268 B 0.8160 |  +0.011 [ -0.012,  +0.032] P(A>B)=0.842 | TPR@1% A  69.4% B  65.5% ( +4.0)
+  PB ec_tag    ( 2 cells, N=126/fold): pAUC2 A 0.7346 B 0.7682 |  -0.034 [ -0.063,  -0.005] P(A>B)=0.011 | TPR@1% A  50.6% B  56.3% ( -5.8)
+  W55c homolog   ( 3 hold-out cells): TPR@1% A  16.1% B  15.2% |  +1.074 [ -2.417,  +5.111] P(A>B)=0.704
+  W55c uncond    ( 7 hold-out cells): TPR@1% A  38.5% B  33.4% |  +4.633 [ -1.193, +11.353] P(A>B)=0.937
+  W55c structure ( 2 hold-out cells): TPR@1% A  43.6% B  36.3% |  +6.267 [ -0.430, +13.720] P(A>B)=0.969
+  W55c ec_tag    ( 1 hold-out cells): TPR@1% A  52.7% B  49.1% |  +2.877 [ -9.091, +14.545] P(A>B)=0.635
+  Part-B cell (8 largest |delta|) cond       N/fold  A pAUC2  B pAUC2    delta |   A@1%   B@1%
+  zymctrl_base                   ec_tag         40   0.7412   0.8061  -0.0650 |  50.0%  65.0%
+  progen2_xlarge_base            uncond         40   0.6294   0.6920  -0.0626 |  27.5%  40.0%
+  ProteinMPNN                    structure     200   0.9217   0.8675  +0.0542 |  90.0%  73.0%
+  dplm_150m_base                 uncond         40   0.8169   0.8574  -0.0405 |  67.5%  75.0%
+  poet2_fulldist                 uncond         85   0.6467   0.6122  +0.0345 |  31.8%  24.7%
+  ESM-3_Open                     structure     178   0.8817   0.8477  +0.0340 |  81.5%  73.6%
+  poet2_struct                   structure     106   0.6769   0.7087  -0.0318 |  39.6%  45.3%
+  poet2_uncond                   uncond         40   0.7007   0.7306  -0.0300 |  42.5%  50.0%
+  cell-balanced PB pAUC2 delta without those 8 cells: +0.0022 (with: -0.0018)
+  W55c delta per hold-out cell (pAUC2, TPR@1%): ESM-IF1 +0.046 (+12.3), EvoDiff +0.026 (+7.8), poet2_fulldist +0.024 (+6.4), progen2_large_fulldist +0.024 (+6.9), rita_xl_fulldist +0.018 (+1.5), dayhoff_170m_fulldist +0.017 (+4.4), dayhoff_3b_homolog +0.013 (+2.1), zymctrl_fulldist +0.010 (+3.6), progen3_762m_fulldist +0.010 (+5.6), pg2_fulldist_clean +0.004 (+2.8), poet2_homolog +0.003 (+2.4), protmamba_qlfix -0.004 (-1.9), poet2_struct -0.004 (+2.2)

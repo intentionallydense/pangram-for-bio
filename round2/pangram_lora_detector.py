@@ -1,0 +1,1545 @@
+#!/usr/bin/env python3
+"""Universal Pangram-Style Attention-Only LoRA + Last-Layer (`H_last`) Detector Module.
+
+Implements a backbone-agnostic synthetic protein detector inspired by Pangram (arXiv:2607.27183):
+  1. Pure-PyTorch `TranceptionBackbone` (`OATML-Markslab/Tranception_Large`, 700M causal pLM with
+     Grouped-ALiBi + multi-scale `SpatialDepthWiseConvolution` on heads 5..19), avoiding legacy
+     `transformers==4.17` breakage while preserving exact float32 numerical parity with upstream
+     `tranception/model_pytorch.py` and maintaining full mantissa precision in `bfloat16` via
+     relative `m_h * (j - i)` ALiBi offsets.
+  2. Unified Attention-only LoRA (`q, k, v, o`, default `r=16, alpha=16`, **zero** FFN adapters)
+     supporting both `ESM-2` (`nn.Linear` `q_proj, k_proj, v_proj, out_proj`) and `Tranception`
+     (`GPT2Conv1D` `c_attn` split into independent `q, k, v` rank-`r` adapters + `c_proj` `out`),
+     with FP32 master weights, deterministic frozen-backbone `.eval()` mode, layerwise early-layer
+     LR taper, and synchronized WiSE-FT scaling (`set_wise_scale_mult`).
+  3. `UniversalPangramReadout(d_emb)` (~3.8k trainable params for `d_emb=1280`):
+     - Zero intermediate layer taps, zero vocab-logit requirements, zero SVD/PCA hyperparameter
+       tuning required for the Pangram path.
+     - Fold-local per-AA hidden-state centering (`mu_aa`, `inv_rms_tok`) + `<eos>`/`[SEP]`
+       centering (`mu_eos`, `inv_rms_eos`) fitted strictly on each fold's training naturals.
+     - Exact algebraic LP-FT equivalence: when `w_gate == 0` at the end of Stage-A LP warmup,
+       sequence-mean summary logits match token-level forward logits to float32 precision
+       (`max_abs_diff < 1e-5`), guaranteeing zero gradient shock when unfreezing Attention-LoRA.
+"""
+from __future__ import annotations
+
+import json
+import math
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
+
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+from common import CANONICAL_AA_STR
+from train_lora_detector_v2_3 import LoRALinear, _cast_esm_backbone_cuda, patch_esm2_sdpa
+from train_pertoken_detector import AA_TO_ID
+
+# =============================================================================
+# 1. Tranception Vocabulary, Tokenizer & Grouped-ALiBi Pure-PyTorch Backbone
+# =============================================================================
+
+TRANCEPTION_VOCAB: Dict[str, int] = {
+    "[UNK]": 0,
+    "[CLS]": 1,
+    "[SEP]": 2,
+    "[PAD]": 3,
+    "[MASK]": 4,
+    "A": 5,
+    "C": 6,
+    "D": 7,
+    "E": 8,
+    "F": 9,
+    "G": 10,
+    "H": 11,
+    "I": 12,
+    "K": 13,
+    "L": 14,
+    "M": 15,
+    "N": 16,
+    "P": 17,
+    "Q": 18,
+    "R": 19,
+    "S": 20,
+    "T": 21,
+    "V": 22,
+    "W": 23,
+    "Y": 24,
+}
+TRANCEPTION_UNK_IDX = 0
+TRANCEPTION_CLS_IDX = 1
+TRANCEPTION_SEP_IDX = 2
+TRANCEPTION_PAD_IDX = 3
+TRANCEPTION_MASK_IDX = 4
+TRANCEPTION_AA_LUT: Tuple[int, ...] = tuple(TRANCEPTION_VOCAB.get(chr(i), 0) for i in range(128))
+
+
+class TranceptionBatchConverter:
+    """Drop-in batch converter matching `fair-esm`'s `alphabet.get_batch_converter()` signature.
+
+    For each `(label, seq)` pair:
+      - Index `0` is `[CLS]` (`1`)
+      - Indices `1 .. len(seq)` are canonical amino-acid tokens (`5 .. 24`, or `[UNK]=0`)
+      - Index `len(seq) + 1` is `[SEP]` (`2`)
+      - Indices `len(seq) + 2 .. T_max - 1` are right-padded with `[PAD]` (`3`)
+
+    Thus interior sequence offsets `tok_off .. tok_off + L_i` from `prepare_esm_input` and terminal
+    `<eos>`/`[SEP]` index `len(s_esm) + 1` align residue-for-residue between `ESM-2` and `Tranception`!
+    """
+
+    pad_idx: int = TRANCEPTION_PAD_IDX
+    cls_idx: int = TRANCEPTION_CLS_IDX
+    eos_idx: int = TRANCEPTION_SEP_IDX
+
+    def __call__(
+        self, batch: Sequence[Tuple[str, str]]
+    ) -> Tuple[List[str], List[str], torch.Tensor]:
+        B = len(batch)
+        labels = [b[0] for b in batch]
+        strs = [b[1] for b in batch]
+        max_len = max((len(s) for s in strs), default=0)
+        toks = torch.full((B, max_len + 2), TRANCEPTION_PAD_IDX, dtype=torch.long)
+        lut = TRANCEPTION_AA_LUT
+        for i, s in enumerate(strs):
+            L = len(s)
+            toks[i, 0] = TRANCEPTION_CLS_IDX
+            if L > 0:
+                toks[i, 1 : L + 1] = torch.tensor(
+                    [lut[ord(ch)] if ord(ch) < 128 else 0 for ch in s], dtype=torch.long
+                )
+            toks[i, L + 1] = TRANCEPTION_SEP_IDX
+        return labels, strs, toks
+
+
+def get_tranception_alibi_slopes(n_heads: int, mode: str = "grouped_alibi") -> List[float]:
+    """Exact port of `get_slopes` from `OATML-Markslab/Tranception/tranception/model_pytorch.py`."""
+
+    def _power_of_2(n: int) -> List[float]:
+        start = 2.0 ** (-(2.0 ** -(math.log2(n) - 3.0)))
+        ratio = start
+        return [start * (ratio ** i) for i in range(n)]
+
+    n_eff = n_heads // 4 if mode == "grouped_alibi" else n_heads
+    if math.log2(n_eff).is_integer():
+        res = _power_of_2(n_eff)
+    else:
+        closest_pow2 = 2 ** math.floor(math.log2(n_eff))
+        res = (
+            _power_of_2(closest_pow2)
+            + get_tranception_alibi_slopes(2 * closest_pow2, mode="standard_alibi")[0::2][: n_eff - closest_pow2]
+        )
+    if mode == "grouped_alibi":
+        res = res * 4
+    return res
+
+
+@dataclass
+class TranceptionConfigLite:
+    vocab_size: int = 25
+    hidden_size: int = 1280
+    num_hidden_layers: int = 36
+    num_attention_heads: int = 20
+    n_inner: int = 5120
+    max_position_embeddings: int = 1024
+    layer_norm_epsilon: float = 1e-5
+    activation_function: str = "squared_relu"
+    position_embedding: str = "grouped_alibi"
+    attention_mode: str = "tranception"
+    scale_attn_weights: bool = True
+    embd_pdrop: float = 0.1
+    attn_pdrop: float = 0.1
+    resid_pdrop: float = 0.1
+
+    @classmethod
+    def from_json_dict(cls, d: Dict[str, Any]) -> "TranceptionConfigLite":
+        hidden_size = int(d.get("n_embd", d.get("hidden_size", 1280)))
+        n_inner_raw = d.get("n_inner", None)
+        return cls(
+            vocab_size=int(d.get("vocab_size", 25)),
+            hidden_size=hidden_size,
+            num_hidden_layers=int(d.get("n_layer", d.get("num_hidden_layers", 36))),
+            num_attention_heads=int(d.get("n_head", d.get("num_attention_heads", 20))),
+            n_inner=int(n_inner_raw) if n_inner_raw is not None else 4 * hidden_size,
+            max_position_embeddings=int(d.get("n_positions", d.get("max_position_embeddings", 1024))),
+            layer_norm_epsilon=float(d.get("layer_norm_epsilon", 1e-5)),
+            activation_function=str(d.get("activation_function", "squared_relu")),
+            position_embedding=str(d.get("position_embedding", "grouped_alibi")),
+            attention_mode=str(d.get("attention_mode", "tranception")),
+            scale_attn_weights=bool(d.get("scale_attn_weights", True)),
+            embd_pdrop=float(d.get("embd_pdrop", 0.1)),
+            attn_pdrop=float(d.get("attn_pdrop", 0.1)),
+            resid_pdrop=float(d.get("resid_pdrop", 0.1)),
+        )
+
+    @classmethod
+    def from_pretrained_dir(cls, ckpt_dir: Path | str) -> "TranceptionConfigLite":
+        cfg_path = Path(ckpt_dir) / "config.json"
+        return cls.from_json_dict(json.loads(cfg_path.read_text(encoding="utf-8")))
+
+
+class GPT2Conv1D(nn.Module):
+    """Exact pure-PyTorch equivalent of HuggingFace `transformers.modeling_utils.Conv1D`.
+
+    Stores `weight` as `(nx=in_features, nf=out_features)` and `bias` as `(nf,)` so HuggingFace
+    GPT-2 / Tranception checkpoints load directly without weight transposition.
+    """
+
+    def __init__(self, nf: int, nx: int):
+        super().__init__()
+        self.nf = int(nf)
+        self.nx = int(nx)
+        self.in_features = self.nx
+        self.out_features = self.nf
+        self.weight = nn.Parameter(torch.empty(self.nx, self.nf))
+        self.bias = nn.Parameter(torch.zeros(self.nf))
+        nn.init.normal_(self.weight, std=0.02)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        size_out = x.size()[:-1] + (self.nf,)
+        w = self.weight.to(dtype=x.dtype) if self.weight.dtype != x.dtype else self.weight
+        b = self.bias.to(dtype=x.dtype) if self.bias.dtype != x.dtype else self.bias
+        out = torch.addmm(b, x.reshape(-1, x.size(-1)), w)
+        return out.view(size_out)
+
+
+class SpatialDepthWiseConvolution(nn.Module):
+    """Causal multi-scale depthwise 1D convolution matching `Tranception` state_dict layout."""
+
+    def __init__(self, head_dim: int, kernel_size: int = 3):
+        super().__init__()
+        self.kernel_size = int(kernel_size)
+        self.conv = nn.Conv1d(
+            in_channels=head_dim,
+            out_channels=head_dim,
+            kernel_size=(self.kernel_size,),
+            padding=(self.kernel_size - 1,),
+            groups=head_dim,
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        batch_size, heads, seq_len, head_dim = x.shape
+        x_p = x.permute(0, 1, 3, 2).contiguous().view(batch_size * heads, head_dim, seq_len)
+        w = self.conv.weight.to(dtype=x_p.dtype) if self.conv.weight.dtype != x_p.dtype else self.conv.weight
+        b = (
+            self.conv.bias.to(dtype=x_p.dtype)
+            if (self.conv.bias is not None and self.conv.bias.dtype != x_p.dtype)
+            else self.conv.bias
+        )
+        y = F.conv1d(x_p, w, b, stride=1, padding=self.kernel_size - 1, groups=head_dim)
+        if self.kernel_size > 1:
+            y = y[:, :, : -(self.kernel_size - 1)]
+        return y.view(batch_size, heads, head_dim, seq_len).permute(0, 1, 3, 2)
+
+
+class TranceptionSelfAttention(nn.Module):
+    def __init__(self, config: TranceptionConfigLite):
+        super().__init__()
+        self.embed_dim = config.hidden_size
+        self.num_heads = config.num_attention_heads
+        self.head_dim = self.embed_dim // self.num_heads
+        self.split_size = self.embed_dim
+        if self.head_dim * self.num_heads != self.embed_dim:
+            raise ValueError(f"embed_dim={self.embed_dim} not divisible by num_heads={self.num_heads}")
+
+        self.scale_attn_weights = config.scale_attn_weights
+        self.c_attn = GPT2Conv1D(3 * self.embed_dim, self.embed_dim)
+        self.c_proj = GPT2Conv1D(self.embed_dim, self.embed_dim)
+        self.attn_dropout = nn.Dropout(config.attn_pdrop)
+        self.resid_dropout = nn.Dropout(config.resid_pdrop)
+        self.attention_mode = config.attention_mode
+
+        if self.attention_mode == "tranception":
+            if self.num_heads % 4 != 0:
+                raise ValueError("Tranception attention_mode requires num_heads divisible by 4")
+            self.num_heads_per_kernel_size = self.num_heads // 4
+            self.query_depthwiseconv = nn.ModuleDict()
+            self.key_depthwiseconv = nn.ModuleDict()
+            self.value_depthwiseconv = nn.ModuleDict()
+            for kernel_idx, kernel in enumerate((3, 5, 7)):
+                k_str = str(kernel_idx)
+                self.query_depthwiseconv[k_str] = SpatialDepthWiseConvolution(self.head_dim, kernel)
+                self.key_depthwiseconv[k_str] = SpatialDepthWiseConvolution(self.head_dim, kernel)
+                self.value_depthwiseconv[k_str] = SpatialDepthWiseConvolution(self.head_dim, kernel)
+
+    def _split_heads(self, t: torch.Tensor) -> torch.Tensor:
+        new_shape = t.size()[:-1] + (self.num_heads, self.head_dim)
+        return t.view(*new_shape).permute(0, 2, 1, 3)
+
+    def _merge_heads(self, t: torch.Tensor) -> torch.Tensor:
+        t_p = t.permute(0, 2, 1, 3).contiguous()
+        return t_p.view(*(t_p.size()[:-2] + (self.embed_dim,)))
+
+    def forward(
+        self,
+        hidden_states: torch.Tensor,
+        sdpa_attn_bias: Optional[torch.Tensor] = None,
+    ) -> torch.Tensor:
+        query, key, value = self.c_attn(hidden_states).split(self.split_size, dim=2)
+        query = self._split_heads(query)
+        key = self._split_heads(key)
+        value = self._split_heads(value)
+
+        if self.attention_mode == "tranception":
+            g = self.num_heads_per_kernel_size
+            q_list = [query[:, :g, :, :]]
+            k_list = [key[:, :g, :, :]]
+            v_list = [value[:, :g, :, :]]
+            for k_idx in range(3):
+                sl = slice((k_idx + 1) * g, (k_idx + 2) * g)
+                ks = str(k_idx)
+                q_list.append(self.query_depthwiseconv[ks](query[:, sl, :, :]))
+                k_list.append(self.key_depthwiseconv[ks](key[:, sl, :, :]))
+                v_list.append(self.value_depthwiseconv[ks](value[:, sl, :, :]))
+            query = torch.cat(q_list, dim=1)
+            key = torch.cat(k_list, dim=1)
+            value = torch.cat(v_list, dim=1)
+
+        scale = (1.0 / math.sqrt(float(self.head_dim))) if self.scale_attn_weights else 1.0
+        drop_p = float(self.attn_dropout.p) if self.training else 0.0
+        bias = (
+            sdpa_attn_bias.to(dtype=query.dtype)
+            if (sdpa_attn_bias is not None and sdpa_attn_bias.dtype != query.dtype)
+            else sdpa_attn_bias
+        )
+        attn_out = F.scaled_dot_product_attention(
+            query,
+            key,
+            value,
+            attn_mask=bias,
+            dropout_p=drop_p,
+            is_causal=(bias is None),
+            scale=scale,
+        )
+        attn_out = self._merge_heads(attn_out)
+        attn_out = self.c_proj(attn_out)
+        return self.resid_dropout(attn_out)
+
+
+def _squared_relu(x: torch.Tensor) -> torch.Tensor:
+    r = F.relu(x)
+    return r * r
+
+
+class TranceptionMLP(nn.Module):
+    def __init__(self, intermediate_size: int, config: TranceptionConfigLite):
+        super().__init__()
+        embed_dim = config.hidden_size
+        self.c_fc = GPT2Conv1D(intermediate_size, embed_dim)
+        self.c_proj = GPT2Conv1D(embed_dim, intermediate_size)
+        self.act_name = config.activation_function
+        self.dropout = nn.Dropout(config.resid_pdrop)
+
+    def _act(self, x: torch.Tensor) -> torch.Tensor:
+        if self.act_name == "squared_relu":
+            return _squared_relu(x)
+        if self.act_name in ("gelu", "gelu_new"):
+            return F.gelu(x)
+        if self.act_name == "relu":
+            return F.relu(x)
+        raise ValueError(f"Unsupported Tranception activation {self.act_name!r}")
+
+    def forward(self, hidden_states: torch.Tensor) -> torch.Tensor:
+        hidden_states = self.c_fc(hidden_states)
+        hidden_states = self._act(hidden_states)
+        hidden_states = self.c_proj(hidden_states)
+        return self.dropout(hidden_states)
+
+
+class TranceptionBlock(nn.Module):
+    def __init__(self, config: TranceptionConfigLite):
+        super().__init__()
+        hidden_size = config.hidden_size
+        self.ln_1 = nn.LayerNorm(hidden_size, eps=config.layer_norm_epsilon)
+        self.attn = TranceptionSelfAttention(config)
+        self.ln_2 = nn.LayerNorm(hidden_size, eps=config.layer_norm_epsilon)
+        self.mlp = TranceptionMLP(config.n_inner, config)
+
+    def forward(
+        self,
+        hidden_states: torch.Tensor,
+        sdpa_attn_bias: Optional[torch.Tensor] = None,
+    ) -> torch.Tensor:
+        hidden_states = hidden_states + self.attn(self.ln_1(hidden_states), sdpa_attn_bias=sdpa_attn_bias)
+        hidden_states = hidden_states + self.mlp(self.ln_2(hidden_states))
+        return hidden_states
+
+
+class TranceptionTransformer(nn.Module):
+    def __init__(self, config: TranceptionConfigLite):
+        super().__init__()
+        self.config = config
+        self.embed_dim = config.hidden_size
+        self.wte = nn.Embedding(config.vocab_size, self.embed_dim)
+        self.position_embedding = config.position_embedding
+        if self.position_embedding == "learned":
+            self.wpe: Optional[nn.Embedding] = nn.Embedding(config.max_position_embeddings, self.embed_dim)
+            self.register_buffer("slopes", torch.zeros(config.num_attention_heads), persistent=False)
+        elif self.position_embedding == "grouped_alibi":
+            self.wpe = None
+            slopes_t = torch.tensor(
+                get_tranception_alibi_slopes(config.num_attention_heads, mode="grouped_alibi"),
+                dtype=torch.float32,
+            )
+            self.register_buffer("slopes", slopes_t, persistent=False)
+        else:
+            raise ValueError(f"Unsupported position_embedding {self.position_embedding!r}")
+
+        self.drop = nn.Dropout(config.embd_pdrop)
+        self.h = nn.ModuleList([TranceptionBlock(config) for _ in range(config.num_hidden_layers)])
+        self.ln_f = nn.LayerNorm(self.embed_dim, eps=config.layer_norm_epsilon)
+
+    def build_sdpa_attn_bias(
+        self,
+        seq_len: int,
+        attention_mask: Optional[torch.Tensor],
+        device: torch.device,
+        dtype: torch.dtype,
+    ) -> torch.Tensor:
+        """Build `(1 or B, n_heads, T, T)` causal + relative Grouped-ALiBi (+ optional key pad) additive bias.
+
+        Uses translation-equivalent relative offsets `m_h * (j - i)` (`<= 0` on the causal lower triangle `j <= i`)
+        so softmax probabilities are mathematically identical to upstream `m_h * j` while avoiding `bfloat16`
+        mantissa precision loss at large sequence indices `j >= 256`.
+        """
+        idx = torch.arange(seq_len, device=device, dtype=torch.float32)
+        rel_pos = idx.unsqueeze(0) - idx.unsqueeze(1)  # (T, T): j - i
+        causal_ok = rel_pos <= 0
+        if self.position_embedding == "grouped_alibi":
+            slopes_f = self.slopes.to(device=device, dtype=torch.float32).view(1, -1, 1, 1)
+            bias_f = slopes_f * rel_pos.view(1, 1, seq_len, seq_len)
+        else:
+            bias_f = torch.zeros((1, self.config.num_attention_heads, seq_len, seq_len), device=device, dtype=torch.float32)
+        bias_f = bias_f.masked_fill(~causal_ok.view(1, 1, seq_len, seq_len), -1e4)
+
+        if attention_mask is not None:
+            # attention_mask: (B, T) with 1/True for keep, 0/False for pad
+            keep_k = attention_mask.to(device=device, dtype=torch.bool).view(-1, 1, 1, seq_len)
+            if not bool(keep_k.all().item()):
+                bias_f = bias_f + torch.where(keep_k, 0.0, -1e4)
+        return bias_f.to(dtype=dtype)
+
+
+class TranceptionBackbone(nn.Module):
+    """Top-level `TranceptionLMHeadModel`-compatible pure-PyTorch container."""
+
+    pad_idx: int = TRANCEPTION_PAD_IDX
+
+    def __init__(self, config: TranceptionConfigLite):
+        super().__init__()
+        self.config = config
+        self.transformer = TranceptionTransformer(config)
+        self.lm_head = nn.Linear(config.hidden_size, config.vocab_size, bias=False)
+        self.lm_head.weight = self.transformer.wte.weight
+
+    def forward_hidden(
+        self,
+        input_ids: torch.Tensor,
+        attention_mask: Optional[torch.Tensor] = None,
+        split_idx: int = 0,
+        ckpt_every_n: int = 2,
+        use_bf16_autocast: bool = True,
+    ) -> torch.Tensor:
+        """Run `layers[0 .. split_idx - 1]` under `no_grad()`, detach, then run `layers[split_idx .. N-1]`
+        (with optional gradient checkpointing when `torch.is_grad_enabled()`) -> `ln_f(x)` `(B, T, d_emb)`.
+        """
+        device = input_ids.device
+        B, T = input_ids.shape
+        amp_enabled = bool(use_bf16_autocast and device.type == "cuda" and torch.cuda.is_bf16_supported())
+        bias_dtype = torch.bfloat16 if amp_enabled else self.transformer.wte.weight.dtype
+
+        sdpa_bias = self.transformer.build_sdpa_attn_bias(
+            seq_len=T,
+            attention_mask=attention_mask,
+            device=device,
+            dtype=bias_dtype,
+        )
+
+        n_layers = len(self.transformer.h)
+        sp = max(0, min(n_layers, int(split_idx)))
+
+        with torch.no_grad():
+            with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=amp_enabled):
+                x = self.transformer.wte(input_ids)
+                if self.transformer.wpe is not None:
+                    pos_ids = torch.arange(0, T, dtype=torch.long, device=device).unsqueeze(0)
+                    x = x + self.transformer.wpe(pos_ids)
+                x = self.transformer.drop(x)
+                for li in range(0, sp):
+                    x = self.transformer.h[li](x, sdpa_attn_bias=sdpa_bias)
+
+        if sp < n_layers:
+            x = x.detach()
+            use_ckpt = torch.is_grad_enabled() and ckpt_every_n > 0
+            with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=amp_enabled):
+                for li in range(sp, n_layers):
+                    blk = self.transformer.h[li]
+                    if use_ckpt and ((li - sp) % ckpt_every_n == 0):
+                        x = torch.utils.checkpoint.checkpoint(
+                            lambda h, _b=blk, _m=sdpa_bias: _b(h, sdpa_attn_bias=_m),
+                            x,
+                            use_reentrant=False,
+                        )
+                    else:
+                        x = blk(x, sdpa_attn_bias=sdpa_bias)
+                x = self.transformer.ln_f(x)
+        else:
+            with torch.no_grad():
+                with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=amp_enabled):
+                    x = self.transformer.ln_f(x)
+        return x
+
+
+def _cast_tranception_backbone_cuda(
+    model: TranceptionBackbone,
+    device: str | torch.device,
+    force_dtype: Optional[torch.dtype] = None,
+) -> TranceptionBackbone:
+    """Cast frozen Tranception weights to `bf16`/`fp16` on CUDA while keeping ALiBi `slopes` and
+    `LayerNorm` parameters in `fp32` for numerical stability.
+    """
+    dev = torch.device(device)
+    model = model.eval().to(dev)
+    target_dtype = force_dtype
+    if target_dtype is None and dev.type == "cuda":
+        target_dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+    if target_dtype is not None:
+        model = model.to(target_dtype)
+        model.transformer.slopes = model.transformer.slopes.float()
+        for mod in model.modules():
+            if isinstance(mod, nn.LayerNorm):
+                mod.float()
+    return model
+
+
+def load_tranception_pretrained(
+    ckpt_dir: Path | str,
+    device: str | torch.device = "cpu",
+    force_dtype: Optional[torch.dtype] = None,
+) -> Tuple[TranceptionBackbone, TranceptionBatchConverter]:
+    """Load `OATML-Markslab/Tranception_Large` (`config.json` + `pytorch_model.bin`) into `TranceptionBackbone`
+    with strict key validation (zero unexpected learned weights, zero missing learned weights).
+    """
+    ckpt_p = Path(ckpt_dir)
+    cfg = TranceptionConfigLite.from_pretrained_dir(ckpt_p)
+    model = TranceptionBackbone(cfg)
+
+    bin_p = ckpt_p / "pytorch_model.bin"
+    raw_sd = torch.load(bin_p, map_location="cpu", weights_only=True)
+
+    ignore_suffixes = (".attn.bias", ".attn.masked_bias")
+    ignore_exact = {"transformer.alibi", "lm_head.weight"}
+    filtered_sd = {
+        k: v
+        for k, v in raw_sd.items()
+        if (k not in ignore_exact) and not any(k.endswith(suf) for suf in ignore_suffixes)
+    }
+    missing, unexpected = model.load_state_dict(filtered_sd, strict=False)
+    missing_real = [k for k in missing if k not in ignore_exact and not k.endswith("slopes")]
+    if unexpected or missing_real:
+        raise RuntimeError(
+            f"Tranception state_dict mismatch on {bin_p}: missing={missing_real[:10]}, unexpected={unexpected[:10]}"
+        )
+    model.lm_head.weight = model.transformer.wte.weight
+    del raw_sd, filtered_sd
+    model = _cast_tranception_backbone_cuda(model, device=device, force_dtype=force_dtype)
+    return model, TranceptionBatchConverter()
+
+
+# =============================================================================
+# 2. Unified Attention-Only LoRA (`q, k, v, o`, Zero FFN) Across pLM Backbones
+# =============================================================================
+
+class LoRADelta(nn.Module):
+    """Single rank-`r` FP32-master-weight adapter `(in_features -> out_features)` initialized to exact zero (`B=0`)."""
+
+    def __init__(
+        self,
+        in_features: int,
+        out_features: int,
+        r: int = 16,
+        alpha: float = 16.0,
+        dropout: float = 0.10,
+        device: Optional[torch.device] = None,
+    ):
+        super().__init__()
+        self.in_features = int(in_features)
+        self.out_features = int(out_features)
+        self.r = int(r)
+        self.alpha = float(alpha)
+        self.scaling = self.alpha / max(1, self.r)
+        self.lora_scale_mult: float = 1.0
+        self.drop = nn.Dropout(dropout) if dropout > 0.0 else nn.Identity()
+
+        self.lora_A = nn.Parameter(torch.empty((self.r, self.in_features), device=device, dtype=torch.float32))
+        self.lora_B = nn.Parameter(torch.zeros((self.out_features, self.r), device=device, dtype=torch.float32))
+        nn.init.kaiming_uniform_(self.lora_A, a=math.sqrt(5))
+
+    def reset_lora_zero(self) -> None:
+        nn.init.kaiming_uniform_(self.lora_A, a=math.sqrt(5))
+        nn.init.zeros_(self.lora_B)
+        self.lora_scale_mult = 1.0
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        if self.r <= 0 or self.lora_scale_mult == 0.0:
+            return x.new_zeros(x.size()[:-1] + (self.out_features,))
+        x_d = self.drop(x)
+        a_w = self.lora_A.to(dtype=x_d.dtype)
+        b_w = self.lora_B.to(dtype=x_d.dtype)
+        return F.linear(F.linear(x_d, a_w), b_w) * (self.scaling * self.lora_scale_mult)
+
+
+class LoRAConv1D(nn.Module):
+    """FP32-master-weight LoRA wrapper around a frozen `GPT2Conv1D` (`c_proj` output projection)."""
+
+    def __init__(
+        self,
+        base_conv1d: GPT2Conv1D,
+        r: int = 16,
+        alpha: float = 16.0,
+        dropout: float = 0.10,
+    ):
+        super().__init__()
+        self.base = base_conv1d
+        for p in self.base.parameters():
+            p.requires_grad_(False)
+        self.adapter = LoRADelta(
+            in_features=base_conv1d.nx,
+            out_features=base_conv1d.nf,
+            r=r,
+            alpha=alpha,
+            dropout=dropout,
+            device=base_conv1d.weight.device,
+        )
+
+    def reset_lora_zero(self) -> None:
+        self.adapter.reset_lora_zero()
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        out = self.base(x)
+        if self.adapter.r > 0 and self.adapter.lora_scale_mult != 0.0:
+            out = out + self.adapter(x).to(out.dtype)
+        return out
+
+
+class LoRASplitQKVConv1D(nn.Module):
+    """Wraps a fused `3 * d_emb` `GPT2Conv1D` (`c_attn`) with three independent rank-`r` adapters
+    (`q_lora`, `k_lora`, `v_lora`) so `Tranception` receives exact parameter, rank, and Kaiming-init
+    parity with `ESM-2`'s separate `q_proj, k_proj, v_proj` `LoRALinear` modules!
+    """
+
+    def __init__(
+        self,
+        base_conv1d: GPT2Conv1D,
+        r: int = 16,
+        alpha: float = 16.0,
+        dropout: float = 0.10,
+    ):
+        super().__init__()
+        if base_conv1d.nf != 3 * base_conv1d.nx:
+            raise ValueError(f"Expected 3*d_emb fused QKV Conv1D, got nx={base_conv1d.nx}, nf={base_conv1d.nf}")
+        self.base = base_conv1d
+        for p in self.base.parameters():
+            p.requires_grad_(False)
+        d = base_conv1d.nx
+        dev = base_conv1d.weight.device
+        self.q_lora = LoRADelta(d, d, r=r, alpha=alpha, dropout=dropout, device=dev)
+        self.k_lora = LoRADelta(d, d, r=r, alpha=alpha, dropout=dropout, device=dev)
+        self.v_lora = LoRADelta(d, d, r=r, alpha=alpha, dropout=dropout, device=dev)
+
+    def reset_lora_zero(self) -> None:
+        self.q_lora.reset_lora_zero()
+        self.k_lora.reset_lora_zero()
+        self.v_lora.reset_lora_zero()
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        out = self.base(x)
+        if self.q_lora.r > 0 and self.q_lora.lora_scale_mult != 0.0:
+            dq = self.q_lora(x)
+            dk = self.k_lora(x)
+            dv = self.v_lora(x)
+            out = out + torch.cat([dq, dk, dv], dim=-1).to(out.dtype)
+        return out
+
+
+def iter_pangram_lora_units(model: nn.Module) -> Iterator[Tuple[str, nn.Module]]:
+    """Yield `(module_name, adapter_unit)` for every `LoRALinear` or `LoRADelta` inside `model`."""
+    for name, mod in model.named_modules():
+        if isinstance(mod, (LoRALinear, LoRADelta)):
+            yield name, mod
+
+
+def inject_tranception_attn_lora(
+    model: TranceptionBackbone,
+    start_layer_1idx: int = 13,
+    end_layer_1idx: int = 36,
+    r: int = 16,
+    alpha: float = 16.0,
+    attn_dropout: float = 0.10,
+    target_projs: Sequence[str] = ("q_proj", "k_proj", "v_proj", "out_proj"),
+) -> List[LoRADelta]:
+    """Freeze 100% of `TranceptionBackbone` (including all FFN `mlp.c_fc / c_proj` and depthwise convs)
+    and inject rank-`r` Attention-only LoRA (`q, k, v, o`) across 1-indexed `layers[start..end]`.
+    """
+    allowed = {"q_proj", "k_proj", "v_proj", "out_proj"}
+    bad = [p for p in target_projs if p not in allowed]
+    if bad:
+        raise ValueError(f"Pangram Attention-only LoRA forbids non-attention targets {bad}; allowed={sorted(allowed)}")
+
+    for p in model.parameters():
+        p.requires_grad_(False)
+
+    n_layers = len(model.transformer.h)
+    st0 = max(0, int(start_layer_1idx) - 1)
+    en0 = min(n_layers, int(end_layer_1idx))
+    units: List[LoRADelta] = []
+
+    want_qkv = any(p in target_projs for p in ("q_proj", "k_proj", "v_proj"))
+    want_out = "out_proj" in target_projs
+
+    for li in range(st0, en0):
+        attn = model.transformer.h[li].attn
+        if want_qkv:
+            if isinstance(attn.c_attn, LoRASplitQKVConv1D):
+                attn.c_attn.reset_lora_zero()
+            elif isinstance(attn.c_attn, GPT2Conv1D):
+                attn.c_attn = LoRASplitQKVConv1D(attn.c_attn, r=r, alpha=alpha, dropout=attn_dropout)  # type: ignore[assignment]
+            else:
+                raise TypeError(f"Unexpected c_attn type on layer {li + 1}: {type(attn.c_attn)}")
+            assert isinstance(attn.c_attn, LoRASplitQKVConv1D)
+            for p_nm, sub in (("q_proj", attn.c_attn.q_lora), ("k_proj", attn.c_attn.k_lora), ("v_proj", attn.c_attn.v_lora)):
+                if p_nm in target_projs:
+                    units.append(sub)
+                else:
+                    for p in sub.parameters():
+                        p.requires_grad_(False)
+                    sub.lora_scale_mult = 0.0
+        if want_out:
+            if isinstance(attn.c_proj, LoRAConv1D):
+                attn.c_proj.reset_lora_zero()
+            elif isinstance(attn.c_proj, GPT2Conv1D):
+                attn.c_proj = LoRAConv1D(attn.c_proj, r=r, alpha=alpha, dropout=attn_dropout)  # type: ignore[assignment]
+            else:
+                raise TypeError(f"Unexpected c_proj type on layer {li + 1}: {type(attn.c_proj)}")
+            assert isinstance(attn.c_proj, LoRAConv1D)
+            units.append(attn.c_proj.adapter)
+    return units
+
+
+def inject_esm2_attn_lora(
+    esm_model: nn.Module,
+    start_layer_1idx: int = 12,
+    end_layer_1idx: int = 33,
+    r: int = 16,
+    alpha: float = 16.0,
+    attn_dropout: float = 0.10,
+    target_projs: Sequence[str] = ("q_proj", "k_proj", "v_proj", "out_proj"),
+) -> List[LoRALinear]:
+    """Freeze 100% of `esm_model` (strictly ZERO FFN `fc1/fc2` adapters) and wrap attention projections
+    across 1-indexed `layers[start..end]` with FP32-master `LoRALinear`.
+    """
+    allowed = {"q_proj", "k_proj", "v_proj", "out_proj"}
+    bad = [p for p in target_projs if p not in allowed]
+    if bad:
+        raise ValueError(f"Pangram Attention-only LoRA forbids non-attention targets {bad}; allowed={sorted(allowed)}")
+
+    for p in esm_model.parameters():
+        p.requires_grad_(False)
+
+    n_layers = len(esm_model.layers)
+    st0 = max(0, int(start_layer_1idx) - 1)
+    en0 = min(n_layers, int(end_layer_1idx))
+    units: List[LoRALinear] = []
+    for li in range(st0, en0):
+        mha = esm_model.layers[li].self_attn
+        mha.enable_torch_version = False
+        for pname in target_projs:
+            mod = getattr(mha, pname)
+            if isinstance(mod, LoRALinear):
+                mod.reset_lora_zero()
+                units.append(mod)
+            elif isinstance(mod, nn.Linear):
+                wrapped = LoRALinear(mod, r=r, alpha=alpha, dropout=attn_dropout)
+                setattr(mha, pname, wrapped)
+                units.append(wrapped)
+            else:
+                raise TypeError(f"Unexpected module on layer {li + 1} {pname}: {type(mod)}")
+    return units
+
+
+def set_pangram_lora_train_mode(backbone: nn.Module, training: bool) -> None:
+    """Keep frozen backbone layers deterministic (`eval()`), toggling ONLY LoRA dropout."""
+    backbone.eval()
+    for _, unit in iter_pangram_lora_units(backbone):
+        unit.drop.train(training)
+
+
+def set_pangram_lora_scale_mult(backbone: nn.Module, scale_mult: float) -> None:
+    s = float(scale_mult)
+    for _, unit in iter_pangram_lora_units(backbone):
+        if any(p.requires_grad for p in unit.parameters()):
+            unit.lora_scale_mult = s
+
+
+def extract_pangram_lora_state_dict(backbone: nn.Module) -> Dict[str, torch.Tensor]:
+    out: Dict[str, torch.Tensor] = {}
+    for name, unit in iter_pangram_lora_units(backbone):
+        out[f"{name}.lora_A"] = unit.lora_A.detach().cpu().clone()
+        out[f"{name}.lora_B"] = unit.lora_B.detach().cpu().clone()
+    return out
+
+
+def load_pangram_lora_state_dict(backbone: nn.Module, lora_sd: Dict[str, torch.Tensor]) -> None:
+    mod_map = dict(backbone.named_modules())
+    for key, val in lora_sd.items():
+        mod_name, param_name = key.rsplit(".", 1)
+        unit = mod_map[mod_name]
+        assert isinstance(unit, (LoRALinear, LoRADelta))
+        getattr(unit, param_name).data.copy_(val.to(getattr(unit, param_name).device))
+
+
+@torch.no_grad()
+def summarize_pangram_lora_spectrum(backbone: nn.Module) -> Dict[str, float]:
+    """Compute effective singular-value rank (`erank`), `S_8/S_1`, `S_r/S_1`, and `mean_frob_attn`
+    across all active Attention-LoRA adapters (matching Section 1c of `train_lora_detector_v2_7.py`).
+    """
+    eranks, s8_ratios, sr_ratios, frobs = [], [], [], []
+    r_val = 0
+    for _, unit in iter_pangram_lora_units(backbone):
+        if not any(p.requires_grad for p in unit.parameters()):
+            continue
+        A = unit.lora_A.detach().float()
+        B = unit.lora_B.detach().float()
+        r_val = int(A.size(0))
+        scale = float(unit.scaling * unit.lora_scale_mult)
+        if scale == 0.0:
+            continue
+        # QR + r x r SVD avoids materializing (d_out, d_in)
+        Qb, Rb = torch.linalg.qr(B, mode="reduced")
+        Qa, Ra = torch.linalg.qr(A.T, mode="reduced")
+        del Qb, Qa
+        core = (Rb @ Ra.T) * scale
+        sv = torch.linalg.svdvals(core).cpu().numpy()
+        frob = float(np.linalg.norm(sv))
+        frobs.append(frob)
+        if sv.size > 0 and sv[0] > 1e-8:
+            p = (sv ** 2) / max(1e-12, float(np.sum(sv ** 2)))
+            ent = -float(np.sum(p * np.log(np.clip(p, 1e-12, 1.0))))
+            eranks.append(float(math.exp(ent)))
+            s8_ratios.append(float(sv[min(7, len(sv) - 1)] / sv[0]))
+            sr_ratios.append(float(sv[-1] / sv[0]))
+    return {
+        "r": float(r_val),
+        "erank": float(np.mean(eranks)) if eranks else 0.0,
+        "s8_over_s1": float(np.mean(s8_ratios)) if s8_ratios else 0.0,
+        "send_over_s1": float(np.mean(sr_ratios)) if sr_ratios else 0.0,
+        "mean_frob_attn": float(np.mean(frobs)) if frobs else 0.0,
+        "mean_frob_ffn": 0.0,
+        "b_attn_norm": float(math.sqrt(sum(f * f for f in frobs))) if frobs else 0.0,
+    }
+
+
+# =============================================================================
+# 3. Universal Pangram Last-Layer Readout (`UniversalPangramReadout`, ~3.8k params)
+# =============================================================================
+
+class UniversalPangramReadout(nn.Module):
+    """Minimal, backbone-agnostic `H_last` readout supporting two modes:
+      - `pooled_plus_eos` (default for bidirectional MLMs like ESM-2, `3 * d_emb + 1 = 3,841` params):
+        per-residue linear classifier `s_tok = H_c @ w_cls + b_cls` blended 50/50 between uniform
+        mean pooling and 1-vector gated residue pooling (`alpha = softmax(H_c @ w_gate)`), plus a
+        dropout-regularized centered `<eos>`/`[SEP]` linear term `eos_weight * (drop(e_c) @ w_eos)`.
+      - `eos_only` (Pangram 4 Stage-1 style for causal backbones like Tranception, `d_emb + 1 = 1,281` params):
+        single linear layer strictly on the final `[SEP]`/`<eos>` position `drop(e_c) @ w_eos + b_cls`,
+        the only causal position with full-sequence context (`w_cls.weight` and `w_gate.weight` frozen at 0).
+
+    In both modes, Stage-A LP warmup on `forward_from_means(mean_H_raw, aa_freq, h_eos_raw)` is
+    **100% algebraically identical** to `forward(H_res, h_eos, aa_ids, mask)` (`max_abs_diff < 1e-5`).
+    """
+
+    def __init__(
+        self,
+        d_emb: int = 1280,
+        eos_weight: float = 0.35,
+        eos_dropout: float = 0.25,
+        tok_dropout: float = 0.15,
+        readout_mode: str = "pooled_plus_eos",
+    ):
+        super().__init__()
+        if readout_mode not in ("pooled_plus_eos", "eos_only"):
+            raise ValueError(f"Unsupported readout_mode {readout_mode!r}; expected 'pooled_plus_eos' or 'eos_only'")
+        self.d_emb = int(d_emb)
+        self.readout_mode = str(readout_mode)
+        self.eos_weight = 1.0 if self.readout_mode == "eos_only" else float(eos_weight)
+        self.tok_drop = nn.Dropout(tok_dropout) if tok_dropout > 0.0 else nn.Identity()
+        self.eos_drop = nn.Dropout(eos_dropout) if eos_dropout > 0.0 else nn.Identity()
+
+        self.register_buffer("mu_aa", torch.zeros(20, self.d_emb))
+        self.register_buffer("inv_rms_tok", torch.ones(1))
+        self.register_buffer("mu_eos", torch.zeros(self.d_emb))
+        self.register_buffer("inv_rms_eos", torch.ones(1))
+
+        self.w_cls = nn.Linear(self.d_emb, 1, bias=True)
+        self.w_gate = nn.Linear(self.d_emb, 1, bias=False)
+        self.w_eos = nn.Linear(self.d_emb, 1, bias=False)
+        self.reset_trainable_parameters()
+
+    def reset_trainable_parameters(self) -> None:
+        if self.readout_mode == "eos_only":
+            nn.init.zeros_(self.w_cls.weight)
+            nn.init.zeros_(self.w_cls.bias)
+            nn.init.zeros_(self.w_gate.weight)
+            nn.init.normal_(self.w_eos.weight, std=0.01)
+            self.w_cls.weight.requires_grad_(False)
+            self.w_gate.weight.requires_grad_(False)
+        else:
+            nn.init.normal_(self.w_cls.weight, std=0.01)
+            nn.init.zeros_(self.w_cls.bias)
+            nn.init.zeros_(self.w_gate.weight)
+            nn.init.normal_(self.w_eos.weight, std=0.01)
+            self.w_cls.weight.requires_grad_(True)
+            self.w_gate.weight.requires_grad_(True)
+
+    @torch.no_grad()
+    def set_fold_natural_stats(
+        self,
+        mu_aa: torch.Tensor | np.ndarray,
+        rms_tok: float,
+        mu_eos: torch.Tensor | np.ndarray,
+        rms_eos: float,
+    ) -> None:
+        dev = self.mu_aa.device
+        self.mu_aa.copy_(torch.as_tensor(mu_aa, dtype=torch.float32, device=dev))
+        self.inv_rms_tok.fill_(1.0 / max(1e-4, float(rms_tok)))
+        self.mu_eos.copy_(torch.as_tensor(mu_eos, dtype=torch.float32, device=dev))
+        self.inv_rms_eos.fill_(1.0 / max(1e-4, float(rms_eos)))
+
+    def transform_summary_means(
+        self,
+        mean_h_raw: torch.Tensor,
+        aa_freq: torch.Tensor,
+        h_eos_raw: torch.Tensor,
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        """Exact algebraic summary transform matching `(1/L) * sum_t H_c[t]` and `e_c`."""
+        mean_hc = (mean_h_raw.float() - aa_freq.float() @ self.mu_aa) * self.inv_rms_tok
+        ec = (h_eos_raw.float() - self.mu_eos) * self.inv_rms_eos
+        return mean_hc, ec
+
+    def forward_from_means(
+        self,
+        mean_h_raw: torch.Tensor,
+        aa_freq: torch.Tensor,
+        h_eos_raw: torch.Tensor,
+    ) -> torch.Tensor:
+        """Fast exact Stage-A LP forward pass when `w_gate == 0` (or `eos_only` mode)."""
+        if self.readout_mode == "eos_only":
+            ec = (h_eos_raw.float() - self.mu_eos) * self.inv_rms_eos
+            return self.w_eos(self.eos_drop(ec)).squeeze(-1) + self.w_cls.bias
+        mean_hc, ec = self.transform_summary_means(mean_h_raw, aa_freq, h_eos_raw)
+        s_mean = self.w_cls(self.tok_drop(mean_hc)).squeeze(-1)
+        s_eos = self.w_eos(self.eos_drop(ec)).squeeze(-1)
+        return s_mean + self.eos_weight * s_eos
+
+    def forward_with_attention(
+        self,
+        h_res: torch.Tensor,
+        h_eos: torch.Tensor,
+        aa_ids: torch.Tensor,
+        mask: torch.Tensor,
+    ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        """Full token-level forward pass returning `(s_seq, s_tok, alpha)`."""
+        if self.readout_mode == "eos_only":
+            ec = (h_eos.float() - self.mu_eos) * self.inv_rms_eos
+            s_seq = self.w_eos(self.eos_drop(ec)).squeeze(-1) + self.w_cls.bias
+            B, L = mask.shape
+            s_tok = s_seq.unsqueeze(1).expand(B, L)
+            alpha = mask.float() / mask.float().sum(dim=1, keepdim=True).clamp(min=1.0)
+            return s_seq, s_tok, alpha
+
+        mask_f = mask.float()
+        lengths = mask_f.sum(dim=1).clamp(min=1.0)
+
+        h_c = (h_res.float() - self.mu_aa[aa_ids]) * self.inv_rms_tok
+        h_c = h_c * mask_f.unsqueeze(-1)
+        h_c_d = self.tok_drop(h_c) * mask_f.unsqueeze(-1)
+
+        s_tok = self.w_cls(h_c_d).squeeze(-1)
+        s_mean = (s_tok * mask_f).sum(dim=1) / lengths
+
+        gate_logits = self.w_gate(h_c).squeeze(-1).masked_fill(~mask, -1e9)
+        alpha = F.softmax(gate_logits, dim=1) * mask_f
+        s_attn = (alpha * s_tok).sum(dim=1)
+        s_pool = 0.5 * s_mean + 0.5 * s_attn
+
+        ec = (h_eos.float() - self.mu_eos) * self.inv_rms_eos
+        s_eos = self.w_eos(self.eos_drop(ec)).squeeze(-1)
+        s_seq = s_pool + self.eos_weight * s_eos
+        return s_seq, s_tok, alpha
+
+    def forward(
+        self,
+        h_res: torch.Tensor,
+        h_eos: torch.Tensor,
+        aa_ids: torch.Tensor,
+        mask: torch.Tensor,
+    ) -> torch.Tensor:
+        return self.forward_with_attention(h_res, h_eos, aa_ids, mask)[0]
+
+
+# =============================================================================
+# 4. Unified `PangramBackboneLoRADetector` Wrapper (`ESM-2 650M` & `Tranception_Large`)
+# =============================================================================
+
+SUPPORTED_PANGRAM_BACKBONES: Tuple[str, ...] = ("esm2_650m", "tranception_large")
+
+
+def default_lora_layer_bounds(backbone_kind: str, n_layers: int) -> Tuple[int, int, int]:
+    """Return `(start_layer_1idx, end_layer_1idx, early_cutoff_1idx)` adapting the upper ~2/3 of
+    layers all the way through the final layer `n_layers` (`L12..33` for 33-layer ESM-2, `L13..36`
+    for 36-layer Tranception_Large, or proportional for smaller unit-test models).
+    """
+    del backbone_kind
+    if n_layers <= 6:
+        st = max(1, n_layers // 2)
+        return st, n_layers, st
+    st = max(1, int(round(n_layers / 3.0)) + 1)
+    early_cut = min(n_layers, st + 3)
+    return st, n_layers, early_cut
+
+
+class PangramBackboneLoRADetector(nn.Module):
+    """Unified Attention-only LoRA (`q, k, v, o`, zero FFN) + `UniversalPangramReadout` (`H_last`)
+    wrapper supporting both `esm2_650m` and `tranception_large`.
+    """
+
+    def __init__(
+        self,
+        backbone_kind: str,
+        backbone: nn.Module,
+        batch_converter: Any,
+        head: UniversalPangramReadout,
+        lora_start_1idx: Optional[int] = None,
+        lora_end_1idx: Optional[int] = None,
+        early_cutoff_1idx: Optional[int] = None,
+        lora_r: int = 16,
+        lora_alpha: float = 16.0,
+        attn_dropout: float = 0.10,
+        target_projs: Sequence[str] = ("q_proj", "k_proj", "v_proj", "out_proj"),
+        freeze_head_completely: bool = False,
+        ckpt_every_n: int = 2,
+    ):
+        super().__init__()
+        if backbone_kind not in SUPPORTED_PANGRAM_BACKBONES:
+            raise ValueError(f"Unsupported backbone_kind {backbone_kind!r}; expected {SUPPORTED_PANGRAM_BACKBONES}")
+        self.backbone_kind = backbone_kind
+        self.batch_converter = batch_converter
+        self.head = head
+        self.lora_r = int(lora_r)
+        self.lora_alpha = float(lora_alpha)
+        self.attn_dropout = float(attn_dropout)
+        self.target_projs = tuple(target_projs)
+        self.freeze_head_completely = bool(freeze_head_completely)
+        self.ckpt_every_n = max(1, int(ckpt_every_n))
+
+        if backbone_kind == "esm2_650m":
+            self.backbone = patch_esm2_sdpa(backbone)
+            n_layers = len(self.backbone.layers)
+            d_st, d_en, d_cut = default_lora_layer_bounds(backbone_kind, n_layers)
+            self.lora_start_1idx = int(lora_start_1idx) if lora_start_1idx is not None else d_st
+            self.lora_end_1idx = int(lora_end_1idx) if lora_end_1idx is not None else d_en
+            self.early_cutoff_1idx = int(early_cutoff_1idx) if early_cutoff_1idx is not None else d_cut
+            self.lora_units: Sequence[nn.Module] = inject_esm2_attn_lora(
+                self.backbone,
+                start_layer_1idx=self.lora_start_1idx,
+                end_layer_1idx=self.lora_end_1idx,
+                r=self.lora_r,
+                alpha=self.lora_alpha,
+                attn_dropout=self.attn_dropout,
+                target_projs=self.target_projs,
+            )
+            self.n_layers = n_layers
+        else:
+            assert isinstance(backbone, TranceptionBackbone)
+            self.backbone = backbone
+            n_layers = len(self.backbone.transformer.h)
+            d_st, d_en, d_cut = default_lora_layer_bounds(backbone_kind, n_layers)
+            self.lora_start_1idx = int(lora_start_1idx) if lora_start_1idx is not None else d_st
+            self.lora_end_1idx = int(lora_end_1idx) if lora_end_1idx is not None else d_en
+            self.early_cutoff_1idx = int(early_cutoff_1idx) if early_cutoff_1idx is not None else d_cut
+            self.lora_units = inject_tranception_attn_lora(
+                self.backbone,
+                start_layer_1idx=self.lora_start_1idx,
+                end_layer_1idx=self.lora_end_1idx,
+                r=self.lora_r,
+                alpha=self.lora_alpha,
+                attn_dropout=self.attn_dropout,
+                target_projs=self.target_projs,
+            )
+            self.n_layers = n_layers
+
+        self.split_idx = max(0, self.lora_start_1idx - 1)
+
+    def set_mode_train(self, is_train: bool) -> None:
+        set_pangram_lora_train_mode(self.backbone, is_train)
+        if self.freeze_head_completely:
+            self.head.eval()
+        else:
+            self.head.train(is_train)
+
+    def set_wise_scale_mult(self, alpha: float) -> None:
+        set_pangram_lora_scale_mult(self.backbone, float(alpha))
+
+    def extract_stage_b_state_dict(self) -> Dict[str, Any]:
+        return {
+            "lora_state_dict": extract_pangram_lora_state_dict(self.backbone),
+            "head_state_dict": {k: v.detach().cpu().clone() for k, v in self.head.state_dict().items()},
+        }
+
+    def load_stage_b_state_dict(self, state: Dict[str, Any], scale_mult: float = 1.0) -> None:
+        load_pangram_lora_state_dict(self.backbone, state["lora_state_dict"])
+        self.head.load_state_dict(state["head_state_dict"], strict=True)
+        self.set_wise_scale_mult(scale_mult)
+
+    @torch.no_grad()
+    def apply_wise_interpolation(
+        self,
+        head_init_sd: Dict[str, torch.Tensor],
+        stage_b_state: Dict[str, Any],
+        alpha: float,
+    ) -> None:
+        """Exact WiSE-FT interpolation at `alpha in [0, 1]` between Stage-A LP (`alpha=0`) and
+        Stage-B Attention-LoRA (`alpha=1`).
+        """
+        a = float(alpha)
+        load_pangram_lora_state_dict(self.backbone, stage_b_state["lora_state_dict"])
+        head_b_sd = stage_b_state["head_state_dict"]
+        blended = {}
+        for k, v in head_b_sd.items():
+            # Non-trainable calibration buffers (`mu_aa`, `inv_rms_*`, `mu_eos`) stay identical
+            if k in ("mu_aa", "inv_rms_tok", "mu_eos", "inv_rms_eos"):
+                blended[k] = v
+            else:
+                blended[k] = (1.0 - a) * head_init_sd[k].to(v.device, dtype=v.dtype) + a * v
+        self.head.load_state_dict(blended, strict=True)
+        self.set_wise_scale_mult(a)
+
+    def build_layerwise_lora_param_groups(
+        self,
+        attn_lr: float = 1.2e-4,
+        attn_wd: float = 0.05,
+        early_lr_mult: float = 0.50,
+    ) -> List[Dict[str, Any]]:
+        early_attn: List[nn.Parameter] = []
+        main_attn: List[nn.Parameter] = []
+        st0 = max(0, self.lora_start_1idx - 1)
+        en0 = min(self.n_layers, self.lora_end_1idx)
+
+        for li in range(st0, en0):
+            is_early = (li + 1) <= self.early_cutoff_1idx
+            bucket = early_attn if is_early else main_attn
+            if self.backbone_kind == "esm2_650m":
+                mha = self.backbone.layers[li].self_attn
+                for pname in ("q_proj", "k_proj", "v_proj", "out_proj"):
+                    mod = getattr(mha, pname, None)
+                    if isinstance(mod, LoRALinear):
+                        bucket.extend(p for p in mod.parameters() if p.requires_grad)
+            else:
+                assert isinstance(self.backbone, TranceptionBackbone)
+                attn = self.backbone.transformer.h[li].attn
+                for _, unit in iter_pangram_lora_units(attn):
+                    bucket.extend(p for p in unit.parameters() if p.requires_grad)
+
+        groups: List[Dict[str, Any]] = []
+        if early_attn:
+            groups.append({"params": early_attn, "lr": attn_lr * early_lr_mult, "weight_decay": attn_wd})
+        if main_attn:
+            groups.append({"params": main_attn, "lr": attn_lr, "weight_decay": attn_wd})
+        return groups
+
+    def forward_hlast_tokens(
+        self,
+        b_specs: Sequence[Tuple[str, str, int]],
+        device: str | torch.device,
+        use_bf16_autocast: bool = True,
+        force_no_grad_all: bool = False,
+    ) -> Tuple[torch.Tensor, List[int]]:
+        """Run backbone through final normalized layer `H_last` -> `(B, T, d_emb)` float32 + `[len(s_esm)]`."""
+        _, _, b_toks = self.batch_converter([(f"x_{i}", sp[0]) for i, sp in enumerate(b_specs)])
+        b_toks = b_toks.to(device, non_blocking=True)
+        esm_lens = [len(sp[0]) for sp in b_specs]
+        sp_idx = self.n_layers if force_no_grad_all else self.split_idx
+
+        if self.backbone_kind == "esm2_650m":
+            padding_mask = b_toks.eq(self.backbone.padding_idx)
+            attn_pad_mask = padding_mask if bool(padding_mask.any().item()) else None
+            dev_t = torch.device(device)
+            amp_enabled = bool(use_bf16_autocast and dev_t.type == "cuda" and torch.cuda.is_bf16_supported())
+
+            with torch.no_grad():
+                with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=amp_enabled):
+                    x = self.backbone.embed_scale * self.backbone.embed_tokens(b_toks)
+                    if self.backbone.token_dropout:
+                        x = x.masked_fill((b_toks == self.backbone.mask_idx).unsqueeze(-1), 0.0)
+                        mask_ratio_train = 0.15 * 0.8
+                        src_lengths = (~padding_mask).sum(-1).clamp(min=1)
+                        mask_ratio_obs = (b_toks == self.backbone.mask_idx).sum(-1).to(x.dtype) / src_lengths
+                        x = x * ((1.0 - mask_ratio_train) / (1.0 - mask_ratio_obs)[:, None, None]).to(x.dtype)
+                    if attn_pad_mask is not None:
+                        x = x * (1 - padding_mask.unsqueeze(-1).type_as(x))
+                    x = x.transpose(0, 1)  # (T, B, E)
+                    for li in range(0, sp_idx):
+                        x, _ = self.backbone.layers[li](
+                            x, self_attn_padding_mask=attn_pad_mask, need_head_weights=False
+                        )
+
+            if sp_idx < self.n_layers:
+                x = x.detach()
+                use_ckpt = torch.is_grad_enabled() and self.ckpt_every_n > 0
+                with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=amp_enabled):
+                    for li in range(sp_idx, self.n_layers):
+                        layer_mod = self.backbone.layers[li]
+                        if use_ckpt and ((li - sp_idx) % self.ckpt_every_n == 0):
+                            x = torch.utils.checkpoint.checkpoint(
+                                lambda h, _m=layer_mod: _m(
+                                    h, self_attn_padding_mask=attn_pad_mask, need_head_weights=False
+                                )[0],
+                                x,
+                                use_reentrant=False,
+                            )
+                        else:
+                            x, _ = layer_mod(x, self_attn_padding_mask=attn_pad_mask, need_head_weights=False)
+                    h_last = self.backbone.emb_layer_norm_after(x).transpose(0, 1)
+            else:
+                with torch.no_grad():
+                    with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=amp_enabled):
+                        h_last = self.backbone.emb_layer_norm_after(x).transpose(0, 1)
+            return h_last.float(), esm_lens
+
+        assert isinstance(self.backbone, TranceptionBackbone)
+        attn_mask = b_toks.ne(TRANCEPTION_PAD_IDX)
+        h_last = self.backbone.forward_hidden(
+            input_ids=b_toks,
+            attention_mask=attn_mask,
+            split_idx=sp_idx,
+            ckpt_every_n=self.ckpt_every_n,
+            use_bf16_autocast=use_bf16_autocast,
+        )
+        return h_last.float(), esm_lens
+
+    def gather_interior_and_eos(
+        self,
+        h_last_f: torch.Tensor,
+        b_specs: Sequence[Tuple[str, str, int]],
+        esm_lens: Sequence[int],
+    ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+        """Slice interior residues `tok_off .. tok_off + len(s_int)` and terminal `<eos>`/`[SEP]`
+        at `len(s_esm) + 1` identically across `ESM-2` and `Tranception`.
+        """
+        B, T_tot, D = h_last_f.shape
+        dev = h_last_f.device
+        int_lens = [len(sp[1]) for sp in b_specs]
+        L_max = max(1, max(int_lens))
+
+        gather_idx = torch.zeros((B, L_max), dtype=torch.long)
+        aa_mat = torch.zeros((B, L_max), dtype=torch.long)
+        mask_mat = torch.zeros((B, L_max), dtype=torch.bool)
+        eos_idx = torch.zeros(B, dtype=torch.long)
+
+        for i, ((_s_esm, s_int, tok_off), l_esm) in enumerate(zip(b_specs, esm_lens)):
+            eos_idx[i] = min(T_tot - 1, l_esm + 1)
+            L_i = len(s_int)
+            if L_i > 0:
+                pos = torch.arange(tok_off, tok_off + L_i, dtype=torch.long).clamp(max=T_tot - 1)
+                gather_idx[i, :L_i] = pos
+                aa_mat[i, :L_i] = torch.tensor([AA_TO_ID[ch] for ch in s_int], dtype=torch.long)
+                mask_mat[i, :L_i] = True
+
+        g_dev = gather_idx.to(dev, non_blocking=True)
+        aa_dev = aa_mat.to(dev, non_blocking=True)
+        mask_dev = mask_mat.to(dev, non_blocking=True)
+        eos_dev = eos_idx.to(dev, non_blocking=True)
+
+        h_res = torch.gather(h_last_f, 1, g_dev.unsqueeze(-1).expand(-1, -1, D))
+        h_eos = h_last_f.gather(1, eos_dev.view(B, 1, 1).expand(-1, 1, D)).squeeze(1)
+        return h_res, h_eos, aa_dev, mask_dev
+
+    def forward_batch_specs(
+        self,
+        b_specs: Sequence[Tuple[str, str, int]],
+        device: str | torch.device,
+        use_bf16_autocast: bool = True,
+    ) -> torch.Tensor:
+        h_last_f, esm_lens = self.forward_hlast_tokens(
+            b_specs=b_specs,
+            device=device,
+            use_bf16_autocast=use_bf16_autocast,
+            force_no_grad_all=False,
+        )
+        h_res, h_eos, aa_dev, mask_dev = self.gather_interior_and_eos(h_last_f, b_specs, esm_lens)
+        return self.head(h_res, h_eos, aa_dev, mask_dev)
+
+
+# =============================================================================
+# 5. Fast Single-Pass Frozen `H_last` Cache + Leak-Free Per-Fold Calibration
+# =============================================================================
+
+@dataclass
+class FrozenHLastCache:
+    """Compact (~2.5 GB for 115k views + 128-PC ragged tokens ~7 GB) frozen `H_last` cache enabling:
+      1. Exact fold-local natural calibration (`mu_aa`, `rms_tok`, `mu_eos`, `rms_eos`) in <10 ms
+         with zero test-fold leakage via the parallel-axis identity.
+      2. Exact Stage-A `UniversalPangramReadout` LP warmup (`w_gate == 0`) in ~3 seconds per split,
+         whose predictions match live `PangramBackboneLoRADetector` (`alpha=0`) to float32 precision!
+      3. Optional frozen-backbone `128-PC` `H_last`-only `V27CleanPerTokenDetector` probe so we can
+         benchmark frozen `Tranception_Large` vs frozen `ESM-2 650M` both linearly (`3.8k` params)
+         and nonlinearly (`130k` params, 0 intermediate layers) on Fold 0 + 4-Arch Mini-LOAO!
+    """
+
+    d_emb: int
+    n_naturals: int
+    mean_h_raw: np.ndarray        # (N_views, d_emb) float32
+    aa_freq: np.ndarray           # (N_views, 20) float32
+    h_eos_raw: np.ndarray         # (N_views, d_emb) float32
+    nat_aa_sum: np.ndarray        # (n_naturals, 20, d_emb) float32
+    nat_aa_cnt: np.ndarray        # (n_naturals, 20) int32
+    nat_sum_sq: np.ndarray        # (n_naturals,) float64
+    nat_tok_sample: np.ndarray    # (M_sample, d_emb) float32
+    nat_tok_sample_aa: np.ndarray # (M_sample,) int16
+    nat_tok_sample_seq: np.ndarray # (M_sample,) int32 (index in 0..n_naturals-1 for strict fold filtering!)
+    basis_k: np.ndarray           # (d_emb, K_basis) float32 global orthonormal span for compact token projection
+    ragged_proj: np.ndarray       # (Total_tokens, K_basis) float16
+    ragged_aa: np.ndarray         # (Total_tokens,) uint8
+    view_offsets: np.ndarray      # (N_views + 1,) int64
+
+
+@torch.no_grad()
+def extract_frozen_hlast_cache(
+    det: PangramBackboneLoRADetector,
+    view_specs: Sequence[Tuple[str, str, int]],
+    n_naturals: int,
+    device: str | torch.device = "cuda",
+    batch_size: int = 80,
+    k_basis: int = 160,
+    samples_per_nat: int = 16,
+    seed: int = 42,
+    log_prefix: str = "",
+) -> FrozenHLastCache:
+    """Run two fast `no_grad` passes (`Pass 1`: `n_naturals` for exact per-natural AA stats & `k_basis`
+    span; `Pass 2`: all `view_specs` sorted by length for exact `mean_h_raw`, `h_eos_raw`, and ragged
+    `k_basis` token projections).
+    """
+    det.set_mode_train(False)
+    det.set_wise_scale_mult(0.0)
+    dev = torch.device(device)
+    d_emb = det.head.d_emb
+    N_views = len(view_specs)
+    rng = np.random.RandomState(seed + 911)
+
+    # Pass 1: Natural stats + token reservoir for k_basis orthonormal span
+    nat_aa_sum = np.zeros((n_naturals, 20, d_emb), dtype=np.float32)
+    nat_aa_cnt = np.zeros((n_naturals, 20), dtype=np.int32)
+    nat_sum_sq = np.zeros(n_naturals, dtype=np.float64)
+    samp_h_parts: List[np.ndarray] = []
+    samp_aa_parts: List[np.ndarray] = []
+    samp_seq_parts: List[np.ndarray] = []
+
+    nat_order = np.argsort([len(view_specs[i][0]) for i in range(n_naturals)])[::-1]
+    for st in range(0, n_naturals, batch_size):
+        ord_sel = nat_order[st : st + batch_size]
+        b_specs = [view_specs[int(i)] for i in ord_sel]
+        h_last_f, esm_lens = det.forward_hlast_tokens(b_specs, device=dev, force_no_grad_all=True)
+        h_res, _, aa_dev, mask_dev = det.gather_interior_and_eos(h_last_f, b_specs, esm_lens)
+        h_np = h_res.cpu().numpy()
+        aa_np = aa_dev.cpu().numpy()
+        m_np = mask_dev.cpu().numpy()
+
+        for bi, nat_idx in enumerate(ord_sel.tolist()):
+            L_i = int(np.sum(m_np[bi]))
+            if L_i <= 0:
+                continue
+            hi = h_np[bi, :L_i]
+            ai = aa_np[bi, :L_i]
+            nat_sum_sq[nat_idx] = float(np.sum(hi.astype(np.float64) ** 2))
+            np.add.at(nat_aa_sum[nat_idx], ai, hi)
+            np.add.at(nat_aa_cnt[nat_idx], ai, 1)
+
+            take = min(L_i, samples_per_nat)
+            pick = rng.choice(L_i, size=take, replace=False) if L_i > take else np.arange(L_i)
+            samp_h_parts.append(hi[pick])
+            samp_aa_parts.append(ai[pick].astype(np.int16))
+            samp_seq_parts.append(np.full(len(pick), nat_idx, dtype=np.int32))
+
+    nat_tok_sample = np.concatenate(samp_h_parts, axis=0) if samp_h_parts else np.zeros((1, d_emb), dtype=np.float32)
+    nat_tok_sample_aa = np.concatenate(samp_aa_parts, axis=0) if samp_aa_parts else np.zeros(1, dtype=np.int16)
+    nat_tok_sample_seq = np.concatenate(samp_seq_parts, axis=0) if samp_seq_parts else np.zeros(1, dtype=np.int32)
+
+    # Global un-labeled span `basis_k` purely for lossless-like 160d ragged compression of H_last
+    eff_k = min(int(k_basis), d_emb, max(1, len(nat_tok_sample)))
+    glob_aa_cnt = np.maximum(1, nat_aa_cnt.sum(axis=0))[:, None]
+    glob_mu_aa = nat_aa_sum.sum(axis=0) / glob_aa_cnt
+    centered_samp = nat_tok_sample - glob_mu_aa[nat_tok_sample_aa]
+    samp_t = torch.from_numpy(centered_samp).to(device=dev, dtype=torch.float32)
+    samp_t = samp_t - samp_t.mean(dim=0, keepdim=True)
+    if samp_t.size(0) >= eff_k and eff_k > 0:
+        _, _, Vh = torch.linalg.svd(samp_t, full_matrices=False)
+        basis_k_t = Vh[:eff_k].T.contiguous()  # (d_emb, eff_k)
+    else:
+        basis_k_t = torch.eye(d_emb, eff_k, device=dev, dtype=torch.float32)
+    del samp_t
+    basis_k_np = basis_k_t.cpu().numpy()
+
+    # Pass 2: All views -> exact `mean_h_raw`, `aa_freq`, `h_eos_raw` + ragged `basis_k` projections
+    lengths_int = np.array([max(1, len(sp[1])) for sp in view_specs], dtype=np.int64)
+    view_offsets = np.zeros(N_views + 1, dtype=np.int64)
+    np.cumsum(lengths_int, out=view_offsets[1:])
+    tot_tokens = int(view_offsets[-1])
+
+    mean_h_raw = np.zeros((N_views, d_emb), dtype=np.float32)
+    aa_freq = np.zeros((N_views, 20), dtype=np.float32)
+    h_eos_raw = np.zeros((N_views, d_emb), dtype=np.float32)
+    ragged_proj = np.zeros((tot_tokens, eff_k), dtype=np.float16)
+    ragged_aa = np.zeros(tot_tokens, dtype=np.uint8)
+
+    all_order = np.argsort([len(sp[0]) for sp in view_specs])[::-1]
+    last_log = 0
+    for st in range(0, N_views, batch_size):
+        ord_sel = all_order[st : st + batch_size]
+        b_specs = [view_specs[int(i)] for i in ord_sel]
+        h_last_f, esm_lens = det.forward_hlast_tokens(b_specs, device=dev, force_no_grad_all=True)
+        h_res, h_eos, aa_dev, mask_dev = det.gather_interior_and_eos(h_last_f, b_specs, esm_lens)
+
+        mask_f = mask_dev.unsqueeze(-1).float()
+        lens_b = mask_f.sum(dim=1).clamp(min=1.0)
+        mean_b = ((h_res * mask_f).sum(dim=1) / lens_b).cpu().numpy()
+        eos_b = h_eos.cpu().numpy()
+        proj_b = (h_res @ basis_k_t).to(torch.float16).cpu().numpy()
+        aa_b = aa_dev.cpu().numpy()
+        m_b = mask_dev.cpu().numpy()
+
+        for bi, v_idx in enumerate(ord_sel.tolist()):
+            mean_h_raw[v_idx] = mean_b[bi]
+            h_eos_raw[v_idx] = eos_b[bi]
+            L_act = len(view_specs[v_idx][1])
+            o0, o1 = int(view_offsets[v_idx]), int(view_offsets[v_idx + 1])
+            if L_act > 0:
+                ai = aa_b[bi, :L_act]
+                bc = np.bincount(ai, minlength=20).astype(np.float32)
+                aa_freq[v_idx] = bc / float(L_act)
+                ragged_proj[o0:o1] = proj_b[bi, :L_act]
+                ragged_aa[o0:o1] = ai.astype(np.uint8)
+            else:
+                ragged_proj[o0:o1] = 0.0
+                ragged_aa[o0:o1] = 0
+
+        done = min(N_views, st + batch_size)
+        if log_prefix and (done - last_log >= 25000 or done == N_views):
+            print(f"{log_prefix} frozen H_last stream: {done:,}/{N_views:,} views", flush=True)
+            last_log = done
+
+    det.set_wise_scale_mult(1.0)
+    return FrozenHLastCache(
+        d_emb=d_emb,
+        n_naturals=n_naturals,
+        mean_h_raw=mean_h_raw,
+        aa_freq=aa_freq,
+        h_eos_raw=h_eos_raw,
+        nat_aa_sum=nat_aa_sum,
+        nat_aa_cnt=nat_aa_cnt,
+        nat_sum_sq=nat_sum_sq,
+        nat_tok_sample=nat_tok_sample,
+        nat_tok_sample_aa=nat_tok_sample_aa,
+        nat_tok_sample_seq=nat_tok_sample_seq,
+        basis_k=basis_k_np,
+        ragged_proj=ragged_proj,
+        ragged_aa=ragged_aa,
+        view_offsets=view_offsets,
+    )
+
+
+def fit_fold_calibration_from_hlast_cache(
+    cache: FrozenHLastCache,
+    nat_train_local: np.ndarray,
+) -> Tuple[np.ndarray, float, np.ndarray, float]:
+    """Compute exact fold-local `(mu_aa, rms_tok, mu_eos, rms_eos)` strictly on `nat_train_local`
+    (`0 .. n_naturals - 1`), with zero test-fold leakage!
+    """
+    idx = np.asarray(nat_train_local, dtype=np.int64)
+    sum_aa = cache.nat_aa_sum[idx].astype(np.float64).sum(axis=0)  # (20, d_emb)
+    cnt_aa = cache.nat_aa_cnt[idx].astype(np.float64).sum(axis=0)  # (20,)
+    tot_tok = max(1.0, float(np.sum(cnt_aa)))
+    glob_mean = sum_aa.sum(axis=0) / tot_tok
+
+    mu_aa = np.zeros_like(sum_aa, dtype=np.float64)
+    for a in range(20):
+        if cnt_aa[a] >= 1.0:
+            mu_aa[a] = sum_aa[a] / cnt_aa[a]
+        else:
+            mu_aa[a] = glob_mean
+
+    # Exact parallel-axis identity: sum ||x - mu_a||^2 = sum ||x||^2 - sum_a N_a ||mu_a||^2
+    tot_sq = float(np.sum(cache.nat_sum_sq[idx]))
+    centered_sq = max(1e-6, tot_sq - float(np.sum(cnt_aa[:, None] * (mu_aa ** 2))))
+    rms_tok = math.sqrt(centered_sq / (tot_tok * float(cache.d_emb)))
+
+    eos_tr = cache.h_eos_raw[idx].astype(np.float64)
+    mu_eos = eos_tr.mean(axis=0)
+    rms_eos = math.sqrt(max(1e-6, float(np.mean((eos_tr - mu_eos) ** 2))))
+    return mu_aa.astype(np.float32), float(rms_tok), mu_eos.astype(np.float32), float(rms_eos)
+
+
+def materialize_fold_hlast_pca_tensors(
+    cache: FrozenHLastCache,
+    nat_train_local: np.ndarray,
+    view_indices: np.ndarray,
+    n_pcs: int = 128,
+    max_len: int = 497,
+    device: str | torch.device = "cpu",
+) -> Tuple[torch.Tensor, torch.Tensor]:
+    """Materialize fold-fitted `n_pcs` per-AA-centered `H_last` token features `(M, L_max, n_pcs)`
+    strictly using `nat_train_local` statistics so `V27CleanPerTokenDetector` can benchmark frozen
+    `H_last` nonlinearly with zero intermediate-layer taps.
+    """
+    mu_aa, _, _, _ = fit_fold_calibration_from_hlast_cache(cache, nat_train_local)
+    nat_set = np.zeros(cache.n_naturals, dtype=bool)
+    nat_set[np.asarray(nat_train_local, dtype=np.int64)] = True
+    keep_s = nat_set[cache.nat_tok_sample_seq]
+    samp_c = cache.nat_tok_sample[keep_s] - mu_aa[cache.nat_tok_sample_aa[keep_s]]
+    if len(samp_c) < 4:
+        samp_c = cache.nat_tok_sample - mu_aa[cache.nat_tok_sample_aa]
+
+    dev = torch.device(device)
+    B_k = torch.from_numpy(cache.basis_k).to(device=dev, dtype=torch.float32)  # (d_emb, K)
+    samp_k = (torch.from_numpy(samp_c).to(device=dev, dtype=torch.float32)) @ B_k  # (M_s, K)
+    m_k = samp_k.mean(dim=0, keepdim=True)
+    samp_kc = samp_k - m_k
+    eff_pcs = min(int(n_pcs), samp_kc.size(1), max(1, samp_kc.size(0)))
+    _, S, Vh = torch.linalg.svd(samp_kc, full_matrices=False)
+    W_k = Vh[:eff_pcs].T.contiguous()  # (K, eff_pcs)
+    sd = (S[:eff_pcs] / math.sqrt(max(1, samp_kc.size(0) - 1))).clamp(min=1e-4)
+    W_scaled = (W_k / sd.unsqueeze(0)).cpu().numpy()  # (K, eff_pcs)
+    m_k_np = m_k.squeeze(0).cpu().numpy()
+    mu_aa_k = mu_aa @ cache.basis_k  # (20, K)
+    shift_by_aa = (mu_aa_k + m_k_np[None, :]) @ W_scaled  # (20, eff_pcs)
+    del samp_k, samp_kc
+
+    M = len(view_indices)
+    v_arr = np.asarray(view_indices, dtype=np.int64)
+    lens = np.minimum(max_len, cache.view_offsets[v_arr + 1] - cache.view_offsets[v_arr])
+    L_lim = int(max(1, np.max(lens))) if M > 0 else 1
+
+    tok_out = np.zeros((M, L_lim, eff_pcs), dtype=np.float32)
+    mask_out = np.zeros((M, L_lim), dtype=bool)
+    for row_i, vi in enumerate(v_arr.tolist()):
+        o0 = int(cache.view_offsets[vi])
+        o1 = min(int(cache.view_offsets[vi + 1]), o0 + L_lim)
+        Li = o1 - o0
+        if Li <= 0:
+            continue
+        p_raw = cache.ragged_proj[o0:o1].astype(np.float32)
+        a_i = cache.ragged_aa[o0:o1]
+        tok_out[row_i, :Li] = (p_raw @ W_scaled) - shift_by_aa[a_i]
+        mask_out[row_i, :Li] = True
+
+    return torch.from_numpy(tok_out), torch.from_numpy(mask_out)

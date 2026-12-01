@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Held-Out Evaluation Set Health Audit</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground, #e5e7eb);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .stack { display: flex; flex-direction: column; gap: 14px; }
+  .card {
+    background: var(--card, #18181b);
+    border: 1px solid var(--border, #27272a);
+    border-radius: var(--radius, 8px);
+    padding: 16px;
+  }
+  .card-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--foreground, #f4f4f5);
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .card-sub {
+    font-size: 11.5px;
+    color: var(--muted-foreground, #a1a1aa);
+    margin-bottom: 12px;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 560px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .kpi {
+    background: var(--secondary, #27272a);
+    border-radius: var(--radius, 8px);
+    padding: 11px 12px;
+    border-left: 3px solid var(--destructive, #ef4444);
+  }
+  .kpi.warn { border-left-color: var(--warning, #f59e0b); }
+  .kpi.ok { border-left-color: var(--success, #22c55e); }
+  .kpi-label {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted-foreground, #a1a1aa);
+  }
+  .kpi-val {
+    font-size: 20px;
+    font-weight: 700;
+    font-family: var(--font-mono, monospace);
+    margin: 2px 0;
+    color: var(--foreground, #fafafa);
+  }
+  .kpi-note {
+    font-size: 11px;
+    color: var(--muted-foreground, #a1a1aa);
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 185px 1fr 132px;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 11.5px;
+  }
+  @media (max-width: 520px) {
+    .bar-row { grid-template-columns: 118px 1fr 88px; font-size: 10.5px; }
+  }
+  .bar-label {
+    color: var(--foreground, #e4e4e7);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bar-track {
+    height: 14px;
+    background: var(--secondary, #27272a);
+    border-radius: 3px;
+    position: relative;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 3px;
+  }
+  .bar-val {
+    font-family: var(--font-mono, monospace);
+    font-size: 11px;
+    text-align: right;
+    color: var(--muted-foreground, #d4d4d8);
+    white-space: nowrap;
+  }
+  .ref-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1.5px;
+    background: var(--muted-foreground, #a1a1aa);
+    opacity: 0.65;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 600px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--muted-foreground, #a1a1aa);
+    margin-bottom: 10px;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  .pill {
+    font-family: var(--font-mono, monospace);
+    font-size: 10.5px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--secondary, #27272a);
+    color: var(--muted-foreground, #d4d4d8);
+  }
+  .mde-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+    margin-top: 6px;
+  }
+  .mde-table th, .mde-table td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border, #27272a);
+    text-align: right;
+    font-family: var(--font-mono, monospace);
+  }
+  .mde-table th:first-child, .mde-table td:first-child {
+    text-align: left;
+    font-family: var(--font-sans, system-ui, sans-serif);
+  }
+  .mde-table th {
+    font-size: 10.5px;
+    color: var(--muted-foreground, #a1a1aa);
+    font-weight: 600;
+  }
+  .hi-bad { color: var(--destructive, #f87171); font-weight: 600; }
+  .hi-warn { color: var(--warning, #fbbf24); font-weight: 600; }
+  .hi-good { color: var(--success, #4ade80); font-weight: 600; }
+  .decomp-bar {
+    display: flex;
+    height: 18px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 8px 0 6px;
+  }
+  .decomp-seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--background, #09090b);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div class="stack">
+
+  <!-- Top KPI Strip -->
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Part-B F0 Leak</div>
+      <div class="kpi-val">41.7%</div>
+      <div class="kpi-note">1,279/3,064 &ge;25%-ID (c50); +16.2pp v3 TPR</div>
+    </div>
+    <div class="kpi warn">
+      <div class="kpi-label">Clean W5.5 Leak</div>
+      <div class="kpi-val">9.2%</div>
+      <div class="kpi-note">233/2,522 hit F0 train (c50); 0 from W7/7.1</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">F0 4-BB MDE</div>
+      <div class="kpi-val">0.042</div>
+      <div class="kpi-note">CB pAUC@2% (8.9pp TPR@1%) at 80% pwr</div>
+    </div>
+    <div class="kpi warn">
+      <div class="kpi-label">Cell Drift (W7+)</div>
+      <div class="kpi-val">0.742</div>
+      <div class="kpi-note">Max 28d AUROC old eval vs W7+ train</div>
+    </div>
+  </div>
+
+  <!-- Panel 1: Leakage & Score Inflation -->
+  <div class="card">
+    <div class="card-title">
+      <span>1. Homology Leakage (&ge;25%-ID, cov50) &amp; v3 TPR@1% Inflation</span>
+      <span class="pill">MMseqs2 -s 7.5 -e 1e-2 bidir</span>
+    </div>
+    <div class="card-sub">Share of each held-out slice with a &ge;25%-ID match in active Fold-0 training (60,955 syn / 9,600 nat)</div>
+    <div id="leak-chart"></div>
+  </div>
+
+  <!-- Panel 2: Within-Cell Drift + Variance/Power side-by-side -->
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">
+        <span>2. Same-Cell Drift: Old Part-B vs W7/W7.1</span>
+      </div>
+      <div class="card-sub">28d surface HistGB 5-fold AUROC (0.50 = identical; conditioned cells shifted strongly)</div>
+      <div class="legend">
+        <span class="legend-item"><span class="swatch" style="background:var(--destructive, #ef4444)"></span>Homolog / Struct / EC</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--chart-2, #38bdf8)"></span>Unconditional</span>
+      </div>
+      <div id="drift-chart"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>3. 4-Backbone Shootout Power (MDE)</span>
+      </div>
+      <div class="card-sub">80% power, 6-pair Bonferroni (&alpha;=0.0083), stratified bootstrap B=1,500 (r<sub>nat</sub>=0.70)</div>
+      <table class="mde-table">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Fold-0</th>
+            <th>F0+F1</th>
+            <th>5-Fold*</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>CB pAUC@2%</td>
+            <td class="hi-bad">0.0419</td>
+            <td class="hi-warn">0.0305</td>
+            <td class="hi-good">0.0188</td>
+          </tr>
+          <tr>
+            <td>CB TPR@1%Pool</td>
+            <td class="hi-bad">8.95pp</td>
+            <td class="hi-warn">5.83pp</td>
+            <td class="hi-good">4.00pp</td>
+          </tr>
+          <tr>
+            <td>CB TPR@1%InD</td>
+            <td class="hi-bad">10.53pp</td>
+            <td class="hi-bad">12.35pp</td>
+            <td class="hi-warn">4.71pp</td>
+          </tr>
+          <tr>
+            <td>W5.5 pAUC@2%</td>
+            <td class="hi-bad">0.0426</td>
+            <td class="hi-warn">0.0297</td>
+            <td class="hi-good">0.0190</td>
+          </tr>
+          <tr>
+            <td>W5.5 TPR@1%P</td>
+            <td class="hi-bad">8.72pp</td>
+            <td class="hi-warn">6.08pp</td>
+            <td class="hi-good">3.90pp</td>
+          </tr>
+          <tr>
+            <td>Dark@InD1%</td>
+            <td class="hi-bad">3.71pp</td>
+            <td class="hi-bad">3.35pp</td>
+            <td class="hi-good">1.66pp</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="margin-top: 14px;">
+        <div style="font-size: 11.5px; font-weight: 600; color: var(--foreground);">Fold-0 CB TPR@1% Variance Breakdown</div>
+        <div class="decomp-bar">
+          <div class="decomp-seg" style="width: 74.9%; background: var(--chart-1, #f97316);">74.9% Natural 1% tail (24 seqs)</div>
+          <div class="decomp-seg" style="width: 25.1%; background: var(--chart-3, #a78bfa);">25.1% Syn</div>
+        </div>
+        <div class="card-sub" style="margin-bottom: 0;">
+          Natural-tail SE = 1.88pp vs Synthetic SE = 1.09pp. Adding folds cuts MDE ~2.2&times;; adding more eval naturals helps most.
+        </div>
+      </div>
+
+      <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border, #27272a);">
+        <div style="font-size: 11.5px; font-weight: 600; color: var(--foreground); margin-bottom: 4px;">Natural Mix Drift (Weighted Train vs Eval)</div>
+        <div style="font-size: 11px; color: var(--muted-foreground);">
+          <strong style="color: var(--warning, #fbbf24);">DarkMatter</strong> gets <strong>41.5%</strong> of neg grad weight (84.5% AuxV26), with GC<sub>axis</sub> <strong>&minus;0.001</strong> vs Eval <strong>&minus;0.058</strong> (&Delta;+0.057) &rarr; drives Dark@InD1% FP jump (2.3%&ndash;4.0%).
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const leakData = [
+  { label: "Part-B F0: EC-tag (126)", pct: 58.7, note: "58.7% (v3 Δ -5.2pp)", color: "var(--destructive, #ef4444)" },
+  { label: "Part-B F0: Homolog (499)", pct: 57.9, note: "57.9% (v3 Δ +9.2pp)", color: "var(--destructive, #ef4444)" },
+  { label: "Part-B F0: Structure (924)", pct: 56.2, note: "56.2% (v3 Δ +9.1pp)", color: "var(--destructive, #ef4444)" },
+  { label: "Mini-LOAO PB: ProtMamba", pct: 54.8, note: "54.8% other-arch", color: "var(--warning, #f59e0b)" },
+  { label: "Part-B F0: ALL (3,064)", pct: 41.7, note: "41.7% (v3 Δ +16.2pp)", color: "var(--destructive, #ef4444)" },
+  { label: "Mini-LOAO PB: PoET-2 / Dayh", pct: 37.6, note: "37.6% / 37.5% other", color: "var(--warning, #f59e0b)" },
+  { label: "Part-B F0: Uncond (1,515)", pct: 26.2, note: "26.2% (v3 Δ +26.1pp)", color: "var(--warning, #f59e0b)" },
+  { label: "Nat12k InD vs Train Syn", pct: 22.5, note: "22.5% (6.9x FPR!)", color: "var(--chart-4, #ec4899)" },
+  { label: "Nat12k Cross-Fold (Nat-Nat)", pct: 12.9, note: "12.9% (ExDom 23.5%)", color: "var(--chart-3, #a78bfa)" },
+  { label: "Clean W5.5 (2,522) @ cov50", pct: 9.24, note: "9.2% (v3 Δ +26.4pp)", color: "var(--warning, #f59e0b)" },
+  { label: "Mini-LOAO W5.5: PoET-2", pct: 6.0, note: "6.0% (EvoDiff 2.9%)", color: "var(--success, #22c55e)" }
+];
+
+const leakEl = document.getElementById("leak-chart");
+leakData.forEach(d => {
+  const row = document.createElement("div");
+  row.className = "bar-row";
+  row.innerHTML = `
+    <div class="bar-label" title="${d.label}">${d.label}</div>
+    <div class="bar-track">
+      <div class="bar-fill" style="width:${Math.min(100, d.pct)}%; background:${d.color};"></div>
+    </div>
+    <div class="bar-val">${d.note}</div>
+  `;
+  leakEl.appendChild(row);
+});
+
+const driftData = [
+  { cell: "poet2_homolog", auc: 0.742, cond: true },
+  { cell: "dayhoff_3b_homolog", auc: 0.727, cond: true },
+  { cell: "ESM-3_Open", auc: 0.709, cond: true },
+  { cell: "protmamba_qlfix", auc: 0.697, cond: true },
+  { cell: "Saprot", auc: 0.690, cond: true },
+  { cell: "dplm2_650m_invfold", auc: 0.628, cond: true },
+  { cell: "ESM-IF1", auc: 0.604, cond: true },
+  { cell: "poet2_struct", auc: 0.599, cond: true },
+  { cell: "ProteinMPNN / zymctrl_fd", auc: 0.591, cond: true },
+  { cell: "dplm2_uncond_soft", auc: 0.534, cond: false },
+  { cell: "dayhoff_170m_uncond", auc: 0.532, cond: false },
+  { cell: "rita_xl_base", auc: 0.523, cond: false },
+  { cell: "progen2_xlarge_base", auc: 0.509, cond: false },
+  { cell: "poet2 / rita_m / pg3 unc", auc: 0.477, cond: false }
+];
+
+const driftEl = document.getElementById("drift-chart");
+driftData.forEach(d => {
+  // Scale 0.40 -> 0.80 across 0%..100%
+  const pct = Math.max(2, Math.min(100, ((d.auc - 0.40) / 0.40) * 100));
+  const refPct = ((0.50 - 0.40) / 0.40) * 100; // 25%
+  const col = d.cond ? "var(--destructive, #ef4444)" : "var(--chart-2, #38bdf8)";
+  const row = document.createElement("div");
+  row.className = "bar-row";
+  row.style.gridTemplateColumns = "138px 1fr 44px";
+  row.innerHTML = `
+    <div class="bar-label" title="${d.cell}">${d.cell}</div>
+    <div class="bar-track">
+      <div class="bar-fill" style="width:${pct}%; background:${col};"></div>
+      <div class="ref-line" style="left:${refPct}%;" title="AUROC 0.50"></div>
+    </div>
+    <div class="bar-val">${d.auc.toFixed(3)}</div>
+  `;
+  driftEl.appendChild(row);
+});
+</script>
+</body>
+</html>

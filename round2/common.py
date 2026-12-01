@@ -297,6 +297,11 @@ def match_target_lengths(
         ]
         still_unmatched: List[int] = []
         for t_len in unmatched_targets:
+            if unique_group_key:
+                remaining = [
+                    i for i in remaining
+                    if extract_group(candidates[i][0]) not in used_groups
+                ]
             if not remaining:
                 still_unmatched.append(t_len)
                 continue
@@ -412,7 +417,7 @@ def resolve_or_fetch_afdb_pdb(
     else:
         dest = Path(__file__).resolve().parent / "inputs_cache" / "pdbs" / "fetched" / f"{acc}.pdb"
     dest.parent.mkdir(parents=True, exist_ok=True)
-    for ver in ("v4", "v6", "v3"):
+    for ver in ("v6", "v4", "v3"):
         url = f"https://alphafold.ebi.ac.uk/files/AF-{acc}-F1-model_{ver}.pdb"
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "pangram-bio/1.0"})

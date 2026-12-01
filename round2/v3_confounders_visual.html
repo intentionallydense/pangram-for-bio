@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v2.7 vs v3 Confounder &amp; Shortcut Forensics</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans);
+    color: var(--foreground);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 560px) {
+    .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 13px;
+  }
+  .kpi-label {
+    font-size: 10.5px;
+    color: var(--muted-foreground);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+  .kpi-val {
+    font-size: 18px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+  }
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    margin-top: 2px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 620px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px 16px;
+    margin-bottom: 14px;
+  }
+  .panel-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+  .panel-sub {
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+    margin-bottom: 10px;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--muted-foreground);
+    margin-bottom: 8px;
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .leg-dot { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+  svg { display: block; width: 100%; overflow: visible; }
+  .bar-lbl { fill: var(--foreground); font-size: 11px; font-family: var(--font-sans); }
+  .mono-lbl { fill: var(--muted-foreground); font-size: 10.5px; font-family: var(--font-mono); }
+  .axis-lbl { fill: var(--muted-foreground); font-size: 10px; font-family: var(--font-mono); }
+  .grid-line { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2,3; }
+  .zero-line { stroke: var(--muted-foreground); stroke-width: 1; opacity: 0.7; }
+</style>
+</head>
+<body>
+
+<div class="kpi-row">
+  <div class="kpi">
+    <div class="kpi-label">Homolog FP Ratio</div>
+    <div class="kpi-val" style="color: var(--success)">2.31× → 1.16×</div>
+    <div class="kpi-sub">Family shortcut nearly gone</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Nat-Only Surface R²</div>
+    <div class="kpi-val" style="color: var(--warning)">13.2% → 13.7%</div>
+    <div class="kpi-sub">Pooled 39.3→37.7% · W55 31.6→32.2%</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Cys / Ent Nat ρ</div>
+    <div class="kpi-val" style="color: var(--destructive)">−.063 → −.141</div>
+    <div class="kpi-sub">cys_count 2.2× · ent −.167→−.234</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">DarkMatter @InD1%</div>
+    <div class="kpi-val" style="color: var(--destructive)">1.92% → 2.83%</div>
+    <div class="kpi-sub">34/1200 FPs · Δz=+0.45 vs InD</div>
+  </div>
+</div>
+
+<!-- PANEL 1: LENGTH-CONTROLLED PARTIAL RHO SHIFT (v2.7 -> v3) -->
+<div class="panel">
+  <div class="panel-title">1. Length-Controlled Shortcuts Inside Eval Naturals (N=4,800): v2.7 → v3</div>
+  <div class="panel-sub">Partial |Spearman ρ| after removing L, log(L), 1/L. Blocking the family shortcut pushed v3 harder onto intra-family entropy &amp; cysteine gaps; GC/GARP bias stayed flat.</div>
+  <div class="legend">
+    <span class="leg-item"><span class="leg-dot" style="background:var(--muted-foreground)"></span>v2.7 (`v27_base_ens`)</span>
+    <span class="leg-item"><span class="leg-dot" style="background:var(--destructive)"></span>v3 stronger shortcut (Δ|ρ| ≥ +0.025)</span>
+    <span class="leg-item"><span class="leg-dot" style="background:var(--chart-1)"></span>v3 unchanged / persisted</span>
+  </div>
+  <div id="chart-pcorr"></div>
+</div>
+
+<!-- PANEL 2 & 3 SIDE BY SIDE -->
+<div class="grid-2">
+  <div class="panel" style="margin-bottom:0">
+    <div class="panel-title">2. Stratum Calibration Wedge (v2.7 → v3)</div>
+    <div class="panel-sub">Relative mean logit shift Δz and 99th-pct Δq99 create a +0.45σ wedge between DarkMatter and Pre2021_InDist.</div>
+    <div class="legend">
+      <span class="leg-item"><span class="leg-dot" style="background:var(--chart-1)"></span>Δ median logit</span>
+      <span class="leg-item"><span class="leg-dot" style="background:var(--warning)"></span>Δ q99 logit</span>
+    </div>
+    <div id="chart-wedge"></div>
+  </div>
+
+  <div class="panel" style="margin-bottom:0">
+    <div class="panel-title">3. What the 34 v3 DarkMatter FPs (@InD1%) Look Like</div>
+    <div class="panel-sub">Cohen's d (DarkMatter FPs vs DarkMatter TNs): high-GC, Arg-rich, low-Asn, low-K/KR natural outliers.</div>
+    <div class="legend">
+      <span class="leg-item"><span class="leg-dot" style="background:var(--destructive)"></span>Enriched in DM FPs (+d)</span>
+      <span class="leg-item"><span class="leg-dot" style="background:var(--chart-2)"></span>Depleted in DM FPs (−d)</span>
+    </div>
+    <div id="chart-dmfp"></div>
+  </div>
+</div>
+
+<!-- PANEL 4: SURFACE R2 COMPARISON -->
+<div class="panel" style="margin-bottom:0">
+  <div class="panel-title">4. Surface-Predictable Logit Variance R² (96d Trimmed HGB, 5-Fold CV): trim vs v2.7 vs v3</div>
+  <div class="panel-sub">v3 dropped DarkMatter-only surface R² (12.7%→8.5%) but overall Nat-only (13.2%→13.7%) and Clean W5.5 (31.6%→32.2%) surface reliance remained high.</div>
+  <div class="legend">
+    <span class="leg-item"><span class="leg-dot" style="background:var(--muted-foreground)"></span>v2.7 (`v27_base_ens`)</span>
+    <span class="leg-item"><span class="leg-dot" style="background:var(--chart-1)"></span>v3 (`head16_ens`)</span>
+  </div>
+  <div id="chart-r2"></div>
+</div>
+
+<script>
+const svgNS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(svgNS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+// 1. Length-controlled partial |rho| inside naturals (v2.7 vs v3)
+(function() {
+  const rows = [
+    ["q10_ent20 (−)", 0.221, 0.263, true],
+    ["min_ent20 (−)", 0.211, 0.238, true],
+    ["shannon_ent (−)", 0.167, 0.234, true],
+    ["std_ent20 (+)", 0.173, 0.191, false],
+    ["zlib_ratio (−)", 0.126, 0.182, true],
+    ["homodipep_obs (+)", 0.155, 0.175, false],
+    ["max_single_aa (+)", 0.130, 0.171, true],
+    ["garp_frac (+)", 0.153, 0.161, false],
+    ["gc_axis (+)", 0.150, 0.154, false],
+    ["aa_C (−)", 0.082, 0.146, true],
+    ["uniq_4mer (−)", 0.120, 0.145, true],
+    ["cys_count (−)", 0.063, 0.141, true],
+    ["aa_A (+)", 0.131, 0.140, false],
+    ["aa_N (−)", 0.123, 0.123, false],
+    ["eka_frac (+)", 0.082, 0.104, false],
+    ["n_distinct_aa (−)", 0.064, 0.100, true],
+  ];
+  const W = 680, left = 140, barW = 360, rowH = 22, top = 8;
+  const H = top + rows.length * rowH + 22;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H }, document.getElementById("chart-pcorr"));
+  const xMap = v => left + (v / 0.30) * barW;
+
+  for (const t of [0, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30]) {
+    const x = xMap(t);
+    el("line", { x1: x, y1: top, x2: x, y2: H - 18, class: t === 0 ? "zero-line" : "grid-line" }, svg);
+    const tx = el("text", { x: x, y: H - 4, "text-anchor": "middle", class: "axis-lbl" }, svg);
+    tx.textContent = t.toFixed(2);
+  }
+  rows.forEach(([name, v27, v3, worse], i) => {
+    const y = top + i * rowH;
+    const lbl = el("text", { x: left - 8, y: y + 13.5, "text-anchor": "end", class: "mono-lbl" }, svg);
+    lbl.textContent = name;
+    el("rect", { x: left, y: y + 2.5, width: Math.max(2, xMap(v27) - left), height: 7.5, rx: 1.5, fill: "var(--muted-foreground)", opacity: "0.55" }, svg);
+    el("rect", { x: left, y: y + 11, width: Math.max(2, xMap(v3) - left), height: 7.5, rx: 1.5, fill: worse ? "var(--destructive)" : "var(--chart-1)" }, svg);
+    const d = v3 - v27;
+    const vLbl = el("text", { x: Math.max(xMap(v27), xMap(v3)) + 8, y: y + 13.5, class: "mono-lbl", style: worse ? "fill:var(--destructive)" : "" }, svg);
+    vLbl.textContent = `${v27.toFixed(3)} → ${v3.toFixed(3)} (${d >= 0 ? "+" : ""}${d.toFixed(3)})`;
+  });
+})();
+
+// 2. Stratum calibration wedge
+(function() {
+  const rows = [
+    ["Pre2021_InDist", -0.47, -0.74, "1.0%→1.0%"],
+    ["Post2021_Temp", -0.18, +0.63, "0.5%→1.0%"],
+    ["Excised_Dom", +0.24, -0.04, "0.6%→1.0%"],
+    ["DarkMatter", +0.44, +0.28, "1.9%→2.8%"],
+  ];
+  const W = 325, left = 96, right = 18, rowH = 44, top = 12;
+  const H = top + rows.length * rowH + 24;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H }, document.getElementById("chart-wedge"));
+  const plotW = W - left - right;
+  const xMap = v => left + ((v + 0.85) / 1.70) * plotW;
+
+  for (const t of [-0.8, -0.4, 0, 0.4, 0.8]) {
+    const x = xMap(t);
+    el("line", { x1: x, y1: top, x2: x, y2: H - 20, class: t === 0 ? "zero-line" : "grid-line" }, svg);
+    const tx = el("text", { x: x, y: H - 5, "text-anchor": "middle", class: "axis-lbl" }, svg);
+    tx.textContent = t === 0 ? "0" : (t > 0 ? "+" + t.toFixed(1) : t.toFixed(1));
+  }
+  const x0 = xMap(0);
+  rows.forEach(([st, dm, dq, fpr], i) => {
+    const y = top + i * rowH;
+    const lbl = el("text", { x: left - 6, y: y + 14, "text-anchor": "end", class: "bar-lbl", style: "font-size:10.5px" }, svg);
+    lbl.textContent = st;
+    const sub = el("text", { x: left - 6, y: y + 27, "text-anchor": "end", class: "mono-lbl", style: "font-size:9.5px" }, svg);
+    sub.textContent = "@InD1%: " + fpr;
+    const xm = xMap(dm);
+    el("rect", { x: Math.min(x0, xm), y: y + 5, width: Math.max(2, Math.abs(xm - x0)), height: 10, rx: 2, fill: "var(--chart-1)" }, svg);
+    const xq = xMap(dq);
+    el("rect", { x: Math.min(x0, xq), y: y + 18, width: Math.max(2, Math.abs(xq - x0)), height: 10, rx: 2, fill: "var(--warning)" }, svg);
+  });
+})();
+
+// 3. DarkMatter FP profile (Cohen's d)
+(function() {
+  const rows = [
+    ["aa_N", -0.52],
+    ["gc_axis", +0.51],
+    ["fymink_frac", -0.50],
+    ["ratio_K_KR", -0.50],
+    ["aa_R", +0.49],
+    ["garp_frac", +0.47],
+    ["motif_nglyco", -0.47],
+    ["aa_F", -0.43],
+    ["aa_K", -0.36],
+    ["chg_acf2", +0.34],
+  ];
+  const W = 325, left = 90, right = 18, rowH = 19, top = 8;
+  const H = top + rows.length * rowH + 22;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H }, document.getElementById("chart-dmfp"));
+  const plotW = W - left - right;
+  const xMap = v => left + ((v + 0.65) / 1.30) * plotW;
+
+  for (const t of [-0.6, -0.3, 0, 0.3, 0.6]) {
+    const x = xMap(t);
+    el("line", { x1: x, y1: top, x2: x, y2: H - 18, class: t === 0 ? "zero-line" : "grid-line" }, svg);
+    const tx = el("text", { x: x, y: H - 4, "text-anchor": "middle", class: "axis-lbl" }, svg);
+    tx.textContent = t === 0 ? "0" : (t > 0 ? "+" + t.toFixed(1) : t.toFixed(1));
+  }
+  const x0 = xMap(0);
+  rows.forEach(([fn, d], i) => {
+    const y = top + i * rowH;
+    const lbl = el("text", { x: left - 6, y: y + 12, "text-anchor": "end", class: "mono-lbl", style: "font-size:10px" }, svg);
+    lbl.textContent = fn;
+    const xd = xMap(d);
+    el("rect", {
+      x: Math.min(x0, xd), y: y + 3, width: Math.max(2, Math.abs(xd - x0)), height: 11, rx: 2,
+      fill: d > 0 ? "var(--destructive)" : "var(--chart-2)"
+    }, svg);
+  });
+})();
+
+// 4. Surface R2 comparison
+(function() {
+  const rows = [
+    ["Pooled OOF (Nat+Syn)", 39.3, 37.7],
+    ["Syn-only (Part-B OOF)", 37.3, 35.3],
+    ["Clean W5.5 Holdout", 31.6, 32.2],
+    ["Nat-only (All 4 strata)", 13.2, 13.7],
+    ["  Nat: DarkMatter", 12.7, 8.5],
+    ["  Nat: Excised_Dom", 12.5, 13.2],
+    ["  Nat: Pre2021_InDist", 7.0, 8.5],
+    ["  Nat: Post2021_Temp", 5.7, 8.4],
+  ];
+  const W = 680, left = 165, barW = 370, rowH = 22, top = 8;
+  const H = top + rows.length * rowH + 22;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H }, document.getElementById("chart-r2"));
+  const xMap = v => left + (v / 45) * barW;
+
+  for (const t of [0, 10, 20, 30, 40]) {
+    const x = xMap(t);
+    el("line", { x1: x, y1: top, x2: x, y2: H - 18, class: t === 0 ? "zero-line" : "grid-line" }, svg);
+    const tx = el("text", { x: x, y: H - 4, "text-anchor": "middle", class: "axis-lbl" }, svg);
+    tx.textContent = t + "%";
+  }
+  rows.forEach(([name, v27, v3], i) => {
+    const y = top + i * rowH;
+    const lbl = el("text", { x: left - 8, y: y + 13.5, "text-anchor": "end", class: "bar-lbl", style: "font-size:11px" }, svg);
+    lbl.textContent = name;
+    el("rect", { x: left, y: y + 2.5, width: Math.max(2, xMap(v27) - left), height: 7.5, rx: 1.5, fill: "var(--muted-foreground)", opacity: "0.55" }, svg);
+    el("rect", { x: left, y: y + 11, width: Math.max(2, xMap(v3) - left), height: 7.5, rx: 1.5, fill: "var(--chart-1)" }, svg);
+    const d = v3 - v27;
+    const vLbl = el("text", { x: Math.max(xMap(v27), xMap(v3)) + 8, y: y + 13.5, class: "mono-lbl" }, svg);
+    vLbl.textContent = `${v27.toFixed(1)}% → ${v3.toFixed(1)}% (${d >= 0 ? "+" : ""}${d.toFixed(1)}pp)`;
+  });
+})();
+</script>
+</body>
+</html>

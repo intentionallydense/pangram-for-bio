@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pangram-bio Full-Dataset Confounder Audit</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans);
+    color: var(--foreground);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 620px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 560px) {
+    .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+  }
+  .kpi-label {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+  .kpi-val {
+    font-size: 20px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    color: var(--foreground);
+  }
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    margin-top: 2px;
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .panel-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 3px;
+    color: var(--foreground);
+  }
+  .panel-sub {
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+    margin-bottom: 12px;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--muted-foreground);
+    margin-bottom: 8px;
+  }
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .leg-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  .bar-lbl {
+    fill: var(--foreground);
+    font-size: 11px;
+    font-family: var(--font-sans);
+  }
+  .mono-lbl {
+    fill: var(--muted-foreground);
+    font-size: 10.5px;
+    font-family: var(--font-mono);
+  }
+  .axis-lbl {
+    fill: var(--muted-foreground);
+    font-size: 10px;
+    font-family: var(--font-mono);
+  }
+  .grid-line {
+    stroke: var(--border);
+    stroke-width: 1;
+    stroke-dasharray: 2,3;
+  }
+  .zero-line {
+    stroke: var(--muted-foreground);
+    stroke-width: 1;
+    opacity: 0.65;
+  }
+</style>
+</head>
+<body>
+
+<div class="kpi-row">
+  <div class="kpi">
+    <div class="kpi-label">Surface-Only (No ESM-2)</div>
+    <div class="kpi-val" style="color: var(--chart-1)">0.755</div>
+    <div class="kpi-sub">AUROC (18.3% @1%FPR) trimmed</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Structure / W7 Pairs</div>
+    <div class="kpi-val" style="color: var(--destructive)">0.902</div>
+    <div class="kpi-sub">46.3% @1%FPR (W7: 0.899 / 52%)</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">v2.7 Logit Surface R²</div>
+    <div class="kpi-val" style="color: var(--warning)">39.3%</div>
+    <div class="kpi-sub">13.2% Nat-only · 37.3% Syn-only</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">DarkMatter Train/Eval</div>
+    <div class="kpi-val" style="color: var(--chart-4)">0.616</div>
+    <div class="kpi-sub">AuxV26 vs Nat12k (GC d=+0.34)</div>
+  </div>
+</div>
+
+<!-- PANEL 1: FEATURE BLOCK ABLATION -->
+<div class="panel">
+  <div class="panel-title">1. How Much Signal Comes Purely From Non-Neural Confounders? (5-Fold CV vs Nat12k)</div>
+  <div class="panel-sub">Cell-balanced Active Synthetics (W2–W7, N=13,317) vs Nat12k (N=12,000). All blocks except #2 use detector-visible trimmed interior <code>seq[10:-5]</code>.</div>
+  <div class="legend">
+    <span class="leg-item"><span class="leg-dot" style="background:var(--chart-1)"></span>AUROC (dashed = 0.50 random)</span>
+    <span class="leg-item"><span class="leg-dot" style="background:var(--chart-2)"></span>TPR @ 1% Pooled Nat FPR</span>
+  </div>
+  <div id="chart-ablation"></div>
+</div>
+
+<!-- PANEL 2: PER-CELL VULNERABILITY -->
+<div class="panel">
+  <div class="panel-title">2. Per-Generator Surface Confounder Vulnerability (All 31 Canonical Cells, 96d Trimmed HGB vs Nat12k)</div>
+  <div class="panel-sub">Even the hardest fulldist &amp; homolog generators leak 0.625–0.70 AUROC purely from trimmed sequence statistics (no ESM-2).</div>
+  <div class="legend">
+    <span class="leg-item"><span class="leg-dot" style="background:var(--destructive)"></span>structure</span>
+    <span class="leg-item"><span class="leg-dot" style="background:var(--warning)"></span>ec_tag</span>
+    <span class="leg-item"><span class="leg-dot" style="background:var(--chart-1)"></span>uncond</span>
+    <span class="leg-item"><span class="leg-dot" style="background:var(--chart-2)"></span>homolog</span>
+  </div>
+  <div id="chart-cells"></div>
+</div>
+
+<!-- PANEL 3 & 4 SIDE BY SIDE -->
+<div class="grid-2">
+  <div class="panel" style="margin-bottom:0">
+    <div class="panel-title">3. Active v2.7 Shortcuts (Length-Controlled Partial ρ)</div>
+    <div class="panel-sub">After residualizing L, log(L), 1/L: features pushing BOTH Natural &amp; Synthetic v2.7 logits in the same direction.</div>
+    <div class="legend">
+      <span class="leg-item"><span class="leg-dot" style="background:var(--chart-5)"></span>Nat-only partial ρ</span>
+      <span class="leg-item"><span class="leg-dot" style="background:var(--chart-1)"></span>Syn-only partial ρ</span>
+    </div>
+    <div id="chart-v27"></div>
+  </div>
+
+  <div class="panel" style="margin-bottom:0">
+    <div class="panel-title">4. Positional JSD Across TRIM_N=10 &amp; TRIM_C=5 Cutlines</div>
+    <div class="panel-sub">Ratio of per-position JSD(Syn||Nat12k) to interior AA JSD (0.00199 bits). C-6..C-18 stays 1.5–2.0× elevated inside the visible window.</div>
+    <div class="legend">
+      <span class="leg-item"><span class="leg-dot" style="background:var(--muted-foreground)"></span>Trimmed away</span>
+      <span class="leg-item"><span class="leg-dot" style="background:var(--chart-3)"></span>Visible to detector</span>
+    </div>
+    <div id="chart-pos"></div>
+  </div>
+</div>
+
+<script>
+const svgNS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(svgNS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+// 1. Feature-block ablation chart
+(function() {
+  const data = [
+    { name: "Length only (L, L%5, L%10) [HGB]", auc: 0.492, tpr: 0.8 },
+    { name: "RAW Termini N0..9 + C-5..-1 (trimmed)", auc: 0.629, tpr: 4.7 },
+    { name: "VISIBLE Near-Termini N10..29 + C-25..-6", auc: 0.642, tpr: 6.9 },
+    { name: "Trimmed 3-mer Tripeptides (8000d) [LR]", auc: 0.675, tpr: 6.8 },
+    { name: "Trimmed 1-mer AA (20d) [LR linear]", auc: 0.711, tpr: 10.8 },
+    { name: "Trimmed 2-mer Dipeptides (400d) [LR]", auc: 0.722, tpr: 10.9 },
+    { name: "Trimmed 1-mer AA (20d) [HGB nonlin/cov]", auc: 0.745, tpr: 15.4 },
+    { name: "Biophys+pI+TM+Periodicity+Rep (no AA)", auc: 0.751, tpr: 17.4 },
+    { name: "ALL Trimmed Scalars (96d) [HGB]", auc: 0.755, tpr: 18.3 },
+    { name: "Subset: Structure-cond (96d) [HGB]", auc: 0.902, tpr: 46.3 },
+  ];
+  const W = 680, left = 248, midGap = 20, aucW = 205, tprW = 115, rowH = 24, top = 16;
+  const H = top + data.length * rowH + 22;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H }, document.getElementById("chart-ablation"));
+
+  // Grid lines for AUROC (0.5 to 1.0)
+  const aucX = v => left + Math.max(0, (v - 0.45) / 0.55) * aucW;
+  for (const t of [0.5, 0.6, 0.7, 0.8, 0.9, 1.0]) {
+    const x = aucX(t);
+    el("line", { x1: x, y1: top - 4, x2: x, y2: H - 20, class: t === 0.5 ? "zero-line" : "grid-line" }, svg);
+    const tx = el("text", { x: x, y: H - 6, "text-anchor": "middle", class: "axis-lbl" }, svg);
+    tx.textContent = t.toFixed(1);
+  }
+  const tprLeft = left + aucW + midGap + 34;
+  const tprX = v => tprLeft + (v / 55) * tprW;
+  for (const t of [0, 15, 30, 45]) {
+    const x = tprX(t);
+    el("line", { x1: x, y1: top - 4, x2: x, y2: H - 20, class: "grid-line" }, svg);
+    const tx = el("text", { x: x, y: H - 6, "text-anchor": "middle", class: "axis-lbl" }, svg);
+    tx.textContent = t + "%";
+  }
+
+  data.forEach((d, i) => {
+    const y = top + i * rowH;
+    const lbl = el("text", { x: left - 8, y: y + 14, "text-anchor": "end", class: "bar-lbl" }, svg);
+    lbl.textContent = d.name;
+
+    const x0 = aucX(0.5);
+    const x1 = aucX(d.auc);
+    const barX = Math.min(x0, x1);
+    const barW = Math.max(2, Math.abs(x1 - x0));
+    el("rect", {
+      x: barX, y: y + 4, width: barW, height: 13, rx: 3,
+      fill: d.auc >= 0.85 ? "var(--destructive)" : (d.name.includes("VISIBLE") ? "var(--chart-3)" : "var(--chart-1)")
+    }, svg);
+    const vLbl = el("text", { x: Math.max(x0, x1) + 5, y: y + 14, class: "mono-lbl" }, svg);
+    vLbl.textContent = d.auc.toFixed(3);
+
+    const tw = Math.max(2, (d.tpr / 55) * tprW);
+    el("rect", {
+      x: tprLeft, y: y + 4, width: tw, height: 13, rx: 3,
+      fill: d.tpr >= 40 ? "var(--destructive)" : "var(--chart-2)"
+    }, svg);
+    const tLbl = el("text", { x: tprLeft + tw + 4, y: y + 14, class: "mono-lbl" }, svg);
+    tLbl.textContent = d.tpr.toFixed(1) + "%";
+  });
+})();
+
+// 2. Per-cell vulnerability (31 cells, compact horizontal bars)
+(function() {
+  const cells = [
+    ["ProteinMPNN","structure",0.989,83.8,"EKA 29.4%, Cys0 40%"],
+    ["ESM-3_Open","structure",0.986,78.9,"EKA 29.7%, Ent 3.58"],
+    ["dplm2_650m_invfold","structure",0.985,84.9,"HmEx +0.054, Cys0 52%"],
+    ["dplm2_650m_uncond","uncond",0.956,68.0,"HmEx +0.051, GC +0.108"],
+    ["poet2_uncond","uncond",0.955,56.0,"Cys0 68%, Met0 49%"],
+    ["dplm_650m_base","uncond",0.945,57.9,"Ent 3.52, Cys0 54%"],
+    ["dplm_150m_base","uncond",0.939,51.8,"Ent 3.58, Cys0 52%"],
+    ["ESM-IF1","structure",0.927,44.7,"EKA 27.4%, Cys0 40%"],
+    ["dplm2_650m_uncond_soft","uncond",0.923,45.5,"GC +0.095, HmEx +0.015"],
+    ["Saprot","structure",0.919,48.0,"EKA 25.7%, Cys0 40%"],
+    ["progen3_762m_uncond","uncond",0.919,31.5,"GC +0.102, Cys0 54%"],
+    ["dayhoff_170m_uncond","uncond",0.901,36.0,"Cys0 62%, Met0 39%"],
+    ["rita_m_base","uncond",0.881,22.5,"Cys0 54%, GC +0.075"],
+    ["zymctrl_base","ec_tag",0.859,33.5,"GC +0.123, K/KR 0.37"],
+    ["rita_xl_base","uncond",0.841,16.0,"Cys0 52%, GC +0.074"],
+    ["progen2_xlarge_base","uncond",0.828,14.3,"GC +0.106, K/KR 0.38"],
+    ["zymctrl_fulldist","ec_tag",0.816,13.7,"GC +0.057, K/KR 0.43"],
+    ["poet2_struct","structure",0.800,10.7,"Cys0 32%, EKA 22.2%"],
+    ["progen2_large_fulldist","uncond",0.792,13.0,"GC +0.116, K/KR 0.36"],
+    ["ProtGPT2","uncond",0.750,16.1,"GC +0.076, K/KR 0.43"],
+    ["rita_xl_fulldist","uncond",0.748,11.6,"GC +0.063, K/KR 0.43"],
+    ["progen3_762m_fulldist","uncond",0.744,6.0,"GC +0.048, K/KR 0.43"],
+    ["protmamba_qlfix","homolog",0.698,7.0,"Cys0 28%, Met0 19%"],
+    ["evo_640m_qlfix","uncond",0.691,6.2,"GC +0.035, K/KR 0.43"],
+    ["pg2_fulldist_clean","uncond",0.689,6.6,"GC +0.054, K/KR 0.42"],
+    ["evo_38m_base","uncond",0.678,4.3,"GC +0.040, K/KR 0.45"],
+    ["EvoDiff","uncond",0.677,5.7,"GC +0.032, K/KR 0.44"],
+    ["dayhoff_170m_fulldist","uncond",0.652,4.8,"GC +0.043, K/KR 0.43"],
+    ["poet2_fulldist","uncond",0.648,5.0,"GC +0.045, K/KR 0.44"],
+    ["poet2_homolog","homolog",0.634,3.6,"Cys0 27%, Met0 15%"],
+    ["dayhoff_3b_homolog","homolog",0.625,3.5,"Cys0 27%, Met0 14%"],
+  ];
+  const colorMap = {
+    structure: "var(--destructive)",
+    ec_tag: "var(--warning)",
+    uncond: "var(--chart-1)",
+    homolog: "var(--chart-2)"
+  };
+  const W = 680, left = 162, barArea = 260, rowH = 16.5, top = 8;
+  const H = top + cells.length * rowH + 22;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H }, document.getElementById("chart-cells"));
+  const xMap = v => left + ((v - 0.5) / 0.5) * barArea;
+
+  for (const t of [0.5, 0.6, 0.7, 0.8, 0.9, 1.0]) {
+    const x = xMap(t);
+    el("line", { x1: x, y1: top, x2: x, y2: H - 18, class: t === 0.5 ? "zero-line" : "grid-line" }, svg);
+    const tx = el("text", { x: x, y: H - 4, "text-anchor": "middle", class: "axis-lbl" }, svg);
+    tx.textContent = t.toFixed(1);
+  }
+  cells.forEach(([name, cond, auc, tpr, note], i) => {
+    const y = top + i * rowH;
+    const lbl = el("text", { x: left - 6, y: y + 11.5, "text-anchor": "end", class: "bar-lbl", style: "font-size:10.5px" }, svg);
+    lbl.textContent = name;
+    const bw = Math.max(2, xMap(auc) - left);
+    el("rect", { x: left, y: y + 2.5, width: bw, height: 10.5, rx: 2, fill: colorMap[cond] }, svg);
+    const vLbl = el("text", { x: left + bw + 5, y: y + 11.5, class: "mono-lbl", style: "font-size:10px" }, svg);
+    vLbl.textContent = `${auc.toFixed(3)} (${tpr.toFixed(0)}%)  ·  ${note}`;
+  });
+})();
+
+// 3. v2.7 Active Shortcuts (Length-controlled partial rho)
+(function() {
+  const feats = [
+    ["q10_ent20", -0.221, -0.306],
+    ["min_ent20", -0.211, -0.295],
+    ["std_ent20", +0.173, +0.222],
+    ["shannon_ent", -0.167, -0.382],
+    ["homodipep_obs", +0.155, +0.253],
+    ["garp_frac", +0.153, +0.211],
+    ["gc_axis", +0.150, +0.202],
+    ["arom_frac", -0.134, -0.235],
+    ["aa_A", +0.131, +0.212],
+    ["top_idp_mean", +0.131, +0.179],
+    ["max_aa_frac", +0.130, +0.304],
+    ["zlib_ratio", -0.126, -0.342],
+    ["aa_N", -0.123, -0.222],
+    ["uniq_4mer", -0.120, -0.226],
+  ];
+  const W = 325, left = 96, right = 18, rowH = 22, top = 8;
+  const H = top + feats.length * rowH + 22;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H }, document.getElementById("chart-v27"));
+  const plotW = W - left - right;
+  const xMap = v => left + ((v + 0.42) / 0.84) * plotW;
+
+  for (const t of [-0.4, -0.2, 0, 0.2, 0.4]) {
+    const x = xMap(t);
+    el("line", { x1: x, y1: top, x2: x, y2: H - 18, class: t === 0 ? "zero-line" : "grid-line" }, svg);
+    const tx = el("text", { x: x, y: H - 4, "text-anchor": "middle", class: "axis-lbl" }, svg);
+    tx.textContent = t === 0 ? "0" : (t > 0 ? "+" + t.toFixed(1) : t.toFixed(1));
+  }
+  const x0 = xMap(0);
+  feats.forEach(([name, rn, rs], i) => {
+    const y = top + i * rowH;
+    const lbl = el("text", { x: left - 6, y: y + 13, "text-anchor": "end", class: "mono-lbl" }, svg);
+    lbl.textContent = name;
+    // Nat bar (top)
+    const xn = xMap(rn);
+    el("rect", { x: Math.min(x0, xn), y: y + 2, width: Math.max(1.5, Math.abs(xn - x0)), height: 7.5, rx: 1.5, fill: "var(--chart-5)" }, svg);
+    // Syn bar (bottom)
+    const xs = xMap(rs);
+    el("rect", { x: Math.min(x0, xs), y: y + 10.5, width: Math.max(1.5, Math.abs(xs - x0)), height: 7.5, rx: 1.5, fill: "var(--chart-1)" }, svg);
+  });
+})();
+
+// 4. Positional JSD ratio across N+0..N+19 and C-15..C-1
+(function() {
+  const nData = [5.7,2.1,1.2,0.7,1.1,0.7,1.2,1.0,1.3,1.0, 1.0,1.3,1.0,1.2,1.5,1.2,0.9,1.3,0.9,1.2];
+  const cData = [2.0,1.4,1.4,1.3,1.7,1.8,1.7,1.7,1.8,2.0, 1.8,1.5,1.5,1.6,3.6]; // C-15 .. C-1
+  const W = 325, padL = 28, padR = 8, top1 = 16, h1 = 115, top2 = 175, h2 = 115, H = 330;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H }, document.getElementById("chart-pos"));
+
+  function drawMini(vals, topY, h, maxV, cutIdx, labels, title, isN) {
+    const t = el("text", { x: padL, y: topY - 4, class: "bar-lbl", style: "font-size:11px;font-weight:600" }, svg);
+    t.textContent = title;
+    const plotW = W - padL - padR;
+    const yMap = v => topY + h - (v / maxV) * h;
+    for (const g of [1, 2, 4]) {
+      if (g > maxV) continue;
+      const y = yMap(g);
+      el("line", { x1: padL, y1: y, x2: W - padR, y2: y, class: g === 1 ? "zero-line" : "grid-line" }, svg);
+      const tl = el("text", { x: padL - 4, y: y + 3, "text-anchor": "end", class: "axis-lbl" }, svg);
+      tl.textContent = g + "×";
+    }
+    const bw = plotW / vals.length;
+    vals.forEach((v, i) => {
+      const visible = isN ? (i >= cutIdx) : (i < cutIdx);
+      const x = padL + i * bw + 1.5;
+      const bh = (v / maxV) * h;
+      el("rect", {
+        x: x, y: topY + h - bh, width: Math.max(3, bw - 3), height: bh, rx: 1.5,
+        fill: visible ? "var(--chart-3)" : "var(--muted-foreground)",
+        opacity: visible ? "0.95" : "0.45"
+      }, svg);
+      if (labels[i]) {
+        const xl = el("text", { x: x + (bw - 3) / 2, y: topY + h + 12, "text-anchor": "middle", class: "axis-lbl" }, svg);
+        xl.textContent = labels[i];
+      }
+    });
+    // Cutline
+    const cx = padL + cutIdx * bw;
+    el("line", { x1: cx, y1: topY, x2: cx, y2: topY + h, stroke: "var(--destructive)", "stroke-width": 1.5, "stroke-dasharray": "3,2" }, svg);
+    const cl = el("text", { x: cx + (isN ? 4 : -4), y: topY + 11, "text-anchor": isN ? "start" : "end", style: "fill:var(--destructive);font-size:9.5px;font-family:var(--font-mono)" }, svg);
+    cl.textContent = isN ? "TRIM_N=10 →" : "← TRIM_C=5";
+  }
+
+  const nLabels = nData.map((_, i) => (i === 0 || i === 5 || i === 10 || i === 15 || i === 19) ? "N+" + i : "");
+  const cLabels = cData.map((_, i) => {
+    const rel = i - 15;
+    return (rel === -15 || rel === -10 || rel === -6 || rel === -1) ? "C" + rel : "";
+  });
+  drawMini(nData, top1, h1, 6.0, 10, nLabels, "N-terminus (N+0..N+19)", true);
+  drawMini(cData, top2, h2, 4.0, 10, cLabels, "C-terminus (C-15..C-1) — visible shelf 1.5–2.0×", false);
+})();
+</script>
+</body>
+</html>

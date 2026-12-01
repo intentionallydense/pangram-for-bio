@@ -48,6 +48,7 @@ from sklearn.preprocessing import StandardScaler
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import CANONICAL_AA, CANONICAL_AA_STR, is_valid_synthetic_seq, parse_fasta
+from construct_normalizer import normalize_construct_seq, sanitize_aa_seq
 
 
 def extract_stratum(header: str) -> str:
@@ -60,9 +61,10 @@ def preprocess_seq(
     force_m_start: bool = False,
     slice_nterm: int = 0,
     slice_cterm: int = 0,
+    strip_tags: bool = False,
 ) -> str:
-    s = seq
-    if force_m_start:
+    s = normalize_construct_seq(seq) if strip_tags else sanitize_aa_seq(seq)
+    if force_m_start and s:
         s = "M" + s[1:] if not s.startswith("M") else s
     if slice_nterm > 0 or slice_cterm > 0:
         end = len(s) - slice_cterm if slice_cterm > 0 else len(s)
@@ -109,20 +111,47 @@ def extract_embeddings_DualPool(
     max_len: int = 512,
     trim_nterm: int = 10,
     trim_cterm: int = 5,
+    trim_mode: str = "post_esm",
+    rope_buf_n: int = 2,
+    rope_buf_c: int = 2,
+    strip_tags: Optional[bool] = None,
+    already_preprocessed: bool = False,
     cache_path: Optional[Path] = None,
 ) -> Tuple[np.ndarray, np.ndarray]:
     """Extract both full-sequence mean-pooled embeddings (1..L) and interior-pooled embeddings
-    (1+trim_nterm .. L-trim_cterm) in a single forward pass over ESM-2."""
-    seq_hash = hashlib.sha256("\n".join(sequences).encode("utf-8")).hexdigest()[:16]
+    (`post_esm`: slice after ESM-2; `pre_esm`: slice flanks with RoPE edge buffer before ESM-2)."""
+    if trim_mode not in ("post_esm", "pre_esm"):
+        raise ValueError(f"Unsupported trim_mode={trim_mode!r}; expected 'post_esm' or 'pre_esm'")
+    if strip_tags is None:
+        strip_tags = trim_mode == "pre_esm"
+
+    if already_preprocessed:
+        work_sequences = [sanitize_aa_seq(s) for s in sequences]
+    else:
+        work_sequences = [
+            normalize_construct_seq(s) if strip_tags else sanitize_aa_seq(s)
+            for s in sequences
+        ]
+
+    seq_hash = hashlib.sha256("\n".join(work_sequences).encode("utf-8")).hexdigest()[:16]
     if cache_path and cache_path.exists():
         try:
             data = np.load(cache_path)
+            cached_mode = str(data["trim_mode"]) if "trim_mode" in data else "post_esm"
+            cached_strip = bool(data["strip_tags"]) if "strip_tags" in data else False
+            cached_max_len = int(data["max_len"]) if "max_len" in data else 512
+            cached_rbn = int(data["rope_buf_n"]) if "rope_buf_n" in data else 2
+            cached_rbc = int(data["rope_buf_c"]) if "rope_buf_c" in data else 2
             if (
                 str(data.get("seq_hash", "")) == seq_hash
                 and int(data.get("trim_nterm", -1)) == trim_nterm
                 and int(data.get("trim_cterm", -1)) == trim_cterm
+                and cached_mode == trim_mode
+                and cached_strip == bool(strip_tags)
+                and cached_max_len == max_len
+                and (trim_mode == "post_esm" or (cached_rbn == rope_buf_n and cached_rbc == rope_buf_c))
             ):
-                print(f"  Loaded cached embeddings ({len(sequences)} seqs) from {cache_path.name}")
+                print(f"  Loaded cached embeddings ({len(work_sequences)} seqs, {trim_mode}) from {cache_path.name}")
                 return data["embs_full"], data["embs_trimmed"]
         except Exception:
             pass
@@ -133,8 +162,8 @@ def extract_embeddings_DualPool(
     n_layers = model.num_layers
     embs_full = []
     embs_trimmed = []
-    for start in range(0, len(sequences), batch_size):
-        batch_seqs = sequences[start : start + batch_size]
+    for start in range(0, len(work_sequences), batch_size):
+        batch_seqs = work_sequences[start : start + batch_size]
         batch_data = [(f"seq_{start+i}", s[:max_len]) for i, s in enumerate(batch_seqs)]
         _, _, batch_tokens = batch_converter(batch_data)
         batch_tokens = batch_tokens.to(device)
@@ -148,30 +177,63 @@ def extract_embeddings_DualPool(
             e_full = reps[i, 1 : seq_len + 1].float().mean(dim=0).cpu().numpy()
             embs_full.append(e_full)
 
-            # Symmetric interior window: 1+trim_nterm .. seq_len-trim_cterm
-            t_start = 1 + trim_nterm
-            t_end = seq_len + 1 - trim_cterm
-            if t_end - t_start >= 20:
-                e_trim = reps[i, t_start:t_end].float().mean(dim=0).cpu().numpy()
-            else:
-                e_trim = e_full
-            embs_trimmed.append(e_trim)
+            if trim_mode == "post_esm":
+                # Symmetric interior window: 1+trim_nterm .. seq_len-trim_cterm (matches >=30 interior rule)
+                t_start = 1 + trim_nterm
+                t_end = seq_len + 1 - trim_cterm
+                if t_end - t_start >= 30:
+                    e_trim = reps[i, t_start:t_end].float().mean(dim=0).cpu().numpy()
+                else:
+                    e_trim = e_full
+                embs_trimmed.append(e_trim)
 
-        if (start // batch_size + 1) % 25 == 0 or start + batch_size >= len(sequences):
-            print(f"  Embedded {min(start + batch_size, len(sequences))}/{len(sequences)} sequences")
+        if trim_mode == "pre_esm":
+            trim_batch_data = []
+            trim_spans = []
+            for i, seq in enumerate(batch_seqs):
+                s_cap = seq[:max_len]
+                L = len(s_cap)
+                t_end = L - trim_cterm if trim_cterm > 0 else L
+                if t_end - trim_nterm >= 30:
+                    st, en = trim_nterm, t_end
+                else:
+                    st, en = 0, L
+                esm_st = max(0, st - rope_buf_n)
+                esm_en = min(L, en + rope_buf_c)
+                s_esm = s_cap[esm_st:esm_en]
+                tok_off = 1 + (st - esm_st)
+                trim_batch_data.append((f"trim_{start+i}", s_esm))
+                trim_spans.append((tok_off, en - st))
+            _, _, trim_tokens = batch_converter(trim_batch_data)
+            trim_tokens = trim_tokens.to(device)
+            trim_res = model(trim_tokens, repr_layers=[n_layers], return_contacts=False)
+            trim_reps = trim_res["representations"][n_layers]
+            for i, (tok_off, L_i) in enumerate(trim_spans):
+                e_trim = trim_reps[i, tok_off : tok_off + L_i].float().mean(dim=0).cpu().numpy()
+                embs_trimmed.append(e_trim)
+
+        if (start // batch_size + 1) % 25 == 0 or start + batch_size >= len(work_sequences):
+            print(f"  Embedded {min(start + batch_size, len(work_sequences))}/{len(work_sequences)} sequences")
 
     arr_full = np.array(embs_full, dtype=np.float32)
     arr_trim = np.array(embs_trimmed, dtype=np.float32)
     if cache_path:
         cache_path.parent.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(
-            cache_path,
+        save_kw = dict(
             embs_full=arr_full,
             embs_trimmed=arr_trim,
             seq_hash=seq_hash,
             trim_nterm=trim_nterm,
             trim_cterm=trim_cterm,
+            max_len=max_len,
         )
+        if trim_mode != "post_esm":
+            save_kw["trim_mode"] = trim_mode
+            save_kw["rope_buf_n"] = rope_buf_n
+            save_kw["rope_buf_c"] = rope_buf_c
+        if strip_tags:
+            save_kw["strip_tags"] = True
+        np.savez_compressed(cache_path, **save_kw)
     return arr_full, arr_trim
 
 
@@ -376,6 +438,12 @@ def main():
                     help="Number of N-terminal residues to strip symmetrically in trimmed mode")
     ap.add_argument("--trim-cterm", type=int, default=5,
                     help="Number of C-terminal residues to strip symmetrically in trimmed mode")
+    ap.add_argument("--trim-mode", choices=["post_esm", "pre_esm"], default="post_esm",
+                    help="Slice flanks after ESM-2 (`post_esm`, default, keeps legacy .emb_cache) or before ESM-2 (`pre_esm`)")
+    ap.add_argument("--strip-tags", dest="strip_tags", action="store_true", default=None,
+                    help="Strip terminal cloning tags/leaders before ESM-2 (default: enabled in pre_esm mode)")
+    ap.add_argument("--no-strip-tags", dest="strip_tags", action="store_false",
+                    help="Disable terminal construct tag stripping")
     ap.add_argument("--cache-dir", default=None)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--out", default=None)
@@ -404,11 +472,13 @@ def main():
     strata_counts = Counter(st for st, _ in nat_valid)
     print(f"  Natural valid pool: {len(nat_valid)} sequences across strata: {dict(strata_counts)}")
 
-    # Apply symmetric M-start if requested
+    strip_tags = (args.trim_mode == "pre_esm") if args.strip_tags is None else args.strip_tags
+
+    # Apply symmetric M-start (and optional tag stripping) if requested
     model_seqs: Dict[str, List[str]] = {}
     for name, seqs in model_seqs_raw.items():
-        model_seqs[name] = [preprocess_seq(s, force_m_start=args.force_m_start) for s in seqs]
-    nat_seqs = [preprocess_seq(s, force_m_start=args.force_m_start) for _, s in nat_valid]
+        model_seqs[name] = [preprocess_seq(s, force_m_start=args.force_m_start, strip_tags=strip_tags) for s in seqs]
+    nat_seqs = [preprocess_seq(s, force_m_start=args.force_m_start, strip_tags=strip_tags) for _, s in nat_valid]
     nat_strata = [st for st, _ in nat_valid]
 
     # Also prepare sequence strings with N/C-terminal residues stripped for AA composition residualization
@@ -445,12 +515,19 @@ def main():
     model_Z_trim: Dict[str, np.ndarray] = {}
 
     m_tag = "mstart" if args.force_m_start else "raw"
+    if args.trim_mode != "post_esm":
+        m_tag = f"{m_tag}_{args.trim_mode}" + ("" if strip_tags else "_nostrip")
+    elif strip_tags:
+        m_tag = f"{m_tag}_stripped"
     for name in model_names:
         c_path = cache_dir / f"{name}_{args.model_name}_{m_tag}.npz"
         ef, et = extract_embeddings_DualPool(
             model_seqs[name], get_model,
             device=device, batch_size=args.batch_size,
             trim_nterm=args.trim_nterm, trim_cterm=args.trim_cterm,
+            trim_mode=args.trim_mode,
+            strip_tags=strip_tags,
+            already_preprocessed=True,
             cache_path=c_path,
         )
         model_embs_full[name] = ef
@@ -463,6 +540,9 @@ def main():
         nat_seqs, get_model,
         device=device, batch_size=args.batch_size,
         trim_nterm=args.trim_nterm, trim_cterm=args.trim_cterm,
+        trim_mode=args.trim_mode,
+        strip_tags=strip_tags,
+        already_preprocessed=True,
         cache_path=nat_c_path,
     )
     nat_Z_full = aa_comp_and_norm_features(nat_seqs, nat_embs_full)
@@ -486,7 +566,7 @@ def main():
                 continue
             ename = f.stem
             eval_names.append(ename)
-            es = [preprocess_seq(s, force_m_start=args.force_m_start) for s in raw_s]
+            es = [preprocess_seq(s, force_m_start=args.force_m_start, strip_tags=strip_tags) for s in raw_s]
             es_trim = [
                 preprocess_seq(s, force_m_start=False, slice_nterm=args.trim_nterm, slice_cterm=args.trim_cterm)
                 for s in es
@@ -496,6 +576,9 @@ def main():
                 es, get_model,
                 device=device, batch_size=args.batch_size,
                 trim_nterm=args.trim_nterm, trim_cterm=args.trim_cterm,
+                trim_mode=args.trim_mode,
+                strip_tags=strip_tags,
+                already_preprocessed=True,
                 cache_path=c_path,
             )
             eval_embs_full[ename] = ef
@@ -520,7 +603,7 @@ def main():
     p(f"\nModel: {args.model_name} ({emb_dim}-dim embeddings)")
     p(f"Classifier: Logistic Regression (L2, C=1.0, 5-fold stratified CV, strictly disjoint train/test)")
     p(f"Natural Pool: {len(nat_seqs)} quality-filtered sequences ({dict(strata_counts)})")
-    p(f"Symmetric N/C Trimming: strips first {args.trim_nterm} N-term and last {args.trim_cterm} C-term residues on BOTH Natural & Synthetic")
+    p(f"Symmetric N/C Trimming: strips first {args.trim_nterm} N-term and last {args.trim_cterm} C-term residues on BOTH Natural & Synthetic (trim_mode={args.trim_mode})")
     p(f"Residualized Mode: projects out [20-AA composition + length + log_length + L2_norm] inside each CV fold")
 
     # ──────────────────────────────────────────────────────────────────────────
@@ -569,7 +652,11 @@ def main():
         p("   - Post2021_Temporal     : Created >=2021-06 (post-ESM-2 training cutoff), <25% ID to Pre-2021 Swiss-Prot")
         p("   - DarkMatter_Metagenomic: Post-2023 uncultured/MAG unannotated proteins, <25% ID to Swiss-Prot")
         p(f"{'─' * 100}")
-        s_names = [s for s in ["Pre2021_InDist", "Post2021_Temporal", "DarkMatter_Metagenomic"] if s in stratum_indices]
+        s_names = [
+            s
+            for s in ["Pre2021_InDist", "Post2021_Temporal", "DarkMatter_Metagenomic", "Excised_Domains"]
+            if s in stratum_indices
+        ]
         hdr = f"{'Model':<15} | " + " | ".join(f"{sn:<24}" for sn in s_names)
         p(hdr)
         p("-" * len(hdr))

@@ -1,0 +1,232 @@
+{
+  "pb_homolog_3": {
+    "L6": {
+      "tpr1_pool": 8.79,
+      "auroc": 0.7089
+    },
+    "L12": {
+      "tpr1_pool": 11.59,
+      "auroc": 0.782
+    },
+    "L24": {
+      "tpr1_pool": 10.4,
+      "auroc": 0.7725
+    },
+    "L33": {
+      "tpr1_pool": 20.19,
+      "auroc": 0.8123
+    },
+    "L24+33": {
+      "tpr1_pool": 19.39,
+      "auroc": 0.8168
+    },
+    "L12+24+33": {
+      "tpr1_pool": 18.98,
+      "auroc": 0.8225
+    },
+    "L6+12+24+33": {
+      "tpr1_pool": 19.16,
+      "auroc": 0.8261
+    },
+    "v26_winner": {
+      "tpr1_pool": 27.56,
+      "auroc": 0.8456
+    },
+    "v26+0.20*L6_only_mid": {
+      "tpr1_pool": 27.95,
+      "auroc": 0.8497
+    },
+    "v26+0.20*L12_only_mid": {
+      "tpr1_pool": 27.97,
+      "auroc": 0.8558
+    },
+    "v26+0.20*L6_12_mid": {
+      "tpr1_pool": 28.57,
+      "auroc": 0.857
+    }
+  },
+  "pb_uncond_hard_5": {
+    "L6": {
+      "tpr1_pool": 4.45,
+      "auroc": 0.7098
+    },
+    "L12": {
+      "tpr1_pool": 5.68,
+      "auroc": 0.8074
+    },
+    "L24": {
+      "tpr1_pool": 5.17,
+      "auroc": 0.7962
+    },
+    "L33": {
+      "tpr1_pool": 11.06,
+      "auroc": 0.8903
+    },
+    "L24+33": {
+      "tpr1_pool": 12.06,
+      "auroc": 0.881
+    },
+    "L12+24+33": {
+      "tpr1_pool": 10.72,
+      "auroc": 0.8782
+    },
+    "L6+12+24+33": {
+      "tpr1_pool": 11.37,
+      "auroc": 0.8725
+    },
+    "v26_winner": {
+      "tpr1_pool": 28.62,
+      "auroc": 0.9245
+    },
+    "v26+0.20*L6_only_mid": {
+      "tpr1_pool": 29.15,
+      "auroc": 0.9214
+    },
+    "v26+0.20*L12_only_mid": {
+      "tpr1_pool": 29.77,
+      "auroc": 0.9258
+    },
+    "v26+0.20*L6_12_mid": {
+      "tpr1_pool": 29.95,
+      "auroc": 0.924
+    }
+  },
+  "pb_hard_12": {
+    "L6": {
+      "tpr1_pool": 8.91,
+      "auroc": 0.7349
+    },
+    "L12": {
+      "tpr1_pool": 10.41,
+      "auroc": 0.8181
+    },
+    "L24": {
+      "tpr1_pool": 10.32,
+      "auroc": 0.8091
+    },
+    "L33": {
+      "tpr1_pool": 17.54,
+      "auroc": 0.8767
+    },
+    "L24+33": {
+      "tpr1_pool": 17.56,
+      "auroc": 0.8723
+    },
+    "L12+24+33": {
+      "tpr1_pool": 16.56,
+      "auroc": 0.8698
+    },
+    "L6+12+24+33": {
+      "tpr1_pool": 16.59,
+      "auroc": 0.8684
+    },
+    "v26_winner": {
+      "tpr1_pool": 32.67,
+      "auroc": 0.9079
+    },
+    "v26+0.20*L6_only_mid": {
+      "tpr1_pool": 32.98,
+      "auroc": 0.9095
+    },
+    "v26+0.20*L12_only_mid": {
+      "tpr1_pool": 33.24,
+      "auroc": 0.9138
+    },
+    "v26+0.20*L6_12_mid": {
+      "tpr1_pool": 33.78,
+      "auroc": 0.9132
+    }
+  },
+  "w55_hard_13": {
+    "L6": {
+      "tpr1_pool": 8.65,
+      "auroc": 0.7487
+    },
+    "L12": {
+      "tpr1_pool": 10.49,
+      "auroc": 0.8194
+    },
+    "L24": {
+      "tpr1_pool": 9.03,
+      "auroc": 0.7982
+    },
+    "L33": {
+      "tpr1_pool": 17.95,
+      "auroc": 0.8722
+    },
+    "L24+33": {
+      "tpr1_pool": 17.98,
+      "auroc": 0.8667
+    },
+    "L12+24+33": {
+      "tpr1_pool": 17.7,
+      "auroc": 0.8668
+    },
+    "L6+12+24+33": {
+      "tpr1_pool": 16.13,
+      "auroc": 0.8649
+    },
+    "v26_winner": {
+      "tpr1_pool": 32.69,
+      "auroc": 0.895
+    },
+    "v26+0.20*L6_only_mid": {
+      "tpr1_pool": 33.84,
+      "auroc": 0.8979
+    },
+    "v26+0.20*L12_only_mid": {
+      "tpr1_pool": 33.92,
+      "auroc": 0.9015
+    },
+    "v26+0.20*L6_12_mid": {
+      "tpr1_pool": 33.88,
+      "auroc": 0.9021
+    }
+  },
+  "pb_struct_easy_5": {
+    "L6": {
+      "tpr1_pool": 53.86,
+      "auroc": 0.9404
+    },
+    "L12": {
+      "tpr1_pool": 41.29,
+      "auroc": 0.9338
+    },
+    "L24": {
+      "tpr1_pool": 26.02,
+      "auroc": 0.8888
+    },
+    "L33": {
+      "tpr1_pool": 54.51,
+      "auroc": 0.9567
+    },
+    "L24+33": {
+      "tpr1_pool": 52.97,
+      "auroc": 0.9531
+    },
+    "L12+24+33": {
+      "tpr1_pool": 53.79,
+      "auroc": 0.9549
+    },
+    "L6+12+24+33": {
+      "tpr1_pool": 58.43,
+      "auroc": 0.9548
+    },
+    "v26_winner": {
+      "tpr1_pool": 69.52,
+      "auroc": 0.9657
+    },
+    "v26+0.20*L6_only_mid": {
+      "tpr1_pool": 73.82,
+      "auroc": 0.9733
+    },
+    "v26+0.20*L12_only_mid": {
+      "tpr1_pool": 72.91,
+      "auroc": 0.9722
+    },
+    "v26+0.20*L6_12_mid": {
+      "tpr1_pool": 73.67,
+      "auroc": 0.9739
+    }
+  }
+}

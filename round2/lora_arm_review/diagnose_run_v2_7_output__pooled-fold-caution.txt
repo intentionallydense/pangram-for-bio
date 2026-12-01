@@ -1,0 +1,390 @@
+!!! CAUTION (2026-11-24, LoRA-arm review): this is diagnose_run.py's unmodified output for the 2-fold v2.7 run.
+!!! Sections 1, 2, 3, 8 and 10 pool both folds under ONE threshold (99th pct of all 4800 eval naturals) while each fold's
+!!! model has its own logit scale, so their numbers do not reconcile with the trainer's report (which uses per-fold
+!!! thresholds). E.g. section 2 says frozen head - LoRA-init head = +7.41 Part-B points; per fold it is +2.9.
+!!! Section 7's "left unused by the caps" line is also stale for v2.7 (the run trained on w55=13862 + w6=15235).
+!!! Sections 4, 5, 6 and 9 (identity / hold-out hygiene / length) are unaffected. Use compare_modes_paired.py for
+!!! paired mode comparisons on multi-fold runs; see lora_arm_review/README.md.
+
+
+======================================================================================================================
+POST-RUN DIAGNOSIS of oof_predictions_v2_7.tsv + wave55_stress_predictions_v2_7.tsv
+======================================================================================================================
+  eval fold(s) [0, 1] | 4800 eval naturals | 6126 Part-B eval synthetics in 31 cells | 2682 Wave-5.5 hold-out evaders in 13 cells | 0 Part-B cells have <= 40 eval sequences (one sequence = 2.5 points in that cell)
+
+======================================================================================================================
+1. HEADLINES REPRODUCED FROM THE TSVs (cell-balanced = unweighted mean of per-cell rates; threshold = 99th pct of eval naturals)
+======================================================================================================================
+mode                                     PB CB AUROC PB CB@1%Pool W55 CB AUROC W55 CB TPR@1%P W55 pooled@1%P     thr
+trim                                           0.905       31.28%        0.864         18.80%         17.71%  +3.021
+v27_lora_r16_qkv_ffn                           0.931       47.07%        0.897         33.05%         32.74%  +6.403
+v27_lora_r16_qkv                               0.929       47.47%        0.897         33.65%         33.56%  +5.852
+v27_head16_ens                                 0.932       48.92%        0.899         35.05%         35.50%  +4.661
+v27_head5_init                                 0.918       41.51%        0.891         29.81%         30.39%  +5.817
+
+======================================================================================================================
+2. FIXED-THRESHOLD BOOTSTRAP (2000 reps; resample eval sequences within each cell, threshold held at the fold's 99th pct). Which 2,400 naturals define the threshold adds further noise (sd of the 99th pct ~ 0.25 logit).
+======================================================================================================================
+cur=v27_lora_r16_qkv_ffn                     PB  47.09% [45.58, 48.49]   W55  33.06% [31.12, 35.12]
+prev=v27_lora_r16_qkv                        PB  47.50% [45.92, 48.88]   W55  33.67% [31.65, 35.78]
+frozen=v27_head16_ens                        PB  48.95% [47.46, 50.40]   W55  35.07% [33.14, 37.09]
+init=v27_head5_init                          PB  41.54% [40.09, 43.06]   W55  29.84% [27.93, 31.74]
+mean(cur, prev, frozen)                      PB  49.48% [47.92, 50.86]   W55  35.78% [33.74, 37.91]
+mean(cur, frozen)                            PB  49.46% [47.96, 50.83]   W55  35.50% [33.52, 37.61]
+  paired differences (same resamples for both models):
+    cur - prev                                   PB  -0.41 [ -0.99,  +0.20] P(>0)=0.088 | W55  -0.60 [ -1.31,  +0.10] P(>0)=0.047
+    frozen - cur                                 PB  +1.86 [ +0.95,  +2.80] P(>0)=1.000 | W55  +2.01 [ +0.82,  +3.19] P(>0)=0.999
+    frozen - init (2 frozen heads, same data)    PB  +7.41 [ +6.40,  +8.45] P(>0)=1.000 | W55  +5.23 [ +3.95,  +6.51] P(>0)=1.000
+    mean(cur, prev, frozen) - cur                PB  +2.39 [ +1.77,  +3.04] P(>0)=1.000 | W55  +2.71 [ +2.00,  +3.46] P(>0)=1.000
+    mean(cur, frozen) - cur                      PB  +2.37 [ +1.68,  +3.07] P(>0)=1.000 | W55  +2.44 [ +1.68,  +3.20] P(>0)=1.000
+
+======================================================================================================================
+3a. PART-B EVAL, PAIRED: previous winner vs current winner (each at its own 1% threshold)
+======================================================================================================================
+cell                     cond           N     prev      cur   delta | prev-only cur-only        p | share of CB delta
+ESM-3_Open               structure    356    78.4%    80.3%   +2.0 |        1        8   0.0391 |  +0.06
+ESM-IF1                  structure    400    48.5%    48.8%   +0.3 |        7        8        1 |  +0.01
+EvoDiff                  uncond       400    29.8%    27.0%   -2.7 |       14        3   0.0127 |  -0.09
+ProtGPT2                 uncond       400    42.5%    43.8%   +1.3 |        6       11    0.332 |  +0.04
+ProteinMPNN              structure    400    84.2%    84.2%   +0.0 |        4        4        1 |  +0.00
+Saprot                   structure    400    67.2%    68.0%   +0.8 |        5        8    0.581 |  +0.02
+dayhoff_170m_fulldist    uncond       170    32.9%    30.0%   -2.9 |        6        1    0.125 |  -0.09
+dayhoff_170m_uncond      uncond        80    57.5%    58.8%   +1.3 |        0        1        1 |  +0.04
+dayhoff_3b_homolog       homolog      336    20.2%    20.8%   +0.6 |        3        5    0.727 |  +0.02
+dplm2_650m_invfold       structure     80    85.0%    83.8%   -1.2 |        2        1        1 |  -0.04
+dplm2_650m_uncond        uncond        80    61.3%    58.8%   -2.5 |        4        2    0.688 |  -0.08
+dplm2_650m_uncond_soft   uncond       168    47.0%    46.4%   -0.6 |        4        3        1 |  -0.02
+dplm_150m_base           uncond        80    57.5%    55.0%   -2.5 |        2        0      0.5 |  -0.08
+dplm_650m_base           uncond        80    48.8%    48.8%   +0.0 |        0        0        1 |  +0.00
+evo_38m_base             uncond        80    36.2%    38.8%   +2.5 |        0        2      0.5 |  +0.08
+evo_640m_qlfix           uncond        80    27.5%    26.2%   -1.3 |        1        0        1 |  -0.04
+pg2_fulldist_clean       uncond       332    30.7%    33.1%   +2.4 |        1        9   0.0215 |  +0.08
+poet2_fulldist           uncond       170    24.1%    24.1%   +0.0 |        5        5        1 |  +0.00
+poet2_homolog            homolog      325    13.5%    15.7%   +2.2 |        1        8   0.0391 |  +0.07
+poet2_struct             structure    212    35.4%    34.4%   -0.9 |        5        3    0.727 |  -0.03
+poet2_uncond             uncond        80    47.5%    43.8%   -3.7 |        4        1    0.375 |  -0.12
+progen2_large_fulldist   uncond       170    41.2%    39.4%   -1.8 |        3        0     0.25 |  -0.06
+progen2_xlarge_base      uncond        80    32.5%    35.0%   +2.5 |        2        4    0.688 |  +0.08
+progen3_762m_fulldist    uncond       170    46.5%    45.9%   -0.6 |        2        1        1 |  -0.02
+progen3_762m_uncond      uncond        80    61.3%    63.7%   +2.5 |        1        3    0.625 |  +0.08
+protmamba_qlfix          homolog      336    35.7%    36.0%   +0.3 |        3        4        1 |  +0.01
+rita_m_base              uncond        80    67.5%    61.3%   -6.2 |        6        1    0.125 |  -0.20
+rita_xl_base             uncond        80    57.5%    57.5%   +0.0 |        1        1        1 |  +0.00
+rita_xl_fulldist         uncond       170    46.5%    44.7%   -1.8 |        4        1    0.375 |  -0.06
+zymctrl_base             ec_tag        80    55.0%    55.0%   +0.0 |        2        2        1 |  +0.00
+zymctrl_fulldist         ec_tag       171    52.0%    50.3%   -1.8 |        5        2    0.453 |  -0.06
+  CELL-BALANCED (31 cells)                    47.47%   47.07%  -0.39
+    homolog    cells= 3 N=  997  cell-balanced  23.2% ->  24.2% ( +1.0) | prev-only=   7 cur-only=  17  p=0.0639
+    uncond     cells=20 N= 3030  cell-balanced  44.8% ->  44.1% ( -0.7) | prev-only=  66 cur-only=  49  p=0.135
+    structure  cells= 6 N= 1848  cell-balanced  66.5% ->  66.6% ( +0.1) | prev-only=  24 cur-only=  32  p=0.35
+    ec_tag     cells= 2 N=  251  cell-balanced  53.5% ->  52.6% ( -0.9) | prev-only=   7 cur-only=   4  p=0.549
+  two cells carrying most of the delta: rita_m_base (-6.2 on N=80) and poet2_uncond (-3.7 on N=80); cell-balanced WITHOUT them: 46.77% -> 46.70% (-0.08)
+
+======================================================================================================================
+3b. WAVE-5.5 HOLD-OUT, PAIRED: previous winner vs current winner
+======================================================================================================================
+cell                     cond           N     prev      cur   delta | prev-only cur-only        p | share of CB delta
+ESM-IF1                  structure    210    43.8%    42.9%   -1.0 |        6        4    0.754 |  -0.07
+EvoDiff                  uncond       375    29.1%    28.3%   -0.8 |        5        2    0.453 |  -0.06
+dayhoff_170m_fulldist    uncond       300    35.0%    34.0%   -1.0 |        6        3    0.508 |  -0.08
+dayhoff_3b_homolog       homolog      113    16.8%    15.9%   -0.9 |        2        1        1 |  -0.07
+pg2_fulldist_clean       uncond       300    37.3%    36.7%   -0.7 |        4        2    0.688 |  -0.05
+poet2_fulldist           uncond       375    26.1%    25.1%   -1.1 |        7        3    0.344 |  -0.08
+poet2_homolog            homolog      146     8.9%     9.6%   +0.7 |        2        3        1 |  +0.05
+poet2_struct             structure     90    28.9%    30.0%   +1.1 |        2        3        1 |  +0.09
+progen2_large_fulldist   uncond       165    46.7%    46.7%   +0.0 |        3        3        1 |  +0.00
+progen3_762m_fulldist    uncond       210    44.8%    44.3%   -0.5 |        3        2        1 |  -0.04
+protmamba_qlfix          homolog      115    25.2%    25.2%   +0.0 |        1        1        1 |  +0.00
+rita_xl_fulldist         uncond       210    41.4%    37.6%   -3.8 |        9        1   0.0215 |  -0.29
+zymctrl_fulldist         ec_tag        73    53.4%    53.4%   +0.0 |        0        0        1 |  +0.00
+  CELL-BALANCED (13 cells)                    33.65%   33.05%  -0.60
+    homolog    cells= 3 N=  374  cell-balanced  17.0% ->  16.9% ( -0.1) | prev-only=   5 cur-only=   5  p=1
+    uncond     cells= 7 N= 1935  cell-balanced  37.2% ->  36.1% ( -1.1) | prev-only=  37 cur-only=  16  p=0.00549
+    structure  cells= 2 N=  300  cell-balanced  36.3% ->  36.4% ( +0.1) | prev-only=   8 cur-only=   7  p=1
+    ec_tag     cells= 1 N=   73  cell-balanced  53.4% ->  53.4% ( +0.0) | prev-only=   0 cur-only=   0  p=1
+  two cells carrying most of the delta: rita_xl_fulldist (-3.8 on N=210) and poet2_struct (+1.1 on N=90); cell-balanced WITHOUT them: 33.38% -> 32.91% (-0.47)
+
+======================================================================================================================
+4a. EVAL / TRAINING SYNTHETICS WITH A NATURAL RELATIVE IN EACH TRAINING AUX-NATURAL POOL (MMseqs2 -s 7.5, e<=1e-3, >=50% query coverage)
+======================================================================================================================
+split         cond            N |  v2.7: >=30%   >=50%   >=70%
+PB_EVAL       ec_tag        251 |     11.6%    1.2%    0.4% |
+PB_EVAL       homolog       997 |     28.2%    8.9%    4.0% |
+PB_EVAL       structure    1848 |     17.9%    2.5%    0.1% |
+PB_EVAL       uncond       3030 |      5.4%    0.8%    0.1% |
+W55_HOLDOUT   ec_tag         73 |     15.1%    0.0%    0.0% |
+W55_HOLDOUT   homolog       374 |     22.5%    9.4%    4.5% |
+W55_HOLDOUT   structure     300 |     16.7%    8.0%    0.0% |
+W55_HOLDOUT   uncond       1935 |      2.1%    0.1%    0.0% |
+W55_MINE      ec_tag        416 |     14.4%    1.7%    0.2% |
+W55_MINE      homolog      2121 |     22.9%   10.2%    4.4% |
+W55_MINE      structure    1700 |     15.2%    7.7%    0.4% |
+W55_MINE      uncond      10964 |      2.0%    0.1%    0.0% |
+W6            n/a         16373 |      8.5%    4.4%    2.2% |
+4b. per-cell share with a >=50% relative in the CURRENT pool, and which stratum of that pool supplies them
+    W55_HOLDOUT   ESM-IF1                  N= 210  >=50%:  11.4%   Pre2021_InDist=23, Excised_Domains=1
+    W55_HOLDOUT   EvoDiff                  N= 375  >=50%:   0.0%   
+    W55_HOLDOUT   dayhoff_170m_fulldist    N= 300  >=50%:   0.0%   
+    W55_HOLDOUT   dayhoff_3b_homolog       N= 113  >=50%:  10.6%   Pre2021_InDist=10, Excised_Domains=2
+    W55_HOLDOUT   pg2_fulldist_clean       N= 300  >=50%:   0.0%   
+    W55_HOLDOUT   poet2_fulldist           N= 375  >=50%:   0.0%   
+    W55_HOLDOUT   poet2_homolog            N= 146  >=50%:   9.6%   Pre2021_InDist=12, Excised_Domains=2
+    W55_HOLDOUT   poet2_struct             N=  90  >=50%:   0.0%   
+    W55_HOLDOUT   progen2_large_fulldist   N= 165  >=50%:   0.0%   
+    W55_HOLDOUT   progen3_762m_fulldist    N= 210  >=50%:   0.0%   
+    W55_HOLDOUT   protmamba_qlfix          N= 115  >=50%:   7.8%   Pre2021_InDist=6, Excised_Domains=3
+    W55_HOLDOUT   rita_xl_fulldist         N= 210  >=50%:   1.0%   Excised_Domains=1, Pre2021_InDist=1
+    W55_HOLDOUT   zymctrl_fulldist         N=  73  >=50%:   0.0%   
+    PB_EVAL       ESM-3_Open               N= 356  >=50%:   4.2%   Pre2021_InDist=11, Excised_Domains=4
+    PB_EVAL       ESM-IF1                  N= 400  >=50%:   5.2%   Pre2021_InDist=14, Excised_Domains=7
+    PB_EVAL       EvoDiff                  N= 400  >=50%:   0.0%   
+    PB_EVAL       ProtGPT2                 N= 400  >=50%:   0.0%   
+    PB_EVAL       ProteinMPNN              N= 400  >=50%:   0.8%   Excised_Domains=2, Pre2021_InDist=1
+    PB_EVAL       Saprot                   N= 400  >=50%:   1.5%   Excised_Domains=4, Pre2021_InDist=2
+    PB_EVAL       dayhoff_170m_fulldist    N= 170  >=50%:   0.0%   
+    PB_EVAL       dayhoff_170m_uncond      N=  80  >=50%:   0.0%   
+    PB_EVAL       dayhoff_3b_homolog       N= 336  >=50%:   7.1%   Pre2021_InDist=13, Excised_Domains=10, Post2021_Temporal=1
+    PB_EVAL       dplm2_650m_invfold       N=  80  >=50%:   1.2%   Excised_Domains=1
+    PB_EVAL       dplm2_650m_uncond        N=  80  >=50%:   7.5%   Excised_Domains=4, Pre2021_InDist=2
+    PB_EVAL       dplm2_650m_uncond_soft   N= 168  >=50%:   7.7%   Excised_Domains=10, Pre2021_InDist=3
+    PB_EVAL       dplm_150m_base           N=  80  >=50%:   0.0%   
+    PB_EVAL       dplm_650m_base           N=  80  >=50%:   0.0%   
+    PB_EVAL       evo_38m_base             N=  80  >=50%:   0.0%   
+    PB_EVAL       evo_640m_qlfix           N=  80  >=50%:   0.0%   
+    PB_EVAL       pg2_fulldist_clean       N= 332  >=50%:   0.0%   
+    PB_EVAL       poet2_fulldist           N= 170  >=50%:   0.0%   
+    PB_EVAL       poet2_homolog            N= 325  >=50%:   9.5%   Pre2021_InDist=20, Excised_Domains=11
+    PB_EVAL       poet2_struct             N= 212  >=50%:   0.0%   
+    PB_EVAL       poet2_uncond             N=  80  >=50%:   0.0%   
+    PB_EVAL       progen2_large_fulldist   N= 170  >=50%:   0.0%   
+    PB_EVAL       progen2_xlarge_base      N=  80  >=50%:   2.5%   Pre2021_InDist=1, Excised_Domains=1
+    PB_EVAL       progen3_762m_fulldist    N= 170  >=50%:   0.0%   
+    PB_EVAL       progen3_762m_uncond      N=  80  >=50%:   1.2%   Excised_Domains=1
+    PB_EVAL       protmamba_qlfix          N= 336  >=50%:  10.1%   Excised_Domains=17, Pre2021_InDist=17
+    PB_EVAL       rita_m_base              N=  80  >=50%:   0.0%   
+    PB_EVAL       rita_xl_base             N=  80  >=50%:   0.0%   
+    PB_EVAL       rita_xl_fulldist         N= 170  >=50%:   0.6%   Excised_Domains=1
+    PB_EVAL       zymctrl_base             N=  80  >=50%:   1.2%   Pre2021_InDist=1
+    PB_EVAL       zymctrl_fulldist         N= 171  >=50%:   1.2%   Excised_Domains=2
+4c. TPR@1%Pool binned by identity to a training aux-natural pool.  If the prev->cur change is driven by family-matched naturals, the drop sits in the bins that HAVE a relative in the current pool and vanishes in the [0.00,0.20) bin.
+----------------------------------------------------------------------------------------------------------------------
+[W55_HOLDOUT] homolog: by identity to the CURRENT pool (v2.7)
+max identity to pool     N |          prev=v27_lora_r16_qkv |       cur=v27_lora_r16_qkv_ffn |          frozen=v27_head16_ens | prev-only cur-only        p
+[0.00,0.20)         261 |                          14.9% |                          15.3% |                          13.8% |        4        5        1
+[0.20,0.50)          78 |                          24.4% |                          23.1% |                          25.6% |        1        0        1
+[0.50,0.70)          18 |                          16.7% |                          16.7% |                          16.7% |        0        0        1
+[0.70,0.90)          16 |                           0.0% |                           0.0% |                           0.0% |        0        0        1
+[0.90,1.01)           1 |                           0.0% |                           0.0% |                           0.0% |        0        0        1
+----------------------------------------------------------------------------------------------------------------------
+[W55_HOLDOUT] uncond: by identity to the CURRENT pool (v2.7)
+max identity to pool     N |          prev=v27_lora_r16_qkv |       cur=v27_lora_r16_qkv_ffn |          frozen=v27_head16_ens | prev-only cur-only        p
+[0.00,0.20)        1841 |                          33.1% |                          31.9% |                          35.6% |       36       15   0.0046
+[0.20,0.50)          92 |                          79.3% |                          79.3% |                          76.1% |        1        1        1
+[0.50,0.70)           2 |                           0.0% |                           0.0% |                           0.0% |        0        0        1
+----------------------------------------------------------------------------------------------------------------------
+[W55_HOLDOUT] structure: by identity to the CURRENT pool (v2.7)
+max identity to pool     N |          prev=v27_lora_r16_qkv |       cur=v27_lora_r16_qkv_ffn |          frozen=v27_head16_ens | prev-only cur-only        p
+[0.00,0.20)         228 |                          35.5% |                          35.1% |                          39.9% |        7        6        1
+[0.20,0.50)          48 |                          60.4% |                          58.3% |                          62.5% |        1        0        1
+[0.50,0.70)          24 |                          33.3% |                          37.5% |                          41.7% |        0        1        1
+----------------------------------------------------------------------------------------------------------------------
+[W55_HOLDOUT] ec_tag: by identity to the CURRENT pool (v2.7)
+max identity to pool     N |          prev=v27_lora_r16_qkv |       cur=v27_lora_r16_qkv_ffn |          frozen=v27_head16_ens | prev-only cur-only        p
+[0.00,0.20)          58 |                          51.7% |                          51.7% |                          50.0% |        0        0        1
+[0.20,0.50)          15 |                          60.0% |                          60.0% |                          53.3% |        0        0        1
+----------------------------------------------------------------------------------------------------------------------
+[PB_EVAL] homolog: by identity to the CURRENT pool (v2.7)
+max identity to pool     N |          prev=v27_lora_r16_qkv |       cur=v27_lora_r16_qkv_ffn |          frozen=v27_head16_ens | prev-only cur-only        p
+[0.00,0.20)         585 |                          21.9% |                          23.1% |                          21.9% |        3       10   0.0923
+[0.20,0.50)         323 |                          30.7% |                          32.2% |                          30.7% |        1        6    0.125
+[0.50,0.70)          49 |                           6.1% |                           2.0% |                           4.1% |        2        0      0.5
+[0.70,0.90)          38 |                           5.3% |                           5.3% |                           5.3% |        1        1        1
+[0.90,1.01)           2 |                           0.0% |                           0.0% |                           0.0% |        0        0        1
+----------------------------------------------------------------------------------------------------------------------
+[PB_EVAL] uncond: by identity to the CURRENT pool (v2.7)
+max identity to pool     N |          prev=v27_lora_r16_qkv |       cur=v27_lora_r16_qkv_ffn |          frozen=v27_head16_ens | prev-only cur-only        p
+[0.00,0.20)        2750 |                          38.5% |                          38.0% |                          41.4% |       58       44    0.198
+[0.20,0.50)         257 |                          66.9% |                          66.9% |                          66.5% |        5        5        1
+[0.50,0.70)          20 |                          45.0% |                          30.0% |                          35.0% |        3        0     0.25
+[0.70,0.90)           3 |                           0.0% |                           0.0% |                           0.0% |        0        0        1
+----------------------------------------------------------------------------------------------------------------------
+[PB_EVAL] structure: by identity to the CURRENT pool (v2.7)
+max identity to pool     N |          prev=v27_lora_r16_qkv |       cur=v27_lora_r16_qkv_ffn |          frozen=v27_head16_ens | prev-only cur-only        p
+[0.00,0.20)        1346 |                          63.2% |                          63.6% |                          64.2% |       16       22    0.418
+[0.20,0.50)         456 |                          76.1% |                          76.8% |                          76.1% |        6        9    0.607
+[0.50,0.70)          44 |                          56.8% |                          54.5% |                          54.5% |        2        1        1
+[0.70,0.90)           2 |                           0.0% |                           0.0% |                           0.0% |        0        0        1
+----------------------------------------------------------------------------------------------------------------------
+[PB_EVAL] ec_tag: by identity to the CURRENT pool (v2.7)
+max identity to pool     N |          prev=v27_lora_r16_qkv |       cur=v27_lora_r16_qkv_ffn |          frozen=v27_head16_ens | prev-only cur-only        p
+[0.00,0.20)         205 |                          50.2% |                          49.8% |                          48.3% |        5        4        1
+[0.20,0.50)          43 |                          67.4% |                          62.8% |                          69.8% |        2        0      0.5
+[0.50,0.70)           2 |                          50.0% |                          50.0% |                          50.0% |        0        0        1
+[0.70,0.90)           1 |                           0.0% |                           0.0% |                           0.0% |        0        0        1
+
+======================================================================================================================
+5. WAVE-5.5 HOLD-OUT vs ALL SYNTHETIC TRAINING POOLS (pipeline-default MMseqs2: -s 7.5 -e 1e-2 --max-seqs 1000, -c 0.8 --cov-mode 0); per model: TPR@1%Pool with no training relative -> with a >=25%-ID training relative
+======================================================================================================================
+  hold-out evaders with a >=25%-ID relative among the training synthetics: 160/2682 (6.0%)   >=50%: 0.5%
+cell                         N   >=25% |           cur=v27_lora_r16_qkv_ffn |              prev=v27_lora_r16_qkv |              frozen=v27_head16_ens |                init=v27_head5_init | closest relative lives in
+ESM-IF1                    210   11.0% |          42.8% ->   43.5%          43.9% ->   43.5%          49.7% ->   47.8%          38.5% ->   26.1% | Part-B cells (all folds)=13, W5.5 mine pool=6, Wave-6=4
+EvoDiff                    375    0.5% |          27.9% ->  100.0%          28.7% ->  100.0%          30.8% ->  100.0%          29.5% ->   50.0% | Part-B cells (all folds)=1, Wave-6=1
+dayhoff_170m_fulldist      300    1.3% |          33.4% ->   75.0%          34.5% ->   75.0%          34.8% ->   75.0%          32.8% ->  100.0% | Wave-6=4
+dayhoff_3b_homolog         113   15.9% |          10.5% ->   44.4%          11.6% ->   44.4%           9.5% ->   44.4%           7.4% ->   22.2% | Part-B cells (all folds)=11, W5.5 mine pool=5, Wave-6=2
+pg2_fulldist_clean         300    5.0% |          33.7% ->   93.3%          34.7% ->   86.7%          35.4% ->   93.3%          31.2% ->   80.0% | Part-B cells (all folds)=10, Wave-6=4, W5.5 mine pool=1
+poet2_fulldist             375    0.0% |          25.1% ->    nan%          26.1% ->    nan%          29.9% ->    nan%          23.7% ->    nan% | 
+poet2_homolog              146   15.1% |           8.9% ->   13.6%           8.1% ->   13.6%           8.9% ->    9.1%           4.8% ->    4.5% | Part-B cells (all folds)=11, Wave-6=7, W5.5 mine pool=4
+poet2_struct                90    1.1% |          29.2% ->  100.0%          28.1% ->  100.0%          29.2% ->  100.0%          27.0% ->  100.0% | Part-B cells (all folds)=1
+progen2_large_fulldist     165   12.1% |          44.8% ->   60.0%          45.5% ->   55.0%          49.0% ->   55.0%          42.8% ->   40.0% | Part-B cells (all folds)=10, W5.5 mine pool=7, Wave-6=3
+progen3_762m_fulldist      210    5.7% |          41.9% ->   83.3%          42.4% ->   83.3%          42.9% ->   91.7%          40.9% ->   66.7% | Wave-6=6, Part-B cells (all folds)=5, W5.5 mine pool=1
+protmamba_qlfix            115    9.6% |          23.1% ->   45.5%          24.0% ->   36.4%          22.1% ->   54.5%          22.1% ->   36.4% | Part-B cells (all folds)=8, W5.5 mine pool=3
+rita_xl_fulldist           210    6.7% |          35.7% ->   64.3%          38.8% ->   78.6%          44.9% ->   64.3%          34.2% ->   50.0% | Part-B cells (all folds)=8, W5.5 mine pool=4, Wave-6=2
+zymctrl_fulldist            73   24.7% |          52.7% ->   55.6%          52.7% ->   55.6%          49.1% ->   55.6%          45.5% ->   38.9% | Part-B cells (all folds)=9, W5.5 mine pool=5, Wave-6=4
+  cur=v27_lora_r16_qkv_ffn                     W55 cell-balanced TPR@1%Pool: all 33.05%  ->  without those relatives 31.52%  (-1.53)
+  prev=v27_lora_r16_qkv                        W55 cell-balanced TPR@1%Pool: all 33.65%  ->  without those relatives 32.24%  (-1.41)
+  frozen=v27_head16_ens                        W55 cell-balanced TPR@1%Pool: all 35.05%  ->  without those relatives 33.56%  (-1.50)
+  init=v27_head5_init                          W55 cell-balanced TPR@1%Pool: all 29.81%  ->  without those relatives 29.26%  (-0.55)
+
+======================================================================================================================
+6. PART-B EVAL SEQUENCES WITH A >=25%-ID RELATIVE IN WAVE-6 (MMseqs2 -s 7.5, e<=1e-3, >=80% query coverage)
+======================================================================================================================
+cell                         N W6 relative |       cur=v27_lora_r16_qkv_ffn |          prev=v27_lora_r16_qkv |          frozen=v27_head16_ens |            init=v27_head5_init
+ESM-3_Open                 356       10.1% |          80.0% ->   83.3%          77.8% ->   83.3%          79.7% ->   86.1%          66.2% ->   66.7%
+ESM-IF1                    400        6.5% |          49.7% ->   34.6%          49.5% ->   34.6%          52.9% ->   30.8%          41.2% ->   30.8%
+EvoDiff                    400        0.5% |          26.6% ->  100.0%          29.4% ->  100.0%          31.9% ->  100.0%          28.1% ->   50.0%
+ProtGPT2                   400        7.0% |          41.7% ->   71.4%          40.3% ->   71.4%          41.9% ->   78.6%          32.3% ->   50.0%
+ProteinMPNN                400        4.0% |          83.6% ->  100.0%          83.6% ->  100.0%          85.2% ->  100.0%          78.4% ->   87.5%
+Saprot                     400       12.5% |          65.1% ->   88.0%          64.3% ->   88.0%          62.9% ->   84.0%          48.6% ->   68.0%
+dayhoff_170m_fulldist      170        2.4% |          28.3% ->  100.0%          31.3% ->  100.0%          35.5% ->  100.0%          28.3% ->   75.0%
+dayhoff_170m_uncond         80        5.0% |          56.6% ->  100.0%          55.3% ->  100.0%          56.6% ->  100.0%          47.4% ->  100.0%
+dayhoff_3b_homolog         336       10.7% |          17.3% ->   50.0%          17.0% ->   47.2%          17.3% ->   52.8%          13.3% ->   38.9%
+dplm2_650m_invfold          80        8.8% |          82.2% ->  100.0%          83.6% ->  100.0%          79.5% ->  100.0%          72.6% ->   85.7%
+dplm2_650m_uncond           80       17.5% |          60.6% ->   50.0%          65.2% ->   42.9%          62.1% ->   57.1%          57.6% ->   42.9%
+dplm2_650m_uncond_soft     168       17.3% |          50.4% ->   27.6%          51.1% ->   27.6%          51.8% ->   34.5%          43.9% ->   20.7%
+dplm_150m_base              80       13.8% |          55.1% ->   54.5%          58.0% ->   54.5%          68.1% ->   72.7%          55.1% ->   36.4%
+dplm_650m_base              80       12.5% |          51.4% ->   30.0%          51.4% ->   30.0%          54.3% ->   30.0%          44.3% ->   20.0%
+evo_38m_base                80        1.2% |          38.0% ->  100.0%          35.4% ->  100.0%          38.0% ->  100.0%          34.2% ->  100.0%
+evo_640m_qlfix              80        0.0% |          26.2% ->    nan%          27.5% ->    nan%          27.5% ->    nan%          21.2% ->    nan%
+pg2_fulldist_clean         332        3.9% |          31.7% ->   69.2%          29.2% ->   69.2%          32.3% ->   76.9%          25.1% ->   61.5%
+poet2_fulldist             170        0.0% |          24.1% ->    nan%          24.1% ->    nan%          26.5% ->    nan%          22.4% ->    nan%
+poet2_homolog              325        7.1% |          12.9% ->   52.2%          11.3% ->   43.5%           9.3% ->   39.1%           7.0% ->   21.7%
+poet2_struct               212        0.9% |          33.8% ->  100.0%          34.8% ->  100.0%          33.8% ->  100.0%          30.0% ->  100.0%
+poet2_uncond                80        0.0% |          43.8% ->    nan%          47.5% ->    nan%          47.5% ->    nan%          42.5% ->    nan%
+progen2_large_fulldist     170        3.5% |          39.6% ->   33.3%          41.5% ->   33.3%          43.3% ->   16.7%          34.8% ->   16.7%
+progen2_xlarge_base         80       33.8% |          32.1% ->   40.7%          30.2% ->   37.0%          34.0% ->   33.3%          24.5% ->   37.0%
+progen3_762m_fulldist      170        8.8% |          41.9% ->   86.7%          42.6% ->   86.7%          45.8% ->   86.7%          39.4% ->   66.7%
+progen3_762m_uncond         80        5.0% |          61.8% ->  100.0%          59.2% ->  100.0%          59.2% ->  100.0%          55.3% ->  100.0%
+protmamba_qlfix            336        6.5% |          34.7% ->   54.5%          34.7% ->   50.0%          35.7% ->   50.0%          27.7% ->   40.9%
+rita_m_base                 80       13.8% |          55.1% ->  100.0%          62.3% ->  100.0%          68.1% ->  100.0%          58.0% ->   81.8%
+rita_xl_base                80        8.8% |          56.2% ->   71.4%          56.2% ->   71.4%          56.2% ->   71.4%          56.2% ->   57.1%
+rita_xl_fulldist           170        7.6% |          41.4% ->   84.6%          43.3% ->   84.6%          49.0% ->   84.6%          42.0% ->   69.2%
+zymctrl_base                80       21.2% |          55.6% ->   52.9%          55.6% ->   52.9%          50.8% ->   52.9%          50.8% ->   47.1%
+zymctrl_fulldist           171       11.1% |          48.7% ->   63.2%          50.0% ->   68.4%          50.0% ->   68.4%          42.8% ->   36.8%
+  TPR@1%Pool by best Wave-6-relative identity (all cells):   cur=v27_lora_r16_qkv_ffn | prev=v27_lora_r16_qkv | frozen=v27_head16_ens | init=v27_head5_init
+    [0.00,0.25)  N= 5673                                |          44.6% |          44.8% |          46.2% |          38.7%
+    [0.25,0.50)  N=  402                                |          65.9% |          64.9% |          66.2% |          52.2%
+    [0.50,0.70)  N=   48                                |          54.2% |          52.1% |          54.2% |          33.3%
+    [0.70,0.90)  N=    3                                |          33.3% |          33.3% |          33.3% |          33.3%
+
+======================================================================================================================
+7. FOLD-0 SYNTHETIC BUDGET PER CELL AS CONFIGURED (tiered caps; the TOTAL row should equal the run log's `w55_syn=` / `w6_syn=`)
+======================================================================================================================
+cell                     PB train anchor PB unused | W5.5 avail W5.5 cap | W6 avail W6 cap | legacy W5.5 cap | legacy anchor+W5.5 -> this run anchor+W5.5+W6
+ESM-3_Open                    711    120       591 |          0        0 |        0      0 |            0 |      120 ->      120
+ESM-IF1                       800    400       400 |       1190     1000 |        0      0 |          400 |      800 ->     1400
+EvoDiff                       800    640       160 |       2125      680 |     2000    680 |          800 |     1440 ->     2000
+ProtGPT2                      800    120       680 |          0        0 |        0      0 |            0 |      120 ->      120
+ProteinMPNN                   800    120       680 |          0        0 |        0      0 |            0 |      120 ->      120
+Saprot                        800    120       680 |          0        0 |        0      0 |            0 |      120 ->      120
+dplm_150m_base                160    120        40 |          0        0 |     1184    880 |            0 |      120 ->     1000
+dplm_650m_base                159    120        39 |          0        0 |     1600   1080 |            0 |      120 ->     1200
+evo_38m_base                  160    120        40 |          0        0 |     1200    880 |            0 |      120 ->     1000
+evo_640m_qlfix                160    120        40 |          0        0 |     1600   1280 |            0 |      120 ->     1400
+progen2_large_fulldist        340    320        20 |        935      879 |        0      0 |          400 |      720 ->     1199
+progen2_xlarge_base           160    120        40 |          0        0 |     1195    880 |            0 |      120 ->     1000
+rita_m_base                   160    120        40 |          0        0 |        0      0 |            0 |      120 ->      120
+rita_xl_base                  159    120        39 |          0        0 |        0      0 |            0 |      120 ->      120
+rita_xl_fulldist              339    320        19 |       1189     1080 |        0      0 |          400 |      720 ->     1400
+zymctrl_base                  159    120        39 |          0        0 |        0      0 |            0 |      120 ->      120
+zymctrl_fulldist              340    320        20 |        416      391 |        0      0 |          320 |      640 ->      711
+dayhoff_170m_uncond           160    120        40 |          0        0 |        0      0 |            0 |      120 ->      120
+dayhoff_3b_homolog            669    640        29 |        643      604 |      581    552 |          560 |     1200 ->     1796
+dplm2_650m_invfold            160    120        40 |          0        0 |        0      0 |            0 |      120 ->      120
+dplm2_650m_uncond             157    120        37 |          0        0 |        0      0 |            0 |      120 ->      120
+poet2_homolog                 648    640         8 |        825      654 |      533    506 |          720 |     1360 ->     1800
+poet2_struct                  424    400        24 |        510      479 |      600    521 |          320 |      720 ->     1400
+poet2_uncond                  160    120        40 |          0        0 |        0      0 |            0 |      120 ->      120
+progen3_762m_fulldist         340    320        20 |       1190     1080 |        0      0 |          400 |      720 ->     1400
+progen3_762m_uncond           160    120        40 |          0        0 |        0      0 |            0 |      120 ->      120
+protmamba_qlfix               669    640        29 |        653      580 |      880    580 |          440 |     1080 ->     1800
+pg2_fulldist_clean            664    640        24 |       1700      580 |     1500    580 |          560 |     1200 ->     1800
+dplm2_650m_uncond_soft        336    320        16 |          0        0 |        0      0 |            0 |      320 ->      320
+poet2_fulldist                340    320        20 |       2125      840 |     2000    840 |          800 |     1120 ->     2000
+dayhoff_170m_fulldist         340    320        20 |       1700      740 |     1500    740 |          640 |      960 ->     1800
+TOTAL                       12234   8280      3954 |      15201     9587 |    16373   9999 |
+  hard evaders available but left unused by the caps: W5.5 5614 of 15201, Wave-6 6374 of 16373
+
+======================================================================================================================
+8. LORA WINNER vs THE FROZEN HEAD TRAINED ON THE SAME DATA (paired; does the LoRA stage earn its GPU time?)
+======================================================================================================================
+split    cond           N |    LoRA  frozen   delta | LoRA-only frozen-only         p
+Part-B   homolog      997 |   24.3%   23.2%   -1.1 |        45          34      0.26
+Part-B   uncond      3030 |   40.3%   43.5%   +3.1 |       104         199  5.22e-08
+Part-B   structure   1848 |   66.6%   66.8%   +0.3 |        75          80     0.748
+Part-B   ec_tag       251 |   51.8%   51.8%   +0.0 |        12          12         1
+Part-B   ALL         6126 |   46.1%   47.6%   +1.5 |       236         325  0.000197
+W5.5     homolog      374 |   16.3%   15.8%   -0.5 |        11           9     0.824
+W5.5     uncond      1935 |   34.2%   37.5%   +3.3 |        46         110  3.15e-07
+W5.5     structure    300 |   39.0%   43.7%   +4.7 |        12          26    0.0336
+W5.5     ec_tag        73 |   53.4%   50.7%   -2.7 |         4           2     0.688
+W5.5     ALL         2682 |   32.7%   35.5%   +2.8 |        73         147  6.81e-07
+
+======================================================================================================================
+9a. EVAL-NATURAL FPR AT THE POOLED 1% THRESHOLD BY LENGTH (int_len = residues seen by ESM-2); a length confound shows as FPR that swings with L
+======================================================================================================================
+int_len bin     N_nat   share | cur=v27_lora_r16_qkv_ffn |  prev=v27_lora_r16_qkv |  frozen=v27_head16_ens |    init=v27_head5_init
+[  0,100)         757   15.8% |                  0.40% |                  0.66% |                  1.45% |                  1.06%
+[100,150)         740   15.4% |                  0.95% |                  1.08% |                  1.49% |                  0.41%
+[150,200)         671   14.0% |                  1.19% |                  1.04% |                  0.75% |                  1.49%
+[200,250)         566   11.8% |                  0.71% |                  1.24% |                  0.71% |                  0.71%
+[250,300)         548   11.4% |                  1.09% |                  0.91% |                  0.73% |                  0.91%
+[300,400)         938   19.5% |                  1.49% |                  1.07% |                  0.85% |                  1.17%
+[400,520)         580   12.1% |                  1.03% |                  1.03% |                  0.86% |                  1.21%
+9b. TPR@1%Pool by length bin and conditioning group (TPR rising steeply with L for a group = short sequences from that group carry little signal)
+    Part-B  prev=v27_lora_r16_qkv        homolog    | [0-100) n= 144:   12% | [100-150) n= 152:   14% | [150-200) n= 138:   15% | [200-250) n= 121:   34% | [250-300) n= 119:   31% | [300-400) n= 184:   28% | [400-520) n= 139:   30%
+    Part-B  prev=v27_lora_r16_qkv        uncond     | [0-100) n= 502:   13% | [100-150) n= 448:   23% | [150-200) n= 384:   32% | [200-250) n= 369:   43% | [250-300) n= 352:   54% | [300-400) n= 558:   59% | [400-520) n= 417:   65%
+    Part-B  prev=v27_lora_r16_qkv        structure  | [0-100) n= 311:   46% | [100-150) n= 258:   60% | [150-200) n= 268:   68% | [200-250) n= 223:   62% | [250-300) n= 220:   75% | [300-400) n= 335:   74% | [400-520) n= 233:   83%
+    Part-B  prev=v27_lora_r16_qkv        ec_tag     | [0-100) n=  22:   23% | [100-150) n=  48:   33% | [150-200) n=  55:   45% | [200-250) n=  29:   69% | [250-300) n=  30:   70% | [300-400) n=  46:   76% | [400-520) n=  21:   52%
+    Part-B  cur=v27_lora_r16_qkv_ffn     homolog    | [0-100) n= 144:   14% | [100-150) n= 152:   14% | [150-200) n= 138:   16% | [200-250) n= 121:   32% | [250-300) n= 119:   34% | [300-400) n= 184:   29% | [400-520) n= 139:   32%
+    Part-B  cur=v27_lora_r16_qkv_ffn     uncond     | [0-100) n= 502:   12% | [100-150) n= 448:   22% | [150-200) n= 384:   32% | [200-250) n= 369:   43% | [250-300) n= 352:   53% | [300-400) n= 558:   58% | [400-520) n= 417:   65%
+    Part-B  cur=v27_lora_r16_qkv_ffn     structure  | [0-100) n= 311:   44% | [100-150) n= 258:   61% | [150-200) n= 268:   69% | [200-250) n= 223:   64% | [250-300) n= 220:   74% | [300-400) n= 335:   74% | [400-520) n= 233:   84%
+    Part-B  cur=v27_lora_r16_qkv_ffn     ec_tag     | [0-100) n=  22:   23% | [100-150) n=  48:   33% | [150-200) n=  55:   44% | [200-250) n=  29:   69% | [250-300) n=  30:   70% | [300-400) n=  46:   70% | [400-520) n=  21:   57%
+    Part-B  frozen=v27_head16_ens        homolog    | [0-100) n= 144:   14% | [100-150) n= 152:   13% | [150-200) n= 138:   20% | [200-250) n= 121:   29% | [250-300) n= 119:   31% | [300-400) n= 184:   26% | [400-520) n= 139:   32%
+    Part-B  frozen=v27_head16_ens        uncond     | [0-100) n= 502:   15% | [100-150) n= 448:   28% | [150-200) n= 384:   32% | [200-250) n= 369:   44% | [250-300) n= 352:   54% | [300-400) n= 558:   62% | [400-520) n= 417:   70%
+    Part-B  frozen=v27_head16_ens        structure  | [0-100) n= 311:   49% | [100-150) n= 258:   63% | [150-200) n= 268:   69% | [200-250) n= 223:   67% | [250-300) n= 220:   74% | [300-400) n= 335:   71% | [400-520) n= 233:   80%
+    Part-B  frozen=v27_head16_ens        ec_tag     | [0-100) n=  22:   23% | [100-150) n=  48:   29% | [150-200) n=  55:   44% | [200-250) n=  29:   62% | [250-300) n=  30:   73% | [300-400) n=  46:   78% | [400-520) n=  21:   52%
+    W5.5    prev=v27_lora_r16_qkv        homolog    | [0-100) n=  54:    7% | [100-150) n=  57:   14% | [150-200) n=  50:   10% | [200-250) n=  61:   21% | [250-300) n=  46:   20% | [300-400) n=  55:   22% | [400-520) n=  51:   20%
+    W5.5    prev=v27_lora_r16_qkv        uncond     | [0-100) n= 299:    7% | [100-150) n= 295:   16% | [150-200) n= 250:   24% | [200-250) n= 258:   37% | [250-300) n= 243:   48% | [300-400) n= 362:   56% | [400-520) n= 228:   61%
+    W5.5    prev=v27_lora_r16_qkv        structure  | [0-100) n=  53:   23% | [100-150) n=  49:   45% | [150-200) n=  33:   39% | [200-250) n=  32:   25% | [250-300) n=  33:   39% | [300-400) n=  54:   54% | [400-520) n=  46:   46%
+    W5.5    prev=v27_lora_r16_qkv        ec_tag     | [0-100) n=   8:    0% | [100-150) n=   6:   17% | [150-200) n=  15:   47% | [200-250) n=  13:   77% | [250-300) n=   6:   50% | [300-400) n=  17:   71% | [400-520) n=   8:   75%
+    W5.5    cur=v27_lora_r16_qkv_ffn     homolog    | [0-100) n=  54:    6% | [100-150) n=  57:   18% | [150-200) n=  50:    8% | [200-250) n=  61:   23% | [250-300) n=  46:   20% | [300-400) n=  55:   22% | [400-520) n=  51:   18%
+    W5.5    cur=v27_lora_r16_qkv_ffn     uncond     | [0-100) n= 299:    6% | [100-150) n= 295:   16% | [150-200) n= 250:   23% | [200-250) n= 258:   37% | [250-300) n= 243:   46% | [300-400) n= 362:   54% | [400-520) n= 228:   60%
+    W5.5    cur=v27_lora_r16_qkv_ffn     structure  | [0-100) n=  53:   21% | [100-150) n=  49:   41% | [150-200) n=  33:   42% | [200-250) n=  32:   22% | [250-300) n=  33:   36% | [300-400) n=  54:   56% | [400-520) n=  46:   50%
+    W5.5    cur=v27_lora_r16_qkv_ffn     ec_tag     | [0-100) n=   8:    0% | [100-150) n=   6:   17% | [150-200) n=  15:   47% | [200-250) n=  13:   77% | [250-300) n=   6:   50% | [300-400) n=  17:   71% | [400-520) n=   8:   75%
+    W5.5    frozen=v27_head16_ens        homolog    | [0-100) n=  54:    6% | [100-150) n=  57:   14% | [150-200) n=  50:    8% | [200-250) n=  61:   23% | [250-300) n=  46:   13% | [300-400) n=  55:   27% | [400-520) n=  51:   18%
+    W5.5    frozen=v27_head16_ens        uncond     | [0-100) n= 299:    8% | [100-150) n= 295:   19% | [150-200) n= 250:   26% | [200-250) n= 258:   37% | [250-300) n= 243:   49% | [300-400) n= 362:   61% | [400-520) n= 228:   64%
+    W5.5    frozen=v27_head16_ens        structure  | [0-100) n=  53:   36% | [100-150) n=  49:   47% | [150-200) n=  33:   45% | [200-250) n=  32:   28% | [250-300) n=  33:   42% | [300-400) n=  54:   54% | [400-520) n=  46:   48%
+    W5.5    frozen=v27_head16_ens        ec_tag     | [0-100) n=   8:   12% | [100-150) n=   6:    0% | [150-200) n=  15:   40% | [200-250) n=  13:   69% | [250-300) n=   6:   50% | [300-400) n=  17:   71% | [400-520) n=   8:   75%
+9c. natural length distributions (aa):
+      12k benchmark naturals                   n=12000 median=  235 IQR=(144,345) mean= 248.8
+      aux pool v2.7: Pre2021_InDist            n= 7357 median=  238 IQR=(144,350) mean= 250.5
+      aux pool v2.7: Post2021_Temporal         n= 2673 median=  216 IQR=(134,328) mean= 236.3
+      aux pool v2.7: DarkMatter_Metagenomic    n=11843 median=  235 IQR=(144,346) mean= 249.2
+      aux pool v2.7: Excised_Domains           n= 2605 median=  216 IQR=(132,337) mean= 238.6
+
+======================================================================================================================
+10. SIMPLE LOGIT ENSEMBLES OF THE SAVED MODES (no retraining; each distinct backbone/LoRA state costs one ESM-2 forward pass)
+======================================================================================================================
+ensemble                                 PB CB AUROC PB CB@1%Pool W55 CB AUROC W55 CB TPR@1%P
+mean(cur, prev, frozen)                        0.934       49.46%        0.901         35.76%
+mean(cur, frozen)                              0.935       49.44%        0.902         35.48%

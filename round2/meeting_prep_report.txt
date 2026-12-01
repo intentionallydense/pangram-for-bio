@@ -1,0 +1,81 @@
+====================================================================================================
+MEETING PREP — ARCHITECTURE-COVERAGE COST & HONEST OPERATING POINT (CPU-only, cached ESM-2 650M)
+====================================================================================================
+Clean pool: 27 cells / 15 base architectures. Naturals: 3000 (Pre2021/Post2021/DarkMatter = 1000 each). Trim N-10/C-5; resid = within-fold Ridge on [20-AA,len,log,L2].
+
+====================================================================================================
+PART A. COST OF A MISSING ARCHITECTURE FAMILY  (resid = composition-controlled; the honest column)
+====================================================================================================
+  Both conditions trained on the SAME large pool (arch-weighted, ~3000 synth), so the gap isolates
+  coverage, not training-set size. PRESENT = mean leave-one-CELL-out over the arch's cells (same-arch
+  siblings still in training); ABSENT = leave-one-ARCHITECTURE-out (whole family removed). GAP = loss.
+  Single-cell archs have no sibling => PRESENT==ABSENT by construction (coverage not measurable); n/a.
+
+  Architecture   #Cells |   PRESENT Trim/Res |    ABSENT Trim (TPR) |   ABSENT Res (TPR) |  Res GAP
+  ----------------------------------------------------------------------------------------------
+  ZymCTRL             2 |    0.910/0.848    |     0.849 (80.7%)   |   0.806 (79.0%)  |  +0.042  <- small
+  DPLM                2 |    0.912/0.823    |     0.864 (83.2%)   |   0.798 (77.8%)  |  +0.025  <- small
+  EvoDiff             3 |    0.847/0.829    |     0.795 (64.6%)   |   0.807 (79.5%)  |  +0.022  <- small
+  ProGen2             2 |    0.855/0.761    |     0.824 (74.8%)   |   0.773 (73.5%)  |  -0.012
+  ProGen3             2 |    0.875/0.780    |     0.861 (82.2%)   |   0.804 (78.5%)  |  -0.024
+  DPLM-2              2 |    0.922/0.775    |     0.890 (86.4%)   |   0.806 (77.6%)  |  -0.031
+  RITA                3 |    0.898/0.803    |     0.888 (85.3%)   |   0.838 (84.8%)  |  -0.035
+  Dayhoff             2 |    0.821/0.726    |     0.785 (68.4%)   |   0.767 (68.4%)  |  -0.040
+  PoET-2              3 |    0.789/0.700    |     0.792 (67.9%)   |   0.744 (66.5%)  |  -0.044
+  ESM-3               1 |      n/a (1 cell) |     0.889 (84.5%)   |   0.739 (65.6%)  |      n/a
+  ESM-IF1             1 |      n/a (1 cell) |     0.837 (73.7%)   |   0.712 (60.1%)  |      n/a
+  ProtGPT2            1 |      n/a (1 cell) |     0.806 (66.3%)   |   0.775 (71.4%)  |      n/a
+  ProtMamba           1 |      n/a (1 cell) |     0.812 (70.0%)   |   0.741 (73.1%)  |      n/a
+  ProteinMPNN         1 |      n/a (1 cell) |     0.930 (92.3%)   |   0.799 (75.0%)  |      n/a
+  Saprot              1 |      n/a (1 cell) |     0.901 (86.5%)   |   0.813 (78.6%)  |      n/a
+
+  Read (resid column): once composition is controlled and the rest of the pool is diverse, a same-family
+  sibling buys only ~0.02-0.04 AUROC. Architecture-family breadth is NOT the dominant lever.
+
+  Per-conditioning-protocol ABSENT (LOAO) detectability, resid AUROC (TPR@50%) -- the real weak axis:
+    homolog     ( 3 cells)  mean resid 0.706   | worst: poet2_homolog 0.614 (49.7%)
+    structure   ( 6 cells)  mean resid 0.759   | worst: ESM-IF1 0.699 (60.1%)
+    uncond      (16 cells)  mean resid 0.805   | worst: ProtGPT2 0.760 (71.4%)
+    ec_tag      ( 2 cells)  mean resid 0.840   | worst: zymctrl_base 0.828 (79.0%)
+
+  homolog/MSA-prompted generation is the floor -> that is the data-generation coverage lever, not arch family.
+
+====================================================================================================
+PART B. HONEST OPERATING POINT — balanced AUROC hides deployment false positives
+====================================================================================================
+
+  View 1 — calibrate threshold to 1% FPR on canonical (Pre2021_InDist) naturals, then MEASURE actual
+  FPR on the other natural strata at that SAME threshold (what 'ship at 1% FPR' really does):
+  Mode     | bal.AUROC |  FPR InDist |  FPR Post2021 |  FPR DarkMatter |  TPR(syn)
+  ----------------------------------------------------------------------------------
+  trim     |     0.872 |       1.0% |         0.2% |           0.3% |     11.0%
+  resid    |     0.789 |       1.0% |         0.6% |           0.6% |      4.4%
+
+  View 2 — honest TPR when 1% FPR is DEMANDED on each stratum directly (threshold recalibrated per stratum):
+  Mode     | TPR @1%FPR InDist | TPR @1%FPR Post2021 | TPR @1%FPR DarkMatter
+  --------------------------------------------------------------------------
+  trim     |             11.0% |               32.0% |                 36.9%
+  resid    |              4.4% |               12.5% |                 11.1%
+
+  Per-architecture TPR @ 1% FPR on DarkMatter (resid) — which generators survive a hard-negative threshold:
+    PoET-2           6.7%
+    ProteinMPNN      7.3%
+    EvoDiff          7.4%
+    ESM-IF1          8.1%
+    ProGen2          9.2%
+    Dayhoff          9.6%
+    ProtGPT2         9.7%
+    ProGen3          9.8%
+    ESM-3           12.0%
+    RITA            13.0%
+    ProtMamba       13.7%
+    Saprot          14.8%
+    DPLM-2          15.1%
+    ZymCTRL         16.2%
+    DPLM            31.5%
+
+  Read: if FPR-DarkMatter >> 1% in View 1, a detector 'calibrated to 1% FPR' on canonical proteins is
+  actually firing on a large fraction of real metagenomic proteins. Procedural levers: (1) put non-Swiss-Prot
+  naturals in the TRAINING negatives, (2) report TPR @ fixed FPR on DarkMatter, not balanced AUROC.
+
+Completed CPU-only in 1626.5s.

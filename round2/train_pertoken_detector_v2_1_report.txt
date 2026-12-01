@@ -1,0 +1,244 @@
+========================================================================================================================================
+SINGLE-STAGE UNSTRIPPED PER-TOKEN DETECTOR REPORT (STRICTLY FOLD-LOCAL PREPROCESSING, ZERO TRANSDUCTIVE LEAKAGE)
+========================================================================================================================================
+  Protocol: trim_mode=pre_esm (N-10/C-5, RoPE buffer=(2,2), strip_tags=True), crop_jitter_prob=0.35, global_drop_prob=0.3, sampling_mode=tiered, syn_train_target=0
+  Dataset : natural_fasta=natural_strata_12k.fasta (12000 seqs), n_clean_cells=31, n_total_syn_seqs=15298, n_trained_syn_seqs=10350, wave5_dir=sequences_wave5_filtered
+  Modes:
+    trim            : LogisticRegression(C=1.0) on standardized mean-pooled Layer 33
+    pertoken_only   : Single-Stage PerTokenDetector (L24+L33+LM Logits, fold-fit per-AA centered, NO policeman, NO Stage 2)
+    pertoken_fused  : Single-Stage PerTokenDetector + standardized Layer-33 global vector (production architecture)
+    hm_scr_hard100  : Scratch (16 ep, lr=1.5e-3) on 100% fold-mined Hard Syn + Hard Nat (frozen Step-1 prep)
+    hm_scr_mix30_70 : Scratch (16 ep, lr=1.5e-3) on 30% Broad Anchor + 70% fold-mined Hard Syn/Nat (frozen Step-1 prep)
+    hm_wrm_hard100  : Warm-Start from Step-1 fold teacher (8 ep, lr=0.0003) on 100% Hard Syn/Nat
+    hm_wrm_mix30_70 : Warm-Start from Step-1 fold teacher (8 ep, lr=0.0003) on 30% Anchor + 70% Hard Syn/Nat
+
+1. LEAVE-ONE-ARCHITECTURE-OUT (LOAO) AUROC (and TPR@50%) ACROSS ALL 15 BASE ARCHITECTURES (CELL-BALANCED):
+  Architecture   |             trim |    pertoken_only |   pertoken_fused
+  ------------------------------------------------------------------------
+  DPLM           |  0.896 (80.5%) |  0.895 (80.2%) |  0.902 (81.5%)
+  DPLM-2         |  0.925 (85.1%) |  0.923 (85.1%) |  0.935 (86.5%)
+  Dayhoff        |  0.872 (72.8%) |  0.881 (70.1%) |  0.897 (72.7%)
+  ESM-3          |  0.919 (84.4%) |  0.939 (88.6%) |  0.961 (91.8%)
+  ESM-IF1        |  0.866 (73.7%) |  0.857 (72.7%) |  0.885 (75.1%)
+  EvoDiff        |  0.881 (74.1%) |  0.888 (72.1%) |  0.904 (74.6%)
+  PoET-2         |  0.852 (66.6%) |  0.851 (65.6%) |  0.870 (67.7%)
+  ProGen2        |  0.907 (80.1%) |  0.903 (78.7%) |  0.923 (80.9%)
+  ProGen3        |  0.941 (88.1%) |  0.940 (85.2%) |  0.950 (87.4%)
+  ProtGPT2       |  0.876 (72.4%) |  0.875 (70.7%) |  0.889 (71.2%)
+  ProtMamba      |  0.826 (64.0%) |  0.845 (65.7%) |  0.866 (68.2%)
+  ProteinMPNN    |  0.940 (90.1%) |  0.953 (91.3%) |  0.969 (94.6%)
+  RITA           |  0.936 (88.7%) |  0.940 (86.4%) |  0.947 (87.5%)
+  Saprot         |  0.927 (86.3%) |  0.928 (85.7%) |  0.943 (87.8%)
+  ZymCTRL        |  0.934 (87.2%) |  0.930 (85.7%) |  0.937 (88.1%)
+  ------------------------------------------------------------------------
+  MEAN (15 Arch) |  0.900 (79.6%) |  0.903 (78.9%) |  0.918 (81.0%)
+
+2. PER-CONDITIONING-PROTOCOL LOAO AUROC (and TPR@50%):
+  homolog   ( 3)  |  0.799 (56.7%) |  0.812 (56.8%) |  0.835 (59.6%)
+  structure ( 6)  |  0.908 (80.6%) |  0.908 (82.4%) |  0.928 (84.7%)
+  uncond    (20)  |  0.906 (80.8%) |  0.908 (78.6%) |  0.920 (80.3%)
+  ec_tag    ( 2)  |  0.934 (87.2%) |  0.930 (85.7%) |  0.937 (88.1%)
+
+  Hardest Homolog/Structure/FullDist Cells (LOAO):
+    poet2_homolog          |  0.777 (50.4%) |  0.783 (49.6%) |  0.810 (52.4%)
+    dayhoff_3b_homolog     |  0.793 (55.7%) |  0.807 (55.1%) |  0.829 (58.3%)
+    protmamba_qlfix        |  0.826 (64.0%) |  0.845 (65.7%) |  0.866 (68.2%)
+    ESM-IF1                |  0.866 (73.7%) |  0.857 (72.7%) |  0.885 (75.1%)
+    poet2_struct           |  0.844 (59.1%) |  0.811 (61.9%) |  0.838 (63.2%)
+    EvoDiff                |  0.880 (73.2%) |  0.891 (70.7%) |  0.904 (73.7%)
+    pg2_fulldist_clean     |  0.883 (73.0%) |  0.885 (71.4%) |  0.895 (72.3%)
+    poet2_fulldist         |  0.877 (71.8%) |  0.900 (70.6%) |  0.908 (71.3%)
+    dayhoff_170m_fulldist  |  0.887 (74.1%) |  0.890 (68.7%) |  0.908 (72.2%)
+    dplm2_650m_uncond_soft |  0.902 (82.6%) |  0.891 (79.5%) |  0.910 (81.2%)
+
+2b. ALL CLEAN CELLS LOAO BREAKDOWN:
+  Cell                       | Arch         | Cond      |     N |             trim |    pertoken_only |   pertoken_fused
+  --------------------------------------------------------------------------------------------------------------------
+  ESM-3_Open                 | ESM-3        | structure |   889 |  0.919 (84.4%) |  0.939 (88.6%) |  0.961 (91.8%)
+  ESM-IF1                    | ESM-IF1      | structure |  1000 |  0.866 (73.7%) |  0.857 (72.7%) |  0.885 (75.1%)
+  EvoDiff                    | EvoDiff      | uncond    |  1000 |  0.880 (73.2%) |  0.891 (70.7%) |  0.904 (73.7%)
+  ProtGPT2                   | ProtGPT2     | uncond    |  1000 |  0.868 (71.7%) |  0.866 (70.0%) |  0.882 (70.1%)
+  ProteinMPNN                | ProteinMPNN  | structure |  1000 |  0.940 (90.1%) |  0.953 (91.3%) |  0.969 (94.6%)
+  Saprot                     | Saprot       | structure |  1000 |  0.927 (86.3%) |  0.928 (85.7%) |  0.943 (87.8%)
+  dplm_150m_base             | DPLM         | uncond    |   200 |  0.925 (84.5%) |  0.913 (82.5%) |  0.926 (86.0%)
+  dplm_650m_base             | DPLM         | uncond    |   199 |  0.868 (76.4%) |  0.877 (77.9%) |  0.878 (76.9%)
+  evo_38m_base               | EvoDiff      | uncond    |   200 |  0.909 (80.5%) |  0.922 (75.0%) |  0.925 (76.5%)
+  evo_640m_qlfix             | EvoDiff      | uncond    |   200 |  0.853 (68.5%) |  0.850 (70.5%) |  0.884 (73.5%)
+  progen2_large_fulldist     | ProGen2      | uncond    |   425 |  0.908 (81.6%) |  0.909 (80.5%) |  0.928 (83.3%)
+  progen2_xlarge_base        | ProGen2      | uncond    |   200 |  0.905 (78.5%) |  0.897 (77.0%) |  0.918 (78.5%)
+  rita_m_base                | RITA         | uncond    |   200 |  0.951 (91.5%) |  0.953 (92.0%) |  0.955 (90.5%)
+  rita_xl_base               | RITA         | uncond    |   199 |  0.954 (93.0%) |  0.952 (86.9%) |  0.958 (90.0%)
+  rita_xl_fulldist           | RITA         | uncond    |   424 |  0.904 (81.6%) |  0.916 (80.4%) |  0.927 (82.1%)
+  zymctrl_base               | ZymCTRL      | ec_tag    |   199 |  0.939 (88.4%) |  0.939 (86.9%) |  0.942 (89.4%)
+  zymctrl_fulldist           | ZymCTRL      | ec_tag    |   426 |  0.929 (85.9%) |  0.921 (84.5%) |  0.932 (86.8%)
+  dayhoff_170m_uncond        | Dayhoff      | uncond    |   200 |  0.938 (88.5%) |  0.946 (86.5%) |  0.953 (87.5%)
+  dayhoff_3b_homolog         | Dayhoff      | homolog   |   837 |  0.793 (55.7%) |  0.807 (55.1%) |  0.829 (58.3%)
+  dplm2_650m_invfold         | DPLM-2       | structure |   200 |  0.951 (90.0%) |  0.962 (94.0%) |  0.973 (96.0%)
+  dplm2_650m_uncond          | DPLM-2       | uncond    |   197 |  0.922 (82.7%) |  0.915 (81.7%) |  0.921 (82.3%)
+  poet2_homolog              | PoET-2       | homolog   |   811 |  0.777 (50.4%) |  0.783 (49.6%) |  0.810 (52.4%)
+  poet2_struct               | PoET-2       | structure |   530 |  0.844 (59.1%) |  0.811 (61.9%) |  0.838 (63.2%)
+  poet2_uncond               | PoET-2       | uncond    |   200 |  0.911 (85.0%) |  0.911 (80.5%) |  0.923 (84.0%)
+  progen3_762m_fulldist      | ProGen3      | uncond    |   425 |  0.920 (83.8%) |  0.918 (80.0%) |  0.930 (82.8%)
+  progen3_762m_uncond        | ProGen3      | uncond    |   200 |  0.962 (92.5%) |  0.963 (90.5%) |  0.971 (92.0%)
+  protmamba_qlfix            | ProtMamba    | homolog   |   837 |  0.826 (64.0%) |  0.845 (65.7%) |  0.866 (68.2%)
+  pg2_fulldist_clean         | ProtGPT2     | uncond    |   830 |  0.883 (73.0%) |  0.885 (71.4%) |  0.895 (72.3%)
+  dplm2_650m_uncond_soft     | DPLM-2       | uncond    |   420 |  0.902 (82.6%) |  0.891 (79.5%) |  0.910 (81.2%)
+  poet2_fulldist             | PoET-2       | uncond    |   425 |  0.877 (71.8%) |  0.900 (70.6%) |  0.908 (71.3%)
+  dayhoff_170m_fulldist      | Dayhoff      | uncond    |   425 |  0.887 (74.1%) |  0.890 (68.7%) |  0.908 (72.2%)
+
+3. PART B: HONEST OPERATING POINT (TPR @ 1% FPR) & Z-MATCHED NON-SURFACE ATTRIBUTION:
+  3a. Pooled Part B:
+  Mode            | bal.AUROC | Z-Match AUROC | OOS Nat R2 | TPR@1% Pool | TPR@1% Pool9k | TPR@1% InDist | TPR@1% Post21 | TPR@1% Dark | TPR@1% Domains
+  -------------------------------------------------------------------------------------------------------------------------------------------------------
+  trim            |     0.894 |         0.859 |      +9.0% |       29.3% |         28.3% |         20.0% |         40.7% |       32.8% |          35.5%
+  pertoken_only   |     0.902 |         0.867 |      +7.6% |       34.7% |         33.5% |         29.6% |         38.9% |       36.0% |          39.2%
+  pertoken_fused  |     0.917 |         0.883 |      +7.4% |       39.1% |         38.4% |         35.3% |         46.4% |       39.2% |          45.7%
+  hm_scr_hard100  |     0.373 |         0.376 |      -8.7% |        0.5% |          0.6% |          0.8% |          1.2% |        0.6% |           0.5%
+  hm_scr_mix30_70 |     0.868 |         0.823 |      -4.9% |       14.1% |         12.1% |         21.5% |         18.3% |        7.1% |          27.1%
+  hm_wrm_hard100  |     0.683 |         0.652 |      +7.1% |       12.0% |         12.0% |          9.8% |         17.5% |       12.9% |          12.7%
+  hm_wrm_mix30_70 |     0.893 |         0.857 |      +1.6% |       36.6% |         35.7% |         31.9% |         45.8% |       36.5% |          41.5%
+
+  3b. Cell-Balanced (31 cells) & Locked v1-27-Cell Apples-to-Apples Slice:
+  Mode            | CellBal AUROC | CB TPR@1% Pool | CB TPR@1% InD | CB TPR@1% Post | CB TPR@1% Dark | CB TPR@1% Dom | v1-27 AUROC | v1-27 Pool | v1-27 P9k | v1-27 InDist
+  --------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  trim            |         0.906 |          32.1% |         22.3% |          43.8% |          35.8% |         38.6% |       0.910 |      33.1% |     32.0% |        22.7%
+  pertoken_only   |         0.911 |          35.4% |         29.9% |          39.8% |          36.8% |         40.0% |       0.917 |      40.0% |     38.7% |        34.5%
+  pertoken_fused  |         0.925 |          39.1% |         35.1% |          47.0% |          39.4% |         46.3% |       0.932 |      44.6% |     43.8% |        40.6%
+  hm_scr_hard100  |         0.349 |           0.4% |          0.7% |           1.0% |           0.4% |          0.4% |       0.389 |       0.5% |      0.6% |         0.8%
+  hm_scr_mix30_70 |         0.876 |          16.6% |         24.2% |          21.2% |           8.5% |         29.9% |       0.890 |      15.8% |     13.5% |        23.9%
+  hm_wrm_hard100  |         0.664 |          11.0% |          9.0% |          16.3% |          11.9% |         11.7% |       0.718 |      14.2% |     14.3% |        11.6%
+  hm_wrm_mix30_70 |         0.895 |          36.0% |         31.4% |          45.5% |          36.0% |         41.0% |       0.914 |      42.3% |     41.5% |        37.3%
+
+  3c. Per-Tier & Hard-Cell Part B TPR@1%FPR (Pool):
+  Tier / Hard Cell           | Cells/N |         trim | pertoken_only | pertoken_fused
+  ------------------------------------------------------------------------------------
+  Tier 1 (800)               |       3 |        22.1% |         20.8% |          27.0%
+  Tier 1b-800 (800)          |       2 |        15.3% |         18.9% |          19.7%
+  Tier 1b-400 (400)          |       7 |        27.1% |         27.2% |          30.2%
+  Tier 2 (500)               |       2 |        21.0% |         38.9% |          42.6%
+  Tier 3 (150)               |      17 |        39.3% |         42.9% |          46.8%
+  ------------------------------------------------------------------------------------
+    ESM-IF1                  |    1000 |        27.8% |         40.7% |          44.5%
+    EvoDiff                  |    1000 |        15.2% |         12.1% |          12.2%
+    progen2_large_fulldist   |     425 |        25.6% |         31.3% |          33.2%
+    rita_xl_fulldist         |     424 |        28.5% |         29.7% |          31.6%
+    zymctrl_fulldist         |     426 |        38.5% |         31.0% |          31.0%
+    dayhoff_3b_homolog       |     837 |        20.2% |         18.5% |          25.7%
+    poet2_homolog            |     811 |        15.5% |         11.7% |          17.8%
+    poet2_struct             |     530 |        14.2% |         37.2% |          40.8%
+    progen3_762m_fulldist    |     425 |        26.6% |         30.6% |          32.9%
+    protmamba_qlfix          |     837 |        30.5% |         32.3% |          37.6%
+    pg2_fulldist_clean       |     830 |        15.3% |         25.8% |          27.1%
+    dplm2_650m_uncond_soft   |     420 |        45.2% |         37.9% |          52.4%
+    poet2_fulldist           |     425 |        11.8% |          9.4% |           9.4%
+    dayhoff_170m_fulldist    |     425 |        13.6% |         20.2% |          21.2%
+
+  3d. Hard-Mining & Warm-Start Ablation — Per-Tier & Hard-Cell TPR@1%FPR (Pool):
+  Tier / Hard Cell           | Cells/N |  pertoken_fused |  hm_scr_hard100 | hm_scr_mix30_70 |  hm_wrm_hard100 | hm_wrm_mix30_70
+  --------------------------------------------------------------------------------------------------------------------------------
+  Tier 1 (800)               |       3 |           27.0% |            0.4% |            4.4% |            7.7% |           24.2%
+  Tier 1b-800 (800)          |       2 |           19.7% |            0.2% |           17.2% |            3.7% |           17.3%
+  Tier 1b-400 (400)          |       7 |           30.2% |            0.2% |           17.6% |            6.5% |           27.1%
+  Tier 2 (500)               |       2 |           42.6% |            1.1% |            8.5% |           15.9% |           39.2%
+  Tier 3 (150)               |      17 |           46.8% |            0.4% |           19.2% |           13.8% |           43.5%
+  --------------------------------------------------------------------------------------------------------------------------------
+    ESM-IF1                  |    1000 |           44.5% |            0.9% |            7.2% |           14.6% |           42.9%
+    EvoDiff                  |    1000 |           12.2% |            0.1% |           22.8% |            1.8% |           10.8%
+    progen2_large_fulldist   |     425 |           33.2% |            0.2% |           17.2% |            6.6% |           26.4%
+    rita_xl_fulldist         |     424 |           31.6% |            0.2% |           21.7% |            8.0% |           29.9%
+    zymctrl_fulldist         |     426 |           31.0% |            0.2% |           23.0% |            5.6% |           28.2%
+    dayhoff_3b_homolog       |     837 |           25.7% |            0.5% |            2.9% |            6.8% |           22.3%
+    poet2_homolog            |     811 |           17.8% |            0.4% |            2.0% |            5.4% |           16.2%
+    poet2_struct             |     530 |           40.8% |            1.3% |            9.8% |           17.2% |           35.5%
+    progen3_762m_fulldist    |     425 |           32.9% |            0.0% |           19.1% |            9.4% |           30.6%
+    protmamba_qlfix          |     837 |           37.6% |            0.4% |            8.5% |           10.9% |           34.2%
+    pg2_fulldist_clean       |     830 |           27.1% |            0.4% |           11.6% |            5.5% |           23.9%
+    dplm2_650m_uncond_soft   |     420 |           52.4% |            0.5% |            9.8% |           10.2% |           47.4%
+    poet2_fulldist           |     425 |            9.4% |            0.0% |           15.5% |            0.9% |            8.9%
+    dayhoff_170m_fulldist    |     425 |           21.2% |            0.5% |           16.9% |            4.7% |           18.4%
+
+4. SUBGROUP FALSE POSITIVE & CONSTRUCT-CROP ROBUSTNESS AUDIT (Actual FPR/TPR on Hard Subgroups & Cropped Constructs):
+  Mode            | DarkMatter @ InDist 1% | Post2021 @ InDist 1% | ExcisedDom @ InDist 1% | ExcisedDom @ Pool 1% | Top10% AA-Outlier @ Pool 1% | Top10% E+K+A @ Pool 1% | ConstructCrop Nat FPR @ Pool 1% | ConstructCrop Syn TPR @ Pool 1%
+  ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  trim            |                  0.37% |                0.27% |                  0.23% |                0.70% |                       1.75% |                  1.75% |                           1.34% |                          26.23%
+  pertoken_only   |                  0.60% |                0.63% |                  0.63% |                0.83% |                       1.08% |                  1.92% |                           1.71% |                          32.47%
+  pertoken_fused  |                  0.73% |                0.53% |                  0.57% |                0.73% |                       1.17% |                  1.25% |                           1.37% |                          36.36%
+  hm_scr_hard100  |                  2.03% |                1.00% |                  2.03% |                1.43% |                       0.17% |                  0.75% |                           0.97% |                           0.51%
+  hm_scr_mix30_70 |                  3.60% |                1.20% |                  0.80% |                0.40% |                       0.92% |                  1.25% |                           2.46% |                          13.62%
+  hm_wrm_hard100  |                  0.70% |                0.50% |                  0.90% |                1.07% |                       1.50% |                  0.92% |                           1.00% |                          10.29%
+  hm_wrm_mix30_70 |                  0.73% |                0.40% |                  0.60% |                0.80% |                       1.58% |                  1.75% |                           1.28% |                          33.46%
+  [Tag-Injection Invariance] Exact pre-ESM input invariance across 4 tagged+stop-codon constructs: 1566/1600 (97.88%)
+
+5. N-TERMINAL M-START REGIME CORRELATION & NATURAL OOF SCORE BIAS AUDIT (seq[0..7] excluded in pre_esm; measures whole-chain regime correlation):
+  [Natural OOF `pertoken_fused`] M-Start (n=9049) FPR@Pool1% = 1.12% (mean=-2.874) | Non-M-Start (n=2951) FPR@Pool1% = 0.64% (mean=-4.353)
+  Cell                     | M-Start |   Non-M |   5-Fold CV AUROC
+  ----------------------------------------------------------------
+  ESM-3_Open               |     844 |      45 |   0.716 ± 0.074 
+  ESM-IF1                  |     234 |     766 |   0.540 ± 0.045 
+  EvoDiff                  |     937 |      63 |   0.464 ± 0.113 
+  ProtGPT2                 |     970 |      30 |   0.618 ± 0.133 
+  ProteinMPNN              |     170 |     830 |   0.645 ± 0.055 
+  Saprot                   |     357 |     643 |   0.569 ± 0.044 
+  dplm_150m_base           |     147 |      53 |   0.706 ± 0.081 
+  dplm_650m_base           |     155 |      44 |   0.612 ± 0.053 
+  evo_38m_base             |     184 |      16 |   0.420 ± 0.075 
+  progen2_large_fulldist   |     186 |     239 |   0.704 ± 0.039 
+  rita_xl_base             |     183 |      16 |   0.529 ± 0.107 
+  rita_xl_fulldist         |     361 |      63 |   0.837 ± 0.032 
+  zymctrl_fulldist         |     410 |      16 |   0.671 ± 0.055 
+  dayhoff_3b_homolog       |     651 |     186 |   0.667 ± 0.016 
+  dplm2_650m_invfold       |      61 |     139 |   0.726 ± 0.080 
+  dplm2_650m_uncond        |      41 |     156 |   0.586 ± 0.132 
+  poet2_struct             |     507 |      23 |   0.656 ± 0.107 
+  protmamba_qlfix          |     542 |     295 |   0.628 ± 0.013 
+  pg2_fulldist_clean       |     741 |      89 |   0.659 ± 0.045 
+  dplm2_650m_uncond_soft   |      52 |     368 |   0.611 ± 0.080 
+  poet2_fulldist           |     386 |      39 |   0.543 ± 0.044 
+  dayhoff_170m_fulldist    |     385 |      40 |   0.582 ± 0.137 
+  ----------------------------------------------------------------
+  MEAN (22 qualifying cells) : 0.622
+
+6. SAVED PRODUCTION CHECKPOINT THRESHOLDS (/root/plm_gen/round2/checkpoints/pertoken_detector_v2_1.pt):
+    logit_1pct_fpr               = +4.7658 (prob = 0.9916)
+    logit_0p5pct_fpr             = +5.3927 (prob = 0.9955)
+    logit_1pct_fpr_indist        = +5.1513 (prob = 0.9942)
+    logit_1pct_fpr_darkmatter    = +4.8189 (prob = 0.9920)
+    logit_1pct_fpr_pool9k        = +4.8763 (prob = 0.9924)
+    logit_1pct_fpr_domains       = +4.1755 (prob = 0.9849)
+
+7. EMPIRICAL PER-CELL OOF EVASION RATE @ 1% POOL FPR (SORTED HARDEST -> EASIEST FOR WAVE 5.5 QUOTA PLANNING):
+  Cell                       | Arch         | Cond      |     N | Evasion@1% | CV TPR@1%Pool | OOF TPR@1%InD | OOF TPR@1%Dom | Mean Logit | ScrMix30/70 | WrmMix30/70
+  --------------------------------------------------------------------------------------------------------------------------------------------------------
+  poet2_fulldist             | PoET-2       | uncond    |   425 |      90.6% |          9.4% |          7.3% |         14.1% |     +1.638 |       15.5% |        8.9%
+  EvoDiff                    | EvoDiff      | uncond    |  1000 |      87.8% |         12.2% |          9.7% |         17.1% |     +1.994 |       22.8% |       10.8%
+  evo_640m_qlfix             | EvoDiff      | uncond    |   200 |      87.5% |         12.5% |         10.5% |         18.0% |     +1.989 |       23.0% |       12.5%
+  evo_38m_base               | EvoDiff      | uncond    |   200 |      85.0% |         15.0% |         12.0% |         22.0% |     +2.314 |       25.0% |       15.0%
+  poet2_homolog              | PoET-2       | homolog   |   811 |      82.2% |         17.8% |         13.4% |         22.6% |     +0.994 |        2.0% |       16.2%
+  dayhoff_170m_fulldist      | Dayhoff      | uncond    |   425 |      78.8% |         21.2% |         18.1% |         25.6% |     +2.132 |       16.9% |       18.4%
+  dayhoff_3b_homolog         | Dayhoff      | homolog   |   837 |      74.3% |         25.7% |         21.6% |         29.6% |     +1.563 |        2.9% |       22.3%
+  pg2_fulldist_clean         | ProtGPT2     | uncond    |   830 |      72.9% |         27.1% |         23.1% |         31.1% |     +2.315 |       11.6% |       23.9%
+  poet2_uncond               | PoET-2       | uncond    |   200 |      69.5% |         30.5% |         25.0% |         39.5% |     +3.019 |       26.0% |       29.5%
+  zymctrl_fulldist           | ZymCTRL      | ec_tag    |   426 |      69.0% |         31.0% |         26.3% |         38.5% |     +3.044 |       23.0% |       28.2%
+  rita_xl_fulldist           | RITA         | uncond    |   424 |      68.4% |         31.6% |         28.1% |         37.7% |     +2.929 |       21.7% |       29.9%
+  progen3_762m_fulldist      | ProGen3      | uncond    |   425 |      67.1% |         32.9% |         29.4% |         37.6% |     +2.871 |       19.1% |       30.6%
+  progen2_large_fulldist     | ProGen2      | uncond    |   425 |      66.8% |         33.2% |         28.7% |         36.7% |     +2.931 |       17.2% |       26.4%
+  progen2_xlarge_base        | ProGen2      | uncond    |   200 |      63.5% |         36.5% |         32.5% |         44.5% |     +2.922 |        7.0% |       33.0%
+  protmamba_qlfix            | ProtMamba    | homolog   |   837 |      62.4% |         37.6% |         33.1% |         41.9% |     +2.484 |        8.5% |       34.2%
+  ProtGPT2                   | ProtGPT2     | uncond    |  1000 |      60.0% |         40.0% |         38.2% |         45.0% |     +2.816 |        8.0% |       37.0%
+  dplm_650m_base             | DPLM         | uncond    |   199 |      59.8% |         40.2% |         36.7% |         49.2% |     +2.999 |       12.6% |       36.2%
+  poet2_struct               | PoET-2       | structure |   530 |      59.2% |         40.8% |         36.8% |         45.3% |     +2.748 |        9.8% |       35.5%
+  rita_xl_base               | RITA         | uncond    |   199 |      58.3% |         41.7% |         37.2% |         48.2% |     +3.704 |       27.7% |       39.6%
+  ESM-IF1                    | ESM-IF1      | structure |  1000 |      55.5% |         44.5% |         39.1% |         49.9% |     +3.172 |        7.2% |       42.9%
+  dayhoff_170m_uncond        | Dayhoff      | uncond    |   200 |      54.5% |         45.5% |         38.5% |         52.0% |     +3.601 |       23.5% |       36.5%
+  rita_m_base                | RITA         | uncond    |   200 |      54.0% |         46.0% |         39.5% |         52.5% |     +3.914 |       34.5% |       37.0%
+  dplm2_650m_uncond_soft     | DPLM-2       | uncond    |   420 |      47.6% |         52.4% |         46.0% |         63.1% |     +4.028 |        9.8% |       47.4%
+  progen3_762m_uncond        | ProGen3      | uncond    |   200 |      47.0% |         53.0% |         44.5% |         60.0% |     +4.207 |       24.5% |       46.0%
+  dplm_150m_base             | DPLM         | uncond    |   200 |      44.5% |         55.5% |         48.5% |         61.0% |     +4.057 |       13.0% |       54.5%
+  zymctrl_base               | ZymCTRL      | ec_tag    |   199 |      43.7% |         56.3% |         48.7% |         58.8% |     +4.077 |       28.7% |       47.3%
+  Saprot                     | Saprot       | structure |  1000 |      40.8% |         59.2% |         52.0% |         63.6% |     +4.036 |       13.8% |       56.3%
+  dplm2_650m_uncond          | DPLM-2       | uncond    |   197 |      38.6% |         61.4% |         52.8% |         67.5% |     +4.508 |       10.1% |       55.3%
+  ESM-3_Open                 | ESM-3        | structure |   889 |      37.4% |         62.6% |         56.0% |         68.2% |     +4.552 |        5.6% |       64.2%
+  dplm2_650m_invfold         | DPLM-2       | structure |   200 |      33.5% |         66.5% |         62.0% |         73.5% |     +4.836 |       17.0% |       64.5%
+  ProteinMPNN                | ProteinMPNN  | structure |  1000 |      27.0% |         73.0% |         68.0% |         78.4% |     +5.089 |       26.3% |       75.0%
+
+Completed in 4694.4s.
