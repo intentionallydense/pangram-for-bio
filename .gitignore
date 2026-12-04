@@ -12,6 +12,7 @@ wheels/
 # Local Swiss-Prot / MMseqs2 reference caches (>300 MB)
 round2/.natural_build/
 round2/.natural_sprot_cache.fasta
+round2/v4_split/_mmseqs_cache/
 
 # Regenerable caches, cloned third-party repos, and ESM2 embedding blobs
 round2/inputs_cache/
@@ -40,6 +41,7 @@ round2/ablation_*/*/*.log
 round2/archive_*/*.log
 round2/v3_run*_backup/*.log
 round2/pilot_*/*.log
+round2/v4_split/*.log
 round2/vast_*_watcher.json
 sequences_wave*_filtered/*.log
 

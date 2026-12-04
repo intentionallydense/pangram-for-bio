@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>v4.0 vs v4.1 Split Comparison</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans, system-ui, sans-serif); color: var(--foreground); font-size: 13px; line-height: 1.4; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  @media (max-width: 600px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius, 8px); padding: 12px; }
+  .kpi-num { font-family: var(--font-mono, monospace); font-size: 17px; font-weight: 700; color: var(--success); }
+  .kpi-sub { font-family: var(--font-mono, monospace); font-size: 11px; color: var(--muted-foreground); }
+  .kpi-lbl { font-size: 11px; color: var(--muted-foreground); margin-top: 2px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius, 8px); padding: 16px; }
+  .card h3 { margin: 0 0 4px 0; font-size: 13.5px; font-weight: 600; }
+  .sub { margin: 0 0 10px 0; font-size: 11.5px; color: var(--muted-foreground); }
+  .legend { display: flex; gap: 12px; font-size: 11px; color: var(--muted-foreground); margin-bottom: 10px; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+  .row { display: grid; grid-template-columns: 118px 1fr 78px; align-items: center; gap: 8px; margin-bottom: 7px; font-size: 11.5px; }
+  .lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dual { display: flex; flex-direction: column; gap: 3px; }
+  .track { height: 8px; background: var(--secondary); border-radius: 3px; overflow: hidden; }
+  .fill { height: 100%; border-radius: 3px; }
+  .val { text-align: right; font-family: var(--font-mono, monospace); font-size: 11px; color: var(--muted-foreground); }
+</style>
+</head>
+<body>
+  <div class="kpis">
+    <div class="kpi">
+      <div class="kpi-num">2,343 <span class="kpi-sub">(was 468)</span></div>
+      <div class="kpi-lbl">Fold-0 Kish N<sub>eff</sub> (5.0&times;)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num">0.02–0.10%</div>
+      <div class="kpi-lbl">Bidir &ge;25%-ID leak (0 &ge;50%)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num">0.01% / 0.01%</div>
+      <div class="kpi-lbl">Viral c30 syn / nat (symmetric)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num">+0.0002</div>
+      <div class="kpi-lbl">kmer23 F0–F1..4 gap (was +0.0081)</div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Fold Effective Family Size (Kish N<sub>eff</sub>)</h3>
+      <p class="sub">v4.0 mega-component pileup vs v4.1 hierarchical packing</p>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--destructive)"></span>v4.0</span>
+        <span><span class="dot" style="background:var(--success)"></span>v4.1</span>
+      </div>
+      <div id="neff"></div>
+    </div>
+
+    <div class="card">
+      <h3>Cross-Fold &amp; Viral Leakage (Fold 0, %)</h3>
+      <p class="sub">v4.0 (mode-2 bug) vs v4.1 (--alignment-mode 3 bidir)</p>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--destructive)"></span>v4.0</span>
+        <span><span class="dot" style="background:var(--chart-2)"></span>v4.1</span>
+      </div>
+      <div id="leak"></div>
+    </div>
+  </div>
+
+<script>
+const neff = [
+  { lbl: "Fold 0", a: 467.9, b: 2343.1 },
+  { lbl: "Fold 1", a: 2073.5, b: 3286.5 },
+  { lbl: "Fold 2", a: 2667.1, b: 3878.2 },
+  { lbl: "Fold 3", a: 3117.0, b: 3926.6 },
+  { lbl: "Fold 4", a: 3342.4, b: 3886.3 },
+];
+const nEl = document.getElementById("neff");
+neff.forEach(d => {
+  nEl.innerHTML += `<div class="row">
+    <div class="lbl">${d.lbl}</div>
+    <div class="dual">
+      <div class="track"><div class="fill" style="width:${(d.a/4100)*100}%;background:var(--destructive)"></div></div>
+      <div class="track"><div class="fill" style="width:${(d.b/4100)*100}%;background:var(--success)"></div></div>
+    </div>
+    <div class="val">${d.a.toFixed(0)} &rarr; ${d.b.toFixed(0)}</div>
+  </div>`;
+});
+
+const leak = [
+  { lbl: "te_syn vs tr_syn", a: 4.02, b: 0.10 },
+  { lbl: "te_syn vs tr_nat", a: 2.00, b: 0.02 },
+  { lbl: "te_nat vs tr_nat", a: 2.95, b: 0.09 },
+  { lbl: "te_nat vs tr_syn", a: 2.80, b: 0.07 },
+  { lbl: "tr_syn vs viral",  a: 0.42, b: 0.01 },
+  { lbl: "tr_nat vs viral",  a: 0.11, b: 0.01 },
+];
+const lEl = document.getElementById("leak");
+leak.forEach(d => {
+  lEl.innerHTML += `<div class="row">
+    <div class="lbl">${d.lbl}</div>
+    <div class="dual">
+      <div class="track"><div class="fill" style="width:${Math.max(1,(d.a/4.5)*100)}%;background:var(--destructive)"></div></div>
+      <div class="track"><div class="fill" style="width:${Math.max(1,(d.b/4.5)*100)}%;background:var(--chart-2)"></div></div>
+    </div>
+    <div class="val">${d.a.toFixed(2)} &rarr; ${d.b.toFixed(2)}%</div>
+  </div>`;
+});
+</script>
+</body>
+</html>

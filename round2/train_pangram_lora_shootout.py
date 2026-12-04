@@ -740,6 +740,82 @@ def sample_epoch_view_indices(
     return views
 
 
+def _crop_view_spec_dynamic(
+    spec: Tuple[str, str, int],
+    extra_n: int,
+    extra_c: int,
+) -> Tuple[str, str, int]:
+    """Dynamically crop a canonical `(s_esm, s_int, tok_off)` pre_esm spec by `(extra_n, extra_c)`,
+    clamping proportionally so `len(s_int_crop) >= 50` while preserving exact `ROPE_BUF` alignment."""
+    s_esm, s_int, tok_off = spec
+    l_int = len(s_int)
+    if l_int < 95 or (extra_n <= 0 and extra_c <= 0):
+        return spec
+    max_extra = max(0, l_int - 50)
+    en, ec = int(extra_n), int(extra_c)
+    if en + ec > max_extra and (en + ec) > 0:
+        scale = max_extra / float(en + ec)
+        en = int(math.floor(en * scale))
+        ec = int(math.floor(ec * scale))
+    if en <= 0 and ec <= 0:
+        return spec
+    s_esm_c = s_esm[en : len(s_esm) - ec if ec > 0 else len(s_esm)]
+    s_int_c = s_int[en : l_int - ec if ec > 0 else l_int]
+    if len(s_int_c) < 50 or len(s_esm_c) < len(s_int_c):
+        return spec
+    return (s_esm_c, s_int_c, tok_off)
+
+
+def build_epoch_dynamic_view_specs(
+    canon_global: np.ndarray,
+    view_specs: Sequence[Tuple[str, str, int]],
+    pair_edges_canon: Optional[np.ndarray],
+    crop_prob: float,
+    rng: np.random.RandomState,
+    crop_jitter_n_max: int = 60,
+    crop_jitter_c_max: int = 35,
+) -> List[Tuple[str, str, int]]:
+    """Build per-epoch Stage-B `view_specs` with true `crop_prob` (no double-Bernoulli attenuation
+    against Stage-A's load-time 35% cache) and 100% matched-pair synchronized `(extra_n, extra_c)`."""
+    canon = np.asarray(canon_global, dtype=np.int64)
+    out: List[Tuple[str, str, int]] = [view_specs[int(g)] for g in canon]
+    if crop_prob <= 0.0 or len(out) == 0:
+        return out
+
+    n_lo = min(10, crop_jitter_n_max)
+    c_lo = min(5, crop_jitter_c_max)
+
+    def _draw_crop() -> Tuple[bool, int, int]:
+        if rng.rand() >= crop_prob:
+            return False, 0, 0
+        return True, int(rng.randint(n_lo, crop_jitter_n_max + 1)), int(rng.randint(c_lo, crop_jitter_c_max + 1))
+
+    handled = np.zeros(len(out), dtype=bool)
+    nat_draw: Dict[int, Tuple[bool, int, int]] = {}
+    if pair_edges_canon is not None and len(pair_edges_canon) > 0:
+        for r_p, r_n in pair_edges_canon:
+            rp, rn = int(r_p), int(r_n)
+            if rn not in nat_draw:
+                nat_draw[rn] = _draw_crop()
+                do_c, en, ec = nat_draw[rn]
+                if do_c:
+                    out[rn] = _crop_view_spec_dynamic(out[rn], en, ec)
+                handled[rn] = True
+            if not handled[rp]:
+                do_c, en, ec = nat_draw[rn]
+                if do_c:
+                    out[rp] = _crop_view_spec_dynamic(out[rp], en, ec)
+                handled[rp] = True
+
+    for i in range(len(out)):
+        if handled[i]:
+            continue
+        do_c, en, ec = _draw_crop()
+        if do_c:
+            out[i] = _crop_view_spec_dynamic(out[i], en, ec)
+    return out
+
+
 @dataclass
 class PangramEpochSnapshot:
     epoch_1idx: int
@@ -892,11 +968,11 @@ def train_pangram_attn_lora(
         det.set_mode_train(True)
         opt.zero_grad(set_to_none=True)
 
-        ep_views = sample_epoch_view_indices(
-            split.canon_global, crop_view_of, split.pair_edges_canon, crop_prob, rng
+        ep_specs = build_epoch_dynamic_view_specs(
+            split.canon_global, view_specs, split.pair_edges_canon, crop_prob, rng
         )
         ep_rev = sample_epoch_reverse_flags(N, split.pair_edges_canon, rev_prob, rng)
-        ep_lens = np.array([len(view_specs[int(v)][0]) for v in ep_views], dtype=np.int32)
+        ep_lens = np.array([len(sp[0]) for sp in ep_specs], dtype=np.int32)
 
         if use_paired:
             assert split.pair_edges_canon is not None
@@ -937,9 +1013,9 @@ def train_pangram_attn_lora(
                 win_w_sum = max(1e-6, sum(float(np.sum(mbs[j][1])) for j in range(mb_i, win_end)))
 
             b_specs = [
-                reverse_view_spec(view_specs[int(ep_views[int(r)])])
+                reverse_view_spec(ep_specs[int(r)])
                 if ep_rev[int(r)]
-                else view_specs[int(ep_views[int(r)])]
+                else ep_specs[int(r)]
                 for r in sel_rows
             ]
             by = torch.from_numpy(split.y_canon[sel_rows]).to(device=dev, dtype=torch.float32)
@@ -1118,6 +1194,119 @@ class V3BenchmarkDataset:
     crop_view_of: np.ndarray
     nat_folds: List[Tuple[np.ndarray, np.ndarray]]
     syn_folds: Dict[str, List[Tuple[np.ndarray, np.ndarray]]]
+    v4_dataset: Optional[Any] = None
+    v4_oob_shards: int = 1
+
+
+def load_v4_as_benchmark_dataset(args: argparse.Namespace) -> V3BenchmarkDataset:
+    """Load unified jointly <25%-ID-clustered `v4` split (`round2/v4_split/`) into a drop-in
+    `V3BenchmarkDataset` wrapper so every backbone worker, frozen probe, LoRA trainer, and
+    aggregator uses byte-for-byte identical v4 rows, weights, OOB shards, and test folds.
+    """
+    v4_dir = Path(args.v4_split_dir)
+    if str(v4_dir) not in sys.path:
+        sys.path.insert(0, str(v4_dir))
+    import v4_split_loader as v4l  # noqa: E402
+
+    v4ds = v4l.load_v4_dataset(
+        v4_dir,
+        prepare_views=True,
+        crop_jitter_prob=float(args.crop_jitter_prob),
+        seed=SEED,
+    )
+    assert v4ds.view_specs is not None and v4ds.crop_view_of is not None, (
+        "Shootout training/eval requires `prepare_views=True` (`pre_esm` construct-normalized views)!"
+    )
+    # All `bg_nat` occupy the contiguous prefix `0 .. n_bg_nat - 1`
+    bg_nat_idx = np.array([i for i, r in enumerate(v4ds.roles) if r == "bg_nat"], dtype=np.int64)
+    assert len(bg_nat_idx) > 0 and np.array_equal(bg_nat_idx, np.arange(len(bg_nat_idx), dtype=np.int64)), (
+        "v4 bg_nat rows must form a contiguous prefix starting at 0!"
+    )
+    nat_seqs = [v4ds.all_seqs[i] for i in bg_nat_idx.tolist()]
+    nat_strata = [v4ds.nat_strata[i] for i in bg_nat_idx.tolist()]
+    st_idx_map: Dict[str, List[int]] = defaultdict(list)
+    for local_i, st_nm in enumerate(nat_strata):
+        st_idx_map[st_nm].append(local_i)
+    nat_obj = base.NatSeqData(
+        seqs=nat_seqs,
+        strata=nat_strata,
+        stratum_indices={k: np.array(v, dtype=np.int64) for k, v in st_idx_map.items()},
+    )
+
+    clean_names = list(v4ds.cell_names)
+    cells_map: Dict[str, base.CellSeqData] = {}
+    cell_global_offsets: Dict[str, np.ndarray] = {}
+    syn_folds: Dict[str, List[Tuple[np.ndarray, np.ndarray]]] = {}
+    n_folds = int(v4ds.metadata["n_folds"])
+    oob_shards_cnt = int(getattr(args, "v4_oob_shards", 1))
+
+    from grand_pooled_benchmark import CellSpec  # noqa: E402
+
+    for cname in clean_names:
+        offs = np.array([i for i, r in enumerate(v4ds.roles) if r == "syn" and v4ds.cells[i] == cname], dtype=np.int64)
+        cell_global_offsets[cname] = offs
+        spec = CellSpec(
+            name=cname,
+            wave="V4",
+            dir_rel=str(v4_dir.relative_to(REPO_ROOT)) if v4_dir.is_relative_to(REPO_ROOT) else str(v4_dir),
+            arch=v4ds.cell_to_arch[cname],
+            family=v4ds.cell_to_family[cname],
+            conditioning=v4ds.cell_to_cond[cname],
+            in_clean_pool=True,
+        )
+        cells_map[cname] = base.CellSeqData(
+            spec=spec,
+            seqs=[v4ds.all_seqs[int(g)] for g in offs],
+            v1_count=0,
+            w3_filtered=True,
+        )
+        f_list: List[Tuple[np.ndarray, np.ndarray]] = []
+        for fi in range(n_folds):
+            te_local = np.where(v4ds.folds[offs] == fi)[0].astype(np.int64)
+            tr_local = np.where(v4ds.folds[offs] != fi)[0].astype(np.int64)
+            f_list.append((tr_local, te_local))
+        syn_folds[cname] = f_list
+
+    nat_folds: List[Tuple[np.ndarray, np.ndarray]] = []
+    for fi in range(n_folds):
+        sp_fi = v4l.build_v4_split(v4ds, test_fold=fi, protocol="full", oob_shards_count=oob_shards_cnt)
+        tr_nat_local = sp_fi.neg_canon_global[sp_fi.neg_canon_global < len(bg_nat_idx)].astype(np.int64)
+        te_nat_local = sp_fi.test_nat_global.astype(np.int64)
+        nat_folds.append((tr_nat_local, te_nat_local))
+
+    return V3BenchmarkDataset(
+        cells=cells_map,
+        nat=nat_obj,
+        clean_names=clean_names,
+        all_seqs=v4ds.all_seqs,
+        nat_global_idx=bg_nat_idx,
+        nat_strata_ids_all=v4ds.nat_strata_ids[bg_nat_idx].copy(),
+        cell_global_offsets=cell_global_offsets,
+        n_locked_benchmark=len(v4ds.all_seqs),
+        w55_pools={},
+        w55_cell_names=[],
+        w55_mine_offsets_clean={},
+        w55_eval_offsets={},
+        w55_all_eval_global=np.empty(0, dtype=np.int64),
+        w55_clean_mask_cov80=np.empty(0, dtype=bool),
+        aux_nat_offsets_clean={},
+        wave6_offsets_clean={},
+        wave7_offsets_clean={},
+        wave71_offsets_clean={},
+        matched_family_catalog=None,  # type: ignore[arg-type]
+        view_specs=v4ds.view_specs or [],
+        crop_view_of=v4ds.crop_view_of if v4ds.crop_view_of is not None else np.full(len(v4ds.all_seqs), -1, dtype=np.int64),
+        nat_folds=nat_folds,
+        syn_folds=syn_folds,
+        v4_dataset=v4ds,
+        v4_oob_shards=oob_shards_cnt,
+    )
+
+
+def load_benchmark_dataset(args: argparse.Namespace) -> V3BenchmarkDataset:
+    if str(getattr(args, "split_version", "v3")).lower() == "v4":
+        return load_v4_as_benchmark_dataset(args)
+    return load_v3_dataset(args)
 
 
 def load_v3_dataset(args: argparse.Namespace) -> V3BenchmarkDataset:
@@ -1311,7 +1500,64 @@ def prepare_fold_or_loao_split(
 ) -> Tuple[V3PangramSplit, np.ndarray, np.ndarray, List[str], List[str], np.ndarray]:
     """Build `V3PangramSplit` + `(nat_tr_local, nat_te_local, te_cells, te_w55_cells, eval_global)`
     for either full Fold `fi` (`exclude_arch=None`) or zero-shot Mini-LOAO (`exclude_arch=<arch>`).
+    Supports both legacy `v3` and unified jointly <25%-ID-clustered `v4` splits.
     """
+    if ds.v4_dataset is not None:
+        v4_dir = Path(ds.v4_dataset.split_dir)
+        if str(v4_dir) not in sys.path:
+            sys.path.insert(0, str(v4_dir))
+        import v4_split_loader as v4l  # noqa: E402
+
+        protos_meta = ds.v4_dataset.metadata.get("generalization_protocols", {})
+        if exclude_arch is None:
+            proto = "full"
+        elif exclude_arch == "full" or exclude_arch.startswith("loao:") or exclude_arch in protos_meta:
+            proto = exclude_arch
+        else:
+            proto = f"loao:{exclude_arch}"
+        sp4 = v4l.build_v4_split(
+            ds.v4_dataset, test_fold=fi, protocol=proto, oob_shards_count=int(ds.v4_oob_shards)
+        )
+        n_bg = len(ds.nat_global_idx)
+        nat_tr = sp4.neg_canon_global[sp4.neg_canon_global < n_bg].astype(np.int64)
+        nat_te = sp4.test_nat_global.astype(np.int64)
+        te_cells = list(sp4.test_cells)
+        te_w55_cells: List[str] = []
+        syn_te_global = np.concatenate([sp4.test_syn_by_cell[c] for c in te_cells]) if te_cells else np.empty(0, dtype=np.int64)
+        if exclude_arch is None:
+            syn_te_crops = ds.crop_view_of[syn_te_global][ds.crop_view_of[syn_te_global] >= 0]
+            nat_te_crops = ds.crop_view_of[nat_te][ds.crop_view_of[nat_te] >= 0]
+            eval_global = np.concatenate([syn_te_global, nat_te, syn_te_crops, nat_te_crops])
+        else:
+            eval_global = np.concatenate([syn_te_global, nat_te])
+        split_v3_compat = V3PangramSplit(
+            pos_canon_global=sp4.pos_canon_global,
+            pos_cnames=sp4.pos_cnames,
+            neg_canon_global=sp4.neg_canon_global,
+            neg_strata=sp4.neg_strata,
+            canon_global=sp4.canon_global,
+            y_canon=sp4.y_canon,
+            w_canon=sp4.w_canon,
+            st_canon=sp4.st_canon,
+            pair_edges_canon=sp4.pair_edges_canon,
+            pair_neg_weights_canon=sp4.pair_neg_weights_canon,
+            oob_val_nat_global=sp4.oob_val_nat_global,
+            oob_val_nat_strata=sp4.oob_val_nat_strata,
+            oob_val_syn_global=sp4.oob_val_syn_global,
+            oob_val_syn_cell_ids=sp4.oob_val_syn_cell_ids,
+            oob_val_syn_is_hard=sp4.oob_val_syn_is_hard,
+            oob_val_cell_names=sp4.oob_val_cell_names,
+            oob_id_filter_stats={
+                "oob_nat_before": int(len(sp4.oob_val_nat_global)),
+                "oob_nat_dropped_id25": 0,
+                "oob_syn_before": int(len(sp4.oob_val_syn_global)),
+                "oob_syn_dropped_id25": 0,
+            },
+            n_matched_pairs=sp4.n_matched_pairs,
+            n_matched_nat=sp4.n_matched_nat,
+        )
+        return split_v3_compat, nat_tr, nat_te, te_cells, te_w55_cells, eval_global
+
     nat_tr, nat_te = ds.nat_folds[fi]
     tr_cells = [c for c in ds.clean_names if ds.cells[c].spec.arch != exclude_arch]
     te_cells = (
@@ -1577,8 +1823,9 @@ def run_single_backbone_worker(
     ckpt_dir = out_dir / "checkpoints"
     ckpt_dir.mkdir(parents=True, exist_ok=True)
 
-    print(f"=== [{bk}] Loading exact v3 + add_bg dataset (Fold {args.fold}) on {dev} ===", flush=True)
-    ds = load_v3_dataset(args)
+    split_ver = str(getattr(args, "split_version", "v3")).lower()
+    print(f"=== [{bk}] Loading {split_ver} dataset (Fold {args.fold}) on {dev} ===", flush=True)
+    ds = load_benchmark_dataset(args)
     tr_dir = Path(args.tranception_dir) if args.tranception_dir else None
     readout_mode = str(args.tranception_readout) if bk == "tranception_large" else "pooled_plus_eos"
     rev_prob = float(args.tranception_rev_prob) if bk == "tranception_large" else 0.0
@@ -1674,8 +1921,11 @@ def run_single_backbone_worker(
         log_prefix=f"[{bk} Fold{fi}]",
     )
 
-    # Step 2b: Fast Frozen Stage-A (`LP` + `128-PC H_last Head`) across ALL Mini-LOAO architectures!
+    # Step 2b: Fast Frozen Stage-A (`LP` + `128-PC H_last Head`) across ALL Mini-LOAO / LOFO / LOCO protocols!
     mini_arches = [a.strip() for a in str(args.mini_loao_archs).split(",") if a.strip()]
+    for gp in [p.strip() for p in str(getattr(args, "gen_protocols", "")).split(",") if p.strip()]:
+        if gp not in mini_arches:
+            mini_arches.append(gp)
     loao_lora_arches = {a.strip() for a in str(args.loao_lora_archs).split(",") if a.strip()}
     loao_splits_prepared: Dict[str, Any] = {}
     loao_results_by_arch: Dict[str, Dict[str, Any]] = {}
@@ -2012,6 +2262,32 @@ def run_single_backbone_worker(
 # 5. Unified Aggregator & Side-by-Side Comparison Report (`ESM-2` vs `Tranception` vs `v3`)
 # =============================================================================
 
+def _weighted_quantile(values: np.ndarray, weights: np.ndarray, q: float) -> float:
+    order = np.argsort(values)
+    v = values[order]
+    w = weights[order]
+    tot = float(np.sum(w))
+    if tot <= 0.0:
+        return float(np.quantile(values, q))
+    cw = np.cumsum(w) / tot
+    idx = int(np.searchsorted(cw, q, side="left"))
+    return float(v[min(idx, len(v) - 1)])
+
+
+def _stratum_balanced_nat_weights(nst: np.ndarray) -> np.ndarray:
+    """Return per-natural weights summing to 1.0 with equal mass across present natural strata."""
+    strata = ("Pre2021_InDist", "Post2021_Temporal", "DarkMatter_Metagenomic", "Excised_Domains")
+    present = [st for st in strata if np.any(nst == st)]
+    if not present:
+        return np.full(len(nst), 1.0 / max(1, len(nst)), dtype=np.float64)
+    w = np.zeros(len(nst), dtype=np.float64)
+    share = 1.0 / float(len(present))
+    for st in present:
+        m = nst == st
+        w[m] = share / float(np.sum(m))
+    return w
+
+
 def eval_fold0_metrics(
     ds: V3BenchmarkDataset,
     fi: int,
@@ -2023,7 +2299,9 @@ def eval_fold0_metrics(
 ) -> Dict[str, Any]:
     _, nat_te = ds.nat_folds[fi]
     nst = np.array(ds.nat.strata)[nat_te]
+    nat_w_bal = _stratum_balanced_nat_weights(nst)
     thr_pool = float(np.quantile(nat_scores, 0.99))
+    thr_pool_bal = _weighted_quantile(nat_scores, nat_w_bal, 0.99)
     m_ind = nst == "Pre2021_InDist"
     m_post = nst == "Post2021_Temporal"
     m_dark = nst == "DarkMatter_Metagenomic"
@@ -2033,10 +2311,15 @@ def eval_fold0_metrics(
     thr_post = float(np.quantile(nat_scores[m_post], 0.99)) if np.any(m_post) else thr_pool
     thr_dark = float(np.quantile(nat_scores[m_dark], 0.99)) if np.any(m_dark) else thr_pool
     thr_dom = float(np.quantile(nat_scores[m_dom], 0.99)) if np.any(m_dom) else thr_pool
+    thr_max_stratum = max(thr_ind, thr_post, thr_dark, thr_dom)
 
-    c_p2, lgn_p2, c_auc, c_tp, lgn_tp, c_ti, c_tpost, c_td, c_tdom = [], [], [], [], [], [], [], [], []
+    c_p2, c_p2_bal, lgn_p2, c_auc, c_tp, c_tp_bal, lgn_tp, c_ti, c_tpost, c_td, c_tdom, c_tmax = (
+        [], [], [], [], [], [], [], [], [], [], [], []
+    )
     cond_p2: Dict[str, List[float]] = defaultdict(list)
+    cond_p2_bal: Dict[str, List[float]] = defaultdict(list)
     cond_tp: Dict[str, List[float]] = defaultdict(list)
+    cond_tp_bal: Dict[str, List[float]] = defaultdict(list)
     per_cell: Dict[str, Dict[str, float]] = {}
 
     for cname in ds.clean_names:
@@ -2045,24 +2328,40 @@ def eval_fold0_metrics(
             continue
         y = np.r_[np.ones(len(ss), dtype=np.int32), np.zeros(len(nat_scores), dtype=np.int32)]
         sc = np.r_[ss, nat_scores]
+        w_bal_all = np.r_[np.full(len(ss), 1.0 / len(ss), dtype=np.float64), nat_w_bal]
         p2 = float(roc_auc_score(y, sc, max_fpr=0.02))
+        p2_bal = float(roc_auc_score(y, sc, max_fpr=0.02, sample_weight=w_bal_all))
         auc = float(roc_auc_score(y, sc))
         tp = float(np.mean(ss > thr_pool))
+        tp_bal = float(np.mean(ss > thr_pool_bal))
         ti = float(np.mean(ss > thr_ind))
         c_p2.append(p2)
+        c_p2_bal.append(p2_bal)
         c_auc.append(auc)
         c_tp.append(tp)
+        c_tp_bal.append(tp_bal)
         c_ti.append(ti)
         c_tpost.append(float(np.mean(ss > thr_post)))
         c_td.append(float(np.mean(ss > thr_dark)))
         c_tdom.append(float(np.mean(ss > thr_dom)))
+        c_tmax.append(float(np.mean(ss > thr_max_stratum)))
         if len(ss) >= 80:
             lgn_p2.append(p2)
             lgn_tp.append(tp)
         cond = ds.cells[cname].spec.conditioning
         cond_p2[cond].append(p2)
+        cond_p2_bal[cond].append(p2_bal)
         cond_tp[cond].append(tp)
-        per_cell[cname] = {"pauc2": p2, "auroc": auc, "tpr1_pool": tp, "tpr1_ind": ti, "n": len(ss)}
+        cond_tp_bal[cond].append(tp_bal)
+        per_cell[cname] = {
+            "pauc2": p2,
+            "pauc2_bal": p2_bal,
+            "auroc": auc,
+            "tpr1_pool": tp,
+            "tpr1_pool_bal": tp_bal,
+            "tpr1_ind": ti,
+            "n": len(ss),
+        }
 
     # Wave-5.5 clean (<25%-ID) & all metrics
     w_cln_p2, w_cln_auc, w_cln_tp, w_cln_ti = [], [], [], []
@@ -2091,16 +2390,73 @@ def eval_fold0_metrics(
     nq50, nq95, nq99, nmax = np.quantile(nat_scores, [0.50, 0.95, 0.99, 1.0])
     sq25, sq50, sq75, smax = np.quantile(all_syn, [0.25, 0.50, 0.75, 1.0])
 
+    family_slice_metrics: Dict[str, Dict[str, float]] = {}
+    if ds.v4_dataset is not None:
+        for sl_name, sl_cells in ds.v4_dataset.family_slices.items():
+            sl_p2 = [per_cell[c]["pauc2"] for c in sl_cells if c in per_cell]
+            sl_p2b = [per_cell[c]["pauc2_bal"] for c in sl_cells if c in per_cell]
+            sl_tp = [per_cell[c]["tpr1_pool"] for c in sl_cells if c in per_cell]
+            sl_tpb = [per_cell[c]["tpr1_pool_bal"] for c in sl_cells if c in per_cell]
+            if sl_p2:
+                # Conditioning-macro average within slice (corrects AR/SSM skew in neutral_19)
+                by_cond_p2b: Dict[str, List[float]] = defaultdict(list)
+                by_cond_tpb: Dict[str, List[float]] = defaultdict(list)
+                for c in sl_cells:
+                    if c in per_cell:
+                        cd = ds.cells[c].spec.conditioning
+                        by_cond_p2b[cd].append(per_cell[c]["pauc2_bal"])
+                        by_cond_tpb[cd].append(per_cell[c]["tpr1_pool_bal"])
+                cond_macro_p2b = float(np.mean([float(np.mean(v)) for v in by_cond_p2b.values()]))
+                cond_macro_tpb = float(np.mean([float(np.mean(v)) for v in by_cond_tpb.values()]))
+                family_slice_metrics[sl_name] = {
+                    "cb_pauc2": float(np.mean(sl_p2)),
+                    "cb_pauc2_bal": float(np.mean(sl_p2b)),
+                    "cb_tpr1_pool": float(np.mean(sl_tp)),
+                    "cb_tpr1_pool_bal": float(np.mean(sl_tpb)),
+                    "cond_macro_pauc2_bal": cond_macro_p2b,
+                    "cond_macro_tpr1_bal": cond_macro_tpb,
+                    "n_cells": len(sl_p2),
+                }
+
+    # Stratum-level & Nat12k-vs-AuxV26 FPR diagnostics at balanced 1% threshold
+    fpr_st_bal: Dict[str, float] = {}
+    fpr_n12_vs_a26: Dict[str, Dict[str, float]] = {}
+    te_waves = (
+        np.array([ds.v4_dataset.waves[int(g)] for g in ds.nat_global_idx[nat_te]])
+        if ds.v4_dataset is not None
+        else None
+    )
+    for st_nm, m_st in (
+        ("Pre2021_InDist", m_ind),
+        ("Post2021_Temporal", m_post),
+        ("DarkMatter_Metagenomic", m_dark),
+        ("Excised_Domains", m_dom),
+    ):
+        fpr_st_bal[st_nm] = float(np.mean(nat_scores[m_st] > thr_pool_bal)) if np.any(m_st) else float("nan")
+        if te_waves is not None and np.any(m_st):
+            m_n12 = m_st & (te_waves == "nat12k")
+            m_a26 = m_st & (te_waves == "aux26")
+            fpr_n12_vs_a26[st_nm] = {
+                "nat12k": float(np.mean(nat_scores[m_n12] > thr_pool_bal)) if np.any(m_n12) else float("nan"),
+                "aux26": float(np.mean(nat_scores[m_a26] > thr_pool_bal)) if np.any(m_a26) else float("nan"),
+            }
+
     return {
         "pb_cb_pauc2": float(np.mean(c_p2)),
+        "pb_cb_pauc2_bal": float(np.mean(c_p2_bal)),
         "pb_lgn_pauc2": float(np.mean(lgn_p2)) if lgn_p2 else float("nan"),
         "pb_cb_auroc": float(np.mean(c_auc)),
         "pb_tpr1_pool": float(np.mean(c_tp)),
+        "pb_tpr1_pool_bal": float(np.mean(c_tp_bal)),
+        "pb_tpr1_max_stratum": float(np.mean(c_tmax)),
         "pb_lgn_tpr1_pool": float(np.mean(lgn_tp)) if lgn_tp else float("nan"),
         "pb_tpr1_ind": float(np.mean(c_ti)),
         "pb_tpr1_post": float(np.mean(c_tpost)),
         "pb_tpr1_dark": float(np.mean(c_td)),
         "pb_tpr1_dom": float(np.mean(c_tdom)),
+        "family_slices": family_slice_metrics,
+        "fpr_stratum_at_bal1": fpr_st_bal,
+        "fpr_nat12k_vs_aux26_at_bal1": fpr_n12_vs_a26,
         "w55_cln_pauc2": float(np.mean(w_cln_p2)) if w_cln_p2 else float("nan"),
         "w55_cln_auroc": float(np.mean(w_cln_auc)) if w_cln_auc else float("nan"),
         "w55_cln_tpr1_pool": float(np.mean(w_cln_tp)) if w_cln_tp else float("nan"),
@@ -2123,7 +2479,9 @@ def eval_fold0_metrics(
         "syn_q75": float(sq75),
         "syn_max": float(smax),
         "cond_pauc2": {k: float(np.mean(v)) for k, v in cond_p2.items()},
+        "cond_pauc2_bal": {k: float(np.mean(v)) for k, v in cond_p2_bal.items()},
         "cond_tpr1": {k: float(np.mean(v)) for k, v in cond_tp.items()},
+        "cond_tpr1_bal": {k: float(np.mean(v)) for k, v in cond_tp_bal.items()},
         "per_cell": per_cell,
     }
 
@@ -2247,14 +2605,27 @@ def eval_loao_arch_entry(
         cur += nc
     nat_s = lg_vec[cur : cur + len(nat_te)]
     cur += len(nat_te)
+    nst = np.array(ds.nat.strata)[nat_te]
+    nat_w_bal = _stratum_balanced_nat_weights(nst)
     thr_pool = float(np.quantile(nat_s, 0.99))
+    thr_pool_bal = _weighted_quantile(nat_s, nat_w_bal, 0.99)
+    st_thrs = [
+        float(np.quantile(nat_s[nst == st], 0.99))
+        for st in ("Pre2021_InDist", "Post2021_Temporal", "DarkMatter_Metagenomic", "Excised_Domains")
+        if np.any(nst == st)
+    ]
+    thr_max_st = max(st_thrs) if st_thrs else thr_pool
 
-    p2_l, tp_l = [], []
+    p2_l, p2_bal_l, tp_l, tp_bal_l, tp_max_l = [], [], [], [], []
     for c in te_cells:
         sc = syn_by_c[c]
         y = np.r_[np.ones(len(sc), dtype=np.int32), np.zeros(len(nat_s), dtype=np.int32)]
+        w_bal_all = np.r_[np.full(len(sc), 1.0 / len(sc), dtype=np.float64), nat_w_bal]
         p2_l.append(float(roc_auc_score(y, np.r_[sc, nat_s], max_fpr=0.02)))
+        p2_bal_l.append(float(roc_auc_score(y, np.r_[sc, nat_s], max_fpr=0.02, sample_weight=w_bal_all)))
         tp_l.append(float(np.mean(sc > thr_pool)))
+        tp_bal_l.append(float(np.mean(sc > thr_pool_bal)))
+        tp_max_l.append(float(np.mean(sc > thr_max_st)))
 
     # Map clean W5.5 mask for held-out arch cells
     w_mask_by_c: Dict[str, np.ndarray] = {}
@@ -2277,7 +2648,10 @@ def eval_loao_arch_entry(
 
     return {
         "pb_pauc2": float(np.mean(p2_l)) if p2_l else float("nan"),
+        "pb_pauc2_bal": float(np.mean(p2_bal_l)) if p2_bal_l else float("nan"),
         "pb_tpr1": float(np.mean(tp_l)) if tp_l else float("nan"),
+        "pb_tpr1_bal": float(np.mean(tp_bal_l)) if tp_bal_l else float("nan"),
+        "pb_tpr1_max_stratum": float(np.mean(tp_max_l)) if tp_max_l else float("nan"),
         "w55_cln_pauc2": float(np.mean(wp2_l)) if wp2_l else float("nan"),
         "w55_cln_tpr1": float(np.mean(wtp_l)) if wtp_l else float("nan"),
     }
@@ -2288,7 +2662,7 @@ def aggregate_and_write_report(args: argparse.Namespace) -> Path:
     out_root.mkdir(parents=True, exist_ok=True)
     fi = int(args.fold)
 
-    ds = load_v3_dataset(args)
+    ds = load_benchmark_dataset(args)
     _, nat_te = ds.nat_folds[fi]
     eval_nat_g = ds.nat_global_idx[nat_te]
     eval_syn_by_c = {c: ds.cell_global_offsets[c][ds.syn_folds[c][fi][1]] for c in ds.clean_names}
@@ -2318,32 +2692,33 @@ def aggregate_and_write_report(args: argparse.Namespace) -> Path:
             ordered_modes.append(name)
         model_eval_tuples[name] = (syn_d, nat_a, w55_d, sc_a, nc_a)
 
-    # 1. Reference models from `v3_run5_backup` (or `round2/oof_predictions_v3.tsv`) and `oof_predictions_v2_7.tsv`
+    # 1. Reference models from legacy v3/v2.7 TSVs (ONLY valid for --split-version v3!)
     v3_oof_p = Path(args.v3_ref_oof)
     v3_w55_p = Path(args.v3_ref_w55)
-    refs_v3 = load_reference_fold0_from_tsvs(
-        ds, fi, v3_oof_p, v3_w55_p,
-        col_map={
-            "ref_trim_esm2": "trim",
-            "ref_v24_lora_r8_qkv": "v24_lora_r8_qkv",
-            "ref_v26_lora_r32_qkv_ffn": "v26_r32_ffn_bestep",
-            "ref_v3_esm2_188d_ens": "v27_head16_ens",
-        },
-    )
-    for k, (sd, na, wd) in refs_v3.items():
-        _add_mode(k, sd, na, wd)
+    if ds.v4_dataset is None:
+        refs_v3 = load_reference_fold0_from_tsvs(
+            ds, fi, v3_oof_p, v3_w55_p,
+            col_map={
+                "ref_trim_esm2": "trim",
+                "ref_v24_lora_r8_qkv": "v24_lora_r8_qkv",
+                "ref_v26_lora_r32_qkv_ffn": "v26_r32_ffn_bestep",
+                "ref_v3_esm2_188d_ens": "v27_head16_ens",
+            },
+        )
+        for k, (sd, na, wd) in refs_v3.items():
+            _add_mode(k, sd, na, wd)
 
-    v27_oof_p = Path(args.v27_ref_oof)
-    v27_w55_p = Path(args.v27_ref_w55)
-    refs_v27 = load_reference_fold0_from_tsvs(
-        ds, fi, v27_oof_p, v27_w55_p,
-        col_map={
-            "ref_v27_lora_r16_qkv": "v27_lora_r16_qkv_bestep",
-            "ref_v27_lora_r16_qkv_ffn": "v27_lora_r16_qkv_ffn_bestep",
-        },
-    )
-    for k, (sd, na, wd) in refs_v27.items():
-        _add_mode(k, sd, na, wd)
+        v27_oof_p = Path(args.v27_ref_oof)
+        v27_w55_p = Path(args.v27_ref_w55)
+        refs_v27 = load_reference_fold0_from_tsvs(
+            ds, fi, v27_oof_p, v27_w55_p,
+            col_map={
+                "ref_v27_lora_r16_qkv": "v27_lora_r16_qkv_bestep",
+                "ref_v27_lora_r16_qkv_ffn": "v27_lora_r16_qkv_ffn_bestep",
+            },
+        )
+        for k, (sd, na, wd) in refs_v27.items():
+            _add_mode(k, sd, na, wd)
 
     # 2. Trained Pangram-LoRA backbones
     for bk in pld.SUPPORTED_PANGRAM_BACKBONES:
@@ -2428,21 +2803,47 @@ def aggregate_and_write_report(args: argparse.Namespace) -> Path:
             f"bestep=ep{w['bestep_epoch_1idx']} | bestwise={w['bestwise_tag']}"
         )
 
+    has_w55 = len(ds.w55_cell_names) > 0
+    n_te_syn_tot = sum(len(ds.syn_folds[c][fi][1]) for c in ds.clean_names)
+    n_te_nat_tot = len(nat_te)
     rep.append("")
-    rep.append("1. HEADLINE FOLD-0 PART B (31 CELLS, 3,064 SYN + 2,400 NAT; PRIMARY = CB pAUC@2%) & CLEAN WAVE-5.5 (<25%-ID, 2,522 SEQS / 13 CELLS):")
-    rep.append(
-        f"  {'Mode':<32} | {'PB pAUC2':>8} | {'LgNpAUC2':>8} | {'PB AUC':>6} | {'PB@1%P':>7} | {'PB@1%InD':>8} | "
-        f"{'PB@1%Dk':>7} | {'PB@1%Dm':>7} || {'W55ClnpA2':>9} | {'W55ClnAUC':>9} | {'W55Cln@1%':>9} | {'W55@1%InD':>9}"
-    )
-    rep.append("  " + "-" * 148)
-    for m in ordered_modes:
-        md = metrics_by_mode[m]
+    if has_w55:
         rep.append(
-            f"  {m:<32} | {md['pb_cb_pauc2']:8.4f} | {md['pb_lgn_pauc2']:8.4f} | {md['pb_cb_auroc']:6.3f} | "
-            f"{md['pb_tpr1_pool']*100:6.2f}% | {md['pb_tpr1_ind']*100:7.2f}% | {md['pb_tpr1_dark']*100:6.2f}% | "
-            f"{md['pb_tpr1_dom']*100:6.2f}% || {md['w55_cln_pauc2']:9.4f} | {md['w55_cln_auroc']:9.3f} | "
-            f"{md['w55_cln_tpr1_pool']*100:8.2f}% | {md['w55_cln_tpr1_ind']*100:8.2f}%"
+            f"1. HEADLINE FOLD-{fi} PART B ({len(ds.clean_names)} CELLS, {n_te_syn_tot:,} SYN + {n_te_nat_tot:,} NAT; "
+            f"PRIMARY = STRATUM-BALANCED CB pAUC@2%) & CLEAN WAVE-5.5:"
         )
+        rep.append(
+            f"  {'Mode':<32} | {'pA2_Bal':>8} | {'pA2_Unw':>8} | {'PB AUC':>6} | {'@1%Bal':>7} | {'@1%MaxS':>7} | "
+            f"{'@1%InD':>7} | {'@1%Dk':>7} | {'@1%Dm':>7} || {'W55ClnpA2':>9} | {'W55Cln@1%':>9}"
+        )
+        rep.append("  " + "-" * 144)
+        for m in ordered_modes:
+            md = metrics_by_mode[m]
+            rep.append(
+                f"  {m:<32} | {md['pb_cb_pauc2_bal']:8.4f} | {md['pb_cb_pauc2']:8.4f} | {md['pb_cb_auroc']:6.3f} | "
+                f"{md['pb_tpr1_pool_bal']*100:6.2f}% | {md['pb_tpr1_max_stratum']*100:6.2f}% | "
+                f"{md['pb_tpr1_ind']*100:6.2f}% | {md['pb_tpr1_dark']*100:6.2f}% | {md['pb_tpr1_dom']*100:6.2f}% || "
+                f"{md['w55_cln_pauc2']:9.4f} | {md['w55_cln_tpr1_pool']*100:8.2f}%"
+            )
+    else:
+        v_tag = ds.v4_dataset.metadata.get("version", "v4") if ds.v4_dataset is not None else "v4"
+        rep.append(
+            f"1. HEADLINE FOLD-{fi} {v_tag.upper()} ({len(ds.clean_names)} CELLS, {n_te_syn_tot:,} SYN + {n_te_nat_tot:,} NAT; "
+            f"PRIMARY = STRATUM-BALANCED CB pAUC@2% [25/25/25/25]):"
+        )
+        rep.append(
+            f"  {'Mode':<32} | {'pA2_Bal':>8} | {'pA2_Unw':>8} | {'PB AUC':>6} | {'@1%Bal':>7} | {'@1%MaxS':>7} | "
+            f"{'@1%InD':>7} | {'@1%Post':>7} | {'@1%Dk':>7} | {'@1%Dm':>7}"
+        )
+        rep.append("  " + "-" * 124)
+        for m in ordered_modes:
+            md = metrics_by_mode[m]
+            rep.append(
+                f"  {m:<32} | {md['pb_cb_pauc2_bal']:8.4f} | {md['pb_cb_pauc2']:8.4f} | {md['pb_cb_auroc']:6.3f} | "
+                f"{md['pb_tpr1_pool_bal']*100:6.2f}% | {md['pb_tpr1_max_stratum']*100:6.2f}% | "
+                f"{md['pb_tpr1_ind']*100:6.2f}% | {md['pb_tpr1_post']*100:6.2f}% | "
+                f"{md['pb_tpr1_dark']*100:6.2f}% | {md['pb_tpr1_dom']*100:6.2f}%"
+            )
 
     rep.append("")
     rep.append("1b. LOGIT CALIBRATION & LORA SINGULAR-VALUE SPECTRUM:")
@@ -2466,12 +2867,12 @@ def aggregate_and_write_report(args: argparse.Namespace) -> Path:
         )
 
     rep.append("")
-    rep.append("1c. EPOCH-BY-EPOCH & WiSE-FT TRAJECTORY (* = LEAK-FREE OOB cb_pAUC@2% SELECTED):")
+    rep.append("1c. EPOCH-BY-EPOCH & WiSE-FT TRAJECTORY (* = LEAK-FREE OOB BALANCED cb_pAUC@2% SELECTED):")
     rep.append(
         f"  {'Backbone / Step':<32} | {'TrLoss':>7} | {'tauNat':>7} | {'OOBq99':>7} | {'OOBpA2':>7} | "
-        f"{'PBpAUC2':>8} | {'PB@1%P':>7} | {'W55ClnpA2':>9} | {'W55Cln@1%':>9}"
+        f"{'pA2_Bal':>8} | {'@1%Bal':>7} | {'pA2_Unw':>8} | {'@1%MaxS':>7}"
     )
-    rep.append("  " + "-" * 114)
+    rep.append("  " + "-" * 112)
     for bk in pld.SUPPORTED_PANGRAM_BACKBONES:
         if bk not in loaded_workers:
             continue
@@ -2485,8 +2886,8 @@ def aggregate_and_write_report(args: argparse.Namespace) -> Path:
             mark = "*" if em["is_bestep"] else " "
             rep.append(
                 f"  {f'{sh} ep{ep_i}{mark}':<32} | {em['train_loss']:7.4f} | {em['eff_nat_tau']:+7.2f} | "
-                f"{om['oob_nat_q99']:+7.2f} | {om['oob_cb_pauc2']:7.4f} | {md['pb_cb_pauc2']:8.4f} | "
-                f"{md['pb_tpr1_pool']*100:6.2f}% | {md['w55_cln_pauc2']:9.4f} | {md['w55_cln_tpr1_pool']*100:8.2f}%"
+                f"{om['oob_nat_q99']:+7.2f} | {om['oob_cb_pauc2']:7.4f} | {md['pb_cb_pauc2_bal']:8.4f} | "
+                f"{md['pb_tpr1_pool_bal']*100:6.2f}% | {md['pb_cb_pauc2']:8.4f} | {md['pb_tpr1_max_stratum']*100:6.2f}%"
             )
         for wr in w["wise_eval_rows"]:
             sd_w, na_w, wd_w, _, _ = unpack_eval_vector(ds, fi, wr["eval_logits"])
@@ -2497,8 +2898,29 @@ def aggregate_and_write_report(args: argparse.Namespace) -> Path:
             w_lbl = f"{sh} wise {a_tag_s}{mark}"
             rep.append(
                 f"  {w_lbl:<32} | {'   wise':>7} | {'    n/a':>7} | "
-                f"{om_w['oob_nat_q99']:+7.2f} | {om_w['oob_cb_pauc2']:7.4f} | {md_w['pb_cb_pauc2']:8.4f} | "
-                f"{md_w['pb_tpr1_pool']*100:6.2f}% | {md_w['w55_cln_pauc2']:9.4f} | {md_w['w55_cln_tpr1_pool']*100:8.2f}%"
+                f"{om_w['oob_nat_q99']:+7.2f} | {om_w['oob_cb_pauc2']:7.4f} | {md_w['pb_cb_pauc2_bal']:8.4f} | "
+                f"{md_w['pb_tpr1_pool_bal']*100:6.2f}% | {md_w['pb_cb_pauc2']:8.4f} | {md_w['pb_tpr1_max_stratum']*100:6.2f}%"
+            )
+
+    if ds.v4_dataset is not None:
+        rep.append("")
+        rep.append("1d. FAMILY-SLICE BACKBONE FAIRNESS (BALANCED pAUC@2% / TPR@1% Bal; COMPARE BACKBONES WITHIN SAME SLICE):")
+        rep.append(
+            f"  {'Mode':<32} | {'all_31':>15} | {'non_esm_23':>15} | {'non_progen_27':>15} | {'neutral_19':>15} | {'neut19(cMacro)':>15}"
+        )
+        rep.append("  " + "-" * 124)
+        for m in ordered_modes:
+            fs = metrics_by_mode[m].get("family_slices", {})
+            def _fmt_sl(k: str, macro: bool = False) -> str:
+                d = fs.get(k)
+                if not d:
+                    return "            n/a"
+                p = d["cond_macro_pauc2_bal"] if macro else d["cb_pauc2_bal"]
+                t = d["cond_macro_tpr1_bal"] if macro else d["cb_tpr1_pool_bal"]
+                return f"{p:.4f} ({t*100:4.1f}%)"
+            rep.append(
+                f"  {m:<32} | {_fmt_sl('all_31'):>15} | {_fmt_sl('non_esm_23'):>15} | "
+                f"{_fmt_sl('non_progen_27'):>15} | {_fmt_sl('neutral_19'):>15} | {_fmt_sl('neutral_19', True):>15}"
             )
 
     rep.append("")
@@ -2517,6 +2939,24 @@ def aggregate_and_write_report(args: argparse.Namespace) -> Path:
             f"{md['fpr_dom_at_ind1']*100:10.2f}% | {md['fpr_dom_at_pool1']*100:11.2f}% | {cnf} | {cst} | {md['nat_q99']:+8.2f}"
         )
 
+    if ds.v4_dataset is not None:
+        rep.append("")
+        rep.append("2a. STRATUM & NAT12K-VS-AUX26 FPR AT BALANCED 1% THRESHOLD (FOLD-0 bg_nat):")
+        rep.append(
+            f"  {'Mode':<32} | {'Pre (n12/a26)':>15} | {'Post (n12/a26)':>15} | {'Dark (n12/a26)':>15} | {'ExDom (n12/a26)':>15}"
+        )
+        rep.append("  " + "-" * 106)
+        for m in ordered_modes:
+            fn = metrics_by_mode[m].get("fpr_nat12k_vs_aux26_at_bal1", {})
+            def _fmt_na(st_k: str) -> str:
+                d = fn.get(st_k, {})
+                v1, v2 = d.get("nat12k", float("nan")), d.get("aux26", float("nan"))
+                return f"{v1*100:5.2f}% / {v2*100:5.2f}%" if (math.isfinite(v1) and math.isfinite(v2)) else "            n/a"
+            rep.append(
+                f"  {m:<32} | {_fmt_na('Pre2021_InDist'):>15} | {_fmt_na('Post2021_Temporal'):>15} | "
+                f"{_fmt_na('DarkMatter_Metagenomic'):>15} | {_fmt_na('Excised_Domains'):>15}"
+            )
+
     # Section 2b: MMseqs2 >=25%-ID synthetic-homolog natural FP ratio audit
     try:
         mm_bin = find_mmseqs_binary(None)
@@ -2526,16 +2966,21 @@ def aggregate_and_write_report(args: argparse.Namespace) -> Path:
     if mm_bin is not None:
         q_nat_seqs = [ds.all_seqs[int(g)] for g in eval_nat_g]
         t_syn_seqs: List[str] = []
-        for cname in ds.clean_names:
-            t_syn_seqs.extend(ds.all_seqs[int(g)] for g in ds.cell_global_offsets[cname][ds.syn_folds[cname][fi][0]])
-        for d_w in (ds.w55_mine_offsets_clean, ds.wave6_offsets_clean, ds.wave7_offsets_clean, ds.wave71_offsets_clean):
-            for offs in d_w.values():
-                t_syn_seqs.extend(ds.all_seqs[int(g)] for g in offs)
+        if ds.v4_dataset is not None:
+            sp_tr_audit, _, _, _, _, _ = prepare_fold_or_loao_split(ds, fi=fi, exclude_arch=None)
+            t_syn_seqs = [ds.all_seqs[int(g)] for g in sp_tr_audit.pos_canon_global]
+        else:
+            for cname in ds.clean_names:
+                t_syn_seqs.extend(ds.all_seqs[int(g)] for g in ds.cell_global_offsets[cname][ds.syn_folds[cname][fi][0]])
+            for d_w in (ds.w55_mine_offsets_clean, ds.wave6_offsets_clean, ds.wave7_offsets_clean, ds.wave71_offsets_clean):
+                for offs in d_w.values():
+                    t_syn_seqs.extend(ds.all_seqs[int(g)] for g in offs)
         with tempfile.TemporaryDirectory(prefix="pangram_s3b_") as td:
             best_fid, _, _ = run_mmseqs_hits(
                 mm_bin, q_nat_seqs, t_syn_seqs, ["train_syn"] * len(t_syn_seqs),
-                Path(td), "nat_vs_syn", min_id=0.25, evalue="1e-2", cov=0.50, cov_mode=2,
-                max_seqs=200, threads=int(args.mmseqs_threads),
+                Path(td), "nat_vs_syn", min_id=0.25, evalue="5e-2", cov=0.50,
+                cov_mode=0 if ds.v4_dataset is not None else 2,
+                max_seqs=200, threads=int(args.mmseqs_threads), alignment_mode=3,
             )
         hit_m = best_fid >= 0.25
         nst_te = np.array(ds.nat.strata)[nat_te]
@@ -2594,8 +3039,8 @@ def aggregate_and_write_report(args: argparse.Namespace) -> Path:
 
     if loao_summary:
         rep.append("")
-        rep.append("3. UNSEEN-ARCHITECTURE ZERO-SHOT MINI-LOAO (FOLD 0 — pAUC@2% (TPR@1% Pool) + [Clean W5.5 pAUC@2%]):")
-        hdr = f"  {'Held-Out Arch':<14} | " + " | ".join(f"{m[-22:]:>26}" for m in all_loao_modes)
+        rep.append(f"3. UNSEEN-ARCHITECTURE / LOFO / LOCO ZERO-SHOT GENERALIZATION (FOLD {fi} — BALANCED pAUC@2% (TPR@1% Bal)):")
+        hdr = f"  {'Protocol/Arch':<26} | " + " | ".join(f"{m[-22:]:>22}" for m in all_loao_modes)
         rep.append(hdr)
         rep.append("  " + "-" * (len(hdr) - 2))
         for arch_nm in loao_summary:
@@ -2603,15 +3048,16 @@ def aggregate_and_write_report(args: argparse.Namespace) -> Path:
             for mk in all_loao_modes:
                 if mk in loao_summary[arch_nm]:
                     d_l = loao_summary[arch_nm][mk]
-                    ws = f" [{d_l['w55_cln_pauc2']:.3f}]" if math.isfinite(d_l["w55_cln_pauc2"]) else ""
-                    cols.append(f"{d_l['pb_pauc2']:.4f} ({d_l['pb_tpr1']*100:4.1f}%){ws}")
+                    p2_l = d_l.get("pb_pauc2_bal", d_l["pb_pauc2"])
+                    tp_l = d_l.get("pb_tpr1_bal", d_l["pb_tpr1"])
+                    cols.append(f"{p2_l:.4f} ({tp_l*100:4.1f}%)")
                 else:
-                    cols.append("                       n/a")
-            rep.append(f"  {arch_nm:<14} | " + " | ".join(f"{c:>26}" for c in cols))
+                    cols.append("                   n/a")
+            rep.append(f"  {arch_nm:<26} | " + " | ".join(f"{c:>22}" for c in cols))
 
     # Section 4: Conditioning Breakdown & Cross-Backbone Error Orthogonality
     rep.append("")
-    rep.append("4. CONDITIONING REGIME BREAKDOWN (FOLD-0 PART-B pAUC@2% / TPR@1% Pool):")
+    rep.append(f"4. CONDITIONING REGIME BREAKDOWN (FOLD-{fi} BALANCED pAUC@2% / TPR@1% Bal):")
     rep.append(
         f"  {'Mode':<32} | {'uncond':>15} | {'structure':>15} | {'homolog':>15} | {'ec_tag':>15}"
     )
@@ -2620,8 +3066,8 @@ def aggregate_and_write_report(args: argparse.Namespace) -> Path:
         md = metrics_by_mode[m]
         cols_c = []
         for ck in ("uncond", "structure", "homolog", "ec_tag"):
-            p2c = md["cond_pauc2"].get(ck, float("nan"))
-            tpc = md["cond_tpr1"].get(ck, float("nan"))
+            p2c = md.get("cond_pauc2_bal", md["cond_pauc2"]).get(ck, float("nan"))
+            tpc = md.get("cond_tpr1_bal", md["cond_tpr1"]).get(ck, float("nan"))
             cols_c.append(f"{p2c:.4f} ({tpc*100:4.1f}%)" if math.isfinite(p2c) else "            n/a")
         rep.append(f"  {m:<32} | " + " | ".join(f"{c:>15}" for c in cols_c))
 
@@ -2639,7 +3085,7 @@ def aggregate_and_write_report(args: argparse.Namespace) -> Path:
     ]
     if len(key_cmp) >= 2:
         rep.append("")
-        rep.append("5. PER-CELL FOLD-0 PART-B BREAKDOWN (pAUC@2% / TPR@1% Pool):")
+        rep.append(f"5. PER-CELL FOLD-{fi} BREAKDOWN (BALANCED pAUC@2% / TPR@1% Bal):")
         chdr = f"  {'Cell':<24} | {'Cond':<9} | " + " | ".join(f"{m[-18:]:>18}" for m in key_cmp)
         rep.append(chdr)
         rep.append("  " + "-" * (len(chdr) - 2))
@@ -2648,7 +3094,12 @@ def aggregate_and_write_report(args: argparse.Namespace) -> Path:
             ccols = []
             for m in key_cmp:
                 pc = metrics_by_mode[m]["per_cell"].get(cname)
-                ccols.append(f"{pc['pauc2']:.4f} ({pc['tpr1_pool']*100:4.1f}%)" if pc else "               n/a")
+                if pc:
+                    p2_v = pc.get("pauc2_bal", pc["pauc2"])
+                    tp_v = pc.get("tpr1_pool_bal", pc["tpr1_pool"])
+                    ccols.append(f"{p2_v:.4f} ({tp_v*100:4.1f}%)")
+                else:
+                    ccols.append("               n/a")
             rep.append(f"  {cname:<24} | {cond_s:<9} | " + " | ".join(f"{c:>18}" for c in ccols))
 
     # Pairwise correlation audit across synthetics & naturals
@@ -2760,6 +3211,10 @@ def build_arg_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description="Pangram Attention-Only LoRA + H_last Readout Shootout (ESM-2 vs Tranception).")
     ap.add_argument("--backbone", type=str, default="", choices=("", "esm2_650m", "tranception_large"))
     ap.add_argument("--aggregate-only", action="store_true")
+    ap.add_argument("--split-version", type=str, default="v3", choices=("v3", "v4"),
+                    help="Use legacy `v3` split or unified jointly <25%-ID-clustered `v4` split (`round2/v4_split/`).")
+    ap.add_argument("--v4-split-dir", type=str, default=str(ROUND2_DIR / "v4_split"))
+    ap.add_argument("--v4-oob-shards", type=int, default=1, choices=(1, 2))
     ap.add_argument("--fold", type=int, default=0)
     ap.add_argument("--device", type=str, default="cuda:0" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--out-root", type=str, default=str(ROUND2_DIR / "pangram_lora_v3"))
@@ -2809,6 +3264,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
     ap.add_argument("--hlast-k-basis", type=int, default=160)
     ap.add_argument("--hlast-samples-per-nat", type=int, default=16)
     ap.add_argument("--mini-loao-archs", type=str, default="PoET-2,EvoDiff,Dayhoff,ProtMamba")
+    ap.add_argument("--gen-protocols", type=str, default="",
+                    help="Optional comma-separated v4 generalization protocol names (e.g. lofo_structure_strict,lofo_ssm_strict,loco_homolog_strict) run alongside --mini-loao-archs.")
     ap.add_argument("--loao-lora-archs", type=str, default="PoET-2,EvoDiff")
     ap.add_argument("--loao-lora-epochs", type=int, default=2)
     ap.add_argument("--mmseqs-threads", type=int, default=12)

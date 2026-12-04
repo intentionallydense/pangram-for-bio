@@ -1011,8 +1011,14 @@ def plan_two_view_inputs(
     crop_jitter_c_max: int = 35,
     seed: int = SEED,
     strip_tags: Optional[bool] = None,
+    syn_to_nat_idx: Optional[Dict[int, int]] = None,
 ) -> Tuple[List[Tuple[str, str, int]], np.ndarray]:
-    """Plan View 1 (0..N-1) and View 2 construct-cropped (N..N+M_crop-1) ESM-2 inputs."""
+    """Plan View 1 (0..N-1) and View 2 construct-cropped (N..N+M_crop-1) ESM-2 inputs.
+
+    When `syn_to_nat_idx` is supplied, matched `(syn, nat)` pairs share the same crop-inclusion
+    coin flip and `(extra_n, extra_c)` jitter (clamped per sequence length) so Stage-A caches
+    stay compact (`~1 + crop_jitter_prob`) without creating half-cropped asymmetric pairs.
+    """
     do_strip = (trim_mode == "pre_esm") if strip_tags is None else bool(strip_tags)
     norm_seqs = [
         normalize_construct_seq(seq) if do_strip else sanitize_aa_seq(seq)
@@ -1028,19 +1034,35 @@ def plan_two_view_inputs(
     if crop_jitter_prob <= 0.0:
         return view_specs, crop_view_of
 
+    n_lo = min(10, crop_jitter_n_max)
+    c_lo = min(5, crop_jitter_c_max)
+
+    def _draw_for_key(key_idx: int) -> Tuple[bool, int, int]:
+        rng = np.random.RandomState(seed + 7919 + int(key_idx))
+        if rng.rand() >= crop_jitter_prob:
+            return False, 0, 0
+        return True, int(rng.randint(n_lo, crop_jitter_n_max + 1)), int(rng.randint(c_lo, crop_jitter_c_max + 1))
+
+    nat_draw_cache: Dict[int, Tuple[bool, int, int]] = {}
     for seq_idx, norm_seq in enumerate(norm_seqs):
         s_cap = norm_seq[:MAX_LEN]
         L = len(s_cap)
         if L < 110:
             continue
-        rng = np.random.RandomState(seed + 7919 + seq_idx)
-        if rng.rand() >= crop_jitter_prob:
+        if syn_to_nat_idx is not None and seq_idx in syn_to_nat_idx:
+            nat_i = int(syn_to_nat_idx[seq_idx])
+            if nat_i not in nat_draw_cache:
+                nat_draw_cache[nat_i] = _draw_for_key(nat_i)
+            do_crop, extra_n, extra_c = nat_draw_cache[nat_i]
+        else:
+            if seq_idx in nat_draw_cache:
+                do_crop, extra_n, extra_c = nat_draw_cache[seq_idx]
+            else:
+                do_crop, extra_n, extra_c = _draw_for_key(seq_idx)
+                if syn_to_nat_idx is not None:
+                    nat_draw_cache[seq_idx] = (do_crop, extra_n, extra_c)
+        if not do_crop:
             continue
-
-        n_lo = min(10, crop_jitter_n_max)
-        c_lo = min(5, crop_jitter_c_max)
-        extra_n = int(rng.randint(n_lo, crop_jitter_n_max + 1))
-        extra_c = int(rng.randint(c_lo, crop_jitter_c_max + 1))
 
         # Clamp (extra_n, extra_c) proportionally if needed so interior length >= 50
         max_extra_total = max(0, L - TRIM_N - TRIM_C - 50)

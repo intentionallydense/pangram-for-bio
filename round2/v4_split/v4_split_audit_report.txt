@@ -1,0 +1,64 @@
+==================================================================================================================
+INDEPENDENT FORENSIC AUDIT OF v4 UNIFIED SPLIT (Fold 0 + All-5-Fold Invariants)
+==================================================================================================================
+Corpus active total: 104,474 | Train(F0): syn=44,034, nat=29,196 (bg=23,607, mf_only=5,589, mf_pairs=16,182)
+OOB Val(F0, 1 shard): nat=3,338, syn=6,217 (31 cells)
+Test(F0, 2 shards):   nat=6,752, syn=12,602 (31 cells)
+
+1. EXACT DUPLICATE, CONSTRUCT-TRIMMED DUPLICATE & EXACT TEMPLATE INVARIANTS (ALL 5 FOLDS):
+  Exact seq duplicates across entire corpus:       0
+  Construct-trimmed [10:-5] duplicates:            0
+  Exact (pdb/ctx/ec) template leaks across folds:  {0: {'te_templated': 5296, 'hit_train': 0, 'hit_oob': 0}, 1: {'te_templated': 5253, 'hit_train': 0, 'hit_oob': 0}, 2: {'te_templated': 5281, 'hit_train': 0, 'hit_oob': 0}, 3: {'te_templated': 5293, 'hit_train': 0, 'hit_oob': 0}, 4: {'te_templated': 5283, 'hit_train': 0, 'hit_oob': 0}}
+
+2. INDEPENDENT MMSEQS2 BIDIRECTIONAL LEAKAGE CHECKS (Fold 0, -s 7.5 -e 1e-2 >=25%-ID, --alignment-mode 3):
+  eval_syn_vs_train_syn   : bidir(min>=50%)=  14/ 12602 ( 0.11%, >=50%: 0) | 1-sided(max>=50%)= 430 ( 3.41%, >=50%: 0)
+  eval_syn_vs_train_nat   : bidir(min>=50%)=   5/ 12602 ( 0.04%, >=50%: 0) | 1-sided(max>=50%)= 203 ( 1.61%, >=50%: 0)
+  eval_nat_vs_train_nat   : bidir(min>=50%)=  11/  6752 ( 0.16%, >=50%: 0) | 1-sided(max>=50%)= 133 ( 1.97%, >=50%: 0)
+  eval_nat_vs_train_syn   : bidir(min>=50%)=   6/  6752 ( 0.09%, >=50%: 0) | 1-sided(max>=50%)= 168 ( 2.49%, >=50%: 0)
+  oob_syn_vs_test_syn     : bidir(min>=50%)=   8/  6217 ( 0.13%, >=50%: 0) | 1-sided(max>=50%)= 103 ( 1.66%, >=50%: 1)
+  oob_nat_vs_test_syn     : bidir(min>=50%)=   1/  3338 ( 0.03%, >=50%: 0) | 1-sided(max>=50%)=  36 ( 1.08%, >=50%: 0)
+  oob_syn_vs_train_syn    : bidir(min>=50%)=  20/  6217 ( 0.32%, >=50%: 0) | 1-sided(max>=50%)= 246 ( 3.96%, >=50%: 0)
+  train_syn_vs_viral_c30  : bidir(min>=30%)=   8/ 44034 ( 0.02%, >=50%: 0) | 1-sided(max>=30%)=  25 ( 0.06%, >=50%: 0)
+  train_nat_vs_viral_c30  : bidir(min>=30%)=   2/ 29196 ( 0.01%, >=50%: 0) | 1-sided(max>=30%)=   8 ( 0.03%, >=50%: 0)
+  eval_nat_vs_viral_c30   : bidir(min>=30%)=   6/  6752 ( 0.09%, >=50%: 0) | 1-sided(max>=30%)=  14 ( 0.21%, >=50%: 0)
+
+3. GENERALIZATION PROTOCOLS AUDIT (LOAO / STRICT-LOFO / STRICT-LOCO, Fold 0):
+  loao_PoET-2                  | tr_syn=34296 | bg_nat=23607 (lost=0) | oob_nat=3338 | te_syn=2789 ( 4 cells) | same_arch_in_tr= 0.0%
+  loao_EvoDiff                 | tr_syn=38211 | bg_nat=23607 (lost=0) | oob_nat=3338 | te_syn=1667 ( 3 cells) | same_arch_in_tr= 0.0%
+  loao_Dayhoff                 | tr_syn=37459 | bg_nat=23607 (lost=0) | oob_nat=3338 | te_syn=1882 ( 3 cells) | same_arch_in_tr= 0.0%
+  loao_ProtMamba               | tr_syn=40838 | bg_nat=23607 (lost=0) | oob_nat=3338 | te_syn= 915 ( 1 cells) | same_arch_in_tr= 0.0%
+  loao_ProGen3                 | tr_syn=42309 | bg_nat=23607 (lost=0) | oob_nat=3338 | te_syn= 494 ( 2 cells) | same_arch_in_tr= 0.0%
+  lofo_structure_strict        | tr_syn=27795 | bg_nat=23607 (lost=0) | oob_nat=3338 | te_syn=2103 ( 6 cells) | same_arch_in_tr= 0.0%
+  lofo_structure_pure_invfold  | tr_syn=39209 | bg_nat=23607 (lost=0) | oob_nat=3338 | te_syn=1381 ( 4 cells) | same_arch_in_tr= 0.0%
+  lofo_ssm_strict              | tr_syn=34263 | bg_nat=23607 (lost=0) | oob_nat=3338 | te_syn=2797 ( 4 cells) | same_arch_in_tr= 0.0%
+  lofo_diffusion_strict        | tr_syn=34810 | bg_nat=23607 (lost=0) | oob_nat=3338 | te_syn=2640 ( 8 cells) | same_arch_in_tr= 0.0%
+  lofo_esm_lineage_strict      | tr_syn=36869 | bg_nat=23607 (lost=0) | oob_nat=3338 | te_syn=2050 ( 8 cells) | same_arch_in_tr= 0.0%
+  lofo_progen_lineage_strict   | tr_syn=40234 | bg_nat=23607 (lost=0) | oob_nat=3338 | te_syn=1086 ( 4 cells) | same_arch_in_tr= 0.0%
+  loco_homolog_strict          | tr_syn=24525 | bg_nat=23607 (lost=0) | oob_nat=3338 | te_syn=2929 ( 3 cells) | same_arch_in_tr= 0.0%
+  loco_homolog_within_arch     | tr_syn=33807 | bg_nat=23607 (lost=0) | oob_nat=3338 | te_syn=2929 ( 3 cells) | same_arch_in_tr=68.8%
+  loco_ec_tag_strict           | tr_syn=43112 | bg_nat=23607 (lost=0) | oob_nat=3338 | te_syn= 264 ( 2 cells) | same_arch_in_tr= 0.0%
+
+4. WITHIN-CELL TRAIN-vs-TEST SURFACE DRIFT (28d HGB 5-fold AUC; v3 top-drifted cells were 0.69-0.74):
+  poet2_homolog            | tr=3728 te=1069 | 28d HGB AUC=0.514 | ΔmedL= -5.0 | ΔCys0=-3.06pp | ΔGC=+0.0013
+  dayhoff_3b_homolog       | tr=3303 te= 945 | 28d HGB AUC=0.505 | ΔmedL= +6.0 | ΔCys0=+0.71pp | ΔGC=+0.0071
+  ESM-3_Open               | tr= 809 te= 231 | 28d HGB AUC=0.541 | ΔmedL= +4.0 | ΔCys0=-4.30pp | ΔGC=-0.0019
+  protmamba_qlfix          | tr=3196 te= 915 | 28d HGB AUC=0.517 | ΔmedL=+12.0 | ΔCys0=+0.34pp | ΔGC=-0.0135
+  Saprot                   | tr= 988 te= 283 | 28d HGB AUC=0.491 | ΔmedL=+11.5 | ΔCys0=-5.16pp | ΔGC=+0.0045
+  dplm2_650m_invfold       | tr= 612 te= 174 | 28d HGB AUC=0.472 | ΔmedL= -5.0 | ΔCys0=-0.97pp | ΔGC=-0.0151
+  ESM-IF1                  | tr=1967 te= 563 | 28d HGB AUC=0.509 | ΔmedL=+31.0 | ΔCys0=-0.61pp | ΔGC=+0.0177
+  poet2_struct             | tr=1916 te= 548 | 28d HGB AUC=0.494 | ΔmedL= +6.5 | ΔCys0=-2.01pp | ΔGC=-0.0080
+  ProteinMPNN              | tr=1061 te= 304 | 28d HGB AUC=0.484 | ΔmedL=-14.0 | ΔCys0=-4.92pp | ΔGC=+0.0044
+  zymctrl_fulldist         | tr= 697 te= 199 | 28d HGB AUC=0.496 | ΔmedL= -1.0 | ΔCys0=+6.97pp | ΔGC=-0.0058
+
+5. NATURAL STRATUM WEIGHTS & TRAIN-vs-TEST COMPOSITION PARITY (Fold 0):
+  Pre2021_InDist           | tr=11219 | oob= 932 | te=1884 | eff_wt= 25.0% | TrW_GC=-0.0226 Ev_GC=-0.0312 Δ=+0.0086
+  Post2021_Temporal        | tr= 4134 | oob= 540 | te=1086 | eff_wt= 25.0% | TrW_GC=+0.0408 Ev_GC=+0.0479 Δ=-0.0071
+  DarkMatter_Metagenomic   | tr=10488 | oob=1389 | te=2824 | eff_wt= 25.0% | TrW_GC=-0.0094 Ev_GC=-0.0122 Δ=+0.0028
+  Excised_Domains          | tr= 3355 | oob= 477 | te= 958 | eff_wt= 25.0% | TrW_GC=-0.0283 Ev_GC=-0.0317 Δ=+0.0034
+
+6. 4-BACKBONE SHOOTOUT STATISTICAL POWER (MDE at 80% Power, 6 Pairwise Bonferroni Tests alpha=0.0083):
+  Eval size per fold: nat 2,400 -> 6,752 (2.81x) | syn 3,064 -> 12,602 (4.11x)
+  CB pAUC@2% 4-bb MDE: v3 F0=±0.0419 -> v4 F0=±0.0240 | v4 2-Fold=±0.0169 | v4 5-Fold=±0.0107
+  CB TPR@1%  4-bb MDE: v3 F0=±8.95pp -> v4 F0=±5.12pp | v4 2-Fold=±3.62pp | v4 5-Fold=±2.29pp
+
+Completed independent v4 audit in 2398.7s.

@@ -1,0 +1,761 @@
+{
+  "version": "v4.2",
+  "created_utc": "2026-12-04T18:13:15Z",
+  "seed": 42,
+  "n_folds": 5,
+  "n_subfolds": 2,
+  "n_shards": 10,
+  "mmseqs_params": {
+    "min_seq_id": 0.25,
+    "evalue": "5e-2",
+    "cov": 0.5,
+    "cov_mode": 0,
+    "high_id_onesided_thresh": 0.5,
+    "sensitivity": 7.5,
+    "alignment_mode": 3
+  },
+  "viral_scrub_params": {
+    "symmetric": true,
+    "manifest_flag_used": false,
+    "min_seq_id": 0.25,
+    "evalue": "5e-2",
+    "cov": 0.3,
+    "cov_mode": 2,
+    "alignment_mode": 3,
+    "sources": [
+      {
+        "tag": "sprot_clean",
+        "path": "/home/iodide/projects/pangram-bio/round2/.natural_build/viral_ref_sprot_clean.fasta",
+        "sensitivity": 7.5,
+        "hits": 3059
+      },
+      {
+        "tag": "large_nr90",
+        "path": "/home/iodide/projects/pangram-bio/round2/.natural_build/viral_ref_large_nr90.fasta",
+        "sensitivity": 5.7,
+        "hits": 12876
+      }
+    ]
+  },
+  "fold_neff": {
+    "fold_0": {
+      "n_total": 20975,
+      "n_comps": 14022,
+      "n_eff": 3946.5,
+      "top5": [
+        134,
+        83,
+        67,
+        60,
+        56
+      ]
+    },
+    "fold_1": {
+      "n_total": 20729,
+      "n_comps": 14170,
+      "n_eff": 2279.8,
+      "top5": [
+        364,
+        42,
+        41,
+        36,
+        34
+      ]
+    },
+    "fold_2": {
+      "n_total": 20896,
+      "n_comps": 14058,
+      "n_eff": 3261.1,
+      "top5": [
+        218,
+        125,
+        55,
+        53,
+        43
+      ]
+    },
+    "fold_3": {
+      "n_total": 20961,
+      "n_comps": 14036,
+      "n_eff": 3839.8,
+      "top5": [
+        151,
+        119,
+        75,
+        50,
+        49
+      ]
+    },
+    "fold_4": {
+      "n_total": 20913,
+      "n_comps": 14047,
+      "n_eff": 3354.3,
+      "top5": [
+        166,
+        126,
+        106,
+        73,
+        63
+      ]
+    }
+  },
+  "corpus_totals": {
+    "total_active": 104474,
+    "by_role": {
+      "bg_nat": 33697,
+      "syn": 62853,
+      "mf_train_only": 7924
+    },
+    "bg_nat_by_stratum": {
+      "Post2021_Temporal": 5425,
+      "Pre2021_InDist": 9401,
+      "Excised_Domains": 4790,
+      "DarkMatter_Metagenomic": 14081
+    },
+    "active_matched_pairs": 23043,
+    "viral_excluded_by_role": {
+      "bg_nat": 2732,
+      "syn": 8796,
+      "mf_train_only": 918
+    },
+    "construct_norm_dups_dropped": {
+      "mf_train_only": 2
+    },
+    "min_cell_fold_n": 64
+  },
+  "component_stats_m2": {
+    "n_nodes": 104474,
+    "n_components": 67685,
+    "n_singletons": 47817,
+    "max_component_size": 2322,
+    "top20_sizes": [
+      2322,
+      223,
+      152,
+      141,
+      138,
+      136,
+      136,
+      133,
+      126,
+      114,
+      105,
+      98,
+      94,
+      92,
+      84,
+      82,
+      79,
+      75,
+      71,
+      70
+    ],
+    "n_ge10": 402,
+    "n_ge100": 11,
+    "n_ge1000": 1
+  },
+  "component_stats_m0": {
+    "n_nodes": 104474,
+    "n_components": 70333,
+    "n_singletons": 49940,
+    "max_component_size": 364,
+    "top20_sizes": [
+      364,
+      218,
+      166,
+      151,
+      134,
+      126,
+      125,
+      119,
+      106,
+      83,
+      75,
+      73,
+      67,
+      63,
+      60,
+      56,
+      55,
+      55,
+      55,
+      53
+    ],
+    "n_ge10": 397,
+    "n_ge100": 9,
+    "n_ge1000": 0
+  },
+  "fold_bg_nat_by_stratum": {
+    "Pre2021_InDist": [
+      1884,
+      1873,
+      1880,
+      1883,
+      1881
+    ],
+    "Post2021_Temporal": [
+      1086,
+      1083,
+      1085,
+      1086,
+      1085
+    ],
+    "DarkMatter_Metagenomic": [
+      2824,
+      2799,
+      2817,
+      2823,
+      2818
+    ],
+    "Excised_Domains": [
+      958,
+      957,
+      958,
+      959,
+      958
+    ]
+  },
+  "fold_bg_nat_totals": [
+    6752,
+    6712,
+    6740,
+    6751,
+    6742
+  ],
+  "fold_syn_totals": [
+    12602,
+    12511,
+    12569,
+    12594,
+    12577
+  ],
+  "fold_mf_train_only_totals": [
+    1621,
+    1506,
+    1587,
+    1616,
+    1594
+  ],
+  "fold_syn_by_cell": {
+    "ESM-3_Open": [
+      231,
+      231,
+      230,
+      232,
+      231
+    ],
+    "ESM-IF1": [
+      563,
+      560,
+      561,
+      563,
+      562
+    ],
+    "EvoDiff": [
+      1053,
+      1041,
+      1050,
+      1053,
+      1050
+    ],
+    "ProtGPT2": [
+      162,
+      161,
+      161,
+      162,
+      161
+    ],
+    "ProteinMPNN": [
+      304,
+      302,
+      303,
+      303,
+      303
+    ],
+    "Saprot": [
+      283,
+      281,
+      282,
+      283,
+      282
+    ],
+    "dplm_150m_base": [
+      197,
+      196,
+      196,
+      196,
+      196
+    ],
+    "dplm_650m_base": [
+      298,
+      296,
+      297,
+      297,
+      297
+    ],
+    "evo_38m_base": [
+      267,
+      266,
+      267,
+      266,
+      266
+    ],
+    "evo_640m_qlfix": [
+      347,
+      345,
+      346,
+      347,
+      347
+    ],
+    "progen2_large_fulldist": [
+      256,
+      255,
+      256,
+      256,
+      256
+    ],
+    "progen2_xlarge_base": [
+      336,
+      336,
+      337,
+      336,
+      337
+    ],
+    "rita_m_base": [
+      197,
+      197,
+      198,
+      197,
+      198
+    ],
+    "rita_xl_base": [
+      190,
+      190,
+      190,
+      190,
+      190
+    ],
+    "rita_xl_fulldist": [
+      325,
+      324,
+      324,
+      325,
+      325
+    ],
+    "zymctrl_base": [
+      65,
+      65,
+      64,
+      64,
+      64
+    ],
+    "zymctrl_fulldist": [
+      199,
+      198,
+      200,
+      199,
+      199
+    ],
+    "dayhoff_170m_uncond": [
+      202,
+      201,
+      201,
+      201,
+      202
+    ],
+    "dayhoff_3b_homolog": [
+      945,
+      935,
+      943,
+      945,
+      943
+    ],
+    "dplm2_650m_invfold": [
+      174,
+      174,
+      175,
+      175,
+      175
+    ],
+    "dplm2_650m_uncond": [
+      131,
+      131,
+      131,
+      132,
+      132
+    ],
+    "poet2_homolog": [
+      1069,
+      1055,
+      1064,
+      1067,
+      1064
+    ],
+    "poet2_struct": [
+      548,
+      545,
+      547,
+      547,
+      548
+    ],
+    "poet2_uncond": [
+      215,
+      215,
+      215,
+      216,
+      215
+    ],
+    "progen3_762m_fulldist": [
+      323,
+      321,
+      322,
+      323,
+      323
+    ],
+    "progen3_762m_uncond": [
+      171,
+      170,
+      170,
+      171,
+      170
+    ],
+    "protmamba_qlfix": [
+      915,
+      907,
+      912,
+      915,
+      912
+    ],
+    "pg2_fulldist_clean": [
+      771,
+      765,
+      769,
+      771,
+      770
+    ],
+    "dplm2_650m_uncond_soft": [
+      173,
+      173,
+      172,
+      172,
+      172
+    ],
+    "poet2_fulldist": [
+      957,
+      946,
+      953,
+      956,
+      954
+    ],
+    "dayhoff_170m_fulldist": [
+      735,
+      729,
+      733,
+      734,
+      733
+    ]
+  },
+  "cell_names": [
+    "ESM-3_Open",
+    "ESM-IF1",
+    "EvoDiff",
+    "ProtGPT2",
+    "ProteinMPNN",
+    "Saprot",
+    "dplm_150m_base",
+    "dplm_650m_base",
+    "evo_38m_base",
+    "evo_640m_qlfix",
+    "progen2_large_fulldist",
+    "progen2_xlarge_base",
+    "rita_m_base",
+    "rita_xl_base",
+    "rita_xl_fulldist",
+    "zymctrl_base",
+    "zymctrl_fulldist",
+    "dayhoff_170m_uncond",
+    "dayhoff_3b_homolog",
+    "dplm2_650m_invfold",
+    "dplm2_650m_uncond",
+    "poet2_homolog",
+    "poet2_struct",
+    "poet2_uncond",
+    "progen3_762m_fulldist",
+    "progen3_762m_uncond",
+    "protmamba_qlfix",
+    "pg2_fulldist_clean",
+    "dplm2_650m_uncond_soft",
+    "poet2_fulldist",
+    "dayhoff_170m_fulldist"
+  ],
+  "family_slices": {
+    "all_31": [
+      "ESM-3_Open",
+      "ESM-IF1",
+      "EvoDiff",
+      "ProtGPT2",
+      "ProteinMPNN",
+      "Saprot",
+      "dplm_150m_base",
+      "dplm_650m_base",
+      "evo_38m_base",
+      "evo_640m_qlfix",
+      "progen2_large_fulldist",
+      "progen2_xlarge_base",
+      "rita_m_base",
+      "rita_xl_base",
+      "rita_xl_fulldist",
+      "zymctrl_base",
+      "zymctrl_fulldist",
+      "dayhoff_170m_uncond",
+      "dayhoff_3b_homolog",
+      "dplm2_650m_invfold",
+      "dplm2_650m_uncond",
+      "poet2_homolog",
+      "poet2_struct",
+      "poet2_uncond",
+      "progen3_762m_fulldist",
+      "progen3_762m_uncond",
+      "protmamba_qlfix",
+      "pg2_fulldist_clean",
+      "dplm2_650m_uncond_soft",
+      "poet2_fulldist",
+      "dayhoff_170m_fulldist"
+    ],
+    "non_esm_23": [
+      "EvoDiff",
+      "ProtGPT2",
+      "ProteinMPNN",
+      "evo_38m_base",
+      "evo_640m_qlfix",
+      "progen2_large_fulldist",
+      "progen2_xlarge_base",
+      "rita_m_base",
+      "rita_xl_base",
+      "rita_xl_fulldist",
+      "zymctrl_base",
+      "zymctrl_fulldist",
+      "dayhoff_170m_uncond",
+      "dayhoff_3b_homolog",
+      "poet2_homolog",
+      "poet2_struct",
+      "poet2_uncond",
+      "progen3_762m_fulldist",
+      "progen3_762m_uncond",
+      "protmamba_qlfix",
+      "pg2_fulldist_clean",
+      "poet2_fulldist",
+      "dayhoff_170m_fulldist"
+    ],
+    "non_progen_27": [
+      "ESM-3_Open",
+      "ESM-IF1",
+      "EvoDiff",
+      "ProtGPT2",
+      "ProteinMPNN",
+      "Saprot",
+      "dplm_150m_base",
+      "dplm_650m_base",
+      "evo_38m_base",
+      "evo_640m_qlfix",
+      "rita_m_base",
+      "rita_xl_base",
+      "rita_xl_fulldist",
+      "zymctrl_base",
+      "zymctrl_fulldist",
+      "dayhoff_170m_uncond",
+      "dayhoff_3b_homolog",
+      "dplm2_650m_invfold",
+      "dplm2_650m_uncond",
+      "poet2_homolog",
+      "poet2_struct",
+      "poet2_uncond",
+      "protmamba_qlfix",
+      "pg2_fulldist_clean",
+      "dplm2_650m_uncond_soft",
+      "poet2_fulldist",
+      "dayhoff_170m_fulldist"
+    ],
+    "neutral_19": [
+      "EvoDiff",
+      "ProtGPT2",
+      "ProteinMPNN",
+      "evo_38m_base",
+      "evo_640m_qlfix",
+      "rita_m_base",
+      "rita_xl_base",
+      "rita_xl_fulldist",
+      "zymctrl_base",
+      "zymctrl_fulldist",
+      "dayhoff_170m_uncond",
+      "dayhoff_3b_homolog",
+      "poet2_homolog",
+      "poet2_struct",
+      "poet2_uncond",
+      "protmamba_qlfix",
+      "pg2_fulldist_clean",
+      "poet2_fulldist",
+      "dayhoff_170m_fulldist"
+    ]
+  },
+  "generalization_protocols": {
+    "loao_PoET-2": {
+      "kind": "loao",
+      "held_out_archs": [
+        "PoET-2"
+      ],
+      "eval_cells_filter": null
+    },
+    "loao_EvoDiff": {
+      "kind": "loao",
+      "held_out_archs": [
+        "EvoDiff"
+      ],
+      "eval_cells_filter": null
+    },
+    "loao_Dayhoff": {
+      "kind": "loao",
+      "held_out_archs": [
+        "Dayhoff"
+      ],
+      "eval_cells_filter": null
+    },
+    "loao_ProtMamba": {
+      "kind": "loao",
+      "held_out_archs": [
+        "ProtMamba"
+      ],
+      "eval_cells_filter": null
+    },
+    "loao_ProGen3": {
+      "kind": "loao",
+      "held_out_archs": [
+        "ProGen3"
+      ],
+      "eval_cells_filter": null
+    },
+    "loao_ESM-IF1": {
+      "kind": "loao",
+      "held_out_archs": [
+        "ESM-IF1"
+      ],
+      "eval_cells_filter": null
+    },
+    "loao_ProteinMPNN": {
+      "kind": "loao",
+      "held_out_archs": [
+        "ProteinMPNN"
+      ],
+      "eval_cells_filter": null
+    },
+    "loao_DPLM-2": {
+      "kind": "loao",
+      "held_out_archs": [
+        "DPLM-2"
+      ],
+      "eval_cells_filter": null
+    },
+    "lofo_structure_strict": {
+      "kind": "lofo_strict",
+      "held_out_archs": [
+        "ESM-IF1",
+        "ProteinMPNN",
+        "Saprot",
+        "ESM-3",
+        "PoET-2",
+        "DPLM-2"
+      ],
+      "eval_conditioning_filter": [
+        "structure"
+      ],
+      "note": "All structure-capable architectures removed from training; evaluated on all 6 structure cells (0% same-arch in train)."
+    },
+    "lofo_structure_pure_invfold": {
+      "kind": "lofo_strict",
+      "held_out_archs": [
+        "ESM-IF1",
+        "ProteinMPNN",
+        "Saprot",
+        "ESM-3"
+      ],
+      "eval_conditioning_filter": [
+        "structure"
+      ],
+      "note": "All dedicated structure/inverse-folding architectures held out (0% same-arch in train); multimodal PoET-2/DPLM-2 remain."
+    },
+    "lofo_ssm_strict": {
+      "kind": "lofo_strict",
+      "held_out_archs": [
+        "Dayhoff",
+        "ProtMamba"
+      ],
+      "eval_conditioning_filter": null,
+      "note": "All SSM/Hybrid architectures held out (0% same-arch in train)."
+    },
+    "lofo_diffusion_strict": {
+      "kind": "lofo_strict",
+      "held_out_archs": [
+        "EvoDiff",
+        "DPLM",
+        "DPLM-2"
+      ],
+      "eval_conditioning_filter": null,
+      "note": "All discrete/multimodal diffusion architectures held out (0% same-arch in train)."
+    },
+    "lofo_esm_lineage_strict": {
+      "kind": "lofo_strict",
+      "held_out_archs": [
+        "ESM-3",
+        "ESM-IF1",
+        "DPLM",
+        "DPLM-2",
+        "Saprot"
+      ],
+      "eval_conditioning_filter": null,
+      "note": "All ESM-lineage generator architectures held out (checks ESM detector home-field advantage)."
+    },
+    "lofo_progen_lineage_strict": {
+      "kind": "lofo_strict",
+      "held_out_archs": [
+        "ProGen2",
+        "ProGen3"
+      ],
+      "eval_conditioning_filter": null,
+      "note": "All ProGen-lineage generator architectures held out (checks ProGen3 detector home-field advantage)."
+    },
+    "loco_homolog_strict": {
+      "kind": "loco_strict",
+      "held_out_archs": [
+        "ProtMamba",
+        "PoET-2",
+        "Dayhoff"
+      ],
+      "eval_conditioning_filter": [
+        "homolog"
+      ],
+      "note": "Strict unseen-arch + unseen-conditioning: all 3 homolog-capable archs removed from train; evaluated on the 3 homolog cells."
+    },
+    "loco_homolog_within_arch": {
+      "kind": "loco_within_arch",
+      "held_out_cells": [
+        "protmamba_qlfix",
+        "poet2_homolog",
+        "dayhoff_3b_homolog"
+      ],
+      "eval_conditioning_filter": [
+        "homolog"
+      ],
+      "note": "Cross-conditioning only (PoET-2/Dayhoff uncond+struct stay in train; labeled transparently)."
+    },
+    "loco_ec_tag_strict": {
+      "kind": "loco_strict",
+      "held_out_archs": [
+        "ZymCTRL"
+      ],
+      "eval_conditioning_filter": [
+        "ec_tag"
+      ],
+      "note": "Strict unseen-arch + unseen-conditioning for EC-tag generation."
+    }
+  }
+}

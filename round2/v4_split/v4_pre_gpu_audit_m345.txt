@@ -1,0 +1,130 @@
+====================================================================================================================
+PANGRAM-BIO v4 PRE-GPU AUDIT (modules=[3, 4, 5], N_active=104,474)
+====================================================================================================================
+
+====================================================================================================================
+MODULE 3: ALL-31-CELL x 5-FOLD ADVERSARIAL VALIDATION, FOLD EXCHANGEABILITY, NAT12K-VS-AUX26 & TAG SYMMETRY
+====================================================================================================================
+
+  3a. All-31-Cells x All-5-Folds Train-vs-Test Adversarial Validation (96d Trimmed HGB AUC):
+    Top 12 highest Train-vs-Test adversarial AUC cells (chance = 0.500):
+      dplm2_650m_uncond        : max=0.840 | mean=0.763 | F0=0.707 | folds=[0.7071, 0.7682, 0.7309, 0.84, 0.7687]
+      dplm2_650m_uncond_soft   : max=0.770 | mean=0.731 | F0=0.732 | folds=[0.7318, 0.7453, 0.7065, 0.7698, 0.6998]
+      zymctrl_base             : max=0.599 | mean=0.537 | F0=0.491 | folds=[0.4909, 0.5986, 0.501, 0.5773, 0.5182]
+      dayhoff_170m_uncond      : max=0.598 | mean=0.522 | F0=0.484 | folds=[0.4837, 0.5044, 0.5982, 0.4714, 0.5537]
+      ESM-3_Open               : max=0.574 | mean=0.521 | F0=0.522 | folds=[0.5224, 0.4961, 0.4823, 0.5741, 0.5277]
+      progen2_xlarge_base      : max=0.567 | mean=0.527 | F0=0.525 | folds=[0.5245, 0.5078, 0.5099, 0.5237, 0.5667]
+      rita_xl_base             : max=0.561 | mean=0.503 | F0=0.507 | folds=[0.5072, 0.4846, 0.4615, 0.5612, 0.4995]
+      progen3_762m_fulldist    : max=0.541 | mean=0.507 | F0=0.499 | folds=[0.4994, 0.5289, 0.4921, 0.5414, 0.4755]
+      ProtGPT2                 : max=0.538 | mean=0.511 | F0=0.503 | folds=[0.5028, 0.528, 0.5381, 0.4708, 0.5174]
+      dplm_150m_base           : max=0.536 | mean=0.517 | F0=0.501 | folds=[0.5013, 0.5138, 0.5365, 0.5257, 0.5057]
+      evo_640m_qlfix           : max=0.535 | mean=0.500 | F0=0.490 | folds=[0.4904, 0.5352, 0.5021, 0.4854, 0.4884]
+      progen3_762m_uncond      : max=0.534 | mean=0.502 | F0=0.505 | folds=[0.5046, 0.4764, 0.5273, 0.4697, 0.534]
+    Summary across 31 cells: max(AUC)>0.55 in 7/31 cells, >0.58 in 4/31 cells
+
+  3b. 5-Way Fold-ID Classifier (Tests Fold Exchangeability; chance = 0.500):
+    syn_all     : macro OvR AUC = 0.5074 | per-fold OvR = [0.5074, 0.5046, 0.5024, 0.5125, 0.51]
+    bg_nat_all  : macro OvR AUC = 0.5028 | per-fold OvR = [0.5024, 0.5044, 0.5013, 0.5007, 0.5051]
+
+  3c. OOB Validation Exchangeability (Fold 0, 96d HGB AUC): {'oob_vs_test_syn': 0.5102, 'oob_vs_test_bgnat': 0.5091, 'train_vs_oob_syn': 0.5035, 'train_vs_oob_bgnat': 0.5129}
+
+  3d. `Nat12k` vs `AuxV26` Adversarial Validation Inside `bg_nat` (96d Trimmed HGB):
+    Pre2021_InDist           : N=2667 vs  6734 | HGB AUC=0.524 | top Δ(aux-n12) d=[('aa_I', 0.073), ('motif_cxxc_d', -0.064), ('aa_G', -0.064), ('ratio_I_ILV', 0.06), ('arom_frac', 0.058)]
+    Post2021_Temporal        : N=2845 vs  2580 | HGB AUC=0.534 | top Δ(aux-n12) d=[('trim_len', -0.124), ('raw_len', -0.123), ('cys_count', -0.108), ('uversky_score', -0.1), ('abs_ncpr', 0.095)]
+    DarkMatter_Metagenomic   : N=2818 vs 11263 | HGB AUC=0.622 | top Δ(aux-n12) d=[('fymink_frac', -0.34), ('gc_axis', 0.336), ('garp_frac', 0.303), ('ratio_K_KR', -0.296), ('ratio_I_ILV', -0.291)]
+    Excised_Domains          : N=2634 vs  2156 | HGB AUC=0.574 | top Δ(aux-n12) d=[('motif_nglyco_d', -0.169), ('aa_N', -0.16), ('aa_D', -0.093), ('tm_ge16', 0.092), ('aa_C', 0.091)]
+
+  3e. Construct-Tag Strip Rate Symmetry (`strip_construct_tags`):
+    Overall strip rate: syn=0.13% (N=0.06%, C=0.07%) | bg_nat=0.04% | mf_only=0.00%
+    bg_nat by stratum: {'Pre2021_InDist': 0.01, 'Post2021_Temporal': 0.2, 'DarkMatter_Metagenomic': 0.0, 'Excised_Domains': 0.0} | top 5 syn cells: [('ESM-IF1', 2.42), ('Saprot', 0.71), ('dplm_150m_base', 0.1), ('progen2_xlarge_base', 0.06), ('zymctrl_fulldist', 0.0)]
+
+====================================================================================================================
+MODULE 4: CPU CLASSICAL SHORTCUT BASELINES, 5-FOLD VARIANCE, OOB CALIBRATION & STRATUM-BALANCED EVAL SENSITIVITY
+====================================================================================================================
+
+  4a. 5-Fold Classical Shortcut Ceilings (Unweighted Pooled vs Stratum-Balanced 25% vs Max-Stratum):
+  Baseline           |   pAUC2(unw) |   pAUC2(bal) |   TPR@1(unw) |   TPR@1(bal) |  TPR@1(maxS) | F0-F14 ΔpA2
+  ---------------------------------------------------------------------------------------------------------
+  len_only_hgb       | 0.4996±0.0005 | 0.4996±0.0007 |   0.5± 0.3% |   0.5± 0.3% |   0.5± 0.3% |     -0.0009
+  aa20_logreg        | 0.5391±0.0020 | 0.5434±0.0019 |   9.3± 0.5% |  10.2± 0.4% |   7.6± 0.6% |     -0.0027
+  biophys96_hgb      | 0.5830±0.0023 | 0.5899±0.0025 |  18.7± 0.5% |  19.9± 0.8% |  15.7± 1.3% |     -0.0044
+  kmer23_tfidf_lr    | 0.5537±0.0026 | 0.5592±0.0019 |  12.4± 0.6% |  13.4± 0.7% |  10.2± 1.0% |     +0.0002
+
+  4b. `biophys96_hgb` 5-Fold Mean Stratum FPR (@1% Pooled Unw vs Bal) & `Nat12k` vs `AuxV26` FPR:
+    Pre2021_InDist           : FPR@1%unw= 0.83% | FPR@1%bal= 1.01% | Nat12k= 0.72% vs AuxV26= 0.88%
+    Post2021_Temporal        : FPR@1%unw= 0.53% | FPR@1%bal= 0.63% | Nat12k= 0.45% vs AuxV26= 0.62%
+    DarkMatter_Metagenomic   : FPR@1%unw= 1.51% | FPR@1%bal= 1.76% | Nat12k= 1.10% vs AuxV26= 1.61%
+    Excised_Domains          : FPR@1%unw= 0.42% | FPR@1%bal= 0.56% | Nat12k= 0.45% vs AuxV26= 0.36%
+
+  4c. OOB->Test 1% FPR Calibration (`biophys96_hgb`, 5 folds): 1-shard realized test FPR=[1.09, 0.71, 1.21, 0.8, 0.98]% (mean=0.96%, std=0.18%) | bal=[1.06, 0.78, 1.35, 0.81, 1.27]% | F0 2-shard=1.14%
+
+  4d. Per-Cell Surface Shortcut Ceilings (`biophys96_hgb` & `kmer23_tfidf_lr`, 5-Fold Mean TPR@1%bal & F0-F14 Δ):
+    Top 10 HIGHEST surface-shortcut cells:
+      dplm2_650m_invfold       : biophys96 TPR@1%= 74.6± 4.4% (F0-F14= -0.5pp, pA2=0.857) | kmer23= 52.8%
+      ESM-3_Open               : biophys96 TPR@1%= 68.2± 2.5% (F0-F14= -1.0pp, pA2=0.824) | kmer23= 48.9%
+      ProteinMPNN              : biophys96 TPR@1%= 55.1± 2.3% (F0-F14= -3.9pp, pA2=0.759) | kmer23= 49.7%
+      dplm_650m_base           : biophys96 TPR@1%= 42.1± 4.2% (F0-F14= -4.1pp, pA2=0.692) | kmer23= 15.8%
+      dplm_150m_base           : biophys96 TPR@1%= 39.8± 2.5% (F0-F14= +3.9pp, pA2=0.683) | kmer23= 13.8%
+      poet2_uncond             : biophys96 TPR@1%= 37.2± 5.9% (F0-F14= +0.6pp, pA2=0.669) | kmer23= 15.5%
+      progen3_762m_uncond      : biophys96 TPR@1%= 34.5± 2.2% (F0-F14= +0.3pp, pA2=0.656) | kmer23= 18.9%
+      ESM-IF1                  : biophys96 TPR@1%= 32.9± 1.5% (F0-F14= -2.5pp, pA2=0.651) | kmer23= 21.6%
+      dplm2_650m_uncond        : biophys96 TPR@1%= 29.8± 4.4% (F0-F14= +2.8pp, pA2=0.637) | kmer23= 29.7%
+      zymctrl_base             : biophys96 TPR@1%= 27.9± 5.7% (F0-F14= +3.6pp, pA2=0.625) | kmer23= 19.3%
+    Top 8 LOWEST surface-shortcut (hardest) cells:
+      evo_38m_base             : biophys96 TPR@1%=  1.7± 0.6% (F0-F14= +0.2pp, pA2=0.504) | kmer23=  1.8%
+      evo_640m_qlfix           : biophys96 TPR@1%=  1.8± 0.4% (F0-F14= -0.1pp, pA2=0.505) | kmer23=  2.6%
+      dayhoff_170m_fulldist    : biophys96 TPR@1%=  1.9± 0.5% (F0-F14= -0.2pp, pA2=0.505) | kmer23=  2.1%
+      poet2_fulldist           : biophys96 TPR@1%=  2.3± 0.5% (F0-F14= -0.1pp, pA2=0.506) | kmer23=  2.2%
+      EvoDiff                  : biophys96 TPR@1%=  2.6± 0.6% (F0-F14= -0.9pp, pA2=0.507) | kmer23=  2.5%
+      zymctrl_fulldist         : biophys96 TPR@1%=  2.8± 0.9% (F0-F14= -1.6pp, pA2=0.510) | kmer23=  3.1%
+      pg2_fulldist_clean       : biophys96 TPR@1%=  2.9± 0.4% (F0-F14= -0.1pp, pA2=0.509) | kmer23=  2.7%
+      progen3_762m_fulldist    : biophys96 TPR@1%=  3.0± 0.6% (F0-F14= -1.0pp, pA2=0.510) | kmer23=  3.9%
+
+  4e. Zero-Shot Generalization Surface Floor (Fold 0, `biophys96_hgb`):
+    loao_PoET-2              : pAUC2(unw/bal)=0.5381/0.5452 | TPR@1%(unw/bal)=  9.3%/  9.9%
+    loao_Dayhoff             : pAUC2(unw/bal)=0.5343/0.5413 | TPR@1%(unw/bal)=  8.1%/  9.7%
+    loao_ProtMamba           : pAUC2(unw/bal)=0.5167/0.5218 | TPR@1%(unw/bal)=  4.0%/  5.1%
+    lofo_structure_strict    : pAUC2(unw/bal)=0.5659/0.5771 | TPR@1%(unw/bal)= 14.8%/ 17.3%
+    lofo_ssm_strict          : pAUC2(unw/bal)=0.5299/0.5355 | TPR@1%(unw/bal)=  7.6%/  8.6%
+    lofo_diffusion_strict    : pAUC2(unw/bal)=0.5801/0.5902 | TPR@1%(unw/bal)= 17.1%/ 19.6%
+    loco_homolog_strict      : pAUC2(unw/bal)=0.5085/0.5112 | TPR@1%(unw/bal)=  3.0%/  3.4%
+
+====================================================================================================================
+MODULE 5: TRAINING-WEIGHT SKEW, EFFECTIVE SAMPLE SIZE (ESS) & PROTOCOL SANITY (FULL + ALL 17 PROTOCOLS)
+====================================================================================================================
+  Protocol                     |   posN | wPos max/min | posESS% | negESS% | wMF/wNeg |     Pre/Post/Dk/Ex wt%
+  ------------------------------------------------------------------------------------------------------------
+  full                         |  44048 |         5.04 |   89.2% |   83.9% |    33.7% | 34.7/19.2/28.1/18.0
+  loao_DPLM-2                  |  42373 |         5.04 |   89.4% |   84.3% |    32.4% | 34.1/19.6/28.2/18.1
+  loao_Dayhoff                 |  37472 |         5.04 |   88.1% |   82.6% |    32.4% | 35.4/19.1/27.0/18.5
+  loao_ESM-IF1                 |  42080 |         5.04 |   88.8% |   83.9% |    31.9% | 33.6/19.7/28.4/18.3
+  loao_EvoDiff                 |  38222 |         5.04 |   89.2% |   83.9% |    37.5% | 35.8/18.5/28.4/17.2
+  loao_PoET-2                  |  34305 |         5.04 |   88.4% |   82.2% |    30.6% | 34.4/19.7/27.2/18.7
+  loao_ProGen3                 |  42321 |         5.04 |   89.0% |   84.0% |    35.3% | 35.0/18.9/28.3/17.7
+  loao_ProtMamba               |  40852 |         5.04 |   89.2% |   83.7% |    30.6% | 34.5/19.4/27.3/18.8
+  loao_ProteinMPNN             |  42987 |         5.04 |   89.0% |   83.9% |    32.6% | 34.2/19.5/28.1/18.1
+  loco_ec_tag_strict           |  43126 |         3.18 |   92.0% |   84.2% |    34.3% | 34.4/19.2/28.5/17.9
+  loco_homolog_strict          |  24533 |         5.04 |   87.4% |   78.4% |    23.2% | 35.1/20.0/24.2/20.8
+  loco_homolog_within_arch     |  33818 |         5.04 |   89.0% |   81.1% |    21.8% | 34.4/20.3/24.2/21.1
+  lofo_diffusion_strict        |  34820 |         4.15 |   89.5% |   84.2% |    37.5% | 35.5/18.7/28.7/17.1
+  lofo_esm_lineage_strict      |  36880 |         4.52 |   88.8% |   84.3% |    28.5% | 31.9/20.7/28.8/18.7
+  lofo_progen_lineage_strict   |  40247 |         5.04 |   89.9% |   83.9% |    37.3% | 35.4/18.6/28.7/17.3
+  lofo_ssm_strict              |  34276 |         5.04 |   88.1% |   82.0% |    28.8% | 35.2/19.3/26.0/19.5
+  lofo_structure_pure_invfold  |  39221 |         5.04 |   88.1% |   83.8% |    28.2% | 32.0/20.7/28.5/18.8
+  lofo_structure_strict        |  27803 |         5.04 |   86.6% |   82.7% |    20.1% | 29.7/22.4/27.7/20.2
+
+  Full Fold-0 per-cell sample weights (top 6 highest & bottom 6 lowest per-sample weight):
+    zymctrl_base             : trN= 225 | per-seq w= 3.13 | grad_share=1.60%
+    zymctrl_fulldist         : trN= 697 | per-seq w= 2.02 | grad_share=3.20%
+    ProtGPT2                 : trN= 565 | per-seq w= 1.98 | grad_share=2.53%
+    progen2_large_fulldist   : trN= 896 | per-seq w= 1.97 | grad_share=4.00%
+    dplm2_650m_invfold       : trN= 611 | per-seq w= 1.63 | grad_share=2.27%
+    dplm2_650m_uncond        : trN= 461 | per-seq w= 1.53 | grad_share=1.60%
+    protmamba_qlfix          : trN=3196 | per-seq w= 0.77 | grad_share=5.60%
+    dplm_150m_base           : trN= 687 | per-seq w= 0.77 | grad_share=1.20%
+    EvoDiff                  : trN=3679 | per-seq w= 0.77 | grad_share=6.40%
+    poet2_homolog            : trN=3731 | per-seq w= 0.76 | grad_share=6.40%
+    evo_38m_base             : trN= 933 | per-seq w= 0.69 | grad_share=1.47%
+    dplm_650m_base           : trN=1040 | per-seq w= 0.62 | grad_share=1.47%
+
+Completed modules [3, 4, 5] in 532.5s.

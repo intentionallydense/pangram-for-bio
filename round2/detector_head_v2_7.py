@@ -731,12 +731,32 @@ class StratumNatQuantileTracker:
         """Calibrate `tau_syn` floor (and initial per-stratum `tau_nat` anchors) strictly from held-out
         `oob_val_nat` logits so Stage-B LoRA never relies on memorized training naturals.
         """
-        vals = np.asarray(s_oob_nat, dtype=np.float32)
-        vals = vals[np.isfinite(vals)]
+        vals_raw = np.asarray(s_oob_nat, dtype=np.float32)
+        finite_m = np.isfinite(vals_raw)
+        vals = vals_raw[finite_m]
         if vals.size < 16:
             return self.effective_syn_tau()
 
+        # Use equal-stratum weighted quantile when >=2 valid natural strata are provided
+        # so imbalanced OOB shards (e.g. 41.9% DarkMatter) don't skew the global `tau_nat` anchor.
         q_oob = float(np.quantile(vals, self.quantile))
+        st_arr: Optional[np.ndarray] = None
+        if oob_stratum_ids is not None and len(oob_stratum_ids) == len(s_oob_nat):
+            st_arr = np.asarray(oob_stratum_ids, dtype=np.int64)[finite_m]
+            valid_sids = [int(sid) for sid in np.unique(st_arr) if int(sid) >= 0 and int(np.sum(st_arr == sid)) > 0]
+            if len(valid_sids) >= 2:
+                w_bal = np.zeros(len(vals), dtype=np.float64)
+                per_st = 1.0 / float(len(valid_sids))
+                for sid in valid_sids:
+                    m_s = st_arr == sid
+                    w_bal[m_s] = per_st / float(np.sum(m_s))
+                unassigned = st_arr < 0
+                if np.any(unassigned):
+                    w_bal[unassigned] = 1.0 / float(len(vals))
+                    w_bal /= float(np.sum(w_bal))
+                order = np.argsort(vals, kind="mergesort")
+                cdf = np.cumsum(w_bal[order]) / float(np.sum(w_bal))
+                q_oob = float(np.interp(float(self.quantile), cdf, vals[order]))
         self.oob_tau = q_oob
         if self.tau_floor is None:
             self.tau_floor = max(self.tau, q_oob)
@@ -748,8 +768,7 @@ class StratumNatQuantileTracker:
             self.nat_anchor = q_oob
             if self.nat_tau_floor is None:
                 self.nat_tau_floor = q_oob
-            if oob_stratum_ids is not None and len(oob_stratum_ids) == len(s_oob_nat):
-                st_arr = np.asarray(oob_stratum_ids, dtype=np.int64)[np.isfinite(s_oob_nat)]
+            if st_arr is not None:
                 for sid in np.unique(st_arr):
                     sid_i = int(sid)
                     if sid_i < 0:

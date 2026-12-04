@@ -1,0 +1,48 @@
+====================================================================================================================
+PANGRAM-BIO v4 PRE-GPU AUDIT (modules=[1], N_active=113,949)
+====================================================================================================================
+
+====================================================================================================================
+MODULE 1: SYMMETRIC VIRAL SCRUBBING COMPARISON (CLEAN SPROT 17.7k vs LARGE REFSEQ+PDB+SPROT NR90 368k)
+====================================================================================================================
+
+  Reference: sprot_clean_17.7k (N_ref=17,695) — additional hits INSIDE current active v4 (N=113,949):
+  Cutoff         |      syn hit (%) |   bg_nat hit (%) |  mf_only hit (%) | syn>=50% |  bg>=50%
+  --------------------------------------------------------------------------------------------
+  c50_e1e2       |    196 ( 0.29%) |     37 ( 0.10%) |      0 ( 0.00%) |        0 |        0
+  c50_e5e2       |    386 ( 0.57%) |    121 ( 0.33%) |      0 ( 0.00%) |        0 |        0
+  c30_e1e2       |    507 ( 0.75%) |     70 ( 0.19%) |      0 ( 0.00%) |       13 |        0
+  loc40_e1e2     |    654 ( 0.96%) |     92 ( 0.25%) |      0 ( 0.00%) |       18 |        0
+  loc40_e5e2     |   1220 ( 1.80%) |    395 ( 1.09%) |      1 ( 0.01%) |       19 |        0
+    [c50_e5e2] bg_nat by stratum: Pre2021_=28(0.3%), Post2021=12(0.2%), DarkMatt=33(0.2%), Excised_=48(0.9%)
+    [c50_e5e2] top syn cells:     progen2_xlarge_base=1.7%, zymctrl_base=1.7%, dplm_150m_base=1.6%, ProtGPT2=1.6%, dplm2_650m_uncond_soft=1.1%
+    [c30_e1e2] bg_nat by stratum: Pre2021_=19(0.2%), Post2021=9(0.2%), DarkMatt=6(0.0%), Excised_=36(0.6%)
+    [c30_e1e2] top syn cells:     progen2_xlarge_base=3.2%, dplm_150m_base=2.5%, dplm2_650m_uncond_soft=2.2%, zymctrl_base=1.9%, progen3_762m_uncond=1.9%
+    [loc40_e5e2] bg_nat by stratum: Pre2021_=109(1.1%), Post2021=48(0.8%), DarkMatt=103(0.7%), Excised_=135(2.4%)
+    [loc40_e5e2] top syn cells:     progen2_xlarge_base=4.8%, zymctrl_base=4.8%, ProtGPT2=4.2%, dplm_150m_base=3.9%, dplm2_650m_uncond_soft=3.7%
+
+  Reference: large_nr90_368k (N_ref=367,757) — additional hits INSIDE current active v4 (N=113,949):
+  Cutoff         |      syn hit (%) |   bg_nat hit (%) |  mf_only hit (%) | syn>=50% |  bg>=50%
+  --------------------------------------------------------------------------------------------
+  c50_e1e2       |   3825 ( 5.64%) |   1607 ( 4.42%) |   1129 (11.60%) |      365 |      192
+  c50_e5e2       |   4586 ( 6.76%) |   1955 ( 5.37%) |   1232 (12.66%) |      365 |      192
+  c30_e1e2       |   4732 ( 6.98%) |   1998 ( 5.49%) |   1253 (12.88%) |      467 |      211
+  loc40_e1e2     |   4993 ( 7.36%) |   2120 ( 5.83%) |   1305 (13.41%) |      493 |      215
+  loc40_e5e2     |   6415 ( 9.46%) |   2831 ( 7.78%) |   1484 (15.25%) |      498 |      219
+    [c50_e5e2] bg_nat by stratum: Pre2021_=677(6.6%), Post2021=161(2.8%), DarkMatt=509(3.4%), Excised_=608(10.9%)
+    [c50_e5e2] top syn cells:     dplm2_650m_uncond=24.4%, dplm2_650m_uncond_soft=23.1%, progen2_xlarge_base=21.6%, dplm_150m_base=16.2%, zymctrl_base=16.1%
+    [c30_e1e2] bg_nat by stratum: Pre2021_=731(7.1%), Post2021=133(2.3%), DarkMatt=489(3.3%), Excised_=645(11.6%)
+    [c30_e1e2] top syn cells:     dplm2_650m_uncond=25.6%, dplm2_650m_uncond_soft=24.3%, progen2_xlarge_base=23.2%, zymctrl_base=18.2%, dplm_150m_base=18.1%
+    [loc40_e5e2] bg_nat by stratum: Pre2021_=987(9.6%), Post2021=255(4.5%), DarkMatt=768(5.2%), Excised_=821(14.7%)
+    [loc40_e5e2] top syn cells:     dplm2_650m_uncond=28.7%, dplm2_650m_uncond_soft=27.9%, progen2_xlarge_base=27.6%, zymctrl_base=21.8%, dplm_150m_base=20.1%
+    Sample top 8 bg_nat hits in large_nr90 (c50_e1e2, total=1607):
+      v4[15587] (Pre2021_InDi, aux26, L=442) -> refseq_NP_046625.1 OS=Bacillus phage SPBc2 clu_sz=1 (fid=1.00, aln=442, qcov=1.00, tcov=1.00, e=9.0e-300)
+      v4[22793] (DarkMatter_M, aux26, L=414) -> refseq_YP_008125982.1 OS=Alteromonas phage vB_AmaP_AD45-P1 clu_sz=1 (fid=1.00, aln=414, qcov=1.00, tcov=1.00, e=7.0e-243)
+      v4[17708] (Pre2021_InDi, aux26, L=395) -> refseq_YP_004286237.1 OS=Vibrio phage CTXphi clu_sz=3 (fid=1.00, aln=395, qcov=1.00, tcov=0.93, e=3.6e-259)
+      v4[35950] (Excised_Doma, aux26, L=370) -> pdbvir_8gcr_A sp=P03126 clu_sz=2 (fid=1.00, aln=370, qcov=1.00, tcov=0.68, e=3.4e-250)
+      v4[35284] (Excised_Doma, aux26, L=301) -> refseq_YP_009617199.1 OS=Escherichia phage DE3 clu_sz=1 (fid=1.00, aln=301, qcov=1.00, tcov=0.84, e=3.9e-187)
+      v4[15284] (Pre2021_InDi, aux26, L=286) -> refseq_YP_010101735.1 OS=Pseudomonas phage vB_Pae_BR319a clu_sz=1 (fid=1.00, aln=286, qcov=1.00, tcov=1.00, e=2.8e-191)
+      v4[20421] (Post2021_Tem, aux26, L=235) -> refseq_YP_009207651.1 OS=Escherichia phage pro147 clu_sz=1 (fid=1.00, aln=235, qcov=1.00, tcov=1.00, e=5.2e-150)
+      v4[11927] (Excised_Doma, nat12k, L=186) -> refseq_YP_001700698.1 OS=Phage Gifsy-2 clu_sz=1 (fid=1.00, aln=186, qcov=1.00, tcov=0.58, e=7.3e-125)
+
+Completed modules [1] in 519.1s.

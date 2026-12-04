@@ -2237,6 +2237,23 @@ def build_v27_expanded_posneg_and_oob_split(
 # 3. Smooth `cb_pAUC@2%`-Primary OOB Validation Metrics & Stage-B v2.7 LoRA Trainer
 # =============================================================================
 
+def _weighted_quantile_v27(vals: np.ndarray, q: float, weights: Optional[np.ndarray] = None) -> float:
+    """Exact weighted quantile on sorted CDF (falls back to `np.quantile` when weights is None)."""
+    v = np.asarray(vals, dtype=np.float64)
+    if v.size == 0:
+        return float("nan")
+    if weights is None:
+        return float(np.quantile(v, q))
+    w = np.asarray(weights, dtype=np.float64)
+    w_tot = float(np.sum(w))
+    if w_tot <= 0.0:
+        return float(np.quantile(v, q))
+    order = np.argsort(v, kind="mergesort")
+    v_s = v[order]
+    cdf = np.cumsum(w[order]) / w_tot
+    return float(np.interp(float(q), cdf, v_s))
+
+
 def compute_oob_val_metrics_v27(
     s_nat: np.ndarray,
     s_syn: np.ndarray,
@@ -2247,30 +2264,50 @@ def compute_oob_val_metrics_v27(
     """Compute leak-free smooth `cb_pAUC@2%`-primary OOB validation metrics.
 
     Eliminates v2.6's noisy single-rank `q99` dominance by making cell-balanced `pAUC@2%`
-    (integrating smoothly over `[0%, 2%]` FPR across deduplicated canonical cells + hard W5.5/W6
-    cells) the primary checkpoint & WiSE-FT selection objective, with guardrails against logit
-    runaway and single-stratum right-tail blowup.
+    (integrating smoothly over `[0%, 2%]` FPR across active cells) the primary checkpoint & WiSE-FT
+    selection objective, with guardrails against logit runaway and single-stratum right-tail blowup.
+    When `nat_stratum_ids` provides >=2 valid strata, natural weights are stratum-balanced (`1 / n_strata`
+    per stratum) so DarkMatter-heavy OOB shards do not skew checkpoint selection away from `cb_pauc2_bal`.
     """
     if len(s_nat) == 0 or len(s_syn) == 0:
         return {
             "oob_nat_q50": float("nan"),
             "oob_nat_q985": float("nan"),
             "oob_nat_q99": float("nan"),
+            "oob_nat_q99_unw": float("nan"),
             "oob_worst_stratum_q99": float("nan"),
             "oob_tpr1": 0.0,
             "oob_tpr2": 0.0,
             "oob_pooled_tpr1": 0.0,
             "oob_pauc2": 0.5,
             "oob_cb_pauc2": 0.5,
+            "oob_cb_pauc2_unw": 0.5,
             "oob_hard_cb_pauc2": float("nan"),
             "oob_auroc": 0.5,
             "oob_score": 0.0,
         }
 
-    q50 = float(np.quantile(s_nat, 0.50))
-    q98 = float(np.quantile(s_nat, 0.98))
-    q985 = float(np.quantile(s_nat, 0.985))
-    q99 = float(np.quantile(s_nat, 0.99))
+    # Build equal-stratum natural weights when >=2 valid strata are present
+    nat_w_bal: Optional[np.ndarray] = None
+    if nat_stratum_ids is not None and len(nat_stratum_ids) == len(s_nat):
+        st_arr = np.asarray(nat_stratum_ids, dtype=np.int64)
+        valid_sids = [int(sid) for sid in np.unique(st_arr) if int(sid) >= 0 and int(np.sum(st_arr == sid)) > 0]
+        if len(valid_sids) >= 2:
+            nat_w_bal = np.zeros(len(s_nat), dtype=np.float64)
+            per_st = 1.0 / float(len(valid_sids))
+            for sid in valid_sids:
+                m_s = st_arr == sid
+                nat_w_bal[m_s] = per_st / float(np.sum(m_s))
+            unassigned = st_arr < 0
+            if np.any(unassigned):
+                nat_w_bal[unassigned] = 1.0 / float(len(s_nat))
+                nat_w_bal /= float(np.sum(nat_w_bal))
+
+    q50 = _weighted_quantile_v27(s_nat, 0.50, nat_w_bal)
+    q98 = _weighted_quantile_v27(s_nat, 0.98, nat_w_bal)
+    q985 = _weighted_quantile_v27(s_nat, 0.985, nat_w_bal)
+    q99 = _weighted_quantile_v27(s_nat, 0.99, nat_w_bal)
+    q99_unw = float(np.quantile(s_nat, 0.99))
     pooled_tpr1 = float(np.mean(s_syn > q99))
     pooled_tpr2 = float(np.mean(s_syn > q98))
 
@@ -2288,15 +2325,21 @@ def compute_oob_val_metrics_v27(
 
     y_all = np.r_[np.ones(len(s_syn), dtype=np.int32), np.zeros(len(s_nat), dtype=np.int32)]
     s_all = np.r_[s_syn, s_nat]
+    w_all = (
+        np.r_[np.full(len(s_syn), 1.0 / float(len(s_syn)), dtype=np.float64), nat_w_bal]
+        if nat_w_bal is not None
+        else None
+    )
     try:
-        auroc = float(roc_auc_score(y_all, s_all))
-        pooled_pauc2 = float(roc_auc_score(y_all, s_all, max_fpr=0.02))
+        auroc = float(roc_auc_score(y_all, s_all, sample_weight=w_all))
+        pooled_pauc2 = float(roc_auc_score(y_all, s_all, max_fpr=0.02, sample_weight=w_all))
     except ValueError:
         auroc, pooled_pauc2 = 0.5, 0.5
 
     cb_tpr1 = pooled_tpr1
     cb_tpr2 = pooled_tpr2
     cb_pauc2 = pooled_pauc2
+    cb_pauc2_unw = pooled_pauc2
     hard_cb_pauc2 = float("nan")
 
     if syn_cell_ids is not None and len(syn_cell_ids) == len(s_syn):
@@ -2305,20 +2348,28 @@ def compute_oob_val_metrics_v27(
         good_c = [c for c in uniq_c if int(np.sum(syn_cell_ids == c)) >= 5]
         use_c = good_c if len(good_c) >= 2 else list(uniq_c)
         if len(use_c) >= 1:
-            t1_list, t2_list, pa_list = [], [], []
+            t1_list, t2_list, pa_list, pa_unw_list = [], [], [], []
             for c in use_c:
                 sc = s_syn[syn_cell_ids == c]
                 t1_list.append(float(np.mean(sc > q99)))
                 t2_list.append(float(np.mean(sc > q98)))
+                yc = np.r_[np.ones(len(sc), dtype=np.int32), np.zeros(len(s_nat), dtype=np.int32)]
+                scc = np.r_[sc, s_nat]
+                wc = (
+                    np.r_[np.full(len(sc), 1.0 / float(len(sc)), dtype=np.float64), nat_w_bal]
+                    if nat_w_bal is not None
+                    else None
+                )
                 try:
-                    pa_list.append(
-                        float(roc_auc_score(np.r_[np.ones(len(sc), dtype=np.int32), np.zeros(len(s_nat), dtype=np.int32)], np.r_[sc, s_nat], max_fpr=0.02))
-                    )
+                    pa_list.append(float(roc_auc_score(yc, scc, max_fpr=0.02, sample_weight=wc)))
+                    pa_unw_list.append(float(roc_auc_score(yc, scc, max_fpr=0.02)))
                 except ValueError:
                     pa_list.append(0.5)
+                    pa_unw_list.append(0.5)
             cb_tpr1 = float(np.mean(t1_list))
             cb_tpr2 = float(np.mean(t2_list))
             cb_pauc2 = float(np.mean(pa_list))
+            cb_pauc2_unw = float(np.mean(pa_unw_list))
 
         if syn_is_hard is not None and len(syn_is_hard) == len(s_syn) and bool(np.any(syn_is_hard)):
             hard_pa = []
@@ -2326,10 +2377,15 @@ def compute_oob_val_metrics_v27(
                 sc = s_syn[(syn_cell_ids == c) & syn_is_hard]
                 if len(sc) < 3:
                     continue
+                yc = np.r_[np.ones(len(sc), dtype=np.int32), np.zeros(len(s_nat), dtype=np.int32)]
+                scc = np.r_[sc, s_nat]
+                wc = (
+                    np.r_[np.full(len(sc), 1.0 / float(len(sc)), dtype=np.float64), nat_w_bal]
+                    if nat_w_bal is not None
+                    else None
+                )
                 try:
-                    hard_pa.append(
-                        float(roc_auc_score(np.r_[np.ones(len(sc), dtype=np.int32), np.zeros(len(s_nat), dtype=np.int32)], np.r_[sc, s_nat], max_fpr=0.02))
-                    )
+                    hard_pa.append(float(roc_auc_score(yc, scc, max_fpr=0.02, sample_weight=wc)))
                 except ValueError:
                     hard_pa.append(0.5)
             if hard_pa:
@@ -2344,12 +2400,14 @@ def compute_oob_val_metrics_v27(
         "oob_nat_q50": q50,
         "oob_nat_q985": q985,
         "oob_nat_q99": q99,
+        "oob_nat_q99_unw": q99_unw,
         "oob_worst_stratum_q99": worst_st_q99,
         "oob_tpr1": cb_tpr1,
         "oob_tpr2": cb_tpr2,
         "oob_pooled_tpr1": pooled_tpr1,
         "oob_pauc2": pooled_pauc2,
         "oob_cb_pauc2": cb_pauc2,
+        "oob_cb_pauc2_unw": cb_pauc2_unw,
         "oob_hard_cb_pauc2": hard_cb_pauc2,
         "oob_auroc": auroc,
         "oob_score": float(sel_score),

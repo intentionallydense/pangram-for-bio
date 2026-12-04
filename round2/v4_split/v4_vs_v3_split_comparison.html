@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>v3 vs v4 Unified Split Audit</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground, #e5e7eb);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .kpi {
+    background: var(--card, #18181b);
+    border: 1px solid var(--border, #27272a);
+    border-radius: var(--radius, 8px);
+    padding: 12px 14px;
+  }
+  .kpi-label {
+    font-size: 11px;
+    color: var(--muted-foreground, #a1a1aa);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+  .kpi-val {
+    font-size: 20px;
+    font-weight: 700;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    color: var(--success, #22c55e);
+  }
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--muted-foreground, #a1a1aa);
+    margin-top: 2px;
+  }
+  .panels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .panel {
+    background: var(--card, #18181b);
+    border: 1px solid var(--border, #27272a);
+    border-radius: var(--radius, 8px);
+    padding: 16px;
+  }
+  .panel-full {
+    background: var(--card, #18181b);
+    border: 1px solid var(--border, #27272a);
+    border-radius: var(--radius, 8px);
+    padding: 16px;
+  }
+  .panel-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0 0 4px 0;
+  }
+  .panel-sub {
+    font-size: 11px;
+    color: var(--muted-foreground, #a1a1aa);
+    margin: 0 0 12px 0;
+  }
+  .legend {
+    display: flex;
+    gap: 14px;
+    font-size: 11px;
+    color: var(--muted-foreground, #a1a1aa);
+    margin-bottom: 10px;
+  }
+  .dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+  .bar-row {
+    margin-bottom: 9px;
+  }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-hdr {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    margin-bottom: 3px;
+  }
+  .bar-nums {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 11px;
+  }
+  .bar-track {
+    height: 8px;
+    background: var(--secondary, #27272a);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 3px;
+  }
+  .bar-fill-v3 {
+    height: 100%;
+    background: var(--destructive, #ef4444);
+    border-radius: 4px;
+  }
+  .bar-fill-v4 {
+    height: 100%;
+    background: var(--success, #22c55e);
+    border-radius: 4px;
+  }
+  .bar-fill-v4-blue {
+    height: 100%;
+    background: var(--chart-1, #3b82f6);
+    border-radius: 4px;
+  }
+  .drift-wrap {
+    position: relative;
+  }
+  .mde-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .mde-card {
+    background: var(--secondary, #27272a);
+    border-radius: 6px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .mde-stage {
+    font-size: 11px;
+    color: var(--muted-foreground, #a1a1aa);
+    margin-bottom: 4px;
+  }
+  .mde-big {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .mde-small {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 11px;
+    color: var(--muted-foreground, #a1a1aa);
+    margin-top: 2px;
+  }
+  @media (max-width: 600px) {
+    .grid, .panels, .mde-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="grid">
+    <div class="kpi">
+      <div class="kpi-label">Exact Template Leak</div>
+      <div class="kpi-val">0.00%</div>
+      <div class="kpi-sub">was 19.5% (80% poet2_struct)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">AuxV26 Lost (LOAO/LOFO)</div>
+      <div class="kpi-val">0 seqs</div>
+      <div class="kpi-sub">was 5,603–9,749 (up to 40%)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Eval Naturals / Fold</div>
+      <div class="kpi-val">7,280</div>
+      <div class="kpi-sub">3.03× vs v3 (2,400)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">4-BB MDE (F0 → 5F)</div>
+      <div class="kpi-val">±4.9 → ±2.2pp</div>
+      <div class="kpi-sub">was ±8.95pp on v3 Fold 0</div>
+    </div>
+  </div>
+
+  <div class="panels">
+    <div class="panel">
+      <div class="panel-title">Homology &amp; Template Leakage (Fold 0, &ge;25%-ID cov50)</div>
+      <div class="panel-sub">Red = v3 split · Green = v4 jointly clustered split (0% &ge;50%-ID on syn-nat &amp; viral)</div>
+      <div id="leak-bars"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Within-Cell Train vs. Eval Drift (28d HGB AUC)</div>
+      <div class="panel-sub">0.50 = ideal indistinguishable wave/composition mix · Red = v3 · Blue = v4</div>
+      <div id="drift-bars"></div>
+    </div>
+  </div>
+
+  <div class="panel-full">
+    <div class="panel-title">4-Backbone Shootout Statistical Power (80% Power, 6 Pairwise Bonferroni Tests, &alpha;=0.0083)</div>
+    <div class="panel-sub">Minimum Detectable Effect (MDE) for CB pAUC@2% and CB TPR@1%Pool — v4 Fold 0 alone nearly matches 5-fold v3</div>
+    <div class="mde-grid">
+      <div class="mde-card">
+        <div class="mde-stage">v3 Fold 0 (2,400 nat)</div>
+        <div class="mde-big" style="color: var(--destructive, #ef4444);">±8.95 pp</div>
+        <div class="mde-small">pAUC@2%: ±0.0419</div>
+      </div>
+      <div class="mde-card">
+        <div class="mde-stage">v4 Fold 0 (7,280 nat)</div>
+        <div class="mde-big" style="color: var(--chart-1, #3b82f6);">±4.93 pp</div>
+        <div class="mde-small">pAUC@2%: ±0.0231</div>
+      </div>
+      <div class="mde-card">
+        <div class="mde-stage">v4 2-Fold (14,560 nat)</div>
+        <div class="mde-big" style="color: var(--chart-2, #06b6d4);">±3.49 pp</div>
+        <div class="mde-small">pAUC@2%: ±0.0163</div>
+      </div>
+      <div class="mde-card">
+        <div class="mde-stage">v4 5-Fold (36,386 nat)</div>
+        <div class="mde-big" style="color: var(--success, #22c55e);">±2.21 pp</div>
+        <div class="mde-small">pAUC@2%: ±0.0103</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const leakData = [
+    { label: "Eval Syn vs Train Syn", v3: 41.7, v4: 4.02, max: 45 },
+    { label: "Eval Syn vs Train Nat", v3: 30.8, v4: 2.00, max: 45 },
+    { label: "Exact PDB/CTX/EC Template", v3: 19.5, v4: 0.00, max: 45 },
+    { label: "Eval Nat vs Train Nat", v3: 12.9, v4: 2.95, max: 45 },
+    { label: "Eval Nat vs Train Syn", v3: 9.4,  v4: 2.80, max: 45 },
+    { label: "Train Syn vs Viral Lockbox", v3: 4.47, v4: 0.42, max: 45 },
+  ];
+
+  const leakEl = document.getElementById("leak-bars");
+  leakData.forEach(d => {
+    const row = document.createElement("div");
+    row.className = "bar-row";
+    const w3 = Math.max(1, (d.v3 / d.max) * 100);
+    const w4 = d.v4 === 0 ? 0 : Math.max(1.2, (d.v4 / d.max) * 100);
+    row.innerHTML = `
+      <div class="bar-hdr">
+        <span>${d.label}</span>
+        <span class="bar-nums">${d.v3.toFixed(1)}% &rarr; <b>${d.v4.toFixed(2)}%</b></span>
+      </div>
+      <div class="bar-track"><div class="bar-fill-v3" style="width:${w3.toFixed(1)}%"></div></div>
+      <div class="bar-track"><div class="bar-fill-v4" style="width:${w4.toFixed(1)}%"></div></div>
+    `;
+    leakEl.appendChild(row);
+  });
+
+  // Drift scaled from excess over 0.45..0.78
+  const driftData = [
+    { label: "poet2_homolog", v3: 0.742, v4: 0.500 },
+    { label: "dayhoff_3b_homolog", v3: 0.727, v4: 0.514 },
+    { label: "ESM-3_Open", v3: 0.709, v4: 0.546 },
+    { label: "protmamba_qlfix", v3: 0.697, v4: 0.475 },
+    { label: "Saprot", v3: 0.690, v4: 0.495 },
+    { label: "dplm2_650m_invfold", v3: 0.628, v4: 0.490 },
+  ];
+
+  const driftEl = document.getElementById("drift-bars");
+  driftData.forEach(d => {
+    const row = document.createElement("div");
+    row.className = "bar-row";
+    // Map AUC 0.45..0.78 -> 0..100%
+    const pct = v => Math.max(2, Math.min(100, ((v - 0.45) / (0.78 - 0.45)) * 100));
+    row.innerHTML = `
+      <div class="bar-hdr">
+        <span>${d.label}</span>
+        <span class="bar-nums">${d.v3.toFixed(3)} &rarr; <b>${d.v4.toFixed(3)}</b></span>
+      </div>
+      <div class="bar-track"><div class="bar-fill-v3" style="width:${pct(d.v3).toFixed(1)}%"></div></div>
+      <div class="bar-track"><div class="bar-fill-v4-blue" style="width:${pct(d.v4).toFixed(1)}%"></div></div>
+    `;
+    driftEl.appendChild(row);
+  });
+</script>
+</body>
+</html>

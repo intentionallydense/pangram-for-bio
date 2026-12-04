@@ -1,0 +1,34 @@
+====================================================================================================================
+PANGRAM-BIO v4 PRE-GPU AUDIT (modules=[2], N_active=113,949)
+====================================================================================================================
+
+====================================================================================================================
+MODULE 2: RESIDUAL HOMOLOGY ROOT-CAUSE, -e 1e-1 / LOCAL-DOMAIN, PFAM, EXACT K-MER & PILOT LOCKBOX AUDIT
+====================================================================================================================
+
+  2a. Fold-0 Cross-Fold Homology Anatomy (-s 7.5 -e 1e-1 >=25%-ID, uncapped cov):
+    te_syn_vs_tr_syn  : c50_e1e2= 581 (4.28%) [e<=1e-4: 233, >=35%ID:  49, >=50%ID:  2] | c30_e1e3= 695 (5.12%) | loc40_e1e3= 846 (6.23%)
+      [>=50%ID] q=v4[48322](ProteinMPNN,L=103) <-> t=v4[39638](ESM-IF1,L=66): fid=0.542, aln=35, e=8.08e-03, qcov=0.31, tcov=0.53
+      [>=50%ID] q=v4[47885](ProteinMPNN,L=111) <-> t=v4[71771](dplm2_650m_invfold,L=337): fid=0.508, aln=57, e=7.80e-03, qcov=0.51, tcov=0.16
+    te_nat_vs_tr_nat  : c50_e1e2= 241 (3.31%) [e<=1e-4: 164, >=35%ID:   9, >=50%ID:  0] | c30_e1e3= 266 (3.65%) | loc40_e1e3= 292 (4.01%)
+      [e<=1e-4] q=v4[4083](DarkMatter_Metagenomic,L=326) <-> t=v4[4652](DarkMatter_Metagenomic,L=489): fid=0.280, aln=481, e=4.07e-41, qcov=0.98, tcov=0.98
+      [e<=1e-4] q=v4[8768](DarkMatter_Metagenomic,L=465) <-> t=v4[5914](DarkMatter_Metagenomic,L=409): fid=0.296, aln=456, e=1.31e-38, qcov=0.98, tcov=0.93
+      [e<=1e-4] q=v4[11664](Excised_Domains,L=407) <-> t=v4[4273](Excised_Domains,L=473): fid=0.266, aln=429, e=1.13e-34, qcov=0.95, tcov=0.91
+    te_syn_vs_tr_nat  : c50_e1e2= 313 (2.31%) [e<=1e-4: 153, >=35%ID:  18, >=50%ID:  1] | c30_e1e3= 382 (2.81%) | loc40_e1e3= 457 (3.37%)
+      [>=50%ID] q=v4[36444](ESM-3_Open,L=307) <-> t=v4[35278](Excised_Domains,L=51): fid=0.531, aln=32, e=1.54e-03, qcov=0.10, tcov=0.63
+    te_nat_vs_tr_syn  : c50_e1e2= 251 (3.45%) [e<=1e-4: 117, >=35%ID:  13, >=50%ID:  1] | c30_e1e3= 261 (3.59%) | loc40_e1e3= 317 (4.35%)
+      [>=50%ID] q=v4[28621](DarkMatter_Metagenomic,L=407) <-> t=v4[65721](dayhoff_170m_uncond,L=53): fid=0.542, aln=34, e=1.27e-03, qcov=0.08, tcov=0.62
+
+  2b. Pfam Superfamily Overlap Across Folds (via pdb_chain_pfam.tsv.gz, All 5 Folds):
+    PDB-templated syn mapped to Pfam: 1,226 total | Mean cross-fold shared-Pfam rate: 15.9% (by fold: {0: {'te_pdb_mapped': 249, 'hit_tr_pfam': 34, 'pct': 13.654618473895582}, 1: {'te_pdb_mapped': 256, 'hit_tr_pfam': 40, 'pct': 15.625}, 2: {'te_pdb_mapped': 239, 'hit_tr_pfam': 40, 'pct': 16.736401673640167}, 3: {'te_pdb_mapped': 238, 'hit_tr_pfam': 51, 'pct': 21.428571428571427}, 4: {'te_pdb_mapped': 244, 'hit_tr_pfam': 29, 'pct': 11.885245901639344}})
+
+  2c. Exact Trimmed Peptide k-mer Overlap (Fold 0, construct-normalized [10:-5]):
+    k= 8: te_syn∩tr_syn=8072 (59.48%) | te_syn∩tr_nat=5866 (43.22%) | te_nat∩tr_nat=2612 (35.88%) | te_nat∩tr_syn=3649 (50.12%)
+    k=10: te_syn∩tr_syn= 962 ( 7.09%) | te_syn∩tr_nat= 421 ( 3.10%) | te_nat∩tr_nat= 145 ( 1.99%) | te_nat∩tr_syn= 244 ( 3.35%)
+    k=12: te_syn∩tr_syn= 279 ( 2.06%) | te_syn∩tr_nat=  79 ( 0.58%) | te_nat∩tr_nat=  28 ( 0.38%) | te_nat∩tr_syn=  38 ( 0.52%)
+
+  2d. Untouched 19-Cell `sequences_pilot/` Lockbox Overlap vs v4 Active Corpus (Sequence-Only):
+    19 untouched pilot cells (N=3,800): exact=0, norm_trim=0, >=25%-ID c50=2415 (63.6%), >=50%-ID=1489
+    Top pilot cells overlapping v4 (>=25%-ID c50): [('esm3_t710', 194), ('esm3_fewsteps', 190), ('esm3_condtrack', 189), ('if1_partial', 185), ('mpnn_partial', 183), ('if1_t68', 176), ('mpnn_bbnoise', 172), ('mpnn_t35', 171)]
+
+Completed modules [2] in 485.9s.

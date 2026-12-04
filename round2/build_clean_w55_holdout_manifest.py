@@ -70,6 +70,7 @@ def run_mmseqs_hits(
     cov_mode: int = 0,
     max_seqs: int = 1000,
     threads: int = 16,
+    alignment_mode: Optional[int] = None,
 ) -> Tuple[np.ndarray, List[str], List[Tuple[int, int, float]]]:
     """Run MMseqs2 easy-search and return `(best_fident_per_query, best_pool_per_query, all_hit_pairs)`."""
     q_fa = work_dir / f"{tag}_q.fasta"
@@ -111,6 +112,8 @@ def run_mmseqs_hits(
         "-v",
         "0",
     ]
+    if alignment_mode is not None:
+        cmd.extend(["--alignment-mode", str(int(alignment_mode))])
     subprocess.run(cmd, check=True)
 
     best_id = np.zeros(len(query_seqs), dtype=np.float32)

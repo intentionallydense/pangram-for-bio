@@ -75,19 +75,25 @@ _NTERM_VECTOR_CAPS: Tuple[str, ...] = (
     "MSYY",
     "MKKG",
     "MGGS",
+    "GSHM",
     "MGS",
     "MAS",
     "MSY",
     "MKK",
+    "GSS",
+    "GGS",
+    "GSH",
     "MG",
     "MA",
     "MS",
     "MK",
     "MD",
+    "GS",
     "M",
+    "G",
 )
 
-_CANONICAL_N_HIS5_PREFIXES = frozenset({"MRGS", "MGSS", "MGS", "MSYY", "MGSDKI"})
+_CANONICAL_N_HIS5_PREFIXES = frozenset({"MRGS", "MGSS", "MGS", "MSYY", "MGSDKI", "GSS", "GGS", "GSHM", "GSH"})
 _CANONICAL_C_HIS5_PREFIXES: Tuple[str, ...] = ("KLAAALE", "AAALE", "LE", "GS", "KL")
 
 # Affinity / Epitope tags (ordered longest/most-specific first within families)
