@@ -21,6 +21,8 @@ ATTACH_MODE=0
 ATTACH_INSTANCE_ID=""
 ATTACH_HOST=""
 ATTACH_PORT=""
+SPLIT_VERSION="v3"
+V4_SPLIT_DIR="${PROJECT_DIR}/round2/v4_split"
 FILTERED_ARGS=()
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -30,6 +32,26 @@ while [ "$#" -gt 0 ]; do
       ATTACH_HOST="${3:?--attach requires INSTANCE_ID HOST PORT}"
       ATTACH_PORT="${4:?--attach requires INSTANCE_ID HOST PORT}"
       shift 4
+      ;;
+    --split-version)
+      SPLIT_VERSION="${2:?--split-version requires v3 or v4}"
+      FILTERED_ARGS+=("$1" "$2")
+      shift 2
+      ;;
+    --split-version=*)
+      SPLIT_VERSION="${1#*=}"
+      FILTERED_ARGS+=("$1")
+      shift
+      ;;
+    --v4-split-dir)
+      V4_SPLIT_DIR="${2:?--v4-split-dir requires path}"
+      FILTERED_ARGS+=("$1" "$2")
+      shift 2
+      ;;
+    --v4-split-dir=*)
+      V4_SPLIT_DIR="${1#*=}"
+      FILTERED_ARGS+=("$1")
+      shift
       ;;
     *)
       FILTERED_ARGS+=("$1")
@@ -74,6 +96,19 @@ for _req in \
     exit 2
   fi
 done
+
+# Hard Fail-Closed Pre-GPU Split & Provenance Gate when running on v4 split (blocks Vast rental at $0.00)
+if [ "${SPLIT_VERSION}" = "v4" ]; then
+  if [ ! -f "${PROJECT_DIR}/round2/pre_gpu_split_gate.py" ] || [ ! -f "${V4_SPLIT_DIR}/v4_split_metadata.json" ]; then
+    echo "[pangram-run] ERROR: Missing pre_gpu_split_gate.py or ${V4_SPLIT_DIR}/v4_split_metadata.json for --split-version v4; aborting before renting GPU!" >&2
+    exit 2
+  fi
+  echo "[pangram-run] Running fail-closed pre_gpu_split_gate.py on ${V4_SPLIT_DIR} before renting GPU..."
+  if ! "${PROJECT_DIR}/.venv/bin/python" -u "${PROJECT_DIR}/round2/pre_gpu_split_gate.py" --split-dir "${V4_SPLIT_DIR}"; then
+    echo "[pangram-run] ERROR: pre_gpu_split_gate.py FAILED; aborting before renting GPU!" >&2
+    exit 2
+  fi
+fi
 
 RUNNER_LOG_FILE="${LOCAL_OUT_ROOT}/vast_pangram_lora_runner.log"
 RUNNER_STATUS_FILE="${LOCAL_OUT_ROOT}/vast_pangram_lora_runner.status"
@@ -314,8 +349,8 @@ rsync_retry() {
 }
 
 stage_pangram_inputs() {
-  echo "[pangram-run] staging round2 scripts, v3 manifests, reference TSVs, and Waves 2-7.1 FASTAs..."
-  $SSH "root@${host}" "mkdir -p ${REMOTE_ROOT}/round2/v3_run5_backup ${REMOTE_ROOT}/round2/sequences_pilot ${REMOTE_OUT_ROOT} ${REMOTE_ROOT}/sequences_round2 ${REMOTE_ROOT}/sequences_wave3 ${REMOTE_ROOT}/sequences_wave4_filtered ${REMOTE_ROOT}/sequences_wave5_filtered ${REMOTE_ROOT}/sequences_wave55_filtered ${REMOTE_ROOT}/sequences_wave6_filtered ${REMOTE_ROOT}/sequences_wave7_filtered ${REMOTE_ROOT}/sequences_wave71_filtered" || return 1
+  echo "[pangram-run] staging round2 scripts, v4/v3 manifests, reference TSVs, and FASTAs..."
+  $SSH "root@${host}" "mkdir -p ${REMOTE_ROOT}/round2/v4_split ${REMOTE_ROOT}/round2/v3_run5_backup ${REMOTE_ROOT}/round2/sequences_pilot ${REMOTE_OUT_ROOT} ${REMOTE_ROOT}/sequences_round2 ${REMOTE_ROOT}/sequences_wave3 ${REMOTE_ROOT}/sequences_wave4_filtered ${REMOTE_ROOT}/sequences_wave5_filtered ${REMOTE_ROOT}/sequences_wave55_filtered ${REMOTE_ROOT}/sequences_wave6_filtered ${REMOTE_ROOT}/sequences_wave7_filtered ${REMOTE_ROOT}/sequences_wave71_filtered ${REMOTE_ROOT}/sequences_wave72_filtered" || return 1
 
   local local_aux_sz rem_aux_sz
   local_aux_sz="$(wc -c < "${PROJECT_DIR}/round2/natural_aux_hardmine_v26.fasta" | tr -d ' ')"
@@ -360,6 +395,23 @@ stage_pangram_inputs() {
   tar -C "$LOCAL_WAVE6_DIR" -czf - . | $SSH "root@${host}" "tar -C ${REMOTE_ROOT}/sequences_wave6_filtered -xzf -" || return 1
   tar -C "$LOCAL_WAVE7_DIR" -czf - . | $SSH "root@${host}" "tar -C ${REMOTE_ROOT}/sequences_wave7_filtered -xzf -" || return 1
   tar -C "$LOCAL_WAVE71_DIR" -czf - . | $SSH "root@${host}" "tar -C ${REMOTE_ROOT}/sequences_wave71_filtered -xzf -" || return 1
+
+  if [ -d "${V4_SPLIT_DIR}" ]; then
+    rsync_retry \
+      --include 'v4_sequences.tsv' \
+      --include 'v4_matched_pairs.tsv' \
+      --include 'v4_viral_exclusions.tsv' \
+      --include 'v4_split_metadata.json' \
+      --include 'v4_split_loader.py' \
+      --exclude '*' \
+      "${V4_SPLIT_DIR}/" "root@${host}:${REMOTE_ROOT}/round2/v4_split/" || return 1
+  fi
+  if [ -f "${PROJECT_DIR}/sequences_wave72_filtered/w72_matched_pairs.tsv" ]; then
+    rsync_retry \
+      --include 'w72_matched_pairs.tsv' \
+      --exclude '*' \
+      "${PROJECT_DIR}/sequences_wave72_filtered/" "root@${host}:${REMOTE_ROOT}/sequences_wave72_filtered/" || return 1
+  fi
 
   rsync_retry "./pangram_lora_remote.sh" "root@${host}:${REMOTE_ROOT}/pangram_lora_remote.sh" || return 1
   return 0

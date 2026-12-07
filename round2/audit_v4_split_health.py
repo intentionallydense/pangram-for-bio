@@ -20,7 +20,7 @@ from typing import Any, Dict, List, Set
 import numpy as np
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.metrics import roc_auc_score
-from sklearn.model_selection import StratifiedKFold
+from sklearn.model_selection import GroupKFold, StratifiedKFold
 
 ROUND2_DIR = Path(__file__).resolve().parent
 if str(ROUND2_DIR) not in sys.path:
@@ -72,12 +72,22 @@ def feat28_surface(seqs: List[str]) -> np.ndarray:
     return out
 
 
-def compute_train_vs_test_drift_auc(tr_seqs: List[str], te_seqs: List[str], seed: int = 42) -> Dict[str, float]:
+def compute_train_vs_test_drift_auc(
+    tr_seqs: List[str],
+    te_seqs: List[str],
+    tr_comps: List[int] | None = None,
+    te_comps: List[int] | None = None,
+    seed: int = 42,
+) -> Dict[str, float]:
     X = np.vstack([feat28_surface(tr_seqs), feat28_surface(te_seqs)])
     y = np.r_[np.zeros(len(tr_seqs), dtype=np.int32), np.ones(len(te_seqs), dtype=np.int32)]
-    skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=seed)
     oof = np.zeros(len(y), dtype=np.float64)
-    for tr_i, va_i in skf.split(X, y):
+    if tr_comps is not None and te_comps is not None and len(set(tr_comps) | set(te_comps)) >= 5:
+        groups = np.array(list(tr_comps) + list(te_comps), dtype=np.int64)
+        splitter = GroupKFold(n_splits=5).split(X, y, groups)
+    else:
+        splitter = StratifiedKFold(n_splits=5, shuffle=True, random_state=seed).split(X, y)
+    for tr_i, va_i in splitter:
         clf = HistGradientBoostingClassifier(max_iter=80, max_depth=4, random_state=seed)
         clf.fit(X[tr_i], y[tr_i])
         oof[va_i] = clf.predict_proba(X[va_i])[:, 1]
@@ -114,7 +124,8 @@ def main() -> None:
         lines.append(s)
 
     P("=" * 114)
-    P(f"INDEPENDENT FORENSIC AUDIT OF v4 UNIFIED SPLIT (Fold {args.fold} + All-5-Fold Invariants)")
+    P(f"INDEPENDENT FORENSIC AUDIT OF {ds.split_version} UNIFIED SPLIT (Fold {args.fold} + All-5-Fold Invariants)")
+    P(f"Split Provenance: version={ds.split_version} | split_sha256={ds.split_sha256}")
     P("=" * 114)
     P(f"Corpus active total: {len(ds.all_seqs):,} | Train(F{args.fold}): syn={len(sp.pos_canon_global):,}, "
       f"nat={len(sp.neg_canon_global):,} (bg={sp.n_bg_nat_train:,}, mf_only={sp.n_mf_only_nat_train:,}, mf_pairs={sp.n_matched_pairs:,})")
@@ -182,7 +193,7 @@ def main() -> None:
                 [
                     str(mmseqs_bin), "easy-search", str(s_fa), str(d_fa), str(out_tsv), str(scr),
                     "-s", "7.5", "-e", "1e-2", "--min-seq-id", "0.25",
-                    "-c", str(cov_min), "--cov-mode", "2", "--max-seqs", "500",
+                    "-c", str(cov_min), "--cov-mode", "2", "--alignment-mode", "3", "--max-seqs", "500",
                     "--threads", str(args.threads),
                     "--format-output", "query,target,fident,qcov,tcov", "-v", "0",
                 ],
@@ -272,9 +283,13 @@ def main() -> None:
     P("\n4. WITHIN-CELL TRAIN-vs-TEST SURFACE DRIFT (28d HGB 5-fold AUC; v3 top-drifted cells were 0.69-0.74):")
     drift_res: Dict[str, Any] = {}
     for c in DRIFT_CHECK_CELLS:
-        tr_c = [ds.all_seqs[int(i)] for i, cn in zip(sp.pos_canon_global, sp.pos_cnames) if cn == c]
-        te_c = [ds.all_seqs[int(i)] for i in sp.test_syn_by_cell[c]]
-        dr = compute_train_vs_test_drift_auc(tr_c, te_c)
+        tr_idx_c = [int(i) for i, cn in zip(sp.pos_canon_global, sp.pos_cnames) if cn == c]
+        te_idx_c = [int(i) for i in sp.test_syn_by_cell[c]]
+        tr_c = [ds.all_seqs[i] for i in tr_idx_c]
+        te_c = [ds.all_seqs[i] for i in te_idx_c]
+        dr = compute_train_vs_test_drift_auc(
+            tr_c, te_c, [int(ds.component_ids[i]) for i in tr_idx_c], [int(ds.component_ids[i]) for i in te_idx_c]
+        )
         drift_res[c] = dr
         P(
             f"  {c:<24} | tr={dr['tr_n']:4d} te={dr['te_n']:4d} | 28d HGB AUC={dr['hgb_auc']:.3f} | "
@@ -349,6 +364,8 @@ def main() -> None:
     sum_p.write_text(
         json.dumps(
             {
+                "split_version": ds.split_version,
+                "split_sha256": ds.split_sha256,
                 "exact_dups": dup_exact_all,
                 "construct_trim_dups": dup_norm_all,
                 "exact_template_leaks_by_fold": tmpl_leaks_by_fold,

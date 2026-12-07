@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Per-Cell Training Synthetic Losses</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground, #e5e7eb);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .card {
+    background: var(--card, #18181b);
+    border: 1px solid var(--border, #27272a);
+    border-radius: var(--radius, 8px);
+    padding: 16px;
+  }
+  .title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--foreground, #f4f4f5);
+    margin-bottom: 3px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .sub {
+    font-size: 11px;
+    color: var(--muted-foreground, #a1a1aa);
+    margin-bottom: 10px;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 11px;
+    color: var(--muted-foreground, #a1a1aa);
+    margin-bottom: 10px;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  .row {
+    display: grid;
+    grid-template-columns: 162px 58px 1fr 164px;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4.5px;
+    font-size: 11px;
+  }
+  @media (max-width: 560px) {
+    .row { grid-template-columns: 112px 46px 1fr 110px; font-size: 10px; gap: 5px; }
+  }
+  .row.hdr {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted-foreground, #a1a1aa);
+    margin-bottom: 6px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border, #27272a);
+  }
+  .cell-name {
+    font-family: var(--font-mono, monospace);
+    font-size: 10.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cond-tag {
+    font-size: 10px;
+    color: var(--muted-foreground, #a1a1aa);
+    text-align: center;
+    background: var(--secondary, #27272a);
+    border-radius: 3px;
+    padding: 1px 4px;
+  }
+  .track {
+    height: 12px;
+    background: var(--secondary, #27272a);
+    border-radius: 3px;
+    overflow: hidden;
+    display: flex;
+    position: relative;
+  }
+  .seg-lk { background: var(--destructive, #ef4444); height: 100%; }
+  .seg-cv { background: var(--warning, #f59e0b); height: 100%; }
+  .meta {
+    font-family: var(--font-mono, monospace);
+    font-size: 10.5px;
+    text-align: right;
+    color: var(--muted-foreground, #d4d4d8);
+    white-space: nowrap;
+  }
+  .meta strong { color: var(--foreground, #fafafa); }
+  .meta .warn { color: var(--warning, #fbbf24); font-weight: 600; }
+  .meta .bad { color: var(--destructive, #f87171); font-weight: 600; }
+  .pill {
+    font-family: var(--font-mono, monospace);
+    font-size: 10.5px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--secondary, #27272a);
+    color: var(--muted-foreground, #d4d4d8);
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="title">
+    <span>Per-Cell Fold-0 Training Synthetic Losses (All 31 Cells)</span>
+    <span class="pill">Total: &minus;8.0% leak / &minus;12.6% w/ carve</span>
+  </div>
+  <div class="sub">Share of each cell's active Fold-0 training pool dropped by &lt;25%-ID (cov50) leak exclusion vs. optional 15% W7+W7.1 carve (bar scale: 0%&ndash;60%)</div>
+  <div class="legend">
+    <span class="legend-item"><span class="swatch" style="background:var(--destructive, #ef4444)"></span>Leak exclusion (PB F0 &cup; W5.5 cov50)</span>
+    <span class="legend-item"><span class="swatch" style="background:var(--warning, #f59e0b)"></span>Optional 15% W7+W7.1 holdout carve</span>
+  </div>
+  <div class="row hdr">
+    <div>Cell</div>
+    <div style="text-align:center;">Cond</div>
+    <div>% of Cell Training Pool Lost (0&ndash;60%)</div>
+    <div style="text-align:right;">Lost% &middot; Left (Wt)</div>
+  </div>
+  <div id="rows"></div>
+</div>
+<script>
+const data = [
+  ["dplm2_650m_uncond","uncond",49.7,6.4,395,1.52,"bad"],
+  ["dplm2_650m_uncond_soft","uncond",45.2,5.7,546,1.37,"bad"],
+  ["zymctrl_base","ec_tag",23.0,7.6,265,2.26,"bad"],
+  ["progen2_xlarge_base","uncond",24.4,5.4,1532,0.65,"warn"],
+  ["progen3_762m_uncond","uncond",15.4,10.8,689,0.80,""],
+  ["ESM-3_Open","struct",17.8,6.2,924,1.03,""],
+  ["zymctrl_fulldist","ec_tag",15.9,5.5,932,1.29,""],
+  ["dplm2_650m_invfold","struct",9.4,11.9,646,1.32,""],
+  ["rita_xl_base","uncond",9.5,11.5,771,0.71,""],
+  ["Saprot","struct",14.1,6.6,1117,0.85,""],
+  ["rita_m_base","uncond",8.5,11.8,787,0.70,""],
+  ["ProteinMPNN","struct",11.7,6.7,1168,0.81,""],
+  ["dayhoff_170m_uncond","uncond",6.0,11.9,814,0.68,""],
+  ["dplm_150m_base","uncond",15.4,0.0,984,0.46,""],
+  ["poet2_homolog","homolog",5.5,9.5,4341,0.55,""],
+  ["ESM-IF1","struct",10.3,4.6,2258,0.73,""],
+  ["dayhoff_3b_homolog","homolog",5.0,9.0,3864,0.62,""],
+  ["poet2_uncond","uncond",0.8,12.7,882,0.62,""],
+  ["protmamba_qlfix","homolog",4.4,7.8,3827,0.55,""],
+  ["progen2_large_fulldist","uncond",11.4,0.0,1024,1.46,""],
+  ["ProtGPT2","uncond",11.1,0.0,702,1.35,""],
+  ["poet2_struct","struct",3.9,6.2,2195,0.75,""],
+  ["rita_xl_fulldist","uncond",7.5,0.0,1291,1.08,""],
+  ["dplm_650m_base","uncond",7.4,0.0,1489,0.37,""],
+  ["progen3_762m_fulldist","uncond",6.0,0.0,1308,1.07,""],
+  ["pg2_fulldist_clean","uncond",4.8,0.0,3432,0.61,""],
+  ["dayhoff_170m_fulldist","uncond",2.3,0.0,3249,0.65,""],
+  ["EvoDiff","uncond",0.7,0.0,4664,0.51,""],
+  ["evo_38m_base","uncond",0.7,0.0,1269,0.43,""],
+  ["poet2_fulldist","uncond",0.4,0.0,4243,0.57,""],
+  ["evo_640m_qlfix","uncond",0.4,0.0,1675,0.54,""]
+];
+const maxScale = 60.0;
+const el = document.getElementById("rows");
+data.forEach(([cell, cond, lk, cv, left, wt, cls]) => {
+  const tot = lk + cv;
+  const lkW = Math.min(100, (lk / maxScale) * 100);
+  const cvW = Math.min(100 - lkW, (cv / maxScale) * 100);
+  const r = document.createElement("div");
+  r.className = "row";
+  r.innerHTML = `
+    <div class="cell-name" title="${cell}">${cell}</div>
+    <div class="cond-tag">${cond}</div>
+    <div class="track">
+      <div class="seg-lk" style="width:${lkW}%;"></div>
+      <div class="seg-cv" style="width:${cvW}%;"></div>
+    </div>
+    <div class="meta"><span class="${cls}">${tot.toFixed(1)}%</span> &middot; <strong>${left.toLocaleString()}</strong> (${wt.toFixed(2)}&times;)</div>
+  `;
+  el.appendChild(r);
+});
+</script>
+</body>
+</html>

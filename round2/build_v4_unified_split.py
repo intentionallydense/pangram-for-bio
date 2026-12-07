@@ -75,6 +75,22 @@ NAT_STRATA_ORDER: Tuple[str, ...] = (
     "Excised_Domains",
 )
 
+W72_STEM_TO_CELL: Dict[str, str] = {
+    "w72_poet2_struct": "poet2_struct",
+    "w72_esm_if1": "ESM-IF1",
+    "w72_dplm2_invfold": "dplm2_650m_invfold",
+    "w72_esm3": "ESM-3_Open",
+    "w72_saprot": "Saprot",
+    "w72_proteinmpnn": "ProteinMPNN",
+    "w72_poet2_homolog": "poet2_homolog",
+    "w72_dayhoff_3b_homolog": "dayhoff_3b_homolog",
+    "w72_protmamba_qlfix": "protmamba_qlfix",
+    "w72_dplm2_650m_uncond": "dplm2_650m_uncond",
+    "w72_dplm2_650m_uncond_soft": "dplm2_650m_uncond_soft",
+    "w72_zymctrl_base": "zymctrl_base",
+    "w72_zymctrl_fulldist": "zymctrl_fulldist",
+}
+
 # Strictly-clean generalization protocol definitions (zero same-arch leak where marked strict)
 V4_GENERALIZATION_PROTOCOLS: Dict[str, Dict[str, Any]] = {
     # Single-architecture Leave-One-Architecture-Out (unseen arch + <25%-ID unseen families!)
@@ -246,6 +262,7 @@ def build_header_template_index() -> Dict[str, Set[Tuple[str, str]]]:
         REPO_ROOT / "sequences_wave6_filtered",
         REPO_ROOT / "sequences_wave7_filtered",
         REPO_ROOT / "sequences_wave71_filtered",
+        REPO_ROOT / "sequences_wave72_filtered",
         ROUND2_DIR / "sequences_pilot",
     ]
     sha_to_tmpls: Dict[str, Set[Tuple[str, str]]] = defaultdict(set)
@@ -267,41 +284,49 @@ def select_clean_ql_zymctrl_shas(
     nat_cdf: np.ndarray,
     viral_excluded_shas: Set[str],
     seen_seqs: Set[str],
+    w72_dir: Optional[Path] = None,
     max_ks_base: float = 0.045,
     max_ks_fulldist: float = 0.045,
 ) -> Dict[str, Set[str]]:
-    """Leak-free, purely length-balanced Wave-7.1 ZymCTRL selector.
+    """Leak-free, purely length-balanced Wave-7.2 + Wave-7.1 ZymCTRL selector.
 
     Unlike `w71_zymctrl_ql_keep_manifest.tsv` (which prioritized by `hits_syn_nat12k` and
-    `pre_ql_clean_pair`), this sorts within each length bin purely by `(seq_sha256, idx)` AFTER
-    symmetric viral exclusion, targeting the exact stratum-balanced viral-clean `bg_nat` CDF.
+    `pre_ql_clean_pair`), this sorts within each length bin purely by `(wave_prio, seq_sha256, idx)`
+    AFTER symmetric viral exclusion, targeting the exact stratum-balanced viral-clean `bg_nat` CDF.
     """
     Ls = np.arange(50, 501)
     assert len(nat_cdf) == len(Ls)
     keep_by_cell: Dict[str, Set[str]] = {}
 
-    for cell, fname, req_eps in (
-        ("zymctrl_base", "w71_zymctrl_base.fasta", max_ks_base),
-        ("zymctrl_fulldist", "w71_zymctrl_fulldist.fasta", max_ks_fulldist),
+    for cell, f71, f72, req_eps in (
+        ("zymctrl_base", "w71_zymctrl_base.fasta", "w72_zymctrl_base.fasta", max_ks_base),
+        ("zymctrl_fulldist", "w71_zymctrl_fulldist.fasta", "w72_zymctrl_fulldist.fasta", max_ks_fulldist),
     ):
-        fp = w71_dir / fname
         prior_lens = prior_lens_by_cell.get(cell, np.empty(0, dtype=np.int32))
-        elig_by_len: Dict[int, List[Tuple[str, int, str]]] = defaultdict(list)
+        elig_by_len: Dict[int, List[Tuple[int, str, int, str]]] = defaultdict(list)
         local_seen: Set[str] = set()
-        for idx, (_hdr, seq) in enumerate(parse_fasta_records(fp)):
-            if not base.is_valid_synthetic_seq(seq) or not (50 <= len(seq) <= 500):
-                continue
-            if seq in seen_seqs or seq in local_seen:
-                continue
-            sh = seq_sha256(seq)
-            if sh in viral_excluded_shas:
-                continue
-            local_seen.add(seq)
-            elig_by_len[len(seq)].append((sh, idx, seq))
+        sources: List[Tuple[int, Path, bool]] = []
+        if w72_dir is not None and (w72_dir / f72).is_file():
+            sources.append((0, w72_dir / f72, True))
+        if (w71_dir / f71).is_file():
+            sources.append((1, w71_dir / f71, False))
+        for w_prio, fp, check_norm45 in sources:
+            for idx, (_hdr, seq) in enumerate(parse_fasta_records(fp)):
+                if not base.is_valid_synthetic_seq(seq) or not (50 <= len(seq) <= 500):
+                    continue
+                if check_norm45 and len(normalize_construct_seq(seq)) < 45:
+                    continue
+                if seq in seen_seqs or seq in local_seen:
+                    continue
+                sh = seq_sha256(seq)
+                if sh in viral_excluded_shas:
+                    continue
+                local_seen.add(seq)
+                elig_by_len[len(seq)].append((w_prio, sh, idx, seq))
 
-        # Pure deterministic SHA sort — ZERO test-fold or lockbox peeking!
+        # Pure deterministic (wave72-first, SHA) sort — ZERO test-fold or lockbox peeking!
         for L_val in elig_by_len:
-            elig_by_len[L_val].sort(key=lambda t: (t[0], t[1]))
+            elig_by_len[L_val].sort(key=lambda t: (t[0], t[1], t[2]))
 
         p_cum = np.array([int(np.sum(prior_lens <= L)) for L in Ls], dtype=np.int32)
         w_cnt = np.array([len(elig_by_len.get(int(L), [])) for L in Ls], dtype=np.int32)
@@ -357,11 +382,11 @@ def select_clean_ql_zymctrl_shas(
         takes, ks_val = sol
         kept: Set[str] = set()
         for i, L_val in enumerate(Ls):
-            for sh, _idx, _seq in elig_by_len.get(int(L_val), [])[: takes[i]]:
+            for _wp, sh, _idx, _seq in elig_by_len.get(int(L_val), [])[: takes[i]]:
                 kept.add(sh)
         keep_by_cell[cell] = kept
         print(
-            f"  [Clean-QL {cell}] kept={len(kept)}/{total_elig} non-viral W7.1 seqs "
+            f"  [Clean-QL {cell}] kept={len(kept)}/{total_elig} non-viral W7.2+W7.1 seqs "
             f"(prior={len(prior_lens)}, combined_KS={ks_val:.4f}, eps={eps_try:.3f}, keep_short_lt={used_keep_short}, pure SHA sort)",
             flush=True,
         )
@@ -692,6 +717,16 @@ def main() -> None:
                     help="MMseqs2 cov-mode for all-vs-all graph: 0=bidir (min(qcov,tcov)>=c, avoids multi-domain chaining hairballs), 2=one-sided (max(qcov,tcov)>=c).")
     ap.add_argument("--high-id-onesided-thresh", type=float, default=0.50,
                     help="Tiered 1-sided edge threshold when cov_mode=0: also link any pair with fident>=thresh & max(qcov,tcov)>=cov to eliminate truncated-copy / excised-domain-to-parent leaks without hairballs (default 0.50).")
+    ap.add_argument("--strong-onesided-id", type=float, default=0.30,
+                    help="Strong partial-domain 1-sided identity floor paired with --strong-onesided-evalue (default 0.30; set >=1.0 to disable).")
+    ap.add_argument("--strong-onesided-evalue", type=float, default=1e-15,
+                    help="Strong partial-domain 1-sided E-value cutoff paired with --strong-onesided-id (default 1e-15).")
+    ap.add_argument("--cap-cell-comp-k", type=int, default=5,
+                    help="Max sequences kept per (cell, component) for mode-collapsed cells listed in --cap-cells (default 5; <=0 disables).")
+    ap.add_argument("--cap-cells", type=str, default="dplm2_650m_uncond,dplm2_650m_uncond_soft",
+                    help="Comma-separated cell names subject to --cap-cell-comp-k.")
+    ap.add_argument("--version-tag", type=str, default="v4.4",
+                    help="Split version string recorded in metadata & provenance (default v4.4).")
     ap.add_argument("--viral-cov", type=float, default=0.30,
                     help="Symmetric viral scrub coverage threshold max(qcov,tcov)>=viral_cov (default 0.30 = c30).")
     ap.add_argument("--viral-evalue", type=str, default="5e-2",
@@ -710,6 +745,8 @@ def main() -> None:
     ap.add_argument("--wave6-dir", type=str, default=str(REPO_ROOT / "sequences_wave6_filtered"))
     ap.add_argument("--wave7-dir", type=str, default=str(REPO_ROOT / "sequences_wave7_filtered"))
     ap.add_argument("--wave71-dir", type=str, default=str(REPO_ROOT / "sequences_wave71_filtered"))
+    ap.add_argument("--wave72-dir", type=str, default=str(REPO_ROOT / "sequences_wave72_filtered"))
+    ap.add_argument("--wave72-inputs-dir", type=str, default=str(ROUND2_DIR / "inputs_cache" / "wave72"))
     ap.add_argument("--w7-protmamba-keep-manifest", type=str, default=str(ROUND2_DIR / "w7_protmamba_ql_keep_manifest.tsv"))
     args = ap.parse_args()
 
@@ -765,16 +802,43 @@ def main() -> None:
     for p in wave7_pools.values():
         seen_seqs.update(p.mine_seqs)
 
-    # 1e. Load Wave-7.1 non-ZymCTRL cells now; ZymCTRL cells loaded AFTER viral screen for leak-free Q(L) balancing!
+    # 1e. Load Wave-7.1 & Wave-7.2 pools (ZymCTRL Q(L)-balanced AFTER viral screen!)
     w71_all_pools = v27.load_extra_wave_training_pool(
         Path(args.wave71_dir), cells=cells, wave_tag="Wave71", cap_per_cell=0, extra_seen=seen_seqs, keep_shas_by_cell=None
     )
+
+    w72_dir = Path(args.wave72_dir) if args.wave72_dir else None
+    w72_seqs_by_cell: Dict[str, List[str]] = defaultdict(list)
+    w72_syn_to_aux_id: Dict[str, str] = {}
+    w72_seen_local: Set[str] = set()
+    if w72_dir is not None and w72_dir.is_dir():
+        for stem, cname in W72_STEM_TO_CELL.items():
+            fp = w72_dir / f"{stem}.fasta"
+            if not fp.is_file():
+                continue
+            for hdr, raw_s in parse_fasta_records(fp):
+                su = raw_s.strip().upper()
+                if not base.is_valid_synthetic_seq(su) or not (50 <= len(su) <= 500):
+                    continue
+                if len(normalize_construct_seq(su)) < 45:
+                    continue
+                if su in seen_seqs or su in w72_seen_local:
+                    continue
+                w72_seen_local.add(su)
+                w72_seqs_by_cell[cname].append(su)
+                m_aid = re.search(r"(?:^|\s)aux_id=(\S+)", hdr)
+                if m_aid:
+                    w72_syn_to_aux_id[seq_sha256(su)] = m_aid.group(1)
+        print(
+            f"  Loaded Wave-7.2 candidates: {sum(len(v) for v in w72_seqs_by_cell.values()):,} seqs across {len(w72_seqs_by_cell)} cells",
+            flush=True,
+        )
 
     # 1f. Load matched-family catalog (for pairing metadata + net-new MF naturals + viral manifest flags)
     mf_cat = v27.load_matched_family_catalog(Path(args.matched_family_pairs_tsv), Path(args.matched_family_nat_fasta))
     assert mf_cat is not None
 
-    # Also read raw `hits_viral_ge25` flags & all (syn -> nat, tmpl) from `matched_family_pairs_v3_w71.tsv`
+    # Also read raw `hits_viral_ge25` flags & all (syn -> nat, tmpl) from `matched_family_pairs_v3_w71.tsv` + `w72_matched_pairs.tsv`
     manifest_viral_syn_shas: Set[str] = set()
     manifest_syn_to_nat: Dict[str, str] = {}
     manifest_syn_to_tmpl: Dict[str, Tuple[str, str]] = {}
@@ -793,8 +857,25 @@ def main() -> None:
             if tk in ("pdb", "ctx", "ec") and tid:
                 manifest_syn_to_tmpl.setdefault(s_sha, (tk, tid))
 
+    if w72_dir is not None and (w72_dir / "w72_matched_pairs.tsv").is_file():
+        with (w72_dir / "w72_matched_pairs.tsv").open("r", encoding="utf-8") as fh:
+            for row in csv.DictReader(fh, delimiter="\t"):
+                s_sha = (row.get("syn_seq_sha256") or "").strip()
+                if not s_sha:
+                    continue
+                n_sha = (row.get("nat_seq_sha256") or "").strip()
+                if n_sha:
+                    manifest_syn_to_nat.setdefault(s_sha, n_sha)
+                tk = (row.get("template_kind") or "").strip()
+                tid = (row.get("template_id") or "").strip()
+                if tk in ("pdb", "ctx", "ec") and tid:
+                    manifest_syn_to_tmpl.setdefault(s_sha, (tk, tid))
+                aid = (row.get("nat_id") or "").strip()
+                if aid:
+                    w72_syn_to_aux_id.setdefault(s_sha, aid)
+
     # Build raw candidate list BEFORE viral scrub & ZymCTRL Q(L) selection
-    # Collect ALL unique sequences (including all raw W7.1 ZymCTRL so viral screen covers them first!)
+    # Collect ALL unique sequences (including all raw W7.1 + W7.2 so viral screen covers them first!)
     cand_seqs_by_sha: Dict[str, str] = {}
     def _reg_seq(s: str) -> str:
         sh = seq_sha256(s)
@@ -825,6 +906,9 @@ def main() -> None:
         if c in w71_all_pools:
             for s in w71_all_pools[c].mine_seqs:
                 _reg_seq(s)
+        if c in w72_seqs_by_cell:
+            for s in w72_seqs_by_cell[c]:
+                _reg_seq(s)
 
     print(f"  Total unique raw candidate sequences (before viral scrub): {len(cand_seqs_by_sha):,}", flush=True)
 
@@ -840,6 +924,7 @@ def main() -> None:
     print("=" * 100, flush=True)
     cand_shas_sorted = sorted(cand_seqs_by_sha.keys())
     cand_seqs_list = [cand_seqs_by_sha[sh] for sh in cand_shas_sorted]
+    cand_hash_tag = seq_sha256("\n".join(cand_shas_sorted))[:10]
     v_cov = float(args.viral_cov)
     v_cov_tag = f"c{int(round(v_cov * 100))}"
     v_ev_tag = str(args.viral_evalue).replace("-", "m").replace(".", "p")
@@ -860,7 +945,7 @@ def main() -> None:
             mmseqs_bin=mmseqs_bin,
             q_seqs=cand_seqs_list,
             t_seqs=v_seqs,
-            cache_tsv=cache_dir / f"v41_cand_n{len(cand_seqs_list)}_vs_{src_tag}_n{len(v_seqs)}_a3_s{str(sens).replace('.','')}_e{v_ev_tag}_{v_cov_tag}_q2t.tsv",
+            cache_tsv=cache_dir / f"v44_cand_n{len(cand_seqs_list)}_{cand_hash_tag}_vs_{src_tag}_n{len(v_seqs)}_a3_s{str(sens).replace('.','')}_e{v_ev_tag}_{v_cov_tag}_q2t.tsv",
             work_dir=cache_dir,
             tag=f"cand_vs_{src_tag}_q2t",
             min_id=0.25,
@@ -877,7 +962,7 @@ def main() -> None:
             mmseqs_bin=mmseqs_bin,
             q_seqs=v_seqs,
             t_seqs=cand_seqs_list,
-            cache_tsv=cache_dir / f"v41_{src_tag}_n{len(v_seqs)}_vs_cand_n{len(cand_seqs_list)}_a3_s{str(sens).replace('.','')}_e{v_ev_tag}_{v_cov_tag}_t2q.tsv",
+            cache_tsv=cache_dir / f"v44_{src_tag}_n{len(v_seqs)}_vs_cand_n{len(cand_seqs_list)}_{cand_hash_tag}_a3_s{str(sens).replace('.','')}_e{v_ev_tag}_{v_cov_tag}_t2q.tsv",
             work_dir=cache_dir,
             tag=f"{src_tag}_vs_cand_t2q",
             min_id=0.25,
@@ -966,6 +1051,7 @@ def main() -> None:
         nat_cdf=nat_cdf_bal,
         viral_excluded_shas=viral_excluded_shas,
         seen_seqs=seen_seqs,
+        w72_dir=w72_dir,
     )
 
     # Load FASTA header templates once (synthetic pdb/ec/ctx + natural acc/pdb/template)
@@ -1059,6 +1145,7 @@ def main() -> None:
                 "template_kind": prim_tk,
                 "template_id": prim_tid,
                 "_all_templates": sorted(graph_tks),
+                "_aux_id": w72_syn_to_aux_id.get(sh, "") if wave == "wave72" else "",
                 "matched_nat_sha": manifest_syn_to_nat.get(sh, "") if label == 1 else "",
             }
         )
@@ -1070,7 +1157,7 @@ def main() -> None:
         for s in aux_clean_by_st.get(st_n, []):
             _try_add(s, 0, "bg_nat", "", "", "", "aux26", st_n)
 
-    # Add all synthetics across all 31 cells x all waves
+    # Add all synthetics across all 31 cells x all waves (Part-B through Wave-7.2)
     for c in clean_names:
         sp = cells[c].spec
         for s in cells[c].seqs:
@@ -1091,6 +1178,12 @@ def main() -> None:
                 if c in w71_zym_keep and seq_sha256(s) not in w71_zym_keep[c]:
                     continue
                 _try_add(s, 1, "syn", c, sp.arch, sp.conditioning, "wave71", "")
+        if c in w72_seqs_by_cell:
+            for s in w72_seqs_by_cell[c]:
+                sh_s = seq_sha256(s)
+                if c in w71_zym_keep and sh_s not in w71_zym_keep[c]:
+                    continue
+                _try_add(s, 1, "syn", c, sp.arch, sp.conditioning, "wave72", "")
 
     # Add net-new MF_v3_w71 naturals (only those paired to at least one surviving active synthetic!)
     needed_mf_nat_shas = {r["matched_nat_sha"] for r in records if r["role"] == "syn" and r["matched_nat_sha"]}
@@ -1127,14 +1220,15 @@ def main() -> None:
     print("STEP 4: JOINT <25%-ID ALL-VS-ALL MMSEQS2 + EXACT-TEMPLATE + MATCHED-PAIR CLUSTERING", flush=True)
     print("=" * 100, flush=True)
     active_seqs = [r["seq"] for r in records]
+    active_hash_tag = seq_sha256("\n".join(r["seq_sha256"] for r in records))[:10]
     ev_tag = str(args.evalue).replace("-", "m").replace(".", "p")
     all_vs_all_tsv = run_mmseqs_search_cached(
         mmseqs_bin=mmseqs_bin,
         q_seqs=active_seqs,
         t_seqs=active_seqs,
-        cache_tsv=cache_dir / f"v41_all_vs_all_n{len(active_seqs)}_id25_a3_e{ev_tag}_c50_m2.tsv",
+        cache_tsv=cache_dir / f"v44_all_vs_all_n{len(active_seqs)}_{active_hash_tag}_id25_a3_e{ev_tag}_c50_m2.tsv",
         work_dir=cache_dir,
-        tag="v41_all_vs_all",
+        tag="v44_all_vs_all",
         min_id=float(args.min_seq_id),
         evalue=str(args.evalue),
         cov=float(args.cov),
@@ -1146,14 +1240,17 @@ def main() -> None:
         self_search=True,
     )
 
-    # Build BOTH max(qcov,tcov)>=0.50 (m2) and tiered bidir + high-ID 1-sided (m0) UnionFinds to compare!
+    # Build BOTH max(qcov,tcov)>=0.50 (m2) and tiered bidir + high-ID / strong-E 1-sided (m0) UnionFinds!
     n_nodes = len(records)
     uf_m2 = UnionFind(n_nodes)
     uf_m0 = UnionFind(n_nodes)
     n_edges_m2 = 0
     n_edges_m0 = 0
     n_edges_m0_hi1s = 0
+    n_edges_m0_str1s = 0
     hi_id_thr = float(args.high_id_onesided_thresh)
+    strong_id_thr = float(args.strong_onesided_id)
+    strong_ev_thr = float(args.strong_onesided_evalue)
     with all_vs_all_tsv.open("r", encoding="utf-8") as fh:
         for line in fh:
             parts = line.rstrip("\n").split("\t")
@@ -1163,6 +1260,7 @@ def main() -> None:
             if qi == ti:
                 continue
             fid = float(parts[2])
+            ev = float(parts[4])
             qcov, tcov = float(parts[5]), float(parts[6])
             if fid >= float(args.min_seq_id):
                 if max(qcov, tcov) >= float(args.cov):
@@ -1171,13 +1269,18 @@ def main() -> None:
                 if min(qcov, tcov) >= float(args.cov):
                     uf_m0.union(qi, ti)
                     n_edges_m0 += 1
-                elif hi_id_thr < 1.0 and fid >= hi_id_thr and max(qcov, tcov) >= float(args.cov):
-                    uf_m0.union(qi, ti)
-                    n_edges_m0_hi1s += 1
+                elif max(qcov, tcov) >= float(args.cov):
+                    if hi_id_thr < 1.0 and fid >= hi_id_thr:
+                        uf_m0.union(qi, ti)
+                        n_edges_m0_hi1s += 1
+                    elif strong_id_thr < 1.0 and fid >= strong_id_thr and ev <= strong_ev_thr:
+                        uf_m0.union(qi, ti)
+                        n_edges_m0_str1s += 1
 
     print(
         f"  MMseqs2 homology edges: max_cov>=0.50={n_edges_m2:,} | min_cov>=0.50={n_edges_m0:,} | "
-        f"tiered_1sided(fid>={hi_id_thr:.2f})={n_edges_m0_hi1s:,}",
+        f"hi_1sided(fid>={hi_id_thr:.2f})={n_edges_m0_hi1s:,} | "
+        f"strong_1sided(fid>={strong_id_thr:.2f},e<={strong_ev_thr:.0e})={n_edges_m0_str1s:,}",
         flush=True,
     )
     summarize_components(uf_m2, n_nodes, "MMseqs2 ONLY (max_cov>=0.50)")
@@ -1225,10 +1328,143 @@ def main() -> None:
             f"Inspect hairball component before packing folds (or test --cov-mode 0)."
         )
 
-    # Canonicalize component IDs (0..K-1 sorted largest-first)
+    # Canonicalize pre-filter component IDs from `uf_use` (exact homology equivalence classes)
+    pre_roots = [uf_use.find(i) for i in range(n_nodes)]
+
+    # 4b. Screen Wave-7.2 homolog prompt siblings (`clusters_*_w72_*.json`): drop any W7.2 homolog syn
+    #     whose conditioning prompt siblings span >=2 distinct `uf_use` components (zero sibling bridges!)
+    drop_indices: Set[int] = set()
+    homolog_prompt_bridges_dropped = 0
+    w72_inputs_dir = Path(args.wave72_inputs_dir) if args.wave72_inputs_dir else None
+    if w72_inputs_dir is not None and w72_inputs_dir.is_dir():
+        aux_id_to_sibs: Dict[str, List[str]] = defaultdict(list)
+        for jf in sorted(w72_inputs_dir.glob("clusters_*_w72_*.json")):
+            for ent in json.loads(jf.read_text(encoding="utf-8")):
+                aid = str(ent.get("aux_id", "")).strip()
+                for hs in ent.get("homologs", []) or []:
+                    su = str(hs).strip().upper()
+                    if su:
+                        aux_id_to_sibs[aid].append(su)
+        uniq_sibs = sorted({s for sibs in aux_id_to_sibs.values() for s in sibs})
+        if uniq_sibs:
+            sib_idx_map = {s: i for i, s in enumerate(uniq_sibs)}
+            sib_tag = seq_sha256("\n".join(uniq_sibs))[:10]
+            sib_to_roots: Dict[int, Set[int]] = defaultdict(set)
+            for dtag, qs, ts, is_rev in (
+                ("s2a", uniq_sibs, active_seqs, False),
+                ("a2s", active_seqs, uniq_sibs, True),
+            ):
+                stsv = run_mmseqs_search_cached(
+                    mmseqs_bin=mmseqs_bin,
+                    q_seqs=qs,
+                    t_seqs=ts,
+                    cache_tsv=cache_dir / f"v44_sibs_{sib_tag}_{dtag}_n{len(active_seqs)}_{active_hash_tag}_a3_e{ev_tag}_c50_m2.tsv",
+                    work_dir=cache_dir,
+                    tag=f"v44_sibs_{dtag}",
+                    min_id=float(args.min_seq_id),
+                    evalue=str(args.evalue),
+                    cov=float(args.cov),
+                    cov_mode=2,
+                    sensitivity=7.5,
+                    alignment_mode=3,
+                    max_seqs=500,
+                    threads=int(args.threads),
+                    self_search=False,
+                )
+                with stsv.open("r", encoding="utf-8") as fh:
+                    for line in fh:
+                        p = line.rstrip("\n").split("\t")
+                        if len(p) < 7:
+                            continue
+                        si = int(p[1]) if is_rev else int(p[0])
+                        ai = int(p[0]) if is_rev else int(p[1])
+                        fid, ev, qc, tc = float(p[2]), float(p[4]), float(p[5]), float(p[6])
+                        if fid >= float(args.min_seq_id) and (
+                            min(qc, tc) >= float(args.cov)
+                            or (
+                                max(qc, tc) >= float(args.cov)
+                                and (
+                                    (hi_id_thr < 1.0 and fid >= hi_id_thr)
+                                    or (strong_id_thr < 1.0 and fid >= strong_id_thr and ev <= strong_ev_thr)
+                                )
+                            )
+                        ):
+                            sib_to_roots[si].add(pre_roots[ai])
+            bad_aux_ids: Set[str] = set()
+            for aid, sibs in aux_id_to_sibs.items():
+                touched: Set[int] = set()
+                for s in sibs:
+                    touched.update(sib_to_roots.get(sib_idx_map[s], set()))
+                if len(touched) >= 2:
+                    bad_aux_ids.add(aid)
+            for i, r in enumerate(records):
+                if r["wave"] == "wave72" and r["_aux_id"] and r["_aux_id"] in bad_aux_ids:
+                    drop_indices.add(i)
+                    homolog_prompt_bridges_dropped += 1
+            print(
+                f"  Wave-7.2 homolog sibling screen: {len(uniq_sibs):,} siblings -> "
+                f"{len(bad_aux_ids)} multi-component prompt clusters -> dropped {homolog_prompt_bridges_dropped} W7.2 homolog syn rows.",
+                flush=True,
+            )
+
+    # 4c. Per-(cell, component) cap for mode-collapsed cells (deterministic SHA sort, zero peeking!)
+    cap_k = int(args.cap_cell_comp_k)
+    cap_cells_set = {c.strip() for c in str(args.cap_cells).split(",") if c.strip()}
+    cap_dropped_by_cell: Counter = Counter()
+    if cap_k > 0 and cap_cells_set:
+        by_cell_root: Dict[Tuple[str, int], List[int]] = defaultdict(list)
+        for i, r in enumerate(records):
+            if i in drop_indices:
+                continue
+            if r["role"] == "syn" and r["cell"] in cap_cells_set:
+                by_cell_root[(r["cell"], pre_roots[i])].append(i)
+        for (c_nm, _rt), idxs in by_cell_root.items():
+            if len(idxs) > cap_k:
+                idxs_sorted = sorted(idxs, key=lambda idx: records[idx]["seq_sha256"])
+                for idx_drop in idxs_sorted[cap_k:]:
+                    drop_indices.add(idx_drop)
+                    cap_dropped_by_cell[c_nm] += 1
+        print(
+            f"  Per-(cell, component) cap (K={cap_k}, cells={sorted(cap_cells_set)}): dropped={dict(cap_dropped_by_cell)}",
+            flush=True,
+        )
+
+    # 4d. Prune any `mf_train_only` natural stranded by dropped synthetics & re-index contiguously
+    #     (preserving original `uf_use` equivalence classes so surviving nodes never split!)
+    stranded_mf_pruned = 0
+    if drop_indices:
+        active_paired_nat_shas = {
+            r["matched_nat_sha"]
+            for i, r in enumerate(records)
+            if i not in drop_indices and r["role"] == "syn" and r["matched_nat_sha"]
+        }
+        for i, r in enumerate(records):
+            if i not in drop_indices and r["role"] == "mf_train_only" and r["seq_sha256"] not in active_paired_nat_shas:
+                drop_indices.add(i)
+                stranded_mf_pruned += 1
+        kept_pairs = [(records[i], pre_roots[i]) for i in range(n_nodes) if i not in drop_indices]
+        records = []
+        kept_roots: List[int] = []
+        for new_i, (r, rt) in enumerate(kept_pairs):
+            r["v4_idx"] = new_i
+            records.append(r)
+            kept_roots.append(rt)
+        n_nodes = len(records)
+        sha_to_idx = {r["seq_sha256"]: r["v4_idx"] for r in records}
+        role_counts = Counter(r["role"] for r in records)
+        st_counts = Counter(r["nat_stratum"] for r in records if r["role"] == "bg_nat")
+        print(
+            f"  Post-filter active corpus: N={n_nodes:,} (dropped={len(drop_indices):,}, "
+            f"stranded_mf_pruned={stranded_mf_pruned}) | roles={dict(role_counts)}",
+            flush=True,
+        )
+    else:
+        kept_roots = pre_roots
+
+    # Canonicalize component IDs (0..K-1 sorted largest-first) using surviving members of each `uf_use` root
     raw_comps: Dict[int, List[int]] = defaultdict(list)
     for i in range(n_nodes):
-        raw_comps[uf_use.find(i)].append(i)
+        raw_comps[kept_roots[i]].append(i)
     sorted_roots = sorted(raw_comps.keys(), key=lambda r: (-len(raw_comps[r]), min(raw_comps[r])))
     comp_members: Dict[int, List[int]] = {}
     for new_cid, root in enumerate(sorted_roots):
@@ -1238,6 +1474,22 @@ def main() -> None:
         for idx in members:
             records[idx]["component_id"] = new_cid
             records[idx]["component_size"] = csz
+    final_sizes = sorted((len(v) for v in comp_members.values()), reverse=True)
+    stats_final = {
+        "n_nodes": n_nodes,
+        "n_components": len(final_sizes),
+        "n_singletons": sum(1 for s in final_sizes if s == 1),
+        "max_component_size": final_sizes[0] if final_sizes else 0,
+        "top20_sizes": final_sizes[:20],
+        "n_ge10": sum(1 for s in final_sizes if s >= 10),
+        "n_ge100": sum(1 for s in final_sizes if s >= 100),
+        "n_ge1000": sum(1 for s in final_sizes if s >= 1000),
+    }
+    print(
+        f"  [FINAL POST-CAP COMPONENTS]: N={n_nodes:,} | comps={len(final_sizes):,} | "
+        f"max={stats_final['max_component_size']} | top10={final_sizes[:10]}",
+        flush=True,
+    )
 
     # =========================================================================
     # STEP 5: HIERARCHICAL N_EFF-BALANCED BIN-PACKING INTO 5 FOLDS x 2 SUBFOLDS
@@ -1360,7 +1612,7 @@ def main() -> None:
         w.writerows(viral_excl_rows)
 
     meta = {
-        "version": "v4.2",
+        "version": str(args.version_tag),
         "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "seed": SEED,
         "n_folds": N_FOLDS,
@@ -1372,8 +1624,18 @@ def main() -> None:
             "cov": float(args.cov),
             "cov_mode": int(args.cov_mode),
             "high_id_onesided_thresh": float(args.high_id_onesided_thresh),
+            "strong_onesided_id": float(args.strong_onesided_id),
+            "strong_onesided_evalue": float(args.strong_onesided_evalue),
             "sensitivity": 7.5,
             "alignment_mode": 3,
+        },
+        "v44_build_params": {
+            "wave72_included": bool(w72_dir is not None and w72_dir.is_dir()),
+            "homolog_prompt_bridges_dropped": int(homolog_prompt_bridges_dropped),
+            "cap_per_cell_comp_k": int(cap_k),
+            "cap_cells": sorted(cap_cells_set),
+            "cap_dropped_by_cell": dict(cap_dropped_by_cell),
+            "stranded_mf_pruned": int(stranded_mf_pruned),
         },
         "viral_scrub_params": {
             "symmetric": True,
@@ -1399,7 +1661,7 @@ def main() -> None:
             "min_cell_fold_n": int(min_cell_fold_n),
         },
         "component_stats_m2": stats_m2,
-        "component_stats_m0": stats_m0,
+        "component_stats_m0": stats_final,
         "fold_bg_nat_by_stratum": fold_st_matrix,
         "fold_bg_nat_totals": bg_tot_by_fold,
         "fold_syn_totals": syn_tot_by_fold,
@@ -1417,6 +1679,11 @@ def main() -> None:
         },
         "generalization_protocols": V4_GENERALIZATION_PROTOCOLS,
     }
+    if str(out_dir) not in sys.path:
+        sys.path.insert(0, str(out_dir))
+    from v4_split_loader import compute_v4_split_provenance  # noqa: E402
+
+    meta["provenance"] = compute_v4_split_provenance(out_dir, version=str(meta["version"]))
     meta_json = out_dir / "v4_split_metadata.json"
     meta_json.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
 

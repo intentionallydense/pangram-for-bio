@@ -194,10 +194,10 @@ def test_v4_shootout_pipeline_wiring(ds_v4):
 
 
 def test_v42_invariants_zero_parent_and_hi50_leaks_and_balanced_neg(ds_v4):
-    """Verify v4.2 Fold N_eff balance, alignment_mode==3, symmetric viral exclusions, 0 exact-parent
+    """Verify v4.2+ Fold N_eff balance, alignment_mode==3, symmetric viral exclusions, 0 exact-parent
     cross-fold leaks, 0 >=50%-ID 1-sided leaks, balanced train negative strata, and uniform OOB selection."""
     meta = ds_v4.metadata
-    assert meta.get("version") == "v4.2", f"Expected v4.2, got {meta.get('version')}"
+    assert meta.get("version") in ("v4.2", "v4.3", "v4.4"), f"Expected v4.2/v4.3/v4.4, got {meta.get('version')}"
     assert meta["mmseqs_params"].get("alignment_mode") == 3
     assert abs(float(meta["mmseqs_params"].get("high_id_onesided_thresh", 1.0)) - 0.50) < 1e-6
     vsp = meta.get("viral_scrub_params", {})
@@ -209,21 +209,25 @@ def test_v42_invariants_zero_parent_and_hi50_leaks_and_balanced_neg(ds_v4):
         for row in _csv.DictReader(fh, delimiter="\t"):
             assert row["max_viral_fid"] != "manifest_flag", "Found asymmetric manifest_flag viral exclusion!"
 
-    # Verify ALL active-active pairs in matched_family_pairs_v3_w71.tsv are same-shard (0 dropped/leaked!)
+    # Verify ALL active-active pairs in matched_family_pairs_v3_w71.tsv + w72_matched_pairs.tsv are same-shard!
     sha_to_idx = {sh: i for i, sh in enumerate(ds_v4.seq_shas)}
-    raw_pairs_p = ROUND2_DIR / "matched_family_pairs_v3_w71.tsv"
-    if raw_pairs_p.is_file():
-        with raw_pairs_p.open("r", encoding="utf-8") as fh:
-            for row in _csv.DictReader(fh, delimiter="\t"):
-                s_sh = (row.get("syn_seq_sha256") or "").strip()
-                n_sh = (row.get("nat_seq_sha256") or "").strip()
-                if s_sh in sha_to_idx and n_sh in sha_to_idx:
-                    si, ni = sha_to_idx[s_sh], sha_to_idx[n_sh]
-                    assert ds_v4.shards[si] == ds_v4.shards[ni], f"Exact-parent pair ({si},{ni}) crossed shard!"
+    for raw_pairs_p in (
+        ROUND2_DIR / "matched_family_pairs_v3_w71.tsv",
+        ROUND2_DIR.parent / "sequences_wave72_filtered" / "w72_matched_pairs.tsv",
+    ):
+        if raw_pairs_p.is_file():
+            with raw_pairs_p.open("r", encoding="utf-8") as fh:
+                for row in _csv.DictReader(fh, delimiter="\t"):
+                    s_sh = (row.get("syn_seq_sha256") or "").strip()
+                    n_sh = (row.get("nat_seq_sha256") or "").strip()
+                    if s_sh in sha_to_idx and n_sh in sha_to_idx:
+                        si, ni = sha_to_idx[s_sh], sha_to_idx[n_sh]
+                        assert ds_v4.shards[si] == ds_v4.shards[ni], f"Exact-parent pair ({si},{ni}) crossed shard!"
 
     # Verify balanced total training negative weights (~25/25/25/25) & uniform OOB is_hard (all False)
     sp0 = build_v4_split(ds_v4, test_fold=0, protocol="full", oob_shards_count=1)
-    assert not bool(np.any(sp0.oob_val_syn_is_hard)), "OOB is_hard should be uniform (all False) in v4.2!"
+    assert not bool(np.any(sp0.oob_val_syn_is_hard)), "OOB is_hard should be uniform (all False)!"
+    assert isinstance(sp0.oob_id_filter_stats, dict) and sp0.oob_id_filter_stats.get("n_oob_nat", 0) > 0
     neg_m = sp0.y_canon < 0.5
     w_neg_tot = float(np.sum(sp0.w_canon[neg_m]))
     for sid in range(len(NAT_STRATA_ORDER)):
@@ -241,6 +245,104 @@ def test_v42_invariants_zero_parent_and_hi50_leaks_and_balanced_neg(ds_v4):
     assert min(neffs) >= 800.0, f"Fold N_eff too low: {neffs}"
 
 
+def test_v43_pinned_provenance_and_pre_gpu_gate(ds_v4):
+    """Verify cryptographic provenance stamp, tamper rejection, FrozenHLastCache hash guard,
+    2.A.2/2.A.3 loader invariants, DPLM-2 K=5 cap (in v4.4), and full `run_pre_gpu_split_gate`."""
+    from collections import Counter as _Counter
+    import pangram_lora_detector as pld
+    from pre_gpu_split_gate import run_pre_gpu_split_gate
+    from v4_split_loader import verify_v4_split_provenance
+
+    meta = ds_v4.metadata
+    ver = str(meta.get("version", ""))
+    assert ver in ("v4.3", "v4.4"), f"Expected v4.3 or v4.4, got {ver}"
+    assert "provenance" in meta and len(ds_v4.split_sha256) == 64
+    assert len(ds_v4.all_seqs) >= 105000, f"Unexpectedly small v4.3/v4.4 corpus: {len(ds_v4.all_seqs)}"
+    assert len(ds_v4.syn_to_nat_idx) >= 24500, f"Expected >=24.5k matched pairs, got {len(ds_v4.syn_to_nat_idx)}"
+
+    if ver == "v4.4":
+        assert abs(float(meta["mmseqs_params"].get("strong_onesided_id", 1.0)) - 0.30) < 1e-6
+        assert abs(float(meta["mmseqs_params"].get("strong_onesided_evalue", 1.0)) - 1e-15) < 1e-20
+        for cap_c in ("dplm2_650m_uncond", "dplm2_650m_uncond_soft"):
+            cc = _Counter(int(ds_v4.component_ids[i]) for i in range(len(ds_v4.all_seqs)) if ds_v4.cells[i] == cap_c)
+            assert cc and max(cc.values()) <= 5, f"{cap_c} exceeded K=5/component cap: max={max(cc.values())}"
+
+    # Verify 2.A.3 water-fill + 8% global bg floor across full + worst-case holdouts
+    for proto in ("full", "lofo_diffusion_strict", "loao_EvoDiff"):
+        sp_p = build_v4_split(ds_v4, test_fold=0, protocol=proto, oob_shards_count=1)
+        nm = sp_p.y_canon < 0.5
+        w_neg = sp_p.w_canon[nm]
+        st_neg = sp_p.st_canon[nm]
+        n_pos = int(np.sum(~nm))
+        w_mf = np.zeros(len(w_neg), dtype=np.float64)
+        if sp_p.pair_edges_canon is not None and sp_p.pair_neg_weights_canon is not None:
+            for (_, r_n), pw in zip(sp_p.pair_edges_canon, sp_p.pair_neg_weights_canon):
+                w_mf[int(r_n) - n_pos] += float(pw)
+        w_bg = w_neg.astype(np.float64) - w_mf
+        w_tot = float(np.sum(w_neg))
+        ess = (w_tot ** 2) / float(np.sum(w_neg.astype(np.float64) ** 2)) / len(w_neg)
+        assert ess >= 0.72, f"{proto} negESS={ess:.4f} < 0.72 after water-fill!"
+        for sid in range(len(NAT_STRATA_ORDER)):
+            bg_sh = float(np.sum(w_bg[st_neg == sid])) / w_tot
+            assert bg_sh >= 0.079, f"{proto} stratum {sid} bg_share={bg_sh:.4f} < 0.08 floor!"
+
+    # Tamper test: forged metadata provenance hash must raise RuntimeError
+    tampered_meta = dict(meta)
+    tampered_meta["provenance"] = {**dict(meta["provenance"]), "split_sha256": "0" * 64}
+    raised = False
+    try:
+        verify_v4_split_provenance(V4_DIR, metadata=tampered_meta, require_recorded=True)
+    except RuntimeError:
+        raised = True
+    assert raised, "verify_v4_split_provenance failed to reject tampered split_sha256!"
+
+    # Cache provenance guard test
+    dummy_cache = pld.FrozenHLastCache(
+        d_emb=8,
+        n_naturals=2,
+        mean_h_raw=np.zeros((2, 8), dtype=np.float32),
+        aa_freq=np.zeros((2, 20), dtype=np.float32),
+        h_eos_raw=np.zeros((2, 8), dtype=np.float32),
+        nat_aa_sum=np.zeros((2, 20, 8), dtype=np.float32),
+        nat_aa_cnt=np.zeros((2, 20), dtype=np.int32),
+        nat_sum_sq=np.zeros(2, dtype=np.float64),
+        nat_tok_sample=np.zeros((2, 8), dtype=np.float32),
+        nat_tok_sample_aa=np.zeros(2, dtype=np.int16),
+        nat_tok_sample_seq=np.zeros(2, dtype=np.int32),
+        basis_k=np.eye(8, dtype=np.float32),
+        ragged_proj=np.zeros((2, 8), dtype=np.float16),
+        ragged_aa=np.zeros(2, dtype=np.uint8),
+        view_offsets=np.array([0, 1, 2], dtype=np.int64),
+        split_version="v4.2",
+        split_sha256="f" * 64,
+    )
+    pld.verify_frozen_hlast_cache_provenance(dummy_cache, "f" * 64)
+    for bad_cache_sha in ("a" * 64, ""):
+        dummy_cache.split_sha256 = bad_cache_sha
+        raised_c = False
+        try:
+            pld.verify_frozen_hlast_cache_provenance(dummy_cache, ds_v4.split_sha256)
+        except RuntimeError:
+            raised_c = True
+        assert raised_c, f"verify_frozen_hlast_cache_provenance failed to reject cache sha={bad_cache_sha!r}!"
+
+    # Missing provenance block must fail when require_recorded=True
+    missing_prov_meta = {k: v for k, v in meta.items() if k != "provenance"}
+    raised_mp = False
+    try:
+        verify_v4_split_provenance(V4_DIR, metadata=missing_prov_meta, require_recorded=True)
+    except RuntimeError:
+        raised_mp = True
+    assert raised_mp, "verify_v4_split_provenance failed to reject missing provenance block!"
+
+    # Full pre-GPU split gate check (verifies all 25 protocols + oob_shards in {1,2} + syn<->nat accessions)
+    gate_res = run_pre_gpu_split_gate(V4_DIR, ds=ds_v4, require_recorded_provenance=True, quiet=True)
+    assert gate_res["status"] == "PASS"
+    if ver == "v4.3":
+        assert gate_res["pinned_base_rows_verified"] == 104474
+    assert gate_res["protocols_verified"] >= 25 and gate_res["oob_modes_verified"] == [1, 2]
+
+
 def main() -> None:
     ds = load_v4_dataset(V4_DIR, prepare_views=False)
     tests = [
@@ -252,6 +354,7 @@ def main() -> None:
         test_v4_family_slices_complete,
         test_v4_shootout_pipeline_wiring,
         test_v42_invariants_zero_parent_and_hi50_leaks_and_balanced_neg,
+        test_v43_pinned_provenance_and_pre_gpu_gate,
     ]
     for fn in tests:
         fn(ds)

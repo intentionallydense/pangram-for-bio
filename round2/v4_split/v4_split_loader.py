@@ -9,10 +9,11 @@ train and evaluate on byte-for-byte identical rows, weights, OOB shards, and tes
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import sys
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
@@ -34,6 +35,69 @@ NAT_STRATA_ORDER: Tuple[str, ...] = (
 )
 STRATUM_TO_ID: Dict[str, int] = {st: i for i, st in enumerate(NAT_STRATA_ORDER)}
 SEED = 42
+
+
+def _file_sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def compute_v4_split_provenance(
+    split_dir: Path | str = THIS_DIR,
+    version: Optional[str] = None,
+) -> Dict[str, str]:
+    """Compute canonical SHA-256 provenance hashes over `v4_sequences.tsv`, `v4_matched_pairs.tsv`,
+    and `v4_viral_exclusions.tsv`, plus a single combined `split_sha256` stamp."""
+    sdir = Path(split_dir)
+    if version is None:
+        meta_p = sdir / "v4_split_metadata.json"
+        version = str(json.loads(meta_p.read_text(encoding="utf-8")).get("version", "v4")) if meta_p.is_file() else "v4"
+    seq_sha = _file_sha256(sdir / "v4_sequences.tsv")
+    pairs_p = sdir / "v4_matched_pairs.tsv"
+    pairs_sha = _file_sha256(pairs_p) if pairs_p.is_file() else "none"
+    viral_p = sdir / "v4_viral_exclusions.tsv"
+    viral_sha = _file_sha256(viral_p) if viral_p.is_file() else "none"
+    comb = hashlib.sha256(
+        f"version={version}\nsequences={seq_sha}\npairs={pairs_sha}\nviral={viral_sha}\n".encode("utf-8")
+    ).hexdigest()
+    return {
+        "version": str(version),
+        "sequences_tsv_sha256": seq_sha,
+        "matched_pairs_tsv_sha256": pairs_sha,
+        "viral_exclusions_tsv_sha256": viral_sha,
+        "split_sha256": comb,
+    }
+
+
+def verify_v4_split_provenance(
+    split_dir: Path | str = THIS_DIR,
+    metadata: Optional[Dict[str, Any]] = None,
+    require_recorded: bool = False,
+) -> Dict[str, str]:
+    """Recompute TSV SHA-256s on disk and verify they match `metadata['provenance']` if recorded."""
+    sdir = Path(split_dir)
+    if metadata is None:
+        metadata = json.loads((sdir / "v4_split_metadata.json").read_text(encoding="utf-8"))
+    ver = str(metadata.get("version", "v4"))
+    live = compute_v4_split_provenance(sdir, version=ver)
+    rec = metadata.get("provenance")
+    if rec is None:
+        if require_recorded:
+            raise RuntimeError(
+                f"Split metadata at {sdir / 'v4_split_metadata.json'} is missing required `provenance` hash block!"
+            )
+        return live
+    for k in ("sequences_tsv_sha256", "matched_pairs_tsv_sha256", "viral_exclusions_tsv_sha256", "split_sha256"):
+        exp = str(rec.get(k, ""))
+        got = str(live[k])
+        if exp != got:
+            raise RuntimeError(
+                f"Split provenance hash mismatch in {sdir} for `{k}`: metadata expected {exp}, on-disk file has {got}!"
+            )
+    return live
 
 
 @dataclass
@@ -67,6 +131,9 @@ class V4Dataset:
     # Optional two-view crop inputs (populated when `prepare_views=True`)
     view_specs: Optional[List[Tuple[str, str, int]]] = None
     crop_view_of: Optional[np.ndarray] = None
+    # Split version & cryptographic provenance stamp
+    split_version: str = "v4"
+    split_sha256: str = ""
 
 
 @dataclass
@@ -106,6 +173,9 @@ class V4Split:
     n_mf_only_nat_train: int
     held_out_archs: Tuple[str, ...]
     held_out_cells: Tuple[str, ...]
+    oob_id_filter_stats: Dict[str, Any] = field(default_factory=dict)
+    split_version: str = "v4"
+    split_sha256: str = ""
 
 
 def load_v4_dataset(
@@ -113,9 +183,15 @@ def load_v4_dataset(
     prepare_views: bool = False,
     crop_jitter_prob: float = 0.35,
     seed: int = SEED,
+    verify_provenance: bool = True,
 ) -> V4Dataset:
     sdir = Path(split_dir)
     meta = json.loads((sdir / "v4_split_metadata.json").read_text(encoding="utf-8"))
+    prov = (
+        verify_v4_split_provenance(sdir, metadata=meta, require_recorded=False)
+        if verify_provenance
+        else compute_v4_split_provenance(sdir, version=str(meta.get("version", "v4")))
+    )
 
     all_seqs: List[str] = []
     seq_shas: List[str] = []
@@ -177,6 +253,8 @@ def load_v4_dataset(
             for row in csv.DictReader(fh, delimiter="\t"):
                 si = int(row["syn_v4_idx"])
                 ni = int(row["nat_v4_idx"])
+                if si in syn_to_nat_idx and syn_to_nat_idx[si] != ni:
+                    raise ValueError(f"Duplicate conflicting syn_v4_idx={si} in {pairs_p}")
                 syn_to_nat_idx[si] = ni
 
     view_specs = None
@@ -218,6 +296,8 @@ def load_v4_dataset(
         syn_to_nat_idx=syn_to_nat_idx,
         view_specs=view_specs,
         crop_view_of=crop_view_of,
+        split_version=str(prov["version"]),
+        split_sha256=str(prov["split_sha256"]),
     )
 
 
@@ -251,6 +331,52 @@ def _resolve_protocol(
     return ho_archs, ho_cells, cond_f, cells_f
 
 
+def _pick_best_oob_subfold(ds: V4Dataset, oob_fold: int, n_sub: int) -> int:
+    """Pick the subfold of `oob_fold` with the highest effective family diversity (`min(bg_nat_neff, all_neff)`),
+    preventing a single mega-component from dominating 1-shard OOB validation/calibration.
+    Deterministic function of `(shards, roles, component_ids)` — independent of protocol & labels."""
+    if n_sub <= 1:
+        return 0
+    best_s = 0
+    best_score = (-1.0, -1.0)
+    for s in range(n_sub):
+        sh = oob_fold * n_sub + s
+        idxs = np.flatnonzero(ds.shards == sh)
+        if len(idxs) == 0:
+            continue
+        _, all_cnts = np.unique(ds.component_ids[idxs], return_counts=True)
+        all_neff = float((all_cnts.sum() ** 2) / max(1.0, float(np.sum(all_cnts.astype(np.float64) ** 2))))
+        bg_idxs = [int(i) for i in idxs.tolist() if ds.roles[int(i)] == "bg_nat"]
+        if bg_idxs:
+            _, bg_cnts = np.unique(ds.component_ids[bg_idxs], return_counts=True)
+            bg_neff = float((bg_cnts.sum() ** 2) / max(1.0, float(np.sum(bg_cnts.astype(np.float64) ** 2))))
+        else:
+            bg_neff = 0.0
+        score = (min(bg_neff, all_neff), bg_neff)
+        if score > best_score:
+            best_score = score
+            best_s = s
+    return best_s
+
+
+def _waterfill_bg_weights(existing_mf: np.ndarray, alloc_total: float) -> np.ndarray:
+    """Distribute `alloc_total` across `bg_nat` rows by raising them to a common weight floor `tau`,
+    `w_bg[i] = max(0, tau - existing_mf[i])`, eliminating double-dipping on paired `bg_nat` rows."""
+    n = len(existing_mf)
+    if n == 0 or alloc_total <= 0.0:
+        return np.zeros(n, dtype=np.float32)
+    ex = np.asarray(existing_mf, dtype=np.float64)
+    lo = 0.0
+    hi = float(alloc_total / max(1, n) + float(np.max(ex)) + 1.0)
+    for _ in range(60):
+        mid = 0.5 * (lo + hi)
+        if float(np.sum(np.maximum(0.0, mid - ex))) < alloc_total:
+            lo = mid
+        else:
+            hi = mid
+    return np.maximum(0.0, hi - ex).astype(np.float32)
+
+
 def build_v4_split(
     ds: V4Dataset,
     test_fold: int = 0,
@@ -258,16 +384,20 @@ def build_v4_split(
     oob_shards_count: int = 1,
     bg_stratum_shares: Optional[Dict[int, float]] = None,
     min_bg_weight_frac: float = 0.25,
+    min_stratum_bg_share: float = 0.08,
 ) -> V4Split:
     """Build a strictly zero-leakage train / OOB-val / test split from `V4Dataset`.
 
     - `test_fold ∈ {0..4}` uses the 2 shards `{2*test_fold, 2*test_fold+1}` (20% of corpus).
-    - `oob_shards_count ∈ {1, 2}` takes 1 shard (10%, ~3.6k unbiased nat) or 2 shards (20%, ~7.2k nat)
-      from `(test_fold + 1) % 5`.
+    - `oob_shards_count ∈ {1, 2}` takes 1 shard (the higher-`N_eff` subfold of `(test_fold + 1) % 5`)
+      or 2 shards (20%, ~6.7k nat) from `(test_fold + 1) % 5`.
     - Training uses the remaining 7 shards (70%) or 6 shards (60%).
     - Every shard is a disjoint union of `<25%-ID` + exact-template + matched-pair connected components,
       so train/OOB/test have 0.00% cross-shard homology, template, or matched-pair leakage!
     - In LOAO/LOFO/LOCO protocols, `bg_nat` (`Nat12k + AuxV26`) suffers ZERO amputation!
+    - Training negatives preserve exact `25/25/25/25` per-stratum totals while water-filling `w_bg`
+      over `bg_nat` (eliminating paired `bg_nat` double-dipping) and enforcing a global `min_stratum_bg_share`
+      safety floor (`0.08` default) so no stratum's unpaired background is starved in holdout protocols.
     """
     n_folds = int(ds.metadata["n_folds"])
     n_sub = int(ds.metadata["n_subfolds"])
@@ -279,7 +409,11 @@ def build_v4_split(
 
     test_shard_set = {test_fold * n_sub + s for s in range(n_sub)}
     oob_fold = (test_fold + 1) % n_folds
-    oob_shard_set = {oob_fold * n_sub + s for s in range(oob_shards_count)}
+    if oob_shards_count == 1:
+        best_oob_sub = _pick_best_oob_subfold(ds, oob_fold, n_sub)
+        oob_shard_set = {oob_fold * n_sub + best_oob_sub}
+    else:
+        oob_shard_set = {oob_fold * n_sub + s for s in range(oob_shards_count)}
     train_shard_set = set(range(n_shards)) - test_shard_set - oob_shard_set
     assert test_shard_set.isdisjoint(oob_shard_set)
     assert train_shard_set.isdisjoint(test_shard_set)
@@ -299,6 +433,12 @@ def build_v4_split(
 
     for idx in range(len(ds.all_seqs)):
         sh = int(ds.shards[idx])
+        if not (0 <= sh < n_shards):
+            raise ValueError(f"Row {idx} shard={sh} out of range [0, {n_shards - 1}]")
+        if int(ds.folds[idx]) != sh // n_sub or int(ds.subfolds[idx]) != sh % n_sub:
+            raise ValueError(
+                f"Row {idx} shard/fold/subfold mismatch: shard={sh}, fold={ds.folds[idx]}, subfold={ds.subfolds[idx]}"
+            )
         role = ds.roles[idx]
         if role == "syn":
             c = ds.cells[idx]
@@ -322,6 +462,8 @@ def build_v4_split(
                 ):
                     test_syn_by_cell_lists[c].append(idx)
         elif role == "bg_nat":
+            if int(ds.nat_strata_ids[idx]) < 0:
+                raise ValueError(f"bg_nat row {idx} has invalid nat_stratum={ds.nat_strata[idx]!r}")
             if sh in train_shard_set:
                 bg_nat_train_list.append(idx)
             elif sh in oob_shard_set:
@@ -329,8 +471,10 @@ def build_v4_split(
             elif sh in test_shard_set:
                 test_nat_list.append(idx)
         elif role == "mf_train_only":
-            # Only pulled in below if paired to an active training synthetic!
-            pass
+            if int(ds.nat_strata_ids[idx]) < 0:
+                raise ValueError(f"mf_train_only row {idx} has invalid nat_stratum={ds.nat_strata[idx]!r}")
+        else:
+            raise ValueError(f"Row {idx} has unknown role={role!r}")
 
     pos_canon = np.array(pos_train_list, dtype=np.int64)
     w_pos = v27.compute_v27_pos_cell_weights(pos_train_cells, grad_budgets=v27.DEFAULT_V3_SYN_CELL_GRAD_BUDGETS)
@@ -360,6 +504,7 @@ def build_v4_split(
     target_shares = bg_stratum_shares if bg_stratum_shares is not None else {i: 0.25 for i in range(len(NAT_STRATA_ORDER))}
     w_pos_tot = float(np.sum(w_pos))
 
+    mf_scale = 1.0
     if matched_nat_sorted:
         bg_n = len(neg_bg_canon)
         extra_mf_g: List[int] = []
@@ -374,19 +519,46 @@ def build_v4_split(
                 extra_mf_st.append(int(ds.nat_strata_ids[g]))
         n_mf_only_added = len(extra_mf_g)
 
+        bg_strata_uniq = [int(sid) for sid in np.unique(st_neg_bg) if int(sid) >= 0]
+
+        # Global safety floor (`min_stratum_bg_share`): if any stratum's matched-family mass would
+        # leave less than `min_stratum_bg_share` (default 8%) for `bg_nat`, apply ONE uniform global
+        # scale `mf_scale <= 1.0` to all matched pairs (never per-stratum, avoiding stratum-conditional
+        # paired pos:neg logit bias) while preserving exact 25/25/25/25 total negative stratum mass.
+        w_mf_by_st_raw: Dict[int, float] = defaultdict(float)
+        for g, wm in matched_nat_w_by_g.items():
+            sid_g = int(ds.nat_strata_ids[g])
+            if sid_g >= 0:
+                w_mf_by_st_raw[sid_g] += float(wm)
+        if len(bg_strata_uniq) >= 2 and float(min_stratum_bg_share) > 0.0 and w_pos_tot > 0.0:
+            des_by_st = {sid: float(target_shares.get(sid, 0.25)) for sid in bg_strata_uniq}
+            sum_des = max(1e-6, sum(des_by_st.values()))
+            max_ratio = 0.0
+            for sid in bg_strata_uniq:
+                sh_s = des_by_st[sid] / sum_des
+                bg_floor_abs = min(float(min_stratum_bg_share), 0.5 * sh_s)
+                max_mf_sh = max(1e-6, sh_s - bg_floor_abs)
+                ratio_s = w_mf_by_st_raw.get(sid, 0.0) / (w_pos_tot * max_mf_sh)
+                if ratio_s > max_ratio:
+                    max_ratio = ratio_s
+            if max_ratio > 1.0:
+                mf_scale = 1.0 / max_ratio
+                matched_nat_w_by_g = {g: float(wm * mf_scale) for g, wm in matched_nat_w_by_g.items()}
+
         w_mf_sum = float(sum(matched_nat_w_by_g.values()))
         target_bg_w = max(float(min_bg_weight_frac) * w_pos_tot, w_pos_tot - w_mf_sum)
         tot_neg_target = target_bg_w + w_mf_sum
 
         # Account for matched-family negative mass per stratum BEFORE allocating `w_bg`, so total
-        # training negative mass (`w_bg + w_mf`) stays balanced (`25/25/25/25`) across all protocols!
+        # training negative mass (`w_bg + w_mf`) stays balanced (`25/25/25/25`) across all protocols,
+        # and water-fill `w_bg` on `bg_nat` so paired `bg_nat` rows are not double-dipped!
         w_mf_by_st: Dict[int, float] = defaultdict(float)
         for g, wm in matched_nat_w_by_g.items():
             sid_g = int(ds.nat_strata_ids[g])
             if sid_g >= 0:
                 w_mf_by_st[sid_g] += float(wm)
 
-        bg_strata_uniq = [int(sid) for sid in np.unique(st_neg_bg) if int(sid) >= 0]
+        w_mf_on_bg = np.array([matched_nat_w_by_g.get(int(g), 0.0) for g in neg_bg_canon.tolist()], dtype=np.float64)
         if len(bg_strata_uniq) >= 2:
             des_by_st = {sid: float(target_shares.get(sid, 0.25)) for sid in bg_strata_uniq}
             sum_des = max(1e-6, sum(des_by_st.values()))
@@ -396,13 +568,13 @@ def build_v4_split(
                 bg_floor_s = 0.05 * target_bg_w * sh_s
                 raw_rem[sid] = max(bg_floor_s, tot_neg_target * sh_s - w_mf_by_st.get(sid, 0.0))
             sum_rem = max(1e-6, sum(raw_rem.values()))
-            w_bg = np.ones(len(neg_bg_canon), dtype=np.float32)
+            w_bg = np.zeros(len(neg_bg_canon), dtype=np.float32)
             for sid in bg_strata_uniq:
                 m_s = st_neg_bg == sid
                 alloc_s = target_bg_w * (raw_rem[sid] / sum_rem)
-                w_bg[m_s] = float(alloc_s / max(1, int(np.sum(m_s))))
+                w_bg[m_s] = _waterfill_bg_weights(w_mf_on_bg[m_s], float(alloc_s))
         else:
-            w_bg = np.full(len(neg_bg_canon), float(target_bg_w / max(1, len(neg_bg_canon))), dtype=np.float32)
+            w_bg = _waterfill_bg_weights(w_mf_on_bg, float(target_bg_w))
 
         if extra_mf_g:
             neg_canon = np.concatenate([neg_bg_canon, np.array(extra_mf_g, dtype=np.int64)])
@@ -515,4 +687,15 @@ def build_v4_split(
         n_mf_only_nat_train=n_mf_only_added,
         held_out_archs=tuple(sorted(ho_archs)),
         held_out_cells=tuple(sorted(ho_cells)),
+        oob_id_filter_stats={
+            "mode": "v4_disjoint_component_shards",
+            "oob_shards": list(sorted(oob_shard_set)),
+            "n_oob_nat": int(len(oob_val_nat_global)),
+            "n_oob_syn": int(len(oob_val_syn_global)),
+            "n_oob_cells": int(len(oob_cell_names)),
+            "cross_shard_component_overlap": 0,
+            "mf_scale": round(float(mf_scale), 4),
+        },
+        split_version=ds.split_version,
+        split_sha256=ds.split_sha256,
     )

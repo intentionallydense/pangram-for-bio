@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground);
+    line-height: 1.4;
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 10px);
+    padding: 16px;
+    width: 100%;
+  }
+  .panel-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .panel-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--foreground);
+    letter-spacing: -0.01em;
+  }
+  .panel-sub {
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 10px;
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+  }
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  .mono {
+    font-family: var(--font-mono, ui-monospace, monospace);
+  }
+</style>
+</head>
+<body>
+<div class="stack">
+
+  <!-- PANEL 1: MODEL PROGRESSION LADDER -->
+  <div class="panel">
+    <div class="panel-hdr">
+      <span class="panel-title">ESM-2 650M v4.4 Progression — Matched Folds [0, 1] vs Fold-0 LOAO-4</span>
+      <span class="panel-sub">Metric: CB pAUC@2% (balanced)</span>
+    </div>
+    <div class="legend">
+      <span class="leg-item"><span class="swatch" style="background: var(--chart-1);"></span>In-Distribution Main (Folds 0+1)</span>
+      <span class="leg-item"><span class="swatch" style="background: var(--chart-2);"></span>Out-of-Architecture LOAO-4 Mean (Fold 0)</span>
+      <span class="leg-item"><span class="swatch" style="background: var(--chart-3);"></span>50/50 Blend (Zero-Leakage OOB-Z)</span>
+    </div>
+    <svg viewBox="0 0 680 308" height="308" aria-label="Model progression bar chart">
+      <defs>
+        <style>
+          .lbl { font-size: 11.5px; fill: var(--foreground); }
+          .lbl-bold { font-size: 11.5px; font-weight: 650; fill: var(--foreground); }
+          .val { font-size: 10.5px; font-family: var(--font-mono, monospace); fill: var(--foreground); }
+          .val-bold { font-size: 10.5px; font-weight: 700; font-family: var(--font-mono, monospace); fill: var(--foreground); }
+          .axis { font-size: 10px; font-family: var(--font-mono, monospace); fill: var(--muted-foreground); }
+          .grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2,3; }
+        </style>
+      </defs>
+
+      <!-- Axis scale: domain [0.56, 0.77] -> x in [198, 636], span = 438px -> 2085.71 px per 1.0 -->
+      <!-- Grid lines at 0.60, 0.65, 0.70, 0.75 -->
+      <line x1="281.4" y1="6" x2="281.4" y2="282" class="grid" />
+      <line x1="385.7" y1="6" x2="385.7" y2="282" class="grid" />
+      <line x1="490.0" y1="6" x2="490.0" y2="282" class="grid" />
+      <line x1="594.3" y1="6" x2="594.3" y2="282" class="grid" />
+      <line x1="198" y1="282" x2="640" y2="282" stroke="var(--border)" stroke-width="1" />
+
+      <text x="198" y="298" text-anchor="middle" class="axis">0.56</text>
+      <text x="281.4" y="298" text-anchor="middle" class="axis">0.60</text>
+      <text x="385.7" y="298" text-anchor="middle" class="axis">0.65</text>
+      <text x="490.0" y="298" text-anchor="middle" class="axis">0.70</text>
+      <text x="594.3" y="298" text-anchor="middle" class="axis">0.75</text>
+
+      <!-- Row helper: y_top = 12 + idx*33 (8 rows -> ends at 276) -->
+      <!-- 0: Pangram LP (ens3): Main=0.6634 (w=215.7), LOAO=0.5908 (w=64.2) -->
+      <text x="190" y="27" text-anchor="end" class="lbl">Pangram LP (L33, 3-sd)</text>
+      <rect x="198" y="12" width="215.7" height="11" rx="2" fill="var(--chart-1)" opacity="0.72" />
+      <text x="418" y="21" class="val">0.6634</text>
+      <rect x="198" y="24" width="64.2" height="11" rx="2" fill="var(--chart-2)" opacity="0.72" />
+      <text x="267" y="33" class="val">0.5908</text>
+
+      <!-- 1: Phase-2 v1 L12..33 LoRA r=8: Main=0.6869 (w=264.7), LOAO=0.6039 (w=91.6) -->
+      <text x="190" y="60" text-anchor="end" class="lbl">L12–33 LoRA r=8 (lr 1.2e-4)</text>
+      <rect x="198" y="45" width="264.7" height="11" rx="2" fill="var(--chart-1)" opacity="0.78" />
+      <text x="467" y="54" class="val">0.6869</text>
+      <rect x="198" y="57" width="91.6" height="11" rx="2" fill="var(--chart-2)" opacity="0.78" />
+      <text x="294" y="66" class="val">0.6039</text>
+
+      <!-- 2: Phase-1 188d d=128 ens3: Main=0.7194 (w=332.5), LOAO=0.6137 (w=112.0) -->
+      <text x="190" y="93" text-anchor="end" class="lbl">Phase-1 188d Head (3-sd)</text>
+      <rect x="198" y="78" width="332.5" height="11" rx="2" fill="var(--chart-1)" opacity="0.82" />
+      <text x="535" y="87" class="val">0.7194</text>
+      <rect x="198" y="90" width="112.0" height="11" rx="2" fill="var(--chart-2)" opacity="0.82" />
+      <text x="315" y="99" class="val">0.6137</text>
+
+      <!-- 3: Job A L6+L32+L33 pc64 logit2: Main=0.7302 (w=355.0), LOAO=0.6252 (w=136.0) -->
+      <text x="190" y="126" text-anchor="end" class="lbl">Frozen L6+32+33 pc64 (3-sd)</text>
+      <rect x="198" y="111" width="355.0" height="11" rx="2" fill="var(--chart-1)" opacity="0.90" />
+      <text x="557" y="120" class="val">0.7302</text>
+      <rect x="198" y="123" width="136.0" height="11" rx="2" fill="var(--chart-2)" opacity="0.90" />
+      <text x="339" y="132" class="val">0.6252</text>
+
+      <!-- 4: Job B L1..33 LoRA r=2: Main=0.7184 (w=330.4), LOAO=0.6268 (w=139.3) -->
+      <text x="190" y="159" text-anchor="end" class="lbl">L1–33 LoRA r=2 (1-sd)</text>
+      <rect x="198" y="144" width="330.4" height="11" rx="2" fill="var(--chart-1)" opacity="0.86" />
+      <text x="533" y="153" class="val">0.7184</text>
+      <rect x="198" y="156" width="139.3" height="11" rx="2" fill="var(--chart-2)" opacity="0.86" />
+      <text x="342" y="165" class="val">0.6268</text>
+
+      <!-- 5: Job B L1..33 LoRA r=4: Main=0.7278 (w=350.0), LOAO=0.6306 (w=147.2) -->
+      <text x="190" y="192" text-anchor="end" class="lbl">L1–33 LoRA r=4 (1-sd)</text>
+      <rect x="198" y="177" width="350.0" height="11" rx="2" fill="var(--chart-1)" opacity="0.92" />
+      <text x="553" y="186" class="val">0.7278</text>
+      <rect x="198" y="189" width="147.2" height="11" rx="2" fill="var(--chart-2)" opacity="0.92" />
+      <text x="350" y="198" class="val">0.6306</text>
+
+      <!-- 6: Job B L1..33 LoRA r=8: Main=0.7316 (w=357.9), LOAO=0.6310 (w=148.1) -->
+      <text x="190" y="225" text-anchor="end" class="lbl-bold">L1–33 LoRA r=8 (1-sd)</text>
+      <rect x="198" y="210" width="357.9" height="11" rx="2" fill="var(--chart-1)" />
+      <text x="560" y="219" class="val-bold">0.7316</text>
+      <rect x="198" y="222" width="148.1" height="11" rx="2" fill="var(--chart-2)" />
+      <text x="351" y="231" class="val-bold">0.6310</text>
+
+      <!-- 7: 50/50 Blend: Main=0.7513 (w=399.0), LOAO=0.6424 (w=171.9) -->
+      <text x="190" y="258" text-anchor="end" class="lbl-bold">50/50 Blend (Frozen + LoRA)</text>
+      <rect x="198" y="243" width="399.0" height="11" rx="2" fill="var(--chart-3)" />
+      <text x="601" y="252" class="val-bold">0.7513</text>
+      <rect x="198" y="255" width="171.9" height="11" rx="2" fill="var(--chart-3)" opacity="0.68" />
+      <text x="375" y="264" class="val-bold">0.6424</text>
+    </svg>
+  </div>
+
+  <!-- PANEL 2: OUT-OF-ARCHITECTURE GENERALIZATION COMPLEMENTARITY -->
+  <div class="panel">
+    <div class="panel-hdr">
+      <span class="panel-title">Fold-0 Held-Out Generalization — Complementarity Across Protocols</span>
+      <span class="panel-sub">Frozen Multi-Layer Head vs All-Layer LoRA vs 50/50 Blend (CB pAUC@2% bal)</span>
+    </div>
+    <div class="legend">
+      <span class="leg-item"><span class="swatch" style="background: var(--muted-foreground);"></span>Phase-1 188d (3-sd)</span>
+      <span class="leg-item"><span class="swatch" style="background: var(--chart-1);"></span>Frozen L6+32+33 pc64 (logit2)</span>
+      <span class="leg-item"><span class="swatch" style="background: var(--chart-2);"></span>L1–33 LoRA r=8 (1-sd)</span>
+      <span class="leg-item"><span class="swatch" style="background: var(--chart-3);"></span>50/50 Zero-Leakage Blend</span>
+    </div>
+    <svg viewBox="0 0 680 226" height="226" aria-label="Generalization protocol comparison">
+      <!-- Y scale: domain [0.54, 0.70] -> y in [190, 22], height = 168px -> 1050 px per 1.0 -->
+      <!-- Grid: 0.55 (y=179.5), 0.60 (y=127.0), 0.65 (y=74.5), 0.70 (y=22.0) -->
+      <line x1="48" y1="22" x2="664" y2="22" class="grid" />
+      <line x1="48" y1="74.5" x2="664" y2="74.5" class="grid" />
+      <line x1="48" y1="127" x2="664" y2="127" class="grid" />
+      <line x1="48" y1="179.5" x2="664" y2="179.5" class="grid" />
+      <line x1="48" y1="190" x2="664" y2="190" stroke="var(--border)" stroke-width="1" />
+
+      <text x="42" y="25" text-anchor="end" class="axis">0.70</text>
+      <text x="42" y="77.5" text-anchor="end" class="axis">0.65</text>
+      <text x="42" y="130" text-anchor="end" class="axis">0.60</text>
+      <text x="42" y="182.5" text-anchor="end" class="axis">0.55</text>
+
+      <!-- 5 groups, centers at 112, 234, 356, 478, 600. Bar width = 20, gap = 3, total group width = 89 (left = c - 44.5) -->
+      <!-- Group 1: Dayhoff (c=112, x0=67.5) | 0.6535, 0.6522, 0.6673, 0.6778 -->
+      <rect x="67.5"  y="70.8"  width="20" height="119.2" rx="2" fill="var(--muted-foreground)" opacity="0.55" />
+      <rect x="90.5"  y="72.2"  width="20" height="117.8" rx="2" fill="var(--chart-1)" />
+      <rect x="113.5" y="56.3"  width="20" height="133.7" rx="2" fill="var(--chart-2)" />
+      <rect x="136.5" y="45.3"  width="20" height="144.7" rx="2" fill="var(--chart-3)" />
+      <text x="146.5" y="40.5" text-anchor="middle" class="val-bold">.678</text>
+      <text x="112" y="208" text-anchor="middle" class="lbl">Dayhoff</text>
+
+      <!-- Group 2: EvoDiff (c=234, x0=189.5) | 0.6276, 0.6553, 0.6616, 0.6773 -->
+      <rect x="189.5" y="98.0"  width="20" height="92.0"  rx="2" fill="var(--muted-foreground)" opacity="0.55" />
+      <rect x="212.5" y="68.9"  width="20" height="121.1" rx="2" fill="var(--chart-1)" />
+      <rect x="235.5" y="62.3"  width="20" height="127.7" rx="2" fill="var(--chart-2)" />
+      <rect x="258.5" y="45.8"  width="20" height="144.2" rx="2" fill="var(--chart-3)" />
+      <text x="268.5" y="41.0" text-anchor="middle" class="val-bold">.677</text>
+      <text x="234" y="208" text-anchor="middle" class="lbl">EvoDiff</text>
+
+      <!-- Group 3: PoET-2 (c=356, x0=311.5) | 0.6162, 0.6265, 0.6300, 0.6408 -->
+      <rect x="311.5" y="110.0" width="20" height="80.0"  rx="2" fill="var(--muted-foreground)" opacity="0.55" />
+      <rect x="334.5" y="99.2"  width="20" height="90.8"  rx="2" fill="var(--chart-1)" />
+      <rect x="357.5" y="95.5"  width="20" height="94.5"  rx="2" fill="var(--chart-2)" />
+      <rect x="380.5" y="84.2"  width="20" height="105.8" rx="2" fill="var(--chart-3)" />
+      <text x="390.5" y="79.5" text-anchor="middle" class="val-bold">.641</text>
+      <text x="356" y="208" text-anchor="middle" class="lbl">PoET-2</text>
+
+      <!-- Group 4: ProtMamba (c=478, x0=433.5) | 0.5577, 0.5668, 0.5651, 0.5737 -->
+      <rect x="433.5" y="171.4" width="20" height="18.6"  rx="2" fill="var(--muted-foreground)" opacity="0.55" />
+      <rect x="456.5" y="161.9" width="20" height="28.1"  rx="2" fill="var(--chart-1)" />
+      <rect x="479.5" y="163.6" width="20" height="26.4"  rx="2" fill="var(--chart-2)" />
+      <rect x="502.5" y="154.6" width="20" height="35.4"  rx="2" fill="var(--chart-3)" />
+      <text x="512.5" y="149.8" text-anchor="middle" class="val-bold">.574</text>
+      <text x="478" y="208" text-anchor="middle" class="lbl">ProtMamba</text>
+
+      <!-- Group 5: ESM Lineage Strict (c=600, x0=555.5) | 0.6268, 0.6407, 0.6199, 0.6461 -->
+      <rect x="555.5" y="98.9"  width="20" height="91.1"  rx="2" fill="var(--muted-foreground)" opacity="0.55" />
+      <rect x="578.5" y="84.3"  width="20" height="105.7" rx="2" fill="var(--chart-1)" />
+      <rect x="601.5" y="106.1" width="20" height="83.9"  rx="2" fill="var(--chart-2)" />
+      <rect x="624.5" y="78.6"  width="20" height="111.4" rx="2" fill="var(--chart-3)" />
+      <text x="634.5" y="73.8" text-anchor="middle" class="val-bold">.646</text>
+      <text x="600" y="208" text-anchor="middle" class="lbl">ESM-Strict</text>
+    </svg>
+  </div>
+
+</div>
+</body>
+</html>

@@ -13,6 +13,7 @@ wheels/
 round2/.natural_build/
 round2/.natural_sprot_cache.fasta
 round2/v4_split/_mmseqs_cache/
+round2/v4_split/_pinned_v42_snapshot/
 
 # Regenerable caches, cloned third-party repos, and ESM2 embedding blobs
 round2/inputs_cache/
@@ -36,6 +37,16 @@ vast/_verify_cache/
 _ALL_DONE
 round2/*.log
 round2/pangram_lora_v3/*.log
+round2/esm2_v44_sweep/*.log
+round2/esm2_v44_sweep/lora/.claims/
+round2/esm2_v44_layer_ablation/*.log
+round2/esm2_v44_head_2x2/*.log
+round2/esm2_v44_head_export/*.log
+round2/esm2_v44_lora_all33/*.log
+round2/esm2_v44_lora_all33/lora/.claims/
+round2/progen3_3b_v44_frozen/*.log
+**/_pending_jobs.json
+sequences_wave*_filtered/.esmfold_qc_cache*.json
 round2/ablation_*/*.log
 round2/ablation_*/*/*.log
 round2/archive_*/*.log
@@ -56,3 +67,6 @@ sequences_wave7_canary/
 sequences_wave7_canary_filtered/
 sequences_wave71_canary/
 sequences_wave71_canary_filtered/
+sequences_wave72/
+sequences_wave72_canary/
+sequences_wave72_canary_filtered/

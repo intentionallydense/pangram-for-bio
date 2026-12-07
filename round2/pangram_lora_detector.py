@@ -1041,7 +1041,7 @@ class PangramBackboneLoRADetector(nn.Module):
         self.attn_dropout = float(attn_dropout)
         self.target_projs = tuple(target_projs)
         self.freeze_head_completely = bool(freeze_head_completely)
-        self.ckpt_every_n = max(1, int(ckpt_every_n))
+        self.ckpt_every_n = max(0, int(ckpt_every_n))
 
         if backbone_kind == "esm2_650m":
             self.backbone = patch_esm2_sdpa(backbone)
@@ -1312,6 +1312,17 @@ class FrozenHLastCache:
     ragged_proj: np.ndarray       # (Total_tokens, K_basis) float16
     ragged_aa: np.ndarray         # (Total_tokens,) uint8
     view_offsets: np.ndarray      # (N_views + 1,) int64
+    split_version: str = ""
+    split_sha256: str = ""
+
+
+def verify_frozen_hlast_cache_provenance(cache: FrozenHLastCache, expected_split_sha256: str) -> None:
+    """Refuse to reuse a `FrozenHLastCache` whose `split_sha256` disagrees with (or is missing for) the active split."""
+    if expected_split_sha256 and cache.split_sha256 != expected_split_sha256:
+        raise RuntimeError(
+            f"FrozenHLastCache provenance mismatch: cache split_sha256={cache.split_sha256!r} != "
+            f"dataset split_sha256={expected_split_sha256!r}!"
+        )
 
 
 @torch.no_grad()
@@ -1325,6 +1336,8 @@ def extract_frozen_hlast_cache(
     samples_per_nat: int = 16,
     seed: int = 42,
     log_prefix: str = "",
+    split_version: str = "",
+    split_sha256: str = "",
 ) -> FrozenHLastCache:
     """Run two fast `no_grad` passes (`Pass 1`: `n_naturals` for exact per-natural AA stats & `k_basis`
     span; `Pass 2`: all `view_specs` sorted by length for exact `mean_h_raw`, `h_eos_raw`, and ragged
@@ -1455,6 +1468,8 @@ def extract_frozen_hlast_cache(
         ragged_proj=ragged_proj,
         ragged_aa=ragged_aa,
         view_offsets=view_offsets,
+        split_version=str(split_version),
+        split_sha256=str(split_sha256),
     )
 
 

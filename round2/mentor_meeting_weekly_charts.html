@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pangram-Bio Weekly Progress Charts</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground);
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 10px);
+    padding: 16px;
+    width: 100%;
+  }
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .panel-title {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--foreground);
+    margin: 0;
+  }
+  .panel-sub {
+    font-size: 12px;
+    color: var(--muted-foreground);
+    margin: 0 0 12px 0;
+    line-height: 1.4;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--muted-foreground);
+    margin-bottom: 10px;
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .swatch-circle {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 520px) {
+    .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .kpi {
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius, 10px) - 2px);
+    padding: 8px 10px;
+  }
+  .kpi-label {
+    font-size: 10.5px;
+    color: var(--muted-foreground);
+    margin-bottom: 2px;
+  }
+  .kpi-val {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--foreground);
+  }
+  .kpi-delta {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 10.5px;
+    color: var(--success);
+    margin-top: 1px;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+  .mono {
+    font-family: var(--font-mono, ui-monospace, monospace);
+  }
+  .footnote {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    margin-top: 10px;
+    line-height: 1.45;
+  }
+  .stacked-wrap {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .stacked-label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted-foreground);
+    margin-bottom: 4px;
+  }
+  .stacked-bar {
+    display: flex;
+    height: 16px;
+    border-radius: 4px;
+    overflow: hidden;
+    width: 100%;
+    margin-bottom: 8px;
+    background: var(--muted);
+  }
+  .stacked-seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-weight: 600;
+    color: var(--background);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 600px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+  .sub-card {
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: calc(var(--radius, 10px) - 2px);
+    padding: 12px;
+  }
+  .sub-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--foreground);
+    margin: 0 0 8px 0;
+  }
+</style>
+</head>
+<body>
+<div class="stack">
+
+  <!-- PANEL 1: SYNTHETIC DATA MIX SHIFT -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">1. Synthetic Training Mix: Before (Waves 1–6) vs. After Synthetic Mirrors (Waves 1–7.1)</h2>
+    </div>
+    <p class="panel-sub">Active train-eligible synthetics by conditioning regime (solid segment = 1:1 clean matched-family mirror; translucent = unpaired).</p>
+
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="kpi-label">Active Train Syn</div>
+        <div class="kpi-val">67,902</div>
+        <div class="kpi-delta">+47.8% (from 45,933)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">1:1 Matched Pairs</div>
+        <div class="kpi-val">25,094</div>
+        <div class="kpi-delta">2.4× (22.7% → 37.0%)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Cond. Pair Rate</div>
+        <div class="kpi-val">82.4%</div>
+        <div class="kpi-delta">+12.9pp (struct+hom)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">3b Homolog FP Ratio</div>
+        <div class="kpi-val">1.43×</div>
+        <div class="kpi-delta">down from 2.31× (v2.7)</div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span class="legend-item"><span class="swatch" style="background:var(--muted-foreground);opacity:0.35"></span>Before W7+7.1 (total)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--muted-foreground)"></span>Before W7+7.1 (1:1 paired)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--chart-1);opacity:0.35"></span>After W7+7.1 (total)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--chart-1)"></span>After W7+7.1 (1:1 paired)</span>
+    </div>
+
+    <svg id="chart-syn-mix" viewBox="0 0 680 232" height="232" aria-label="Synthetic data mix before and after Wave 7"></svg>
+  </section>
+
+  <!-- PANEL 2: MATCHED-FAMILY NATURAL STRATA SHIFT -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">2. Matched-Family Natural Counterparts by Stratum (Pre-W7 vs. Post-W7+7.1)</h2>
+    </div>
+    <p class="panel-sub">Unique clean matched-family naturals (0 MMseqs2 hits vs. Nat12k, viral lockbox, or Clean W5.5 at -e 5e-2): 9,976 → 24,467 (2.45×).</p>
+
+    <div class="legend">
+      <span class="legend-item"><span class="swatch" style="background:var(--muted-foreground);opacity:0.55"></span>Pre-W7 (Waves 1–6 retro-matched, N=9,976)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--chart-2)"></span>Post-W7+7.1 (unified v3 pool, N=24,467)</span>
+    </div>
+
+    <svg id="chart-nat-strata" viewBox="0 0 680 198" height="198" aria-label="Matched-family natural strata shift"></svg>
+
+    <div class="stacked-wrap">
+      <div class="stacked-label-row">
+        <span><strong>Share shift across strata</strong> — Pre2021 dominance cut from 89.2% → 51.9%</span>
+        <span class="mono">DarkMatter: 5.1% → 35.9%</span>
+      </div>
+      <div style="font-size:10.5px;color:var(--muted-foreground);margin-bottom:3px;">Before W7+7.1 (N = 9,976)</div>
+      <div class="stacked-bar">
+        <div class="stacked-seg" style="width:5.13%;background:var(--chart-2);" title="DarkMatter 5.1%">5%</div>
+        <div class="stacked-seg" style="width:89.24%;background:var(--chart-1);" title="Pre2021_InDist 89.2%">Pre2021_InDist 89.2%</div>
+        <div class="stacked-seg" style="width:5.49%;background:var(--chart-3);" title="Post2021 5.5%">5%</div>
+        <div class="stacked-seg" style="width:0.14%;background:var(--chart-4);" title="Excised 0.1%"></div>
+      </div>
+      <div style="font-size:10.5px;color:var(--muted-foreground);margin-bottom:3px;">After W7+7.1 (N = 24,467)</div>
+      <div class="stacked-bar" style="margin-bottom:6px;">
+        <div class="stacked-seg" style="width:35.93%;background:var(--chart-2);" title="DarkMatter 35.9%">DarkMatter 35.9%</div>
+        <div class="stacked-seg" style="width:51.87%;background:var(--chart-1);" title="Pre2021_InDist 51.9%">Pre2021_InDist 51.9%</div>
+        <div class="stacked-seg" style="width:8.42%;background:var(--chart-3);" title="Post2021 8.4%">8.4%</div>
+        <div class="stacked-seg" style="width:3.78%;background:var(--chart-4);" title="Excised_Domains 3.8%"></div>
+      </div>
+      <div class="legend" style="margin-bottom:0;">
+        <span class="legend-item"><span class="swatch" style="background:var(--chart-2)"></span>DarkMatter (5.1% → 35.9%)</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--chart-1)"></span>Pre2021 (89.2% → 51.9%)</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--chart-3)"></span>Post2021 (5.5% → 8.4%)</span>
+        <span class="legend-item"><span class="swatch" style="background:var(--chart-4)"></span>Excised (0.1% → 3.8%)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL 3: ESM-2 HEAD VS PANGRAM LORA VS TRANCEPTION -->
+  <section class="panel">
+    <div class="panel-header">
+      <h2 class="panel-title">3. Backbone &amp; Architecture Shootout: ESM-2 Heads vs. Pangram Attn-LoRA vs. Tranception</h2>
+    </div>
+    <p class="panel-sub">Fold-0 &lt;25%-ID OOB validation (cb_pAUC@2% primary bar; OOB TPR@1% shown at right). Isolates readout nonlinearity, mid-layer taps, LoRA, and backbone choice.</p>
+
+    <div class="legend">
+      <span class="legend-item"><span class="swatch" style="background:var(--chart-1)"></span>ESM-2 650M Frozen (3-seed)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--chart-3)"></span>ESM-2 650M Pangram Attn-LoRA (1-seed, 3 ep)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--chart-5)"></span>Tranception Large Frozen (3-seed)</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--chart-4)"></span>Tranception Large Pangram Attn-LoRA (1-seed, 3 ep)</span>
+    </div>
+
+    <svg id="chart-shootout" viewBox="0 0 680 306" height="306" aria-label="ESM-2 vs Pangram LoRA vs Tranception OOB comparison"></svg>
+
+    <div class="two-col" style="margin-top:12px;">
+      <div class="sub-card">
+        <div class="sub-title">Attn-LoRA Epoch Trajectory (Fold-0 OOB cb_pAUC@2%)</div>
+        <svg id="chart-epochs" viewBox="0 0 360 158" height="158" aria-label="LoRA epoch trajectory"></svg>
+      </div>
+      <div class="sub-card">
+        <div class="sub-title">Gap Decomposition (ESM-2 &amp; Backbone)</div>
+        <svg id="chart-decomp" viewBox="0 0 260 158" height="158" aria-label="Gap decomposition"></svg>
+      </div>
+    </div>
+
+    <p class="footnote">
+      Note: ESM-2 ep 1 OOB was truncated by the remote status poller (dashed segment connects exact logged ep 0 = 0.6668 → ep 2 = 0.7006 → ep 3 = 0.7064, ||dW_attn|| = 7.66, still climbing). Tranception logged all epochs (0.5877 → 0.5998 → 0.6144 → 0.6165, ||dW_attn|| = 14.06, plateauing).
+    </p>
+  </section>
+
+</div>
+
+<script>
+const SVG_NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs = {}, text = null) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (text !== null) node.textContent = text;
+  return node;
+}
+
+/* =========================================================
+   CHART 1: SYNTHETIC DATA MIX SHIFT (BEFORE VS AFTER W7+7.1)
+   ========================================================= */
+(function renderSynMix() {
+  const svg = document.getElementById("chart-syn-mix");
+  const data = [
+    { label: "Unconditional",     sub: "20 cells", before: 31575, beforePair: 833,   after: 38655, afterPair: 1932,  mult: "+22%" },
+    { label: "Homolog-cond.",     sub: "3 cells",  before: 6487,  beforePair: 4930,  after: 15588, afterPair: 13630, mult: "2.4×" },
+    { label: "Structure / InvF.", sub: "6 cells",  before: 6854,  beforePair: 4336,  after: 11882, afterPair: 8998,  mult: "1.7×" },
+    { label: "Enzyme (ZymCTRL)",  sub: "2 cells",  before: 1017,  beforePair: 338,   after: 1777,  afterPair: 534,   mult: "+75%" }
+  ];
+  const left = 128, right = 500, top = 12, rowH = 50, maxVal = 40000;
+  const x = v => left + (v / maxVal) * (right - left);
+
+  // Gridlines
+  [0, 10000, 20000, 30000, 40000].forEach(tick => {
+    const tx = x(tick);
+    svg.appendChild(el("line", { x1: tx, x2: tx, y1: top, y2: top + data.length * rowH - 8, stroke: "var(--border)", "stroke-width": 1, "stroke-dasharray": tick === 0 ? "" : "2,3" }));
+    svg.appendChild(el("text", { x: tx, y: top + data.length * rowH + 8, "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": 10, class: "mono" }, tick === 0 ? "0" : (tick / 1000) + "k"));
+  });
+
+  data.forEach((d, i) => {
+    const y0 = top + i * rowH;
+    // Category labels
+    svg.appendChild(el("text", { x: left - 10, y: y0 + 16, "text-anchor": "end", fill: "var(--foreground)", "font-size": 12, "font-weight": 600 }, d.label));
+    svg.appendChild(el("text", { x: left - 10, y: y0 + 30, "text-anchor": "end", fill: "var(--muted-foreground)", "font-size": 10.5 }, d.sub));
+
+    // Before bar (total + paired)
+    const bh = 13;
+    svg.appendChild(el("rect", { x: left, y: y0 + 4, width: Math.max(2, x(d.before) - left), height: bh, rx: 3, fill: "var(--muted-foreground)", opacity: 0.30 }));
+    svg.appendChild(el("rect", { x: left, y: y0 + 4, width: Math.max(2, x(d.beforePair) - left), height: bh, rx: 3, fill: "var(--muted-foreground)", opacity: 0.85 }));
+    const bPct = ((d.beforePair / d.before) * 100).toFixed(0);
+    svg.appendChild(el("text", { x: x(d.before) + 6, y: y0 + 14, fill: "var(--muted-foreground)", "font-size": 10.5, class: "mono" }, `${d.before.toLocaleString()} (${bPct}% paired)`));
+
+    // After bar (total + paired)
+    svg.appendChild(el("rect", { x: left, y: y0 + 21, width: Math.max(2, x(d.after) - left), height: bh, rx: 3, fill: "var(--chart-1)", opacity: 0.30 }));
+    svg.appendChild(el("rect", { x: left, y: y0 + 21, width: Math.max(2, x(d.afterPair) - left), height: bh, rx: 3, fill: "var(--chart-1)" }));
+    const aPct = ((d.afterPair / d.after) * 100).toFixed(0);
+    svg.appendChild(el("text", { x: x(d.after) + 6, y: y0 + 31, fill: "var(--foreground)", "font-size": 10.5, "font-weight": 600, class: "mono" }, `${d.after.toLocaleString()} (${aPct}% paired) · ${d.mult}`));
+  });
+})();
+
+/* =========================================================
+   CHART 2: MATCHED-FAMILY NATURAL STRATA (PRE vs POST W7)
+   ========================================================= */
+(function renderNatStrata() {
+  const svg = document.getElementById("chart-nat-strata");
+  const data = [
+    { label: "DarkMatter_Metagen.", before: 512,  after: 8790,  mult: "17.2×", color: "var(--chart-2)" },
+    { label: "Pre2021_InDist",      before: 8903, after: 12691, mult: "1.4×",  color: "var(--chart-1)" },
+    { label: "Post2021_Temporal",   before: 548,  after: 2060,  mult: "3.8×",  color: "var(--chart-3)" },
+    { label: "Excised_Domains",     before: 13,   after: 926,   mult: "71.2×", color: "var(--chart-4)" }
+  ];
+  const left = 148, right = 550, top = 8, rowH = 42, maxVal = 14000;
+  const x = v => left + (v / maxVal) * (right - left);
+
+  [0, 3500, 7000, 10500, 14000].forEach(tick => {
+    const tx = x(tick);
+    svg.appendChild(el("line", { x1: tx, x2: tx, y1: top, y2: top + data.length * rowH - 6, stroke: "var(--border)", "stroke-width": 1, "stroke-dasharray": tick === 0 ? "" : "2,3" }));
+    svg.appendChild(el("text", { x: tx, y: top + data.length * rowH + 10, "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": 10, class: "mono" }, tick === 0 ? "0" : (tick / 1000).toFixed(1).replace(".0","") + "k"));
+  });
+
+  data.forEach((d, i) => {
+    const y0 = top + i * rowH;
+    svg.appendChild(el("text", { x: left - 10, y: y0 + 21, "text-anchor": "end", fill: "var(--foreground)", "font-size": 11.5, "font-weight": 600 }, d.label));
+
+    // Before
+    svg.appendChild(el("rect", { x: left, y: y0 + 4, width: Math.max(2, x(d.before) - left), height: 11, rx: 3, fill: "var(--muted-foreground)", opacity: 0.50 }));
+    svg.appendChild(el("text", { x: x(d.before) + 6, y: y0 + 13, fill: "var(--muted-foreground)", "font-size": 10, class: "mono" }, d.before.toLocaleString()));
+
+    // After
+    svg.appendChild(el("rect", { x: left, y: y0 + 18, width: Math.max(3, x(d.after) - left), height: 12, rx: 3, fill: d.color }));
+    svg.appendChild(el("text", { x: x(d.after) + 6, y: y0 + 28, fill: "var(--foreground)", "font-size": 10.5, "font-weight": 600, class: "mono" }, `${d.after.toLocaleString()} (${d.mult})`));
+  });
+})();
+
+/* =========================================================
+   CHART 3: ESM-2 HEADS vs PANGRAM LORA vs TRANCEPTION
+   ========================================================= */
+(function renderShootout() {
+  const svg = document.getElementById("chart-shootout");
+  const rows = [
+    { label: "ESM-2 v3 188d Frozen",    sub: "L12+L24+L33+2sc · 130k · 3s", pauc: 0.7410, tpr: 49.2, color: "var(--chart-1)", group: "esm" },
+    { label: "ESM-2 H_last 128-PC",     sub: "L33 only · 130k · 3s",        pauc: 0.7153, tpr: 45.9, color: "var(--chart-1)", opacity: 0.78, group: "esm" },
+    { label: "ESM-2 Pangram Attn-LoRA", sub: "L12..33 r=16 · 3.8k · 1s",    pauc: 0.7064, tpr: 43.0, color: "var(--chart-3)", group: "esm" },
+    { label: "ESM-2 Frozen LP",         sub: "L33 linear · 3.8k · 3s",      pauc: 0.6681, tpr: 36.9, color: "var(--chart-1)", opacity: 0.45, group: "esm" },
+    { label: "Tranception 128-PC",      sub: "L36 interior · 130k · 3s",    pauc: 0.6242, tpr: 29.2, color: "var(--chart-5)", opacity: 0.80, group: "tr" },
+    { label: "Tranception Attn-LoRA",   sub: "L13..36 r=16 · 1.3k · 1s",    pauc: 0.6165, tpr: 24.4, color: "var(--chart-4)", group: "tr" },
+    { label: "Tranception Frozen LP",   sub: "L36 eos linear · 1.3k · 3s",  pauc: 0.5877, tpr: 20.4, color: "var(--chart-5)", opacity: 0.45, group: "tr" }
+  ];
+
+  const left = 186, right = 540, top = 14, rowH = 37;
+  const minV = 0.50, maxV = 0.76;
+  const x = v => left + ((v - minV) / (maxV - minV)) * (right - left);
+
+  // Column header
+  svg.appendChild(el("text", { x: right + 14, y: 8, fill: "var(--muted-foreground)", "font-size": 10, "font-weight": 600, class: "mono" }, "pAUC@2%   TPR@1%"));
+
+  // Gridlines
+  [0.50, 0.55, 0.60, 0.65, 0.70, 0.75].forEach(tick => {
+    const tx = x(tick);
+    svg.appendChild(el("line", { x1: tx, x2: tx, y1: top, y2: top + rows.length * rowH + 10, stroke: "var(--border)", "stroke-width": 1, "stroke-dasharray": tick === 0.50 ? "" : "2,3" }));
+    svg.appendChild(el("text", { x: tx, y: top + rows.length * rowH + 24, "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": 10, class: "mono" }, tick.toFixed(2)));
+  });
+
+  // Separator between ESM-2 and Tranception
+  const sepY = top + 4 * rowH + 2;
+  svg.appendChild(el("line", { x1: 4, x2: 670, y1: sepY, y2: sepY, stroke: "var(--border)", "stroke-width": 1, "stroke-dasharray": "4,3" }));
+
+  rows.forEach((r, i) => {
+    const extra = i >= 4 ? 8 : 0;
+    const y0 = top + i * rowH + extra;
+    svg.appendChild(el("text", { x: left - 10, y: y0 + 13, "text-anchor": "end", fill: "var(--foreground)", "font-size": 11.5, "font-weight": 600 }, r.label));
+    svg.appendChild(el("text", { x: left - 10, y: y0 + 25, "text-anchor": "end", fill: "var(--muted-foreground)", "font-size": 9.8, class: "mono" }, r.sub));
+
+    const bw = Math.max(4, x(r.pauc) - left);
+    svg.appendChild(el("rect", {
+      x: left, y: y0 + 6, width: bw, height: 18, rx: 4,
+      fill: r.color, opacity: r.opacity ?? 1
+    }));
+
+    // Value label right-aligned in fixed column
+    svg.appendChild(el("text", { x: right + 14, y: y0 + 19, fill: "var(--foreground)", "font-size": 11, "font-weight": 600, class: "mono" }, `${r.pauc.toFixed(4)}`));
+    svg.appendChild(el("text", { x: right + 76, y: y0 + 19, fill: "var(--muted-foreground)", "font-size": 11, class: "mono" }, `${r.tpr.toFixed(1)}%`));
+  });
+})();
+
+/* =========================================================
+   SUBCHART 3A: LORA EPOCH TRAJECTORY (EXACT LOGGED POINTS)
+   ========================================================= */
+(function renderEpochs() {
+  const svg = document.getElementById("chart-epochs");
+  const left = 42, right = 342, top = 16, bottom = 132;
+  const minY = 0.56, maxY = 0.76;
+  const x = ep => left + (ep / 3) * (right - left);
+  const y = v => bottom - ((v - minY) / (maxY - minY)) * (bottom - top);
+
+  [0.58, 0.62, 0.66, 0.70, 0.74].forEach(tick => {
+    const ty = y(tick);
+    svg.appendChild(el("line", { x1: left, x2: right, y1: ty, y2: ty, stroke: "var(--border)", "stroke-width": 1, "stroke-dasharray": "2,3" }));
+    svg.appendChild(el("text", { x: left - 6, y: ty + 3, "text-anchor": "end", fill: "var(--muted-foreground)", "font-size": 9.5, class: "mono" }, tick.toFixed(2)));
+  });
+  [0, 1, 2, 3].forEach(ep => {
+    const tx = x(ep);
+    svg.appendChild(el("text", { x: tx, y: bottom + 15, "text-anchor": "middle", fill: "var(--muted-foreground)", "font-size": 10, class: "mono" }, ep === 0 ? "LP" : `Ep ${ep}`));
+  });
+
+  // Reference ceiling lines
+  const refV3 = y(0.7410);
+  svg.appendChild(el("line", { x1: left, x2: right, y1: refV3, y2: refV3, stroke: "var(--chart-1)", "stroke-width": 1.2, "stroke-dasharray": "4,3", opacity: 0.7 }));
+  svg.appendChild(el("text", { x: right - 2, y: refV3 - 4, "text-anchor": "end", fill: "var(--chart-1)", "font-size": 9.5, class: "mono" }, "v3 188d frozen (0.7410)"));
+
+  const ref128 = y(0.7153);
+  svg.appendChild(el("line", { x1: left, x2: right, y1: ref128, y2: ref128, stroke: "var(--chart-1)", "stroke-width": 1, "stroke-dasharray": "2,3", opacity: 0.5 }));
+  svg.appendChild(el("text", { x: left + 3, y: ref128 - 4, fill: "var(--muted-foreground)", "font-size": 9, class: "mono" }, "L33 128-PC (0.7153)"));
+
+  // ESM-2 curve: ep0=0.6668 -> (ep1 unlogged, dashed) -> ep2=0.7006 -> ep3=0.7064
+  svg.appendChild(el("line", { x1: x(0), y1: y(0.6668), x2: x(2), y2: y(0.7006), stroke: "var(--chart-3)", "stroke-width": 2, "stroke-dasharray": "4,3" }));
+  svg.appendChild(el("line", { x1: x(2), y1: y(0.7006), x2: x(3), y2: y(0.7064), stroke: "var(--chart-3)", "stroke-width": 2.4 }));
+  [[0, 0.6668, -7, "start", 4], [2, 0.7006, 13, "middle", 0], [3, 0.7064, 13, "end", -4]].forEach(([ep, val, dy, anchor, dx]) => {
+    svg.appendChild(el("circle", { cx: x(ep), cy: y(val), r: 3.8, fill: "var(--chart-3)" }));
+    svg.appendChild(el("text", { x: x(ep) + dx, y: y(val) + dy, "text-anchor": anchor, fill: "var(--foreground)", "font-size": 9.5, "font-weight": 600, class: "mono" }, val.toFixed(4)));
+  });
+  svg.appendChild(el("text", { x: x(1.9), y: y(0.652), "text-anchor": "middle", fill: "var(--chart-3)", "font-size": 9.5, "font-weight": 600 }, "ESM-2 LoRA (+0.006 ep3)"));
+
+  // Tranception curve: ep0=0.5877, ep1=0.5998, ep2=0.6144, ep3=0.6165
+  const trPts = [[0, 0.5877], [1, 0.5998], [2, 0.6144], [3, 0.6165]];
+  const pathD = trPts.map(([e, v], idx) => `${idx === 0 ? "M" : "L"} ${x(e)} ${y(v)}`).join(" ");
+  svg.appendChild(el("path", { d: pathD, fill: "none", stroke: "var(--chart-4)", "stroke-width": 2.4 }));
+  trPts.forEach(([ep, val]) => {
+    svg.appendChild(el("circle", { cx: x(ep), cy: y(val), r: 3.6, fill: "var(--chart-4)" }));
+    const dy = ep === 0 ? 12 : -7;
+    const anchor = ep === 0 ? "start" : (ep === 3 ? "end" : "middle");
+    const dx = ep === 0 ? 4 : (ep === 3 ? -4 : 0);
+    svg.appendChild(el("text", { x: x(ep) + dx, y: y(val) + dy, "text-anchor": anchor, fill: "var(--muted-foreground)", "font-size": 9.2, class: "mono" }, val.toFixed(4)));
+  });
+  svg.appendChild(el("text", { x: x(1.95), y: y(0.573), "text-anchor": "middle", fill: "var(--chart-4)", "font-size": 9.5, "font-weight": 600 }, "Tranception LoRA (flat +0.002)"));
+})();
+
+/* =========================================================
+   SUBCHART 3B: GAP DECOMPOSITION WATERFALL / DELTAS
+   ========================================================= */
+(function renderDecomp() {
+  const svg = document.getElementById("chart-decomp");
+  const items = [
+    { label: "Backbone (ESM-2 vs Tranc.)", val: +0.0911, color: "var(--chart-1)", desc: "0.7153 vs 0.6242" },
+    { label: "L33 Nonlinear vs Linear",    val: +0.0472, color: "var(--chart-2)", desc: "0.7153 vs 0.6681" },
+    { label: "ESM-2 LoRA over LP (3 ep)",  val: +0.0383, color: "var(--chart-3)", desc: "0.7064 vs 0.6681" },
+    { label: "Mid-layers (L12+L24+2sc)",   val: +0.0257, color: "var(--chart-5)", desc: "0.7410 vs 0.7153" }
+  ];
+  const left = 6, maxW = 142, top = 8, rowH = 37, maxVal = 0.10;
+
+  items.forEach((d, i) => {
+    const y0 = top + i * rowH;
+    svg.appendChild(el("text", { x: left, y: y0 + 10, fill: "var(--foreground)", "font-size": 10.5, "font-weight": 600 }, d.label));
+    svg.appendChild(el("text", { x: 254, y: y0 + 10, "text-anchor": "end", fill: "var(--foreground)", "font-size": 10.5, "font-weight": 600, class: "mono" }, `+${d.val.toFixed(4)}`));
+    const w = (d.val / maxVal) * maxW;
+    svg.appendChild(el("rect", { x: left, y: y0 + 15, width: w, height: 10, rx: 3, fill: d.color }));
+    svg.appendChild(el("text", { x: left + w + 6, y: y0 + 24, fill: "var(--muted-foreground)", "font-size": 9.3, class: "mono" }, d.desc));
+  });
+})();
+</script>
+</body>
+</html>

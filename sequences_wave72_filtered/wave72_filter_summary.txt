@@ -1,0 +1,30 @@
+=== Wave 7.2 Matched-Family Cells (9 cells) ===
+Cell                         | Staged90 | Confirmed |  Drift
+------------------------------------------------------------
+w72_poet2_struct             |      587 |       567 |      0
+w72_esm_if1                  |      477 |       422 |      0
+w72_dplm2_invfold            |      335 |       259 |      0
+w72_esm3                     |      231 |       172 |      0
+w72_saprot                   |      210 |       134 |      0
+w72_proteinmpnn              |      168 |       154 |      0
+w72_poet2_homolog            |      270 |       246 |      9
+w72_dayhoff_3b_homolog       |      272 |       248 |      6
+w72_protmamba_qlfix          |      259 |       202 |     49
+------------------------------------------------------------
+MATCHED TOTAL                |     2809 |      2404 |     64
+
+Confirmed Wave 7.2 1:1 Matched-Family Pairs by Stratum:
+  Post2021_Temporal         :    994
+  Excised_Domains           :  1,410
+
+=== Wave 7.2 Uncond/ZymCTRL Targeted Cells (4 cells) ===
+Cell                         | Staged90 |     Clean
+---------------------------------------------------
+w72_dplm2_650m_uncond        |     1145 |       905
+w72_dplm2_650m_uncond_soft   |     1160 |       990
+w72_zymctrl_base             |      390 |       350
+w72_zymctrl_fulldist         |      166 |       149
+---------------------------------------------------
+UNCOND/ZYM TOTAL             |     2861 |      2394
+
+GRAND TOTAL (13 cells): 4,798 clean filtered Wave 7.2 sequences (2,404 matched + 2,394 uncond/zymctrl)

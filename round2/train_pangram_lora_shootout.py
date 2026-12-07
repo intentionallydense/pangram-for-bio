@@ -1213,7 +1213,20 @@ def load_v4_as_benchmark_dataset(args: argparse.Namespace) -> V3BenchmarkDataset
         prepare_views=True,
         crop_jitter_prob=float(args.crop_jitter_prob),
         seed=SEED,
+        verify_provenance=True,
     )
+    oob_shards_cnt = int(getattr(args, "v4_oob_shards", 1))
+    if not bool(getattr(args, "skip_split_gate", False)):
+        from pre_gpu_split_gate import run_pre_gpu_split_gate  # noqa: E402
+
+        run_pre_gpu_split_gate(
+            split_dir=v4_dir,
+            ds=v4ds,
+            require_recorded_provenance=True,
+            oob_shards_count=oob_shards_cnt,
+            run_adversarial=False,
+            quiet=False,
+        )
     assert v4ds.view_specs is not None and v4ds.crop_view_of is not None, (
         "Shootout training/eval requires `prepare_views=True` (`pre_esm` construct-normalized views)!"
     )
@@ -1848,6 +1861,9 @@ def run_single_backbone_worker(
         flush=True,
     )
 
+    ds_split_ver = ds.v4_dataset.split_version if ds.v4_dataset is not None else split_ver
+    ds_split_sha = ds.v4_dataset.split_sha256 if ds.v4_dataset is not None else ""
+
     # Step 1: Single frozen H_last pass across all views
     t_ext = time.time()
     hlast_cache = pld.extract_frozen_hlast_cache(
@@ -1860,7 +1876,10 @@ def run_single_backbone_worker(
         samples_per_nat=int(args.hlast_samples_per_nat),
         seed=SEED,
         log_prefix=f"[{bk}]",
+        split_version=ds_split_ver,
+        split_sha256=ds_split_sha,
     )
+    pld.verify_frozen_hlast_cache_provenance(hlast_cache, ds_split_sha)
     print(f"[{bk}] Frozen H_last cache complete in {time.time() - t_ext:.1f}s ({len(ds.view_specs):,} views).", flush=True)
 
     # Step 2: Fold-0 split + Stage-A frozen probes (`lp_ens`, `lp_init`, `hlast_head_ens`)
@@ -2157,6 +2176,9 @@ def run_single_backbone_worker(
             "bestwise_epoch_1idx": bw_ep,
             "bestwise_alpha": bw_alpha,
             "bestep_spectrum": f0_lora_res.bestep_spectrum,
+            "split_version": ds_split_ver,
+            "split_sha256": ds_split_sha,
+            "v4_oob_shards": int(ds.v4_oob_shards),
         },
         ckpt_dir / f"pangram_lora_{bk}_fold{fi}.pt",
     )
@@ -2243,13 +2265,20 @@ def run_single_backbone_worker(
             "bestwise_tag": bw_spec["tag"],
             "bestep_spectrum": f0_lora_res.bestep_spectrum,
             "loao_results": loao_results_by_arch,
+            "split_version": ds_split_ver,
+            "split_sha256": ds_split_sha,
+            "v4_oob_shards": int(ds.v4_oob_shards),
+            "split_gate_skipped": bool(getattr(args, "skip_split_gate", False)),
             "split_summary": {
+                "split_version": ds_split_ver,
+                "split_sha256": ds_split_sha,
+                "v4_oob_shards": int(ds.v4_oob_shards),
                 "n_pos_canon": int(len(f0_split.pos_canon_global)),
                 "n_neg_canon": int(len(f0_split.neg_canon_global)),
                 "n_matched_pairs": int(f0_split.n_matched_pairs),
                 "n_oob_nat": int(len(f0_split.oob_val_nat_global)),
                 "n_oob_syn": int(len(f0_split.oob_val_syn_global)),
-                "oob_id_filter_stats": f0_split.oob_id_filter_stats,
+                "oob_id_filter_stats": getattr(f0_split, "oob_id_filter_stats", {}),
             },
         },
         out_pt,
@@ -2645,6 +2674,7 @@ def eval_loao_arch_entry(
             yw = np.r_[np.ones(len(swc), dtype=np.int32), np.zeros(len(nat_s), dtype=np.int32)]
             wp2_l.append(float(roc_auc_score(yw, np.r_[swc, nat_s], max_fpr=0.02)))
             wtp_l.append(float(np.mean(swc > thr_pool)))
+    assert cur == len(lg_vec), f"LOAO eval vector length mismatch: expected {cur}, got {len(lg_vec)}"
 
     return {
         "pb_pauc2": float(np.mean(p2_l)) if p2_l else float("nan"),
@@ -2667,11 +2697,28 @@ def aggregate_and_write_report(args: argparse.Namespace) -> Path:
     eval_nat_g = ds.nat_global_idx[nat_te]
     eval_syn_by_c = {c: ds.cell_global_offsets[c][ds.syn_folds[c][fi][1]] for c in ds.clean_names}
 
+    ds_split_ver = ds.v4_dataset.split_version if ds.v4_dataset is not None else str(getattr(args, "split_version", "v3"))
+    ds_split_sha = ds.v4_dataset.split_sha256 if ds.v4_dataset is not None else ""
+
     loaded_workers: Dict[str, Dict[str, Any]] = {}
     for bk in pld.SUPPORTED_PANGRAM_BACKBONES:
         pt_p = out_root / bk / f"results_fold{fi}.pt"
         if pt_p.is_file():
-            loaded_workers[bk] = torch.load(pt_p, map_location="cpu", weights_only=False)
+            w_obj = torch.load(pt_p, map_location="cpu", weights_only=False)
+            w_sha = str(w_obj.get("split_sha256", "") or w_obj.get("split_summary", {}).get("split_sha256", ""))
+            if (ds_split_sha and w_sha != ds_split_sha) or (not ds_split_sha and w_sha):
+                raise RuntimeError(
+                    f"Worker {bk} results ({pt_p}) split_sha256={w_sha!r} disagrees with active "
+                    f"split {ds_split_ver} (split_sha256={ds_split_sha!r})!"
+                )
+            if ds.v4_dataset is not None and "v4_oob_shards" in w_obj:
+                if int(w_obj["v4_oob_shards"]) != int(ds.v4_oob_shards):
+                    raise RuntimeError(
+                        f"Worker {bk} v4_oob_shards={w_obj['v4_oob_shards']} != active v4_oob_shards={ds.v4_oob_shards}!"
+                    )
+            if int(w_obj.get("fold", fi)) != fi:
+                raise RuntimeError(f"Worker {bk} fold={w_obj.get('fold')} != requested fold={fi}!")
+            loaded_workers[bk] = w_obj
 
     if not loaded_workers:
         raise FileNotFoundError(f"No worker results found under {out_root}/*/{f'results_fold{fi}.pt'}")
@@ -2794,6 +2841,8 @@ def aggregate_and_write_report(args: argparse.Namespace) -> Path:
         "PANGRAM-STYLE UNIVERSAL DETECTOR SHOOTOUT: ATTENTION-ONLY LoRA (q,k,v,o, r=16, 0 FFN) + H_last READOUT — ESM-2 650M vs. TRANCEPTION_LARGE (FOLD 0)"
     )
     rep.append("=" * 154)
+    if ds_split_sha:
+        rep.append(f"  [Split Provenance] version={ds_split_ver} | split_sha256={ds_split_sha}")
     for bk, w in loaded_workers.items():
         sp_s = w["split_summary"]
         rm_s = w.get("readout_mode", "pooled_plus_eos")
@@ -3188,6 +3237,8 @@ def aggregate_and_write_report(args: argparse.Namespace) -> Path:
         json.dumps(
             {
                 "fold": fi,
+                "split_version": ds_split_ver,
+                "split_sha256": ds_split_sha,
                 "ordered_modes": ordered_modes,
                 "metrics_by_mode": {
                     m: {k: v for k, v in md.items() if k != "per_cell"} for m, md in metrics_by_mode.items()
@@ -3215,6 +3266,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
                     help="Use legacy `v3` split or unified jointly <25%-ID-clustered `v4` split (`round2/v4_split/`).")
     ap.add_argument("--v4-split-dir", type=str, default=str(ROUND2_DIR / "v4_split"))
     ap.add_argument("--v4-oob-shards", type=int, default=1, choices=(1, 2))
+    ap.add_argument("--skip-split-gate", action="store_true",
+                    help="Bypass pre_gpu_split_gate on v4 load (strictly for unit-testing synthetic fixtures; keep False in runs).")
     ap.add_argument("--fold", type=int, default=0)
     ap.add_argument("--device", type=str, default="cuda:0" if torch.cuda.is_available() else "cpu")
     ap.add_argument("--out-root", type=str, default=str(ROUND2_DIR / "pangram_lora_v3"))

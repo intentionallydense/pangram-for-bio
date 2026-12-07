@@ -1,0 +1,245 @@
+======================================================================================================================
+PANGRAM-BIO FORENSIC AUDIT: VIRAL NATURAL HOLDOUT VALIDITY & DISK-WIDE CONTAMINATION CHECK
+======================================================================================================================
+Mode: STRICTLY READ-ONLY / ZERO MODEL EVALUATION ON LOCKBOX (sequence, taxonomy, manifest, MMseqs2 audit only)
+
+======================================================================================================================
+MODULE 1: sprot_viral_holdout_ref.fasta PURITY, SWISS-PROT FALSE NEGATIVES & CLEAN VIRAL POOL SIZING
+======================================================================================================================
+  sprot_viral_holdout_ref.fasta total sequences: 17,932
+    - true_viral                    : 17,284 (96.39%)
+    - cellular_prophage             :    290 ( 1.62%)
+    - cellular_host_false_positive  :    247 ( 1.38%)
+    - cellular_erv_retrotransposon  :    111 ( 0.62%)
+  Examples of cellular_host_false_positive INSIDE sprot_viral_holdout_ref.fasta (N=247):
+    * A0A903V9Z8 | OS=Aedes aegypti                       | sp|A0A903V9Z8|SGBAP_AEDAE Salivary gland broad-spectrum antiviral prot
+    * A0JP89 | OS=Xenopus tropicalis                  | sp|A0JP89|SHFL_XENTR Shiftless antiviral inhibitor of ribosomal frames
+    * A1E2V0 | OS=Canis lupus familiaris              | sp|A1E2V0|BIRC3_CANLF Baculoviral IAP repeat-containing protein 3
+    * A1L314 | OS=Mus musculus                        | sp|A1L314|MPEG1_MOUSE Macrophage-expressed gene 1 protein
+    * A2AWP0 | OS=Mus musculus                        | sp|A2AWP0|BIRC7_MOUSE Baculoviral IAP repeat-containing protein 7
+    * A4IGV6 | OS=Xenopus tropicalis                  | sp|A4IGV6|MACIR_XENTR Macrophage immunometabolism regulator
+    * A7YY07 | OS=Danio rerio                         | sp|A7YY07|SHFL_DANRE Shiftless antiviral inhibitor of ribosomal frames
+    * A9JSE7 | OS=Xenopus tropicalis                  | sp|A9JSE7|MIF_XENTR Macrophage migration inhibitory factor
+    * A9JTP3 | OS=Xenopus tropicalis                  | sp|A9JTP3|BIRC7_XENTR Baculoviral IAP repeat-containing protein 7
+    * A9ULZ2 | OS=Xenopus laevis                      | sp|A9ULZ2|BIR7B_XENLA Baculoviral IAP repeat-containing protein 7-B
+
+  True viral Swiss-Prot entries MISSED by VIRAL_KEYWORDS:
+    - Total missed (all lengths/fragments): 10
+    - Missed canonical non-fragment [50, 500] aa: 10
+    * Q9Z034 (L=283) | OS=Milk vetch dwarf C10 alphasatellite      | sp|Q9Z034|REP10_MVD10 Para-Rep C10
+    * O91254 (L=282) | OS=Faba bean necrotic yellows C11 alphasate | sp|O91254|REP1_FBN11 Para-Rep C1
+    * Q66862 (L=278) | OS=Faba bean necrotic yellows C1 alphasatel | sp|Q66862|REP1_FBNC1 Para-Rep C1
+    * Q9Z0D5 (L=281) | OS=Milk vetch dwarf C1 alphasatellite       | sp|Q9Z0D5|REP1_MVDC1 Para-Rep C1
+    * Q9Z0D4 (L=282) | OS=Milk vetch dwarf C2 alphasatellite       | sp|Q9Z0D4|REP2_MVDC2 Para-Rep C2
+    * Q87009 (L=280) | OS=Subterranean clover stunt C2 alphasatell | sp|Q87009|REP2_SCSC2 Para-Rep C2
+    * Q9Z0D3 (L=284) | OS=Milk vetch dwarf C3 alphasatellite       | sp|Q9Z0D3|REP3_MVDC3 Para-Rep C3
+    * Q87013 (L=285) | OS=Subterranean clover stunt C6 alphasatell | sp|Q87013|REP6_SCSC6 Para-Rep C6
+    * Q9WIK0 (L=283) | OS=Faba bean necrotic yellows C7 alphasatel | sp|Q9WIK0|REP7_FBNC7 Para-Rep C7
+    * P0CK60 (L=281) | OS=Faba bean necrotic yellows C9 alphasatel | sp|P0CK60|REP9_FBNC9 Para-Rep C9
+
+  Clean True-Viral Eval Pool Capacity (from sprot_viral_holdout_ref.fasta):
+    - Raw true_viral seqs: 17,284 (fragments=404, invalid_seq_filter_in_50_500=24)
+    - Clean non-fragment [50, 500] aa passing is_valid_synthetic_seq: 12,090
+    - Independent <30%-ID MMseqs2 clusters (-c 0.80): 5,243 clusters
+    - Max Q(L)-length-matched independent clusters (matching Nat12k 50aa bins): ~3,198 sequences
+    - Cluster breakdown by viral group: {'DNA_Virus': 2182, 'Other_Virus': 1634, 'Bacteriophage/ArchaealPhage': 1177, 'RNA_Virus': 174, 'Retrovirus': 71, 'Viroid/Satellite': 5}
+    - Length bin counts (Nat12k% vs Clean True-Viral <30%-ID reps):
+        [ 50, 99]: Nat12k= 11.5% | ViralReps=1082 ( 20.6%)
+        [100,149]: Nat12k= 15.3% | ViralReps= 975 ( 18.6%)
+        [150,199]: Nat12k= 14.1% | ViralReps= 775 ( 14.8%)
+        [200,249]: Nat12k= 12.7% | ViralReps= 622 ( 11.9%)
+        [250,299]: Nat12k= 11.8% | ViralReps= 527 ( 10.1%)
+        [300,349]: Nat12k= 10.3% | ViralReps= 442 (  8.4%)
+        [350,399]: Nat12k=  8.9% | ViralReps= 327 (  6.2%)
+        [400,449]: Nat12k=  8.0% | ViralReps= 259 (  4.9%)
+        [450,500]: Nat12k=  7.3% | ViralReps= 234 (  4.5%)
+    - Composition comparison (Clean True-Viral <30% reps vs Nat12k):
+        Viral reps (N=5,243): medL=184, M-start=98.9%, Cys0=15.9%, GC_axis=-0.0862, K/KR=0.547, Ent=3.994
+        Nat12k     (N=12,000): medL=235, M-start=75.4%, Cys0=16.5%, GC_axis=-0.0210, K/KR=0.524, Ent=3.993
+
+======================================================================================================================
+MODULE 2: EXHAUSTIVE VIRAL AUDIT OF ALL NATURAL POOLS ON DISK (METADATA + EXACT + MMSEQS2 -s 7.5)
+======================================================================================================================
+  Running bidirectional MMseqs2 (-s 7.5, -e 5e-2, >=25%-ID, uncapped cov, --max-seqs 2000) on 50,343 unique natural seqs vs 17,942 viral targets...
+
+  Natural Pool                       |      N | AccVir | Exact | TV e1e-2 c50 | TV e1e-2 loc | TV e5e-2 loc | TV >=50%ID | AllRef e5e-2
+  ----------------------------------------------------------------------------------------------------------------------------------
+  natural_strata_12k                 |  12000 |      0 |     0 |           77 |          151 |          358 |          1 |          399
+      -> natural_strata_12k TV e<=5e-2 local hits by stratum: {'Excised_Domains': 151, 'Pre2021_InDist': 88, 'DarkMatter_Metagenomic': 67, 'Post2021_Temporal': 52}
+         * Natural_0669 (Excised_Domains, acc=Q8BLX7, L=258) -> viral_P25050 (fid=0.61, aln=62, e=1.1e-11, qcov=0.24, tcov=0.59) | Q_OS=Mus musculus | T_OS=Saimiriine herpesvirus 2 (st (sp|P25050|STP_SHV24 Saimiri transfo)
+         * Natural_1937 (Pre2021_InDist, acc=P97876, L=133) -> viral_Q9DGW5 (fid=0.49, aln=65, e=8.9e-07, qcov=0.49, tcov=0.19) | Q_OS=Rattus norvegicus | T_OS=Gallid herpesvirus 2 (strain (sp|Q9DGW5|MEQ_GAHVM Oncoprotein MEQ)
+         * Natural_11227 (Excised_Domains, acc=Q62929, L=194) -> viral_P23998 (fid=0.44, aln=41, e=6.2e-04, qcov=0.21, tcov=0.12) | Q_OS=Rattus norvegicus | T_OS=Vaccinia virus (strain Daire (sp|P23998|PG204_VACCD Soluble inter)
+         * Natural_1550 (DarkMatter_Metagenomic, acc=A0ACN4XC00, L=400) -> viral_O55726 (fid=0.44, aln=41, e=3.2e-02, qcov=0.09, tcov=0.60) | Q_OS=? | T_OS=Invertebrate iridescent viru (sp|O55726|110R_IIV6 Uncharacterized)
+         * Natural_11266 (Excised_Domains, acc=P0AEC8, L=136) -> viral_A3RM21 (fid=0.44, aln=48, e=2.4e-02, qcov=0.31, tcov=0.24) | Q_OS=Escherichia coli (stra | T_OS=Rabies virus (strain India) (sp|A3RM21|MATRX_RABVI Matrix protei)
+         * Natural_1546 (DarkMatter_Metagenomic, acc=A0A8T7LVZ0, L=245) -> viral_P05769 (fid=0.43, aln=46, e=4.8e-02, qcov=0.19, tcov=0.01) | Q_OS=? | T_OS=Murray valley encephalitis v (sp|P05769|POLG_MVEV5 Genome polypro)
+         * Natural_6425 (Post2021_Temporal, acc=B7EIA4, L=323) -> viral_P10272 (fid=0.43, aln=44, e=1.0e-02, qcov=0.12, tcov=0.03) | Q_OS=? | T_OS=Baboon endogenous virus (str (sp|P10272|POL_BAEVM Gag-Pol polypro)
+         * Natural_10254 (Excised_Domains, acc=A8TX70, L=335) -> viral_Q5UQ13 (fid=0.43, aln=334, e=2.8e-52, qcov=1.00, tcov=0.21) | Q_OS=Homo sapiens | T_OS=Acanthamoeba polyphaga mimiv (sp|Q5UQ13|COLL2_MIMIV Collagen-like)
+      -> natural_strata_12k Excised_Domains from PDB complex containing a viral chain (host chain in virus-host complex): 6 (e.g. [('Natural_0232', '4uae_A', ['P31345']), ('Natural_1525', '3nvn_B', ['Q8JL80']), ('Natural_7669', '2i04_A', ['P06463'])])
+  natural_aux_hardmine_v26           |  24478 |      0 |     0 |            0 |            4 |          273 |          0 |          289
+      -> natural_aux_hardmine_v26 Excised_Domains from PDB complex containing a viral chain (host chain in virus-host complex): 1 (e.g. [('AuxNatV26_19445', '4owr_A', ['Q8B0H7'])])
+      -> natural_aux_hardmine_v26 metadata flags: true_viral_acc=0, prophage_acc=0, erv_acc=0, trembl_viral_kw=4
+         [trembl_kw] AuxNatV26_05764 acc=A0A0B4KH77 | A0A0B4KH77 | DOMAIN 296..496; /note="Aminopeptidase N-like N-terminal"; /evidence="ECO:0000259|Pfam:PF17900"; DOMAIN 534
+         [trembl_kw] AuxNatV26_06972 acc=A0ACI8Q1N1 | A0ACI8Q1N1 | DOMAIN 150..442; /note="Myosin-binding"; /evidence="ECO:0000259|Pfam:PF12632" | MTPEFDEEVVFENSPLYQYLQDLGHTD
+         [trembl_kw] AuxNatV26_14681 acc=A0A8I5ZTP8 | A0A8I5ZTP8 | DOMAIN 34..170; /note="P5B-type ATPase N-terminal"; /evidence="ECO:0000259|Pfam:PF12409"; DOMAIN 288..405; 
+         [trembl_kw] AuxNatV26_17104 acc=A0ACI8QKW6 | A0ACI8QKW6 | DOMAIN 50..311; /note="MMS19 N-terminal"; /evidence="ECO:0000259|Pfam:PF14500"; DOMAIN 554..981; /note="MMS
+  natural_aux_hardmine_v26 (ACTIVE)  |  24429 |      0 |     0 |            0 |            0 |          269 |          0 |          285
+      -> natural_aux_hardmine_v26 (ACTIVE) TV e<=5e-2 local hits by stratum: {'Pre2021_InDist': 89, 'DarkMatter_Metagenomic': 110, 'Excised_Domains': 50, 'Post2021_Temporal': 20}
+         * AuxNatV26_17781 (Pre2021_InDist, acc=Q66EQ5, L=277) -> viral_Q5UP23 (fid=0.47, aln=47, e=3.3e-02, qcov=0.17, tcov=0.11) | Q_OS=Yersinia pseudotubercu | T_OS=Acanthamoeba polyphaga mimiv (sp|Q5UP23|YR260_MIMIV DnaJ-like pro)
+         * AuxNatV26_01277 (Pre2021_InDist, acc=O49292, L=260) -> viral_O10274 (fid=0.44, aln=55, e=4.6e-02, qcov=0.21, tcov=0.25) | Q_OS=Arabidopsis thaliana | T_OS=Orgyia pseudotsugata multica (sp|O10274|PTP1_NPVOP Putative tyros)
+         * AuxNatV26_05600 (Pre2021_InDist, acc=O34394, L=270) -> viral_Q6R7C2 (fid=0.43, aln=44, e=4.2e-02, qcov=0.16, tcov=0.15) | Q_OS=Bacillus subtilis (str | T_OS=Ostreid herpesvirus 1 (isola (sp|Q6R7C2|Y108_OSHVF Uncharacterize)
+         * AuxNatV26_06030 (Pre2021_InDist, acc=P0C5L6, L=82) -> viral_Q8B8X3 (fid=0.43, aln=42, e=5.0e-02, qcov=0.51, tcov=0.02) | Q_OS=Saccharomyces cerevisi | T_OS=Tomato black ring virus (str (sp|Q8B8X3|POL1_TBRVM RNA1 polyprote)
+         * AuxNatV26_21127 (Pre2021_InDist, acc=Q9US46, L=435) -> viral_Q6GZQ2 (fid=0.42, aln=45, e=3.7e-02, qcov=0.10, tcov=0.14) | Q_OS=Schizosaccharomyces po | T_OS=Frog virus 3 (isolate Goorha (sp|Q6GZQ2|073L_FRG3G Uncharacterize)
+         * AuxNatV26_23400 (Post2021_Temporal, acc=A0ACM8DN90, L=472) -> viral_P28478 (fid=0.41, aln=64, e=1.8e-02, qcov=0.14, tcov=0.10) | Q_OS=? | T_OS=Turnip yellow mosaic virus ( (sp|P28478|P69_TYMVC 69 kDa protein)
+         * AuxNatV26_06002 (Pre2021_InDist, acc=Q9Z949, L=325) -> viral_P13317 (fid=0.41, aln=41, e=3.7e-02, qcov=0.13, tcov=0.33) | Q_OS=Chlamydia pneumoniae | T_OS=Enterobacteria phage T4 (sp|P13317|Y06J_BPT4 Uncharacterized)
+         * AuxNatV26_06760 (Excised_Domains, acc=P31327, L=186) -> viral_P03446 (fid=0.41, aln=46, e=2.8e-02, qcov=0.25, tcov=0.07) | Q_OS=Homo sapiens | T_OS=Influenza A virus (strain A/ (sp|P03446|HEMA_I76A2 Hemagglutinin)
+      -> natural_aux_hardmine_v26 (ACTIVE) Excised_Domains from PDB complex containing a viral chain (host chain in virus-host complex): 1 (e.g. [('AuxNatV26_19445', '4owr_A', ['Q8B0H7'])])
+      -> natural_aux_hardmine_v26 (ACTIVE) metadata flags: true_viral_acc=0, prophage_acc=0, erv_acc=0, trembl_viral_kw=4
+         [trembl_kw] AuxNatV26_05764 acc=A0A0B4KH77 | A0A0B4KH77 | DOMAIN 296..496; /note="Aminopeptidase N-like N-terminal"; /evidence="ECO:0000259|Pfam:PF17900"; DOMAIN 534
+         [trembl_kw] AuxNatV26_06972 acc=A0ACI8Q1N1 | A0ACI8Q1N1 | DOMAIN 150..442; /note="Myosin-binding"; /evidence="ECO:0000259|Pfam:PF12632" | MTPEFDEEVVFENSPLYQYLQDLGHTD
+         [trembl_kw] AuxNatV26_14681 acc=A0A8I5ZTP8 | A0A8I5ZTP8 | DOMAIN 34..170; /note="P5B-type ATPase N-terminal"; /evidence="ECO:0000259|Pfam:PF12409"; DOMAIN 288..405; 
+         [trembl_kw] AuxNatV26_17104 acc=A0ACI8QKW6 | A0ACI8QKW6 | DOMAIN 50..311; /note="MMS19 N-terminal"; /evidence="ECO:0000259|Pfam:PF14500"; DOMAIN 554..981; /note="MMS
+  natural_matched_family_v3_w71      |  24467 |      0 |     0 |            0 |            0 |            0 |          0 |            0
+  natural_aux_hardmine_pool_legacy   |   9000 |      0 |     0 |           30 |           65 |          192 |          1 |          205
+  Natural_SwissProt_Disjoint_R2      |   2000 |      0 |     0 |           94 |          157 |          197 |          4 |          221
+
+  Swiss-Prot accession header check across active Nat12k + AuxV26 + MF_v3_w71: 0 entries with viral/phage/satellite/prophage words in Swiss-Prot header
+
+======================================================================================================================
+MODULE 3: ACTIVE FOLD-0 TRAINING SYNTHETICS (N=60,955) & ALL SYNTHETIC POOLS VS VIRAL HOLDOUT
+======================================================================================================================
+  Running bidirectional MMseqs2 (-s 7.5, -e 1e-2, >=25%-ID, uncapped cov, --max-seqs 2000) on 82,050 unique synthetic seqs vs 17,942 viral targets...
+
+  ONE-SIDED TRAINING ASYMMETRY (Active Fold-0 `v3 + add_bg` / Pangram-LoRA Shootout Mix):
+    - Active Training NATURALS (N=39,914, total_w=60,955.0):
+        * True-Viral hits (e<=1e-2, cov>=50%):    68 (0.170%)
+        * True-Viral hits (e<=1e-2, local>=40aa):   128 (0.321%, weight=179.5 / 60955.0 = 0.294%)
+        * True-Viral hits (e<=5e-2, local>=40aa):   537 (1.345%)
+    - Active Training SYNTHETICS (N=60,955, total_w=60,955.0):
+        * True-Viral hits (e<=1e-2, cov>=50%, >=25%ID):  1229 (2.02% of seqs | 2.03% of gradient weight!)
+        * True-Viral hits (e<=1e-2, local>=40aa, >=25%ID):  1919 (3.15% of seqs | 3.20% of gradient weight!)
+        * True-Viral hits (e<=5e-2, local>=40aa, >=25%ID):  1919 (3.15%)
+        * Identity ladder (e<=1e-2, cov>=50%): >=30%ID=761 | >=50%ID=63 | >=70%ID=20 | >=80%ID=12
+
+  Active Fold-0 Training Synthetic True-Viral Hits by Conditioning:
+  Conditioning   |    TrN |  TV c50 |   c50% | TV loc1 |  loc1% | >=50%ID | >=70%ID | Wt% (c50)
+  --------------------------------------------------------------------------------------------
+  uncond         |  35456 |     757 |  2.14% |    1165 |  3.29% |      42 |      14 |     2.09%
+  structure      |   9971 |     221 |  2.22% |     365 |  3.66% |       5 |       0 |     2.18%
+  homolog        |  13960 |     209 |  1.50% |     327 |  2.34% |      15 |       5 |     1.50%
+  ec_tag         |   1568 |      42 |  2.68% |      62 |  3.95% |       1 |       1 |     2.80%
+
+  Active Fold-0 Training Synthetic True-Viral Hits by Wave/Pool:
+    - partb_f0_tr   : N= 11893 | TV c50= 496 ( 4.17%) | TV loc1= 801 ( 6.74%) | >=50%ID= 29
+    - w55_mine      : N= 13820 | TV c50= 211 ( 1.53%) | TV loc1= 358 ( 2.59%) | >=50%ID=  5
+    - wave6         : N= 15267 | TV c50= 226 ( 1.48%) | TV loc1= 359 ( 2.35%) | >=50%ID= 17
+    - wave7         : N= 10743 | TV c50=   0 ( 0.00%) | TV loc1=   0 ( 0.00%) | >=50%ID=  0
+    - wave71        : N=  9232 | TV c50= 296 ( 3.21%) | TV loc1= 401 ( 4.34%) | >=50%ID= 12
+
+  Active Fold-0 Training Synthetic True-Viral Hits by Cell (sorted by TV c50%):
+  Cell                     | Cond      |   TrN | TV c50 |   c50% | TV loc1 | >=50%ID | >=70%ID
+  --------------------------------------------------------------------------------------
+  dplm2_650m_uncond        | uncond    |   899 |     95 | 10.57% |     104 |       8 |       1
+  dplm2_650m_uncond_soft   | uncond    |  1112 |     94 |  8.45% |     119 |       3 |       1
+  progen2_xlarge_base      | uncond    |  2181 |    141 |  6.46% |     206 |       6 |       3
+  dplm_150m_base           | uncond    |  1163 |     75 |  6.45% |     102 |      15 |       5
+  ESM-3_Open               | structure |  1215 |     51 |  4.20% |      76 |       0 |       0
+  progen3_762m_uncond      | uncond    |   934 |     38 |  4.07% |      54 |       0 |       0
+  zymctrl_base             | ec_tag    |   382 |     14 |  3.66% |      17 |       1 |       1
+  dplm_650m_base           | uncond    |  1608 |     53 |  3.30% |      80 |       1 |       0
+  Saprot                   | structure |  1408 |     44 |  3.12% |      76 |       2 |       0
+  ESM-IF1                  | structure |  2654 |     73 |  2.75% |     120 |       2 |       0
+  dayhoff_170m_uncond      | uncond    |   991 |     25 |  2.52% |      32 |       1 |       0
+  zymctrl_fulldist         | ec_tag    |  1186 |     28 |  2.36% |      45 |       0 |       0
+  ProtGPT2                 | uncond    |   790 |     17 |  2.15% |      34 |       0 |       0
+  ProteinMPNN              | structure |  1432 |     30 |  2.09% |      51 |       0 |       0
+  rita_m_base              | uncond    |   988 |     20 |  2.02% |      34 |       3 |       2
+  rita_xl_fulldist         | uncond    |  1395 |     26 |  1.86% |      36 |       1 |       0
+  rita_xl_base             | uncond    |   976 |     18 |  1.84% |      34 |       4 |       2
+  progen2_large_fulldist   | uncond    |  1156 |     21 |  1.82% |      47 |       0 |       0
+  protmamba_qlfix          | homolog   |  4359 |     69 |  1.58% |     106 |       6 |       2
+  progen3_762m_fulldist    | uncond    |  1391 |     22 |  1.58% |      37 |       0 |       0
+  dayhoff_3b_homolog       | homolog   |  4494 |     69 |  1.54% |     109 |       6 |       2
+  poet2_homolog            | homolog   |  5107 |     71 |  1.39% |     112 |       3 |       1
+  pg2_fulldist_clean       | uncond    |  3604 |     45 |  1.25% |      93 |       0 |       0
+  dayhoff_170m_fulldist    | uncond    |  3327 |     28 |  0.84% |      59 |       0 |       0
+  dplm2_650m_invfold       | structure |   821 |      6 |  0.73% |      15 |       1 |       0
+  evo_38m_base             | uncond    |  1278 |      9 |  0.70% |      14 |       0 |       0
+  poet2_struct             | structure |  2441 |     17 |  0.70% |      27 |       0 |       0
+  poet2_uncond             | uncond    |  1020 |      4 |  0.39% |      10 |       0 |       0
+  poet2_fulldist           | uncond    |  4262 |     12 |  0.28% |      24 |       0 |       0
+  EvoDiff                  | uncond    |  4699 |     13 |  0.28% |      41 |       0 |       0
+  evo_640m_qlfix           | uncond    |  1682 |      1 |  0.06% |       5 |       0 |       0
+
+  Top 12 Highest-Identity Active Training Synthetic -> True-Viral Hits (e<=1e-2, cov>=50%):
+    * dplm_150m_base         (uncond   , partb_f0_tr) -> viral_P03366 (fid=0.98, aln=264, qcov=0.77, tcov=0.18) | Human immunodeficiency virus | sp|P03366|POL_HV1B1 Gag-Pol polyprotei
+    * dplm2_650m_uncond      (uncond   , partb_f0_tr) -> viral_P00720 (fid=0.97, aln=159, qcov=1.00, tcov=0.97) | Enterobacteria phage T4 | sp|P00720|ENLYS_BPT4 Endolysin
+    * dplm_150m_base         (uncond   , wave6      ) -> viral_P35963 (fid=0.97, aln=111, qcov=0.58, tcov=0.08) | Human immunodeficiency virus | sp|P35963|POL_HV1Y2 Gag-Pol polyprotei
+    * progen2_xlarge_base    (uncond   , wave71     ) -> viral_P24025 (fid=0.95, aln=278, qcov=0.83, tcov=0.71) | Hepatitis B virus genotype D | sp|P24025|HBSAG_HBVD2 Large envelope p
+    * zymctrl_base           (ec_tag   , partb_f0_tr) -> viral_P05803 (fid=0.92, aln=470, qcov=1.00, tcov=1.00) | Influenza A virus (strain A/ | sp|P05803|NRAM_I84A1 Neuraminidase
+    * progen2_xlarge_base    (uncond   , wave6      ) -> viral_O93215 (fid=0.88, aln=434, qcov=0.86, tcov=0.30) | Human immunodeficiency virus | sp|O93215|POL_HV190 Gag-Pol polyprotei
+    * dplm_150m_base         (uncond   , partb_f0_tr) -> viral_P35963 (fid=0.88, aln=316, qcov=1.00, tcov=0.22) | Human immunodeficiency virus | sp|P35963|POL_HV1Y2 Gag-Pol polyprotei
+    * protmamba_qlfix        (homolog  , w55_mine   ) -> viral_O64131 (fid=0.88, aln=122, qcov=0.27, tcov=0.55) | Bacillus phage SPbeta | sp|O64131|YOQW_BPSPB Abasic site proce
+    * rita_m_base            (uncond   , partb_f0_tr) -> viral_P26140 (fid=0.86, aln=263, qcov=0.66, tcov=0.47) | Influenza A virus (strain A/ | sp|P26140|HEMA_I88A6 Hemagglutinin
+    * progen2_xlarge_base    (uncond   , wave6      ) -> viral_Q9QSR3 (fid=0.85, aln=93, qcov=0.99, tcov=0.07) | Human immunodeficiency virus | sp|Q9QSR3|POL_HV1VI Gag-Pol polyprotei
+    * dayhoff_3b_homolog     (homolog  , partb_f0_tr) -> viral_P31748 (fid=0.84, aln=478, qcov=1.00, tcov=0.95) | AKT8 murine leukemia virus | sp|P31748|AKT_MLVAT AKT kinase-transfo
+    * dplm_150m_base         (uncond   , partb_f0_tr) -> viral_P03366 (fid=0.80, aln=355, qcov=0.98, tcov=0.24) | Human immunodeficiency virus | sp|P03366|POL_HV1B1 Gag-Pol polyprotei
+
+  EXPOSURE OF CLEAN TRUE-VIRAL HOLDOUT POOL TO ACTIVE FOLD-0 TRAINING SYNTHETICS:
+    - Clean True-Viral [50,500] sequences (N=12,090):
+        * Hit by active train syn (e<=1e-2, cov>=50%, >=25%ID): 1,229 / 12,090 (10.17%)
+            (by uncond train syn: 786 | by conditioned train syn: 836)
+        * Hit by active train syn (e<=1e-2, local>=40aa, >=25%ID): 1,458 / 12,090 (12.06%)
+        * Hit at >=50%-ID (cov>=50%): 256 / 12,090 (2.12%)
+    - Clean True-Viral <30%-ID clusters (N=5,243):
+        * Clusters with >=1 member hit by active train syn (cov>=50%, >=25%ID): 489 / 5,243 (9.33%)
+        * Clusters with >=1 member hit by active train syn (local>=40aa, >=25%ID): 626 / 5,243 (11.94%)
+        * Clusters with >=1 member hit at >=50%-ID (cov>=50%): 38 / 5,243 (0.72%)
+    - Exposed <30%-ID viral clusters by group (cov>=50%, >=25%ID):
+        * DNA_Virus                   :  257 / 2182 ( 11.8%)
+        * Other_Virus                 :  100 / 1634 (  6.1%)
+        * Bacteriophage/ArchaealPhage :  112 / 1177 (  9.5%)
+        * RNA_Virus                   :    6 /  174 (  3.4%)
+        * Retrovirus                  :   14 /   71 ( 19.7%)
+        * Viroid/Satellite            :    0 /    5 (  0.0%)
+
+  Other Synthetic Pools on Disk vs True-Viral (e<=1e-2, cov>=50% / local>=40aa):
+    - Part-B Fold-0 eval syn      : N= 3064 | TV c50= 128 ( 4.18%) | TV loc1= 200 ( 6.53%) | >=50%ID=  7
+    - Clean W5.5 holdout syn      : N= 2522 | TV c50=  27 ( 1.07%) | TV loc1=  45 ( 1.78%) | >=50%ID=  2
+    - OOB Val Fold-0 syn          : N= 1709 | TV c50=   9 ( 0.53%) | TV loc1=  25 ( 1.46%) | >=50%ID=  0
+    - Wave 1 (`sequences/`)       : N=10000 | TV c50= 550 ( 5.50%) | TV loc1= 647 ( 6.47%) | >=50%ID= 71
+    - Pilot (`sequences_pilot/`)  : N= 4000 | TV c50= 172 ( 4.30%) | TV loc1= 251 ( 6.28%) | >=50%ID=  5
+
+  `matched_family_pairs_v3_w71.tsv` rows with `hits_viral_ge25 == 1`:
+    - Total manifest rows flagged hits_viral_ge25=1: 3,713 (cond=1,967, uncond=1,746)
+    - Of those, CURRENTLY ACTIVE in Fold-0 `pos_canon_global` (as unpaired y=1 positives!): 2,727 (cond=1,510, uncond=1,217)
+
+======================================================================================================================
+
+======================================================================================================================
+MODULE 4: CONDITIONING TEMPLATES, HOMOLOG PROMPTS & EC CLASSES (WAVES 2-7.1) VS VIRAL HOLDOUT
+======================================================================================================================
+Collected 13,734 unique conditioning template/homolog sequences across Waves 2-7.1.
+Direct accession matches to Swiss-Prot True-Viral / Prophage: 0
+Template totals by source: {'w2_protmamba_clu': 11734, 'external_templates_only': 2000}
+Conditioning template/homolog MMseqs2 hits vs True-Viral (e<=1e-2):
+  - cov>=50%, >=25%ID: 885 / 13,734 (6.44%) | by source: {'w2_protmamba_clu': 788, 'external_templates_only': 97}
+  - local>=40aa, >=25%ID: 1,451 / 13,734 (10.57%)
+  - cov>=50%, >=50%ID: 33
+  * [w2_protmamba_clu] acc=? (L=187) -> viral_P23175 (fid=0.92, aln=167) | Murine sarcoma virus NS.C58 | sp|P23175|RASH_MSVNS GTPase HRas
+  * [w2_protmamba_clu] acc=? (L=181) -> viral_P23175 (fid=0.83, aln=167) | Murine sarcoma virus NS.C58 | sp|P23175|RASH_MSVNS GTPase HRas
+  * [w2_protmamba_clu] acc=? (L=184) -> viral_P23175 (fid=0.80, aln=172) | Murine sarcoma virus NS.C58 | sp|P23175|RASH_MSVNS GTPase HRas
+  * [w2_protmamba_clu] acc=? (L=327) -> viral_P23091 (fid=0.77, aln=359) | Avian musculoaponeurotic fib | sp|P23091|MAF_AVIS4 Transforming pr
+  * [w2_protmamba_clu] acc=? (L=259) -> viral_Q56331 (fid=0.77, aln=259) | Treponema phagedenis | sp|Q56331|MOTA_TREPH Motility prote
+  * [w2_protmamba_clu] acc=? (L=187) -> viral_P23175 (fid=0.71, aln=165) | Murine sarcoma virus NS.C58 | sp|P23175|RASH_MSVNS GTPase HRas
+  * [w2_protmamba_clu] acc=? (L=128) -> viral_Q00996 (fid=0.64, aln=118) | Saimiriine herpesvirus 2 (st | sp|Q00996|CD59_SHV21 Surface glycop
+  * [w2_protmamba_clu] acc=? (L=128) -> viral_Q00996 (fid=0.63, aln=118) | Saimiriine herpesvirus 2 (st | sp|Q00996|CD59_SHV21 Surface glycop
+  * [w2_protmamba_clu] acc=? (L=499) -> viral_P14084 (fid=0.62, aln=438) | Avian sarcoma virus (strain  | sp|P14084|SRC_AVISS Tyrosine-protei
+  * [w2_protmamba_clu] acc=? (L=358) -> viral_P00544 (fid=0.62, aln=208) | Feline sarcoma virus (strain | sp|P00544|FGR_FSVGR Tyrosine-protei
+  * [w2_protmamba_clu] acc=? (L=360) -> viral_P00544 (fid=0.59, aln=222) | Feline sarcoma virus (strain | sp|P00544|FGR_FSVGR Tyrosine-protei
+  * [w2_protmamba_clu] acc=? (L=184) -> viral_P23175 (fid=0.58, aln=164) | Murine sarcoma virus NS.C58 | sp|P23175|RASH_MSVNS GTPase HRas
+  * [w2_protmamba_clu] acc=? (L=184) -> viral_P23175 (fid=0.57, aln=167) | Murine sarcoma virus NS.C58 | sp|P23175|RASH_MSVNS GTPase HRas
+  * [w2_protmamba_clu] acc=? (L=184) -> viral_P23175 (fid=0.57, aln=165) | Murine sarcoma virus NS.C58 | sp|P23175|RASH_MSVNS GTPase HRas
+  * [w2_protmamba_clu] acc=? (L=184) -> viral_P23175 (fid=0.57, aln=167) | Murine sarcoma virus NS.C58 | sp|P23175|RASH_MSVNS GTPase HRas
+
+MODULE 5 - Reports mentioning viral holdout / viral FPR: 0
+Done in 210.5s.

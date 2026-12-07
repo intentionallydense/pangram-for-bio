@@ -284,6 +284,79 @@ def main() -> None:
         tag = "MISSING-W55" if c not in set(ds.w55_cell_names) else "drifted"
         print(f"    {c:<24} ({tag:<11}): W7+71={n:4d} -> 15% carve={int(round(0.15*n)):3d} eval seqs")
 
+    print("\n=== 7. COMPLETE 31-CELL TRAINING LOSS BREAKDOWN (LEAK EXCLUSION UNION + OPTIONAL 15% W7/W7.1 CARVE) ===")
+    tr_hit_union_by_cell = defaultdict(set)
+    tr_hit_w55_by_cell = defaultdict(set)
+    for ti in (tr_hit_w55_ext | tr_hit_w55_pbtr):
+        tr_hit_w55_by_cell[train_syn_cells[ti]].add(ti)
+        tr_hit_union_by_cell[train_syn_cells[ti]].add(ti)
+    for ti in tr_hit_pb_c50_all:
+        tr_hit_union_by_cell[train_syn_cells[ti]].add(ti)
+
+    # Check how many active train seqs in W7+W7.1 survive leak exclusion (so 15% carve is applied to remaining W7+W7.1)
+    w7_71_surv_by_cell = Counter()
+    for ti, g in enumerate(train_syn_g):
+        if train_syn_pools[ti] in ("wave7", "wave71") and ti not in tr_hit_union_by_cell[train_syn_cells[ti]]:
+            w7_71_surv_by_cell[train_syn_cells[ti]] += 1
+
+    budgets = pls.v27.DEFAULT_V3_SYN_CELL_GRAD_BUDGETS
+    rows_out = []
+    hdr = (
+        f"  {'Cell':<24} | {'Cond':<9} | {'TrN':>5} | {'LkDrop':>6} | {'Lk%':>5} | "
+        f"{'LeftLk':>6} | {'Carve15':>7} | {'LeftAll':>7} | {'Tot%':>5} | {'v3Budg':>6} | {'Wt/seq(Now->All)':>16}"
+    )
+    print(hdr)
+    print("  " + "-" * (len(hdr) - 2))
+    for c in ds.clean_names:
+        trn = tr_cell_tot[c]
+        lk_d = len(tr_hit_union_by_cell[c])
+        left_lk = trn - lk_d
+        carve_n = int(round(0.15 * w7_71_surv_by_cell[c]))
+        left_all = left_lk - carve_n
+        budg = float(budgets.get(c, 550.0))
+        w_now = budg / max(1, trn)
+        w_all = budg / max(1, left_all)
+        rows_out.append({
+            "cell": c,
+            "cond": ds.cells[c].spec.conditioning,
+            "arch": ds.cells[c].spec.arch,
+            "tr_n": trn,
+            "drop_pb_c50": len(tr_hit_pb_c50_by_cell[c]),
+            "drop_w55_c50": len(tr_hit_w55_by_cell[c]),
+            "drop_leak_union": lk_d,
+            "drop_leak_pct": 100.0 * lk_d / max(1, trn),
+            "left_after_leak": left_lk,
+            "carve15_w7_71": carve_n,
+            "left_after_both": left_all,
+            "tot_drop_pct": 100.0 * (trn - left_all) / max(1, trn),
+            "v3_budget": budg,
+            "wt_per_seq_now": w_now,
+            "wt_per_seq_after_both": w_all,
+        })
+
+    for r in sorted(rows_out, key=lambda x: -x["drop_leak_pct"]):
+        print(
+            f"  {r['cell']:<24} | {r['cond']:<9} | {r['tr_n']:5d} | {r['drop_leak_union']:6d} | "
+            f"{r['drop_leak_pct']:4.1f}% | {r['left_after_leak']:6d} | {r['carve15_w7_71']:7d} | "
+            f"{r['left_after_both']:7d} | {r['tot_drop_pct']:4.1f}% | {r['v3_budget']:6.0f} | "
+            f"{r['wt_per_seq_now']:6.2f} -> {r['wt_per_seq_after_both']:6.2f}"
+        )
+
+    tot_trn = sum(r["tr_n"] for r in rows_out)
+    tot_lk = sum(r["drop_leak_union"] for r in rows_out)
+    tot_cv = sum(r["carve15_w7_71"] for r in rows_out)
+    print(f"  TOTAL (31 cells): TrN={tot_trn:,} | LeakUnion={tot_lk:,} ({100*tot_lk/tot_trn:.1f}%) | +Carve15={tot_cv:,} | LeftAll={tot_trn-tot_lk-tot_cv:,} ({100*(tot_lk+tot_cv)/tot_trn:.1f}% total)")
+
+    # Summarize by tier & conditioning
+    print("\n  Summary by Conditioning (Leak Union only / +Carve15):")
+    for cond in ("structure", "homolog", "ec_tag", "uncond"):
+        cr = [r for r in rows_out if r["cond"] == cond]
+        t_n = sum(r["tr_n"] for r in cr)
+        l_n = sum(r["drop_leak_union"] for r in cr)
+        c_n = sum(r["carve15_w7_71"] for r in cr)
+        print(f"    {cond:<10}: TrN={t_n:5d} | LeakUnion={l_n:4d} ({100*l_n/t_n:4.1f}%) | +Carve15={c_n:4d} | Total={l_n+c_n:4d} ({100*(l_n+c_n)/t_n:4.1f}%)")
+
+    (ROUND2_DIR / "eval_fixes_per_cell.json").write_text(json.dumps(rows_out, indent=2), encoding="utf-8")
     print(f"\nDone in {time.time() - t0:.1f}s.")
 
 

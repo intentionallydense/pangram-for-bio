@@ -1,6 +1,6 @@
 {
-  "version": "v4.2",
-  "created_utc": "2026-12-04T18:13:15Z",
+  "version": "v4.4",
+  "created_utc": "2026-12-05T13:37:07Z",
   "seed": 42,
   "n_folds": 5,
   "n_subfolds": 2,
@@ -11,8 +11,24 @@
     "cov": 0.5,
     "cov_mode": 0,
     "high_id_onesided_thresh": 0.5,
+    "strong_onesided_id": 0.3,
+    "strong_onesided_evalue": 1e-15,
     "sensitivity": 7.5,
     "alignment_mode": 3
+  },
+  "v44_build_params": {
+    "wave72_included": true,
+    "homolog_prompt_bridges_dropped": 62,
+    "cap_per_cell_comp_k": 5,
+    "cap_cells": [
+      "dplm2_650m_uncond",
+      "dplm2_650m_uncond_soft"
+    ],
+    "cap_dropped_by_cell": {
+      "dplm2_650m_uncond": 409,
+      "dplm2_650m_uncond_soft": 537
+    },
+    "stranded_mf_pruned": 144
   },
   "viral_scrub_params": {
     "symmetric": true,
@@ -27,263 +43,263 @@
         "tag": "sprot_clean",
         "path": "/home/iodide/projects/pangram-bio/round2/.natural_build/viral_ref_sprot_clean.fasta",
         "sensitivity": 7.5,
-        "hits": 3059
+        "hits": 3051
       },
       {
         "tag": "large_nr90",
         "path": "/home/iodide/projects/pangram-bio/round2/.natural_build/viral_ref_large_nr90.fasta",
         "sensitivity": 5.7,
-        "hits": 12876
+        "hits": 13573
       }
     ]
   },
   "fold_neff": {
     "fold_0": {
-      "n_total": 20975,
-      "n_comps": 14022,
-      "n_eff": 3946.5,
+      "n_total": 21500,
+      "n_comps": 14000,
+      "n_eff": 3194.1,
       "top5": [
+        195,
         134,
-        83,
-        67,
-        60,
-        56
+        107,
+        72,
+        57
       ]
     },
     "fold_1": {
-      "n_total": 20729,
-      "n_comps": 14170,
-      "n_eff": 2279.8,
+      "n_total": 21292,
+      "n_comps": 14128,
+      "n_eff": 1893.1,
       "top5": [
-        364,
-        42,
+        423,
+        52,
         41,
-        36,
-        34
+        37,
+        29
       ]
     },
     "fold_2": {
-      "n_total": 20896,
-      "n_comps": 14058,
-      "n_eff": 3261.1,
+      "n_total": 21456,
+      "n_comps": 14024,
+      "n_eff": 2824.3,
       "top5": [
-        218,
-        125,
-        55,
-        53,
-        43
+        279,
+        100,
+        72,
+        47,
+        42
       ]
     },
     "fold_3": {
-      "n_total": 20961,
-      "n_comps": 14036,
-      "n_eff": 3839.8,
+      "n_total": 21547,
+      "n_comps": 13967,
+      "n_eff": 3566.8,
       "top5": [
-        151,
-        119,
-        75,
-        50,
-        49
+        147,
+        130,
+        64,
+        59,
+        51
       ]
     },
     "fold_4": {
-      "n_total": 20913,
-      "n_comps": 14047,
-      "n_eff": 3354.3,
+      "n_total": 21536,
+      "n_comps": 13978,
+      "n_eff": 3524.6,
       "top5": [
-        166,
-        126,
-        106,
-        73,
-        63
+        164,
+        122,
+        59,
+        59,
+        55
       ]
     }
   },
   "corpus_totals": {
-    "total_active": 104474,
+    "total_active": 107331,
     "by_role": {
-      "bg_nat": 33697,
-      "syn": 62853,
-      "mf_train_only": 7924
+      "bg_nat": 33712,
+      "syn": 65831,
+      "mf_train_only": 7788
     },
     "bg_nat_by_stratum": {
-      "Post2021_Temporal": 5425,
-      "Pre2021_InDist": 9401,
-      "Excised_Domains": 4790,
-      "DarkMatter_Metagenomic": 14081
+      "Post2021_Temporal": 5427,
+      "Pre2021_InDist": 9406,
+      "Excised_Domains": 4792,
+      "DarkMatter_Metagenomic": 14087
     },
-    "active_matched_pairs": 23043,
+    "active_matched_pairs": 25095,
     "viral_excluded_by_role": {
-      "bg_nat": 2732,
-      "syn": 8796,
-      "mf_train_only": 918
+      "bg_nat": 2717,
+      "syn": 9420,
+      "mf_train_only": 911
     },
     "construct_norm_dups_dropped": {
       "mf_train_only": 2
     },
-    "min_cell_fold_n": 64
+    "min_cell_fold_n": 103
   },
   "component_stats_m2": {
-    "n_nodes": 104474,
-    "n_components": 67685,
-    "n_singletons": 47817,
-    "max_component_size": 2322,
+    "n_nodes": 108483,
+    "n_components": 67488,
+    "n_singletons": 46396,
+    "max_component_size": 3964,
     "top20_sizes": [
-      2322,
-      223,
-      152,
+      3964,
+      255,
+      196,
+      153,
       141,
-      138,
-      136,
-      136,
-      133,
-      126,
-      114,
-      105,
-      98,
-      94,
-      92,
-      84,
-      82,
-      79,
-      75,
+      139,
+      123,
+      118,
+      117,
+      117,
+      103,
+      91,
+      86,
+      81,
+      77,
+      72,
       71,
-      70
+      69,
+      65,
+      61
     ],
-    "n_ge10": 402,
+    "n_ge10": 436,
     "n_ge100": 11,
     "n_ge1000": 1
   },
   "component_stats_m0": {
-    "n_nodes": 104474,
-    "n_components": 70333,
-    "n_singletons": 49940,
-    "max_component_size": 364,
+    "n_nodes": 107331,
+    "n_components": 70097,
+    "n_singletons": 48229,
+    "max_component_size": 423,
     "top20_sizes": [
-      364,
-      218,
-      166,
-      151,
+      423,
+      279,
+      195,
+      164,
+      147,
       134,
-      126,
-      125,
-      119,
-      106,
-      83,
-      75,
-      73,
-      67,
-      63,
-      60,
-      56,
+      130,
+      122,
+      107,
+      100,
+      72,
+      72,
+      64,
+      59,
+      59,
+      59,
+      57,
       55,
-      55,
-      55,
-      53
+      53,
+      52
     ],
-    "n_ge10": 397,
-    "n_ge100": 9,
+    "n_ge10": 432,
+    "n_ge100": 10,
     "n_ge1000": 0
   },
   "fold_bg_nat_by_stratum": {
     "Pre2021_InDist": [
-      1884,
-      1873,
-      1880,
       1883,
-      1881
+      1874,
+      1881,
+      1884,
+      1884
     ],
     "Post2021_Temporal": [
       1086,
       1083,
       1085,
-      1086,
-      1085
+      1087,
+      1086
     ],
     "DarkMatter_Metagenomic": [
-      2824,
-      2799,
+      2821,
+      2800,
       2817,
-      2823,
-      2818
+      2825,
+      2824
     ],
     "Excised_Domains": [
-      958,
+      959,
       957,
       958,
       959,
-      958
+      959
     ]
   },
   "fold_bg_nat_totals": [
-    6752,
-    6712,
-    6740,
-    6751,
-    6742
+    6749,
+    6714,
+    6741,
+    6755,
+    6753
   ],
   "fold_syn_totals": [
-    12602,
-    12511,
-    12569,
-    12594,
-    12577
+    13178,
+    13099,
+    13161,
+    13200,
+    13193
   ],
   "fold_mf_train_only_totals": [
-    1621,
-    1506,
-    1587,
-    1616,
-    1594
+    1573,
+    1479,
+    1554,
+    1592,
+    1590
   ],
   "fold_syn_by_cell": {
     "ESM-3_Open": [
-      231,
-      231,
-      230,
-      232,
-      231
+      260,
+      260,
+      260,
+      261,
+      261
     ],
     "ESM-IF1": [
-      563,
-      560,
-      561,
-      563,
-      562
+      643,
+      639,
+      641,
+      643,
+      643
     ],
     "EvoDiff": [
-      1053,
+      1052,
       1041,
       1050,
       1053,
-      1050
+      1054
     ],
     "ProtGPT2": [
       162,
-      161,
-      161,
       162,
-      161
+      162,
+      162,
+      162
     ],
     "ProteinMPNN": [
-      304,
-      302,
-      303,
-      303,
-      303
+      333,
+      332,
+      333,
+      333,
+      333
     ],
     "Saprot": [
-      283,
-      281,
-      282,
-      283,
-      282
+      307,
+      306,
+      307,
+      307,
+      307
     ],
     "dplm_150m_base": [
+      196,
+      196,
+      196,
       197,
-      196,
-      196,
-      196,
       196
     ],
     "dplm_650m_base": [
@@ -291,19 +307,19 @@
       296,
       297,
       297,
-      297
+      298
     ],
     "evo_38m_base": [
-      267,
+      266,
+      266,
       266,
       267,
-      266,
-      266
+      267
     ],
     "evo_640m_qlfix": [
       347,
       345,
-      346,
+      347,
       347,
       347
     ],
@@ -311,92 +327,92 @@
       256,
       255,
       256,
-      256,
-      256
+      257,
+      257
     ],
     "progen2_xlarge_base": [
       336,
       336,
-      337,
       336,
+      337,
       337
     ],
     "rita_m_base": [
       197,
       197,
-      198,
       197,
+      198,
       198
     ],
     "rita_xl_base": [
       190,
       190,
       190,
-      190,
-      190
+      191,
+      191
     ],
     "rita_xl_fulldist": [
       325,
       324,
-      324,
+      325,
       325,
       325
     ],
     "zymctrl_base": [
-      65,
-      65,
-      64,
-      64,
-      64
+      104,
+      103,
+      104,
+      104,
+      104
     ],
     "zymctrl_fulldist": [
-      199,
-      198,
-      200,
-      199,
-      199
+      222,
+      222,
+      223,
+      222,
+      222
     ],
     "dayhoff_170m_uncond": [
       202,
       201,
       201,
-      201,
+      202,
       202
     ],
     "dayhoff_3b_homolog": [
-      945,
-      935,
-      943,
-      945,
-      943
+      987,
+      978,
+      985,
+      989,
+      988
     ],
     "dplm2_650m_invfold": [
-      174,
-      174,
-      175,
-      175,
-      175
+      222,
+      221,
+      222,
+      222,
+      222
     ],
     "dplm2_650m_uncond": [
-      131,
-      131,
-      131,
-      132,
-      132
+      178,
+      178,
+      178,
+      179,
+      178
     ],
     "poet2_homolog": [
-      1069,
-      1055,
-      1064,
-      1067,
-      1064
+      1110,
+      1098,
+      1107,
+      1113,
+      1113
     ],
     "poet2_struct": [
-      548,
-      545,
-      547,
-      547,
-      548
+      658,
+      654,
+      656,
+      658,
+      658
     ],
     "poet2_uncond": [
       215,
@@ -406,53 +422,53 @@
       215
     ],
     "progen3_762m_fulldist": [
-      323,
-      321,
+      322,
+      322,
       322,
       323,
       323
     ],
     "progen3_762m_uncond": [
+      170,
+      170,
       171,
-      170,
-      170,
       171,
       170
     ],
     "protmamba_qlfix": [
-      915,
-      907,
-      912,
-      915,
-      912
+      949,
+      942,
+      948,
+      951,
+      950
     ],
     "pg2_fulldist_clean": [
       771,
       765,
-      769,
-      771,
-      770
+      770,
+      772,
+      771
     ],
     "dplm2_650m_uncond_soft": [
-      173,
-      173,
-      172,
-      172,
-      172
+      211,
+      210,
+      210,
+      211,
+      210
     ],
     "poet2_fulldist": [
-      957,
+      955,
       946,
       953,
-      956,
-      954
+      957,
+      956
     ],
     "dayhoff_170m_fulldist": [
-      735,
+      734,
       729,
       733,
-      734,
-      733
+      735,
+      735
     ]
   },
   "cell_names": [
@@ -757,5 +773,12 @@
       ],
       "note": "Strict unseen-arch + unseen-conditioning for EC-tag generation."
     }
+  },
+  "provenance": {
+    "version": "v4.4",
+    "sequences_tsv_sha256": "3d0b0abe8a47e5aea80c3403bef04b67e3b10dffc2bd477a644b594e5c9623cc",
+    "matched_pairs_tsv_sha256": "a1c1655ac2ebae503da8463d87229680ec98ba2b2092a6be41f869f0959295b9",
+    "viral_exclusions_tsv_sha256": "b46a0592a09368ad6a4cea42b663f55890419729be61262664918487d3ce7f4f",
+    "split_sha256": "cbdd01a5dedb3ea1af9c770485ee83ab41ca97f992ef5ba0ae4eac469720715d"
   }
 }

@@ -673,9 +673,9 @@ def run_zymctrl(manifest: Dict, out_dir: Path, cfg: Optional[Dict] = None) -> No
     eot_id = tok.eos_token_id
     stop_ids = [tid for tid in (end_id, eot_id) if tid is not None]
 
-    # Generate 3 samples per EC across batches of 16 distinct ECs (= 48 seqs/batch)
-    ec_Batch = 16
-    reps_per_ec = 3
+    # Generate `reps_per_ec` samples per EC across batches of distinct ECs (~48 seqs/batch)
+    reps_per_ec = max(1, int(cfg.get("zymctrl_reps_per_ec", 3)))
+    ec_Batch = max(4, 48 // reps_per_ec)
     candidates: List[Tuple[str, str]] = []
     seen_seqs = set()
     accepted_ecs = set()
@@ -1028,6 +1028,7 @@ def main() -> None:
     ap.add_argument("--prime-fasta", default=None)
     ap.add_argument("--clusters-json", default=None)
     ap.add_argument("--exclude-ecs", default=None)
+    ap.add_argument("--zymctrl-reps-per-ec", type=int, default=3)
     ap.add_argument("--fresh-lengths", action="store_true")
     args = ap.parse_args()
 
@@ -1048,6 +1049,7 @@ def main() -> None:
         "rita_id": args.rita_id,
         "clusters_json": args.clusters_json,
         "exclude_ecs": args.exclude_ecs,
+        "zymctrl_reps_per_ec": args.zymctrl_reps_per_ec,
         "fresh_lengths": args.fresh_lengths,
     }
     if args.temp is not None:

@@ -329,9 +329,10 @@ def run_module_2(ds: V4Dataset, mmseqs_bin: Path, threads: int, log) -> Dict[str
     for pname, q_idx, t_idx in pairs_to_check:
         q_seqs = [ds.all_seqs[int(i)] for i in q_idx]
         t_seqs = [ds.all_seqs[int(i)] for i in t_idx]
+        vtag = f"{ds.metadata.get('version', 'v4')}_n{len(ds.all_seqs)}"
         tsv = run_mmseqs_bidir_full(
             mmseqs_bin, q_seqs, t_seqs, cache_dir,
-            tag=f"f0_{pname}_s75_e1e1_c0",
+            tag=f"{vtag}_f0_{pname}_s75_e1e1_c0",
             min_id=0.25, evalue="1e-1", sensitivity=7.5, cov=0.0, max_seqs=200, threads=threads, bidirectional=True,
         )
         # Collect best hit under several regimes
@@ -497,9 +498,10 @@ def run_module_2(ds: V4Dataset, mmseqs_bin: Path, threads: int, log) -> Dict[str
     v4_norm_set = {norm_trim_sha256(s) for s in ds.all_seqs}
     p_exact = sum(1 for s in pilot_seqs if s in v4_exact_set)
     p_norm = sum(1 for s in pilot_seqs if norm_trim_sha256(s) in v4_norm_set)
+    vtag = f"{ds.metadata.get('version', 'v4')}_n{len(ds.all_seqs)}"
     tsv_pil = run_mmseqs_bidir_full(
         mmseqs_bin, pilot_seqs, ds.all_seqs, cache_dir,
-        tag=f"pilot19_n{len(pilot_seqs)}_vs_v4_s75_e1e2_c50",
+        tag=f"pilot19_n{len(pilot_seqs)}_vs_{vtag}_s75_e1e2_c50",
         min_id=0.25, evalue="1e-2", sensitivity=7.5, cov=0.50, cov_mode=2, max_seqs=100, threads=threads, bidirectional=True,
     )
     pil_best: Dict[int, Tuple[float, str]] = {}
@@ -1004,8 +1006,10 @@ def main() -> None:
         lines.append(msg)
 
     log("=" * 116)
-    log(f"PANGRAM-BIO v4 PRE-GPU AUDIT (modules={sorted(mods)}, N_active={len(ds.all_seqs):,})")
+    log(f"PANGRAM-BIO {ds.split_version} PRE-GPU AUDIT (modules={sorted(mods)}, N_active={len(ds.all_seqs):,}, sha256={ds.split_sha256[:16]}...)")
     log("=" * 116)
+    summary["split_version"] = ds.split_version
+    summary["split_sha256"] = ds.split_sha256
 
     if 1 in mods:
         summary["module1_viral_symmetry"] = run_module_1(ds, mmseqs_bin, args.threads, log)
@@ -1015,7 +1019,7 @@ def main() -> None:
     X96 = Xraw = None
     if (3 in mods) or (4 in mods):
         t_f = time.time()
-        print("\n[Features] Extracting 102-dim biophysical features across 113,949 sequences...", flush=True)
+        print(f"\n[Features] Extracting 102-dim biophysical features across {len(ds.all_seqs):,} sequences...", flush=True)
         Xraw, _, _, _, _, _, _ = afc.extract_features_parallel(ds.all_seqs)
         X96 = np.nan_to_num(Xraw[:, IDX_ALL].astype(np.float32), nan=0.0, posinf=0.0, neginf=0.0)
         print(f"[Features] Extracted X96 shape={X96.shape} in {time.time() - t_f:.1f}s", flush=True)
