@@ -1,0 +1,146 @@
+{
+  "split_version": "v4.4",
+  "split_sha256": "cbdd01a5dedb3ea1af9c770485ee83ab41ca97f992ef5ba0ae4eac469720715d",
+  "oob_shards": 1,
+  "config": {
+    "model_id": "Profluent-Bio/progen3-3b",
+    "direction_mode": "bidir",
+    "v4_split_dir": "/root/plm_gen_progen3/round2/v4_split",
+    "out_dir": "/root/plm_gen_progen3/round2/progen3_3b_v44_frozen",
+    "oob_shards": 1,
+    "devices": "",
+    "seed": 42,
+    "crop_jitter_prob": 0.35,
+    "resume": true,
+    "skip_split_gate": false,
+    "layers": "4,9,13,17,20,22,23,24",
+    "fixed_layers": "",
+    "greedy_seeds": 2,
+    "stage1_k_basis": 72,
+    "n_pcs": 64,
+    "stats_mode": "logit2",
+    "k_basis": 128,
+    "samples_per_nat": 20,
+    "extract_batch_size": 64,
+    "folds": "0,1,2,3,4",
+    "seeds": 3,
+    "gen_protocols": "loao_Dayhoff,loao_EvoDiff,loao_PoET-2,loao_ProtMamba,lofo_progen_lineage_strict,lofo_esm_lineage_strict,loco_homolog_strict",
+    "gen_seeds": 3,
+    "head_d_model": 128,
+    "head_epochs": 16,
+    "head_batch_size": 256,
+    "head_lr": 0.0012,
+    "head_wd": 0.03,
+    "head_dropout": 0.25,
+    "head_n_heads": 4,
+    "head_conv_kernel": 5,
+    "head_paired_co_batch": true,
+    "head_paired_loss_weight": 0.0,
+    "head_paired_margin": 1.5,
+    "head_select_mode": "best_oob"
+  },
+  "matched_folds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "main_summary": {
+    "L4+L20+L23_pc64__logit2": {
+      "folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "cb_pauc2_bal_mean": 0.6788517399648148,
+      "cb_pauc2_bal_std": 0.0018799044665410581,
+      "cb_pauc2_unw_mean": 0.6690619179592331,
+      "cb_pauc2_unw_std": 0.002903530442243834,
+      "cb_tpr1_bal_mean": 0.38646877010099434,
+      "cb_tpr1_bal_std": 0.009389463103049698,
+      "cb_tpr1_unw_mean": 0.3654177123081506,
+      "cb_tpr1_unw_std": 0.009987798633483796,
+      "cb_tpr1_maxst_mean": 0.3349873394913664,
+      "cb_tpr1_maxst_std": 0.00930414955927988,
+      "cb_auroc_bal_mean": 0.8933116555233257,
+      "cb_auroc_bal_std": 0.0014376134695137073,
+      "crop_nat_fpr_at_bal1_mean": 0.015511481770882404,
+      "crop_nat_fpr_at_bal1_std": 0.0034031045575452054,
+      "crop_syn_tpr_at_bal1_mean": 0.24615349659053143,
+      "crop_syn_tpr_at_bal1_std": 0.009198696581557452,
+      "non_esm_23_pauc2_bal_mean": 0.6457492364949781,
+      "non_esm_23_tpr1_bal_mean": 0.3180362341686763,
+      "neutral_19_pauc2_bal_mean": 0.6376239437647612,
+      "neutral_19_tpr1_bal_mean": 0.300648174142227,
+      "neutral_19_cond_macro_pauc2_bal_mean": 0.6546513597762298,
+      "realized_fpr_bal_at_oob1_mean": 0.010799944822960584,
+      "realized_fpr_bal_at_oob1_by_fold": {
+        "0": 1.06,
+        "1": 1.14,
+        "2": 1.23,
+        "3": 1.04,
+        "4": 0.93
+      },
+      "homolog_pauc2_bal_mean": 0.5276620263548923,
+      "struct_pauc2_bal_mean": 0.7759335061222441,
+      "dark_fpr_mean": 0.01795818758819649,
+      "single_seed_pauc2_bal_mean": 0.6671968423862109,
+      "per_fold_pauc2_bal": {
+        "0": 0.6805,
+        "1": 0.6769,
+        "2": 0.6763,
+        "3": 0.6797,
+        "4": 0.6809
+      },
+      "meta": {
+        "layers": [
+          4,
+          20,
+          23
+        ],
+        "n_pcs_per_layer": 64,
+        "stats_mode": "logit2",
+        "d_in": 222,
+        "n_params": 146693,
+        "n_seeds": 3
+      }
+    }
+  },
+  "gen_summary": {
+    "L4+L20+L23_pc64__logit2": {
+      "loao_Dayhoff": {
+        "cb_pauc2_bal": 0.6004244731559903,
+        "cb_tpr1_bal": 0.23327509200072338
+      },
+      "loao_EvoDiff": {
+        "cb_pauc2_bal": 0.5615840332605544,
+        "cb_tpr1_bal": 0.13485696742596126
+      },
+      "loao_PoET-2": {
+        "cb_pauc2_bal": 0.5797903947148451,
+        "cb_tpr1_bal": 0.17663751593464735
+      },
+      "loao_ProtMamba": {
+        "cb_pauc2_bal": 0.5414840687106965,
+        "cb_tpr1_bal": 0.09905163329820864
+      },
+      "loco_homolog_strict": {
+        "cb_pauc2_bal": 0.5223936051818733,
+        "cb_tpr1_bal": 0.056555190131406974
+      },
+      "lofo_esm_lineage_strict": {
+        "cb_pauc2_bal": 0.6288056214799637,
+        "cb_tpr1_bal": 0.2758867690175454
+      },
+      "lofo_progen_lineage_strict": {
+        "cb_pauc2_bal": 0.6520970757257694,
+        "cb_tpr1_bal": 0.34105430215564486
+      },
+      "loao_mean_pauc2_bal": 0.5708207424605216,
+      "loao_mean_tpr1_bal": 0.16095530216488516
+    }
+  }
+}
