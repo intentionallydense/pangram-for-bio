@@ -549,6 +549,487 @@ def load_tranception_pretrained(
 
 
 # =============================================================================
+# 1b. Ankh3 (`ElnaggarLab/ankh3-large`) Pure-PyTorch T5 Encoder + SDPA Backbone
+# =============================================================================
+
+ANKH3_VOCAB: Dict[str, int] = {
+    "<pad>": 0,
+    "</s>": 1,
+    "<unk>": 2,
+    "O": 3,
+    "[NLU]": 4,
+    "[NLG]": 5,
+    "[S2S]": 6,
+    "L": 7,
+    "A": 8,
+    "G": 9,
+    "S": 10,
+    "V": 11,
+    "E": 12,
+    "R": 13,
+    "T": 14,
+    "I": 15,
+    "D": 16,
+    "P": 17,
+    "K": 18,
+    "N": 19,
+    "F": 20,
+    "Q": 21,
+    "Y": 22,
+    "H": 23,
+    "M": 24,
+    "C": 25,
+    "W": 26,
+    "X": 27,
+    "B": 28,
+    "Z": 29,
+    "U": 30,
+}
+ANKH3_PAD_IDX = 0
+ANKH3_EOS_IDX = 1
+ANKH3_UNK_IDX = 2
+ANKH3_NLU_IDX = 4
+ANKH3_NLG_IDX = 5
+ANKH3_S2S_IDX = 6
+ANKH3_AA_LUT: Tuple[int, ...] = tuple(ANKH3_VOCAB.get(chr(i), ANKH3_UNK_IDX) for i in range(128))
+
+
+class Ankh3BatchConverter:
+    """Drop-in batch converter matching `fair-esm`'s `alphabet.get_batch_converter()` signature
+    for `ElnaggarLab/ankh3-large` (and `ankh3-xl`).
+
+    For each `(label, seq)` pair (default `prefix_token="[NLU]"`):
+      - Index `0` is `[NLU]` (`4`) (or `[S2S]`=`6`, `[NLG]`=`5`)
+      - Indices `1 .. len(seq)` are exact single-character AA token IDs matching `T5Tokenizer`
+      - Index `len(seq) + 1` is `</s>` (`1`)
+      - Indices `len(seq) + 2 .. T_max - 1` are right-padded with `<pad>` (`0`)
+
+    Interior sequence offsets `tok_off .. tok_off + L_i` from `prepare_esm_input` and terminal
+    `<eos>` index `len(s_esm) + 1` align residue-for-residue with `ESM-2` and `Tranception`!
+    """
+
+    pad_idx: int = ANKH3_PAD_IDX
+    eos_idx: int = ANKH3_EOS_IDX
+
+    def __init__(self, prefix_token: str = "[NLU]"):
+        if prefix_token not in ("[NLU]", "[S2S]", "[NLG]"):
+            raise ValueError(f"Unsupported Ankh3 prefix_token={prefix_token!r}; expected '[NLU]', '[S2S]', or '[NLG]'")
+        self.prefix_token = str(prefix_token)
+        self.cls_idx = int(ANKH3_VOCAB[self.prefix_token])
+
+    def __call__(
+        self, batch: Sequence[Tuple[str, str]]
+    ) -> Tuple[List[str], List[str], torch.Tensor]:
+        B = len(batch)
+        labels = [b[0] for b in batch]
+        strs = [b[1] for b in batch]
+        max_len = max((len(s) for s in strs), default=0)
+        toks = torch.full((B, max_len + 2), ANKH3_PAD_IDX, dtype=torch.long)
+        lut = ANKH3_AA_LUT
+        p_id = self.cls_idx
+        for i, s in enumerate(strs):
+            s_u = s.upper()
+            L = len(s_u)
+            toks[i, 0] = p_id
+            if L > 0:
+                toks[i, 1 : L + 1] = torch.tensor(
+                    [lut[ord(ch)] if ord(ch) < 128 else ANKH3_UNK_IDX for ch in s_u], dtype=torch.long
+                )
+            toks[i, L + 1] = ANKH3_EOS_IDX
+        return labels, strs, toks
+
+
+@dataclass
+class Ankh3T5Config:
+    vocab_size: int = 256
+    d_model: int = 1536
+    d_kv: int = 64
+    d_ff: int = 3840
+    num_layers: int = 48
+    num_heads: int = 16
+    relative_attention_num_buckets: int = 64
+    relative_attention_max_distance: int = 128
+    layer_norm_epsilon: float = 1e-6
+    is_gated_act: bool = True
+    dense_act_fn: str = "silu"
+    pad_token_id: int = 0
+    eos_token_id: int = 1
+
+    @classmethod
+    def from_dict(cls, raw: Dict[str, Any]) -> "Ankh3T5Config":
+        ff_proj = str(raw.get("feed_forward_proj", "gated-silu")).lower()
+        is_gated = bool(raw.get("is_gated_act", ff_proj.startswith("gated-")))
+        act_fn = str(raw.get("dense_act_fn", ff_proj.replace("gated-", "") or "silu")).lower()
+        return cls(
+            vocab_size=int(raw.get("vocab_size", 256)),
+            d_model=int(raw.get("d_model", 1536)),
+            d_kv=int(raw.get("d_kv", 64)),
+            d_ff=int(raw.get("d_ff", 3840)),
+            num_layers=int(raw.get("num_layers", 48)),
+            num_heads=int(raw.get("num_heads", 16)),
+            relative_attention_num_buckets=int(raw.get("relative_attention_num_buckets", 64)),
+            relative_attention_max_distance=int(raw.get("relative_attention_max_distance", 128)),
+            layer_norm_epsilon=float(raw.get("layer_norm_epsilon", 1e-6)),
+            is_gated_act=is_gated,
+            dense_act_fn=act_fn,
+            pad_token_id=int(raw.get("pad_token_id", 0)),
+            eos_token_id=int(raw.get("eos_token_id", 1)),
+        )
+
+    @classmethod
+    def from_pretrained_dir(cls, ckpt_dir: Path | str) -> "Ankh3T5Config":
+        with open(Path(ckpt_dir) / "config.json", "r", encoding="utf-8") as fh:
+            return cls.from_dict(json.load(fh))
+
+
+class Ankh3T5LayerNorm(nn.Module):
+    """Exact HuggingFace `T5LayerNorm` (bias-free RMSNorm computing variance in float32)."""
+
+    def __init__(self, hidden_size: int, eps: float = 1e-6):
+        super().__init__()
+        self.weight = nn.Parameter(torch.ones(int(hidden_size)))
+        self.variance_epsilon = float(eps)
+
+    def forward(self, hidden_states: torch.Tensor) -> torch.Tensor:
+        in_dtype = hidden_states.dtype
+        variance = hidden_states.to(torch.float32).pow(2).mean(-1, keepdim=True)
+        normed = hidden_states.to(torch.float32) * torch.rsqrt(variance + self.variance_epsilon)
+        w = self.weight.to(torch.float32)
+        return (w * normed).to(in_dtype)
+
+
+def _t5_relative_position_bucket(
+    relative_position: torch.Tensor,
+    bidirectional: bool = True,
+    num_buckets: int = 64,
+    max_distance: int = 128,
+) -> torch.Tensor:
+    """Exact port of HuggingFace `T5Attention._relative_position_bucket`."""
+    relative_buckets = torch.zeros_like(relative_position, dtype=torch.long)
+    if bidirectional:
+        num_buckets //= 2
+        relative_buckets = relative_buckets + (relative_position > 0).to(torch.long) * num_buckets
+        relative_position = torch.abs(relative_position)
+    else:
+        relative_position = -torch.min(relative_position, torch.zeros_like(relative_position))
+
+    max_exact = num_buckets // 2
+    is_small = relative_position < max_exact
+
+    relative_position_if_large = max_exact + (
+        torch.log(relative_position.float().clamp(min=1.0) / float(max_exact))
+        / math.log(float(max_distance) / float(max_exact))
+        * float(num_buckets - max_exact)
+    ).to(torch.long)
+    relative_position_if_large = torch.min(
+        relative_position_if_large,
+        torch.full_like(relative_position_if_large, num_buckets - 1),
+    )
+    relative_buckets = relative_buckets + torch.where(is_small, relative_position, relative_position_if_large)
+    return relative_buckets
+
+
+class Ankh3T5Attention(nn.Module):
+    """Exact T5 multi-head self-attention using `F.scaled_dot_product_attention(..., scale=1.0)`
+    to preserve T5's unscaled `Q @ K^T + position_bias` math while avoiding eager `O(L^2)` score materialization.
+    """
+
+    def __init__(self, cfg: Ankh3T5Config, has_relative_attention_bias: bool = False):
+        super().__init__()
+        self.d_model = int(cfg.d_model)
+        self.key_value_proj_dim = int(cfg.d_kv)
+        self.n_heads = int(cfg.num_heads)
+        self.inner_dim = self.n_heads * self.key_value_proj_dim
+        self.has_relative_attention_bias = bool(has_relative_attention_bias)
+        self.relative_attention_num_buckets = int(cfg.relative_attention_num_buckets)
+        self.relative_attention_max_distance = int(cfg.relative_attention_max_distance)
+
+        self.q = nn.Linear(self.d_model, self.inner_dim, bias=False)
+        self.k = nn.Linear(self.d_model, self.inner_dim, bias=False)
+        self.v = nn.Linear(self.d_model, self.inner_dim, bias=False)
+        self.o = nn.Linear(self.inner_dim, self.d_model, bias=False)
+        if self.has_relative_attention_bias:
+            self.relative_attention_bias = nn.Embedding(self.relative_attention_num_buckets, self.n_heads)
+
+    def compute_bias(self, seq_len: int, device: torch.device, dtype: torch.dtype) -> torch.Tensor:
+        ctx_pos = torch.arange(seq_len, dtype=torch.long, device=device)[:, None]
+        mem_pos = torch.arange(seq_len, dtype=torch.long, device=device)[None, :]
+        rel_pos = mem_pos - ctx_pos  # (L, L)
+        buckets = _t5_relative_position_bucket(
+            rel_pos,
+            bidirectional=True,
+            num_buckets=self.relative_attention_num_buckets,
+            max_distance=self.relative_attention_max_distance,
+        )
+        values = self.relative_attention_bias(buckets)  # (L, L, H)
+        return values.permute(2, 0, 1).unsqueeze(0).to(dtype=dtype)  # (1, H, L, L)
+
+    def forward(
+        self,
+        hidden_states: torch.Tensor,
+        position_bias: Optional[torch.Tensor] = None,
+        extended_mask: Optional[torch.Tensor] = None,
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        B, L, _ = hidden_states.shape
+        q = self.q(hidden_states).view(B, L, self.n_heads, self.key_value_proj_dim).transpose(1, 2)
+        k = self.k(hidden_states).view(B, L, self.n_heads, self.key_value_proj_dim).transpose(1, 2)
+        v = self.v(hidden_states).view(B, L, self.n_heads, self.key_value_proj_dim).transpose(1, 2)
+
+        if position_bias is None:
+            if not self.has_relative_attention_bias:
+                position_bias = torch.zeros((1, self.n_heads, L, L), device=q.device, dtype=q.dtype)
+            else:
+                position_bias = self.compute_bias(L, device=q.device, dtype=q.dtype)
+            if extended_mask is not None:
+                position_bias = position_bias + extended_mask.to(dtype=q.dtype)
+        elif position_bias.dtype != q.dtype:
+            position_bias = position_bias.to(dtype=q.dtype)
+
+        # T5 does NOT divide Q@K^T by sqrt(d_kv); scale=1.0 preserves exact HF T5Attention parity.
+        attn_out = F.scaled_dot_product_attention(
+            q,
+            k,
+            v,
+            attn_mask=position_bias,
+            dropout_p=0.0,
+            is_causal=False,
+            scale=1.0,
+        )
+        attn_out = attn_out.transpose(1, 2).contiguous().view(B, L, self.inner_dim)
+        return self.o(attn_out), position_bias
+
+
+class Ankh3T5DenseGatedActDense(nn.Module):
+    def __init__(self, cfg: Ankh3T5Config):
+        super().__init__()
+        self.wi_0 = nn.Linear(cfg.d_model, cfg.d_ff, bias=False)
+        self.wi_1 = nn.Linear(cfg.d_model, cfg.d_ff, bias=False)
+        self.wo = nn.Linear(cfg.d_ff, cfg.d_model, bias=False)
+        act_name = str(cfg.dense_act_fn).lower()
+        if act_name in ("silu", "swish"):
+            self.act = F.silu
+        elif act_name in ("gelu", "gelu_new"):
+            self.act = lambda x: F.gelu(x, approximate="tanh")
+        elif act_name == "relu":
+            self.act = F.relu
+        else:
+            raise ValueError(f"Unsupported T5 gated activation: {cfg.dense_act_fn!r}")
+
+    def forward(self, hidden_states: torch.Tensor) -> torch.Tensor:
+        return self.wo(self.act(self.wi_0(hidden_states)) * self.wi_1(hidden_states))
+
+
+class Ankh3T5DenseActDense(nn.Module):
+    def __init__(self, cfg: Ankh3T5Config):
+        super().__init__()
+        self.wi = nn.Linear(cfg.d_model, cfg.d_ff, bias=False)
+        self.wo = nn.Linear(cfg.d_ff, cfg.d_model, bias=False)
+        act_name = str(cfg.dense_act_fn).lower()
+        if act_name == "relu":
+            self.act = F.relu
+        elif act_name in ("silu", "swish"):
+            self.act = F.silu
+        elif act_name in ("gelu", "gelu_new"):
+            self.act = lambda x: F.gelu(x, approximate="tanh")
+        else:
+            raise ValueError(f"Unsupported T5 activation: {cfg.dense_act_fn!r}")
+
+    def forward(self, hidden_states: torch.Tensor) -> torch.Tensor:
+        return self.wo(self.act(self.wi(hidden_states)))
+
+
+class Ankh3T5Block(nn.Module):
+    def __init__(self, cfg: Ankh3T5Config, has_relative_attention_bias: bool = False):
+        super().__init__()
+        self.attn_ln = Ankh3T5LayerNorm(cfg.d_model, eps=cfg.layer_norm_epsilon)
+        self.self_attn = Ankh3T5Attention(cfg, has_relative_attention_bias=has_relative_attention_bias)
+        self.ffn_ln = Ankh3T5LayerNorm(cfg.d_model, eps=cfg.layer_norm_epsilon)
+        self.ffn: nn.Module = Ankh3T5DenseGatedActDense(cfg) if cfg.is_gated_act else Ankh3T5DenseActDense(cfg)
+
+    def forward(
+        self,
+        hidden_states: torch.Tensor,
+        position_bias: Optional[torch.Tensor] = None,
+        extended_mask: Optional[torch.Tensor] = None,
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        normed = self.attn_ln(hidden_states)
+        attn_out, position_bias = self.self_attn(normed, position_bias=position_bias, extended_mask=extended_mask)
+        hidden_states = hidden_states + attn_out
+        hidden_states = hidden_states + self.ffn(self.ffn_ln(hidden_states))
+        return hidden_states, position_bias
+
+
+class Ankh3T5EncoderBackbone(nn.Module):
+    """Pure-PyTorch encoder-only T5 backbone matching HuggingFace `T5EncoderModel`
+    (`ElnaggarLab/ankh3-large`, `ankh3-xl`, `ProtT5-XL-U50`) with SDPA attention and
+    split-depth frozen prefix + gradient checkpointing support.
+    """
+
+    def __init__(self, cfg: Ankh3T5Config):
+        super().__init__()
+        self.config = cfg
+        self.embed_dim = int(cfg.d_model)
+        self.n_layers = int(cfg.num_layers)
+        self.embed_tokens = nn.Embedding(cfg.vocab_size, cfg.d_model)
+        self.blocks = nn.ModuleList(
+            [Ankh3T5Block(cfg, has_relative_attention_bias=(i == 0)) for i in range(cfg.num_layers)]
+        )
+        self.final_layer_norm = Ankh3T5LayerNorm(cfg.d_model, eps=cfg.layer_norm_epsilon)
+
+    def forward_hidden(
+        self,
+        input_ids: torch.Tensor,
+        attention_mask: Optional[torch.Tensor] = None,
+        split_idx: int = 0,
+        ckpt_every_n: int = 0,
+        use_bf16_autocast: bool = True,
+    ) -> torch.Tensor:
+        dev = input_ids.device
+        amp_enabled = bool(use_bf16_autocast and dev.type == "cuda" and torch.cuda.is_bf16_supported())
+        sp = max(0, min(self.n_layers, int(split_idx)))
+
+        with torch.no_grad():
+            with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=amp_enabled):
+                x = self.embed_tokens(input_ids)
+                ext_mask: Optional[torch.Tensor] = None
+                if attention_mask is not None and not bool(attention_mask.all().item()):
+                    # Use -1e9 (not finfo.min) so pos_bias + ext_mask never overflows bf16/SDPA backward
+                    # while exp(-1e9) == 0.0 identically even for unscaled T5 Q@K^T.
+                    ext_mask = (~attention_mask.bool()).to(dtype=x.dtype)[:, None, None, :] * (-1e9)
+                pos_bias = self.blocks[0].self_attn.compute_bias(input_ids.size(1), device=dev, dtype=x.dtype)
+                if ext_mask is not None:
+                    pos_bias = pos_bias + ext_mask
+                for li in range(0, sp):
+                    x, pos_bias = self.blocks[li](x, position_bias=pos_bias, extended_mask=None)
+
+        if sp < self.n_layers:
+            x = x.detach()
+            pos_bias = pos_bias.detach()
+            use_ckpt = torch.is_grad_enabled() and int(ckpt_every_n) > 0
+            with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=amp_enabled):
+                for li in range(sp, self.n_layers):
+                    blk = self.blocks[li]
+                    if use_ckpt and ((li - sp) % int(ckpt_every_n) == 0):
+                        x = torch.utils.checkpoint.checkpoint(
+                            lambda h, _b=blk, _pb=pos_bias: _b(h, position_bias=_pb, extended_mask=None)[0],
+                            x,
+                            use_reentrant=False,
+                        )
+                    else:
+                        x, _ = blk(x, position_bias=pos_bias, extended_mask=None)
+                x = self.final_layer_norm(x)
+        else:
+            with torch.no_grad():
+                with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=amp_enabled):
+                    x = self.final_layer_norm(x)
+        return x
+
+
+def _cast_ankh3_backbone_cuda(
+    model: Ankh3T5EncoderBackbone,
+    device: str | torch.device,
+    force_dtype: Optional[torch.dtype] = None,
+) -> Ankh3T5EncoderBackbone:
+    """Cast frozen Ankh3 T5 encoder weights to `bf16` on CUDA while keeping RMSNorm weights in `fp32`."""
+    dev = torch.device(device)
+    model = model.eval().to(dev)
+    target_dtype = force_dtype
+    if target_dtype is None and dev.type == "cuda":
+        target_dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+    if target_dtype is not None:
+        model = model.to(target_dtype)
+        for mod in model.modules():
+            if isinstance(mod, Ankh3T5LayerNorm):
+                mod.float()
+    return model
+
+
+def map_hf_t5_encoder_state_dict(
+    raw_sd: Dict[str, torch.Tensor],
+    cfg: Ankh3T5Config,
+) -> Dict[str, torch.Tensor]:
+    """Translate a HuggingFace `T5ForConditionalGeneration` or `T5EncoderModel` state_dict into
+    `Ankh3T5EncoderBackbone`'s exact state_dict keys (dropping decoder & lm_head weights).
+    """
+    mapped: Dict[str, torch.Tensor] = {}
+
+    if "encoder.embed_tokens.weight" in raw_sd:
+        mapped["embed_tokens.weight"] = raw_sd["encoder.embed_tokens.weight"]
+    elif "embed_tokens.weight" in raw_sd:
+        mapped["embed_tokens.weight"] = raw_sd["embed_tokens.weight"]
+    elif "shared.weight" in raw_sd:
+        mapped["embed_tokens.weight"] = raw_sd["shared.weight"]
+    else:
+        raise KeyError("Missing encoder embedding weight ('encoder.embed_tokens.weight' or 'shared.weight')")
+
+    pfx = "encoder." if "encoder.final_layer_norm.weight" in raw_sd else ""
+    mapped["final_layer_norm.weight"] = raw_sd[f"{pfx}final_layer_norm.weight"]
+
+    for i in range(int(cfg.num_layers)):
+        b_in = f"{pfx}block.{i}."
+        b_out = f"blocks.{i}."
+        mapped[f"{b_out}attn_ln.weight"] = raw_sd[f"{b_in}layer.0.layer_norm.weight"]
+        for p in ("q", "k", "v", "o"):
+            mapped[f"{b_out}self_attn.{p}.weight"] = raw_sd[f"{b_in}layer.0.SelfAttention.{p}.weight"]
+        if i == 0:
+            mapped[f"{b_out}self_attn.relative_attention_bias.weight"] = raw_sd[
+                f"{b_in}layer.0.SelfAttention.relative_attention_bias.weight"
+            ]
+        mapped[f"{b_out}ffn_ln.weight"] = raw_sd[f"{b_in}layer.1.layer_norm.weight"]
+        if cfg.is_gated_act:
+            for p in ("wi_0", "wi_1", "wo"):
+                mapped[f"{b_out}ffn.{p}.weight"] = raw_sd[f"{b_in}layer.1.DenseReluDense.{p}.weight"]
+        else:
+            for p in ("wi", "wo"):
+                mapped[f"{b_out}ffn.{p}.weight"] = raw_sd[f"{b_in}layer.1.DenseReluDense.{p}.weight"]
+    return mapped
+
+
+def load_ankh3_encoder_pretrained(
+    model_id_or_dir: str | Path = "ElnaggarLab/ankh3-large",
+    device: str | torch.device = "cpu",
+    prefix_token: str = "[NLU]",
+    force_dtype: Optional[torch.dtype] = None,
+) -> Tuple[Ankh3T5EncoderBackbone, Ankh3BatchConverter]:
+    """Load `ElnaggarLab/ankh3-large` (from a local dir or HuggingFace Hub) into
+    `Ankh3T5EncoderBackbone` with strict 100% key verification (dropping decoder weights).
+    """
+    src = Path(model_id_or_dir)
+    if src.is_dir() and (src / "config.json").is_file():
+        cfg = Ankh3T5Config.from_pretrained_dir(src)
+        st_p = src / "model.safetensors"
+        bin_p = src / "pytorch_model.bin"
+        if st_p.is_file():
+            from safetensors.torch import load_file as load_safetensors
+            raw_sd = load_safetensors(str(st_p), device="cpu")
+        elif bin_p.is_file():
+            raw_sd = torch.load(bin_p, map_location="cpu", weights_only=True)
+        else:
+            raise FileNotFoundError(f"No model.safetensors or pytorch_model.bin found in {src}")
+    else:
+        from huggingface_hub import hf_hub_download
+
+        cfg_p = hf_hub_download(repo_id=str(model_id_or_dir), filename="config.json")
+        with open(cfg_p, "r", encoding="utf-8") as fh:
+            cfg = Ankh3T5Config.from_dict(json.load(fh))
+        try:
+            wt_p = hf_hub_download(repo_id=str(model_id_or_dir), filename="pytorch_model.bin")
+            raw_sd = torch.load(wt_p, map_location="cpu", weights_only=True)
+        except Exception:
+            wt_p = hf_hub_download(repo_id=str(model_id_or_dir), filename="model.safetensors")
+            from safetensors.torch import load_file as load_safetensors
+            raw_sd = load_safetensors(str(wt_p), device="cpu")
+
+    model = Ankh3T5EncoderBackbone(cfg)
+    mapped_sd = map_hf_t5_encoder_state_dict(raw_sd, cfg)
+    del raw_sd
+    model.load_state_dict(mapped_sd, strict=True)
+    del mapped_sd
+    model = _cast_ankh3_backbone_cuda(model, device=device, force_dtype=force_dtype)
+    return model, Ankh3BatchConverter(prefix_token=prefix_token)
+
+
+# =============================================================================
 # 2. Unified Attention-Only LoRA (`q, k, v, o`, Zero FFN) Across pLM Backbones
 # =============================================================================
 
@@ -766,6 +1247,56 @@ def inject_esm2_attn_lora(
                 units.append(wrapped)
             else:
                 raise TypeError(f"Unexpected module on layer {li + 1} {pname}: {type(mod)}")
+    return units
+
+
+ANKH3_PROJ_MAP: Dict[str, str] = {
+    "q_proj": "q",
+    "k_proj": "k",
+    "v_proj": "v",
+    "out_proj": "o",
+}
+
+
+def inject_ankh3_attn_lora(
+    model: Ankh3T5EncoderBackbone,
+    start_layer_1idx: int = 1,
+    end_layer_1idx: int = 48,
+    r: int = 8,
+    alpha: float = 11.3137085,
+    attn_dropout: float = 0.10,
+    target_projs: Sequence[str] = ("q_proj", "k_proj", "v_proj", "out_proj"),
+) -> List[LoRALinear]:
+    """Freeze 100% of `Ankh3T5EncoderBackbone` (strictly ZERO FFN `wi_0/wi_1/wo` adapters) and wrap
+    attention projections (`q, k, v, o`) across 1-indexed `blocks[start..end]` with FP32-master `LoRALinear`.
+    """
+    bad = [p for p in target_projs if p not in ANKH3_PROJ_MAP]
+    if bad:
+        raise ValueError(
+            f"Pangram Attention-only LoRA forbids non-attention targets {bad}; allowed={sorted(ANKH3_PROJ_MAP)}"
+        )
+
+    for p in model.parameters():
+        p.requires_grad_(False)
+
+    n_layers = len(model.blocks)
+    st0 = max(0, int(start_layer_1idx) - 1)
+    en0 = min(n_layers, int(end_layer_1idx))
+    units: List[LoRALinear] = []
+    for li in range(st0, en0):
+        attn = model.blocks[li].self_attn
+        for pname in target_projs:
+            attr = ANKH3_PROJ_MAP[pname]
+            mod = getattr(attn, attr)
+            if isinstance(mod, LoRALinear):
+                mod.reset_lora_zero()
+                units.append(mod)
+            elif isinstance(mod, nn.Linear):
+                wrapped = LoRALinear(mod, r=r, alpha=alpha, dropout=attn_dropout)
+                setattr(attn, attr, wrapped)
+                units.append(wrapped)
+            else:
+                raise TypeError(f"Unexpected module on Ankh3 layer {li + 1} {attr}: {type(mod)}")
     return units
 
 
@@ -992,7 +1523,7 @@ class UniversalPangramReadout(nn.Module):
 # 4. Unified `PangramBackboneLoRADetector` Wrapper (`ESM-2 650M` & `Tranception_Large`)
 # =============================================================================
 
-SUPPORTED_PANGRAM_BACKBONES: Tuple[str, ...] = ("esm2_650m", "tranception_large")
+SUPPORTED_PANGRAM_BACKBONES: Tuple[str, ...] = ("esm2_650m", "tranception_large", "ankh3_large")
 
 
 def default_lora_layer_bounds(backbone_kind: str, n_layers: int) -> Tuple[int, int, int]:
@@ -1051,6 +1582,24 @@ class PangramBackboneLoRADetector(nn.Module):
             self.lora_end_1idx = int(lora_end_1idx) if lora_end_1idx is not None else d_en
             self.early_cutoff_1idx = int(early_cutoff_1idx) if early_cutoff_1idx is not None else d_cut
             self.lora_units: Sequence[nn.Module] = inject_esm2_attn_lora(
+                self.backbone,
+                start_layer_1idx=self.lora_start_1idx,
+                end_layer_1idx=self.lora_end_1idx,
+                r=self.lora_r,
+                alpha=self.lora_alpha,
+                attn_dropout=self.attn_dropout,
+                target_projs=self.target_projs,
+            )
+            self.n_layers = n_layers
+        elif backbone_kind == "ankh3_large":
+            assert isinstance(backbone, Ankh3T5EncoderBackbone)
+            self.backbone = backbone
+            n_layers = len(self.backbone.blocks)
+            d_st, d_en, d_cut = default_lora_layer_bounds(backbone_kind, n_layers)
+            self.lora_start_1idx = int(lora_start_1idx) if lora_start_1idx is not None else d_st
+            self.lora_end_1idx = int(lora_end_1idx) if lora_end_1idx is not None else d_en
+            self.early_cutoff_1idx = int(early_cutoff_1idx) if early_cutoff_1idx is not None else d_cut
+            self.lora_units = inject_ankh3_attn_lora(
                 self.backbone,
                 start_layer_1idx=self.lora_start_1idx,
                 end_layer_1idx=self.lora_end_1idx,
@@ -1145,6 +1694,13 @@ class PangramBackboneLoRADetector(nn.Module):
                     mod = getattr(mha, pname, None)
                     if isinstance(mod, LoRALinear):
                         bucket.extend(p for p in mod.parameters() if p.requires_grad)
+            elif self.backbone_kind == "ankh3_large":
+                assert isinstance(self.backbone, Ankh3T5EncoderBackbone)
+                attn = self.backbone.blocks[li].self_attn
+                for attr in ("q", "k", "v", "o"):
+                    mod = getattr(attn, attr, None)
+                    if isinstance(mod, LoRALinear):
+                        bucket.extend(p for p in mod.parameters() if p.requires_grad)
             else:
                 assert isinstance(self.backbone, TranceptionBackbone)
                 attn = self.backbone.transformer.h[li].attn
@@ -1215,6 +1771,18 @@ class PangramBackboneLoRADetector(nn.Module):
                 with torch.no_grad():
                     with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=amp_enabled):
                         h_last = self.backbone.emb_layer_norm_after(x).transpose(0, 1)
+            return h_last.float(), esm_lens
+
+        if self.backbone_kind == "ankh3_large":
+            assert isinstance(self.backbone, Ankh3T5EncoderBackbone)
+            attn_mask = b_toks.ne(ANKH3_PAD_IDX)
+            h_last = self.backbone.forward_hidden(
+                input_ids=b_toks,
+                attention_mask=attn_mask,
+                split_idx=sp_idx,
+                ckpt_every_n=self.ckpt_every_n,
+                use_bf16_autocast=use_bf16_autocast,
+            )
             return h_last.float(), esm_lens
 
         assert isinstance(self.backbone, TranceptionBackbone)

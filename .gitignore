@@ -45,6 +45,8 @@ round2/esm2_v44_head_export/*.log
 round2/esm2_v44_lora_all33/*.log
 round2/esm2_v44_lora_all33/lora/.claims/
 round2/progen3_3b_v44_frozen/*.log
+round2/ankh3_v44_lora/*.log
+round2/ankh3_v44_lora/lora/.claims/
 **/_pending_jobs.json
 sequences_wave*_filtered/.esmfold_qc_cache*.json
 round2/ablation_*/*.log
