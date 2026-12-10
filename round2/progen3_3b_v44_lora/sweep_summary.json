@@ -1,0 +1,2501 @@
+{
+  "split_version": "v4.4",
+  "split_sha256": "cbdd01a5dedb3ea1af9c770485ee83ab41ca97f992ef5ba0ae4eac469720715d",
+  "oob_shards": 1,
+  "backbone_kind": "progen3_3b",
+  "model_id": "Profluent-Bio/progen3-3b",
+  "config": {
+    "phase": "aggregate",
+    "v4_split_dir": "/home/iodide/projects/pangram-bio/round2/v4_split",
+    "out_dir": "/home/iodide/projects/pangram-bio/round2/progen3_3b_v44_lora",
+    "model_id": "Profluent-Bio/progen3-3b",
+    "devices": "",
+    "oob_shards": 1,
+    "folds": "0",
+    "gen_protocols": "",
+    "crop_jitter_prob": 0.35,
+    "seed": 42,
+    "extract_batch_size": 64,
+    "lp_seeds": 3,
+    "lp_epochs": 24,
+    "lp_batch_size": 512,
+    "lp_lr": 0.002,
+    "lp_wd": 0.03,
+    "lp_eos_weight": 0.35,
+    "lora_ranks": "8",
+    "lora_alpha_mode": "rslora",
+    "lora_rslora_alpha": 4.0,
+    "lora_wise_alphas": "0.35,0.50,0.65,0.80",
+    "lora_start_layer": 1,
+    "lora_early_cutoff": 8,
+    "lora_rev_prob": 0.5,
+    "lora_epochs": 4,
+    "lora_gen_epochs": 3,
+    "lora_lr": 0.00028,
+    "lora_early_lr_mult": 0.75,
+    "lora_wd": 0.05,
+    "lora_head_lr": 5e-05,
+    "lora_head_wd": 0.03,
+    "lora_attn_dropout": 0.1,
+    "lora_micro_batch_size": 16,
+    "lora_effective_batch_size": 256,
+    "lora_eval_batch_size": 64,
+    "lora_ckpt_every_n": 0,
+    "smoke_test_progen3": false,
+    "lora_worker_mode": false,
+    "resume": true,
+    "skip_split_gate": true
+  },
+  "ordered_modes": [
+    "pangram_lp_ens3",
+    "lora_r8_bestep",
+    "lora_r8_bestwise"
+  ],
+  "all_eval_folds": [
+    0
+  ],
+  "matched_folds": [
+    0
+  ],
+  "main_summary_matched_folds": {
+    "pangram_lp_ens3": {
+      "folds": [
+        0
+      ],
+      "cb_pauc2_bal_mean": 0.6446135552297328,
+      "cb_pauc2_bal_std": 0.0,
+      "cb_pauc2_unw_mean": 0.6340189846487305,
+      "cb_pauc2_unw_std": 0.0,
+      "cb_tpr1_bal_mean": 0.31529285143798164,
+      "cb_tpr1_bal_std": 0.0,
+      "cb_tpr1_unw_mean": 0.29770169554277104,
+      "cb_tpr1_unw_std": 0.0,
+      "cb_tpr1_maxst_mean": 0.2615960303534375,
+      "cb_tpr1_maxst_std": 0.0,
+      "cb_auroc_bal_mean": 0.8640181036869146,
+      "cb_auroc_bal_std": 0.0,
+      "crop_nat_fpr_at_bal1_mean": 0.018395503321410323,
+      "crop_nat_fpr_at_bal1_std": 0.0,
+      "crop_syn_tpr_at_bal1_mean": 0.2039507439712673,
+      "crop_syn_tpr_at_bal1_std": 0.0,
+      "non_esm_23_pauc2_bal_mean": 0.6164581575893382,
+      "non_esm_23_tpr1_bal_mean": 0.25622185597743247,
+      "neutral_19_pauc2_bal_mean": 0.6091282133739576,
+      "neutral_19_tpr1_bal_mean": 0.24003552426081862,
+      "neutral_19_cond_macro_pauc2_bal_mean": 0.633285034064985,
+      "realized_fpr_bal_at_oob1_mean": 0.010240338919561973,
+      "realized_fpr_bal_at_oob1_by_fold": {
+        "0": 1.02
+      }
+    },
+    "lora_r8_bestep": {
+      "folds": [
+        0
+      ],
+      "cb_pauc2_bal_mean": 0.6640061976849517,
+      "cb_pauc2_bal_std": 0.0,
+      "cb_pauc2_unw_mean": 0.653049728517594,
+      "cb_pauc2_unw_std": 0.0,
+      "cb_tpr1_bal_mean": 0.3633279961981437,
+      "cb_tpr1_bal_std": 0.0,
+      "cb_tpr1_unw_mean": 0.3394097805139505,
+      "cb_tpr1_unw_std": 0.0,
+      "cb_tpr1_maxst_mean": 0.317105069561015,
+      "cb_tpr1_maxst_std": 0.0,
+      "cb_auroc_bal_mean": 0.8816055654684397,
+      "cb_auroc_bal_std": 0.0,
+      "crop_nat_fpr_at_bal1_mean": 0.020950434338272865,
+      "crop_nat_fpr_at_bal1_std": 0.0,
+      "crop_syn_tpr_at_bal1_mean": 0.23730118009235504,
+      "crop_syn_tpr_at_bal1_std": 0.0,
+      "non_esm_23_pauc2_bal_mean": 0.6302099243351564,
+      "non_esm_23_tpr1_bal_mean": 0.29397618224057265,
+      "neutral_19_pauc2_bal_mean": 0.6244113317856999,
+      "neutral_19_tpr1_bal_mean": 0.282214379705202,
+      "neutral_19_cond_macro_pauc2_bal_mean": 0.647232054448756,
+      "realized_fpr_bal_at_oob1_mean": 0.008209423711900175,
+      "realized_fpr_bal_at_oob1_by_fold": {
+        "0": 0.82
+      }
+    },
+    "lora_r8_bestwise": {
+      "folds": [
+        0
+      ],
+      "cb_pauc2_bal_mean": 0.6627659419403202,
+      "cb_pauc2_bal_std": 0.0,
+      "cb_pauc2_unw_mean": 0.6517773372800955,
+      "cb_pauc2_unw_std": 0.0,
+      "cb_tpr1_bal_mean": 0.3552647477590778,
+      "cb_tpr1_bal_std": 0.0,
+      "cb_tpr1_unw_mean": 0.33536278858926916,
+      "cb_tpr1_unw_std": 0.0,
+      "cb_tpr1_maxst_mean": 0.31292233246173834,
+      "cb_tpr1_maxst_std": 0.0,
+      "cb_auroc_bal_mean": 0.8808142021119792,
+      "cb_auroc_bal_std": 0.0,
+      "crop_nat_fpr_at_bal1_mean": 0.01890648952478283,
+      "crop_nat_fpr_at_bal1_std": 0.0,
+      "crop_syn_tpr_at_bal1_mean": 0.23088763468445356,
+      "crop_syn_tpr_at_bal1_std": 0.0,
+      "non_esm_23_pauc2_bal_mean": 0.6307563001414312,
+      "non_esm_23_tpr1_bal_mean": 0.28863548662549765,
+      "neutral_19_pauc2_bal_mean": 0.6246156160497369,
+      "neutral_19_tpr1_bal_mean": 0.27565142611602605,
+      "neutral_19_cond_macro_pauc2_bal_mean": 0.6474523804104266,
+      "realized_fpr_bal_at_oob1_mean": 0.008891216786192317,
+      "realized_fpr_bal_at_oob1_by_fold": {
+        "0": 0.89
+      }
+    }
+  },
+  "main_per_fold": {
+    "pangram_lp_ens3": {
+      "0": {
+        "n_test_cells": 31,
+        "n_test_nat": 6749,
+        "cb_pauc2_bal": 0.6446135552297328,
+        "cb_pauc2_unw": 0.6340189846487305,
+        "cb_tpr1_bal": 0.31529285143798164,
+        "cb_tpr1_unw": 0.29770169554277104,
+        "cb_tpr1_maxst": 0.2615960303534375,
+        "cb_auroc_bal": 0.8640181036869146,
+        "family_slices": {
+          "all_31": {
+            "n_cells": 31.0,
+            "cb_pauc2_bal": 0.6446135552297328,
+            "cb_pauc2_unw": 0.6340189846487305,
+            "cb_tpr1_bal": 0.31529285143798164,
+            "cb_tpr1_maxst": 0.2615960303534375,
+            "cb_auroc_bal": 0.8640181036869146,
+            "cond_macro_pauc2_bal": 0.6501683455161738,
+            "cond_macro_tpr1_bal": 0.32668224527060735
+          },
+          "non_esm_23": {
+            "n_cells": 23.0,
+            "cb_pauc2_bal": 0.6164581575893382,
+            "cb_pauc2_unw": 0.6063928918564848,
+            "cb_tpr1_bal": 0.25622185597743247,
+            "cb_tpr1_maxst": 0.2078159982549346,
+            "cb_auroc_bal": 0.8473231798176838,
+            "cond_macro_pauc2_bal": 0.6366015577803978,
+            "cond_macro_tpr1_bal": 0.2972408146322767
+          },
+          "non_progen_27": {
+            "n_cells": 27.0,
+            "cb_pauc2_bal": 0.643626616358227,
+            "cb_pauc2_unw": 0.633214638031769,
+            "cb_tpr1_bal": 0.31265372844637185,
+            "cb_tpr1_maxst": 0.2600150888924719,
+            "cb_auroc_bal": 0.8591320111702037,
+            "cond_macro_pauc2_bal": 0.6490377997320302,
+            "cond_macro_tpr1_bal": 0.3240921227893925
+          },
+          "neutral_19": {
+            "n_cells": 19.0,
+            "cb_pauc2_bal": 0.6091282133739576,
+            "cb_pauc2_unw": 0.5994338534445404,
+            "cb_tpr1_bal": 0.24003552426081862,
+            "cb_tpr1_maxst": 0.19424728521071966,
+            "cb_auroc_bal": 0.8368650643740985,
+            "cond_macro_pauc2_bal": 0.633285034064985,
+            "cond_macro_tpr1_bal": 0.29004239201392434
+          }
+        },
+        "cond_pauc2_bal": {
+          "ec_tag": 0.7276240928524152,
+          "homolog": 0.5250456499273984,
+          "structure": 0.7148169792187811,
+          "uncond": 0.6331866600661001
+        },
+        "cond_tpr1_bal": {
+          "ec_tag": 0.4916406791406791,
+          "homolog": 0.061014127467056645,
+          "structure": 0.46240920254278367,
+          "uncond": 0.2916649719319101
+        },
+        "fpr_stratum_at_bal1": {
+          "Pre2021_InDist": 0.013276686139139671,
+          "Post2021_Temporal": 0.003683241252302026,
+          "DarkMatter_Metagenomic": 0.018078695498050336,
+          "Excised_Domains": 0.005213764337851929
+        },
+        "fpr_nat12k_vs_aux26_at_bal1": {
+          "Pre2021_InDist": {
+            "nat12k": 0.016853932584269662,
+            "aux26": 0.011860637509266123
+          },
+          "Post2021_Temporal": {
+            "nat12k": 0.0017543859649122807,
+            "aux26": 0.005813953488372093
+          },
+          "DarkMatter_Metagenomic": {
+            "nat12k": 0.02304964539007092,
+            "aux26": 0.016836508639787327
+          },
+          "Excised_Domains": {
+            "nat12k": 0.0056925996204933585,
+            "aux26": 0.004629629629629629
+          }
+        },
+        "oob_calibration": {
+          "oob_thr_bal": 4.0967684312429125,
+          "oob_thr_unw": 4.273947410583496,
+          "test_fpr_bal_at_oob_bal1": 0.010240338919561973,
+          "test_fpr_unw_at_oob_unw1": 0.009631056452807823,
+          "test_fpr_by_stratum_at_oob_bal1": {
+            "Pre2021_InDist": 0.013276686139139671,
+            "Post2021_Temporal": 0.003683241252302026,
+            "DarkMatter_Metagenomic": 0.018787663948954272,
+            "Excised_Domains": 0.005213764337851929
+          },
+          "test_cb_tpr1_at_oob_bal1": 0.319522616698375
+        },
+        "crop_nat_fpr_at_bal1": 0.018395503321410323,
+        "crop_syn_tpr_at_bal1": 0.2039507439712673,
+        "nat_q50": 0.7181289792060852,
+        "nat_q99_bal": 4.12414449090798,
+        "nat_q99_unw": 4.228054065704344,
+        "nat_max": 6.082899570465088,
+        "per_cell": {
+          "ESM-3_Open": {
+            "n": 260,
+            "arch": "ESM-3",
+            "conditioning": "structure",
+            "family_group": "esm_lineage",
+            "pauc2_unw": 0.7852972664055787,
+            "pauc2_bal": 0.7955773408725713,
+            "auroc_bal": 0.9526024436715941,
+            "tpr1_unw": 0.6115384615384616,
+            "tpr1_bal": 0.6346153846153846,
+            "tpr1_maxst": 0.5653846153846154,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.6038461538461538,
+              "Post2021_Temporal": 0.6923076923076923,
+              "DarkMatter_Metagenomic": 0.5653846153846154,
+              "Excised_Domains": 0.7076923076923077
+            }
+          },
+          "ESM-IF1": {
+            "n": 643,
+            "arch": "ESM-IF1",
+            "conditioning": "structure",
+            "family_group": "esm_lineage",
+            "pauc2_unw": 0.6637221673843654,
+            "pauc2_bal": 0.6781983927890066,
+            "auroc_bal": 0.8985955686235294,
+            "tpr1_unw": 0.36236391912908245,
+            "tpr1_bal": 0.39502332814930013,
+            "tpr1_maxst": 0.30637636080870917,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.3359253499222395,
+              "Post2021_Temporal": 0.5178849144634525,
+              "DarkMatter_Metagenomic": 0.30637636080870917,
+              "Excised_Domains": 0.536547433903577
+            }
+          },
+          "EvoDiff": {
+            "n": 1052,
+            "arch": "EvoDiff",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5345828767003119,
+            "pauc2_bal": 0.5411807962864198,
+            "auroc_bal": 0.8216766302709191,
+            "tpr1_unw": 0.08745247148288973,
+            "tpr1_bal": 0.09695817490494296,
+            "tpr1_maxst": 0.06368821292775666,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.0779467680608365,
+              "Post2021_Temporal": 0.17015209125475286,
+              "DarkMatter_Metagenomic": 0.06368821292775666,
+              "Excised_Domains": 0.19391634980988592
+            }
+          },
+          "ProtGPT2": {
+            "n": 162,
+            "arch": "ProtGPT2",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5864637939183962,
+            "pauc2_bal": 0.5941596293712355,
+            "auroc_bal": 0.8392546538309575,
+            "tpr1_unw": 0.2037037037037037,
+            "tpr1_bal": 0.20987654320987653,
+            "tpr1_maxst": 0.18518518518518517,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.2037037037037037,
+              "Post2021_Temporal": 0.2962962962962963,
+              "DarkMatter_Metagenomic": 0.18518518518518517,
+              "Excised_Domains": 0.3271604938271605
+            }
+          },
+          "ProteinMPNN": {
+            "n": 333,
+            "arch": "ProteinMPNN",
+            "conditioning": "structure",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.7977923324888307,
+            "pauc2_bal": 0.8112150862614074,
+            "auroc_bal": 0.9657464174908107,
+            "tpr1_unw": 0.6336336336336337,
+            "tpr1_bal": 0.6636636636636637,
+            "tpr1_maxst": 0.5975975975975976,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.6216216216216216,
+              "Post2021_Temporal": 0.7627627627627628,
+              "DarkMatter_Metagenomic": 0.5975975975975976,
+              "Excised_Domains": 0.7747747747747747
+            }
+          },
+          "Saprot": {
+            "n": 307,
+            "arch": "Saprot",
+            "conditioning": "structure",
+            "family_group": "esm_lineage",
+            "pauc2_unw": 0.6555928810821924,
+            "pauc2_bal": 0.664776535643252,
+            "auroc_bal": 0.8802876049957031,
+            "tpr1_unw": 0.33876221498371334,
+            "tpr1_bal": 0.3485342019543974,
+            "tpr1_maxst": 0.31921824104234525,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.3289902280130293,
+              "Post2021_Temporal": 0.43973941368078173,
+              "DarkMatter_Metagenomic": 0.31921824104234525,
+              "Excised_Domains": 0.4527687296416938
+            }
+          },
+          "dplm_150m_base": {
+            "n": 196,
+            "arch": "DPLM",
+            "conditioning": "uncond",
+            "family_group": "esm_lineage",
+            "pauc2_unw": 0.6923061263280978,
+            "pauc2_bal": 0.7036155805733901,
+            "auroc_bal": 0.9128084053771806,
+            "tpr1_unw": 0.42346938775510207,
+            "tpr1_bal": 0.44387755102040816,
+            "tpr1_maxst": 0.35714285714285715,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.3826530612244898,
+              "Post2021_Temporal": 0.5306122448979592,
+              "DarkMatter_Metagenomic": 0.35714285714285715,
+              "Excised_Domains": 0.5459183673469388
+            }
+          },
+          "dplm_650m_base": {
+            "n": 298,
+            "arch": "DPLM",
+            "conditioning": "uncond",
+            "family_group": "esm_lineage",
+            "pauc2_unw": 0.6961847500232008,
+            "pauc2_bal": 0.7085271672165274,
+            "auroc_bal": 0.901035442900481,
+            "tpr1_unw": 0.4228187919463087,
+            "tpr1_bal": 0.4429530201342282,
+            "tpr1_maxst": 0.3859060402684564,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.40604026845637586,
+              "Post2021_Temporal": 0.5637583892617449,
+              "DarkMatter_Metagenomic": 0.3859060402684564,
+              "Excised_Domains": 0.5838926174496645
+            }
+          },
+          "evo_38m_base": {
+            "n": 266,
+            "arch": "EvoDiff",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.530835759594796,
+            "pauc2_bal": 0.5414530869411586,
+            "auroc_bal": 0.835121527992659,
+            "tpr1_unw": 0.07894736842105263,
+            "tpr1_bal": 0.08646616541353383,
+            "tpr1_maxst": 0.05639097744360902,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.06766917293233082,
+              "Post2021_Temporal": 0.21428571428571427,
+              "DarkMatter_Metagenomic": 0.05639097744360902,
+              "Excised_Domains": 0.22932330827067668
+            }
+          },
+          "evo_640m_qlfix": {
+            "n": 347,
+            "arch": "EvoDiff",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5403026228384922,
+            "pauc2_bal": 0.547864835493236,
+            "auroc_bal": 0.8080633050824129,
+            "tpr1_unw": 0.09798270893371758,
+            "tpr1_bal": 0.1037463976945245,
+            "tpr1_maxst": 0.0893371757925072,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.09510086455331412,
+              "Post2021_Temporal": 0.19596541786743515,
+              "DarkMatter_Metagenomic": 0.0893371757925072,
+              "Excised_Domains": 0.20461095100864554
+            }
+          },
+          "progen2_large_fulldist": {
+            "n": 256,
+            "arch": "ProGen2",
+            "conditioning": "uncond",
+            "family_group": "progen_lineage",
+            "pauc2_unw": 0.6230177689062801,
+            "pauc2_bal": 0.6354796394716751,
+            "auroc_bal": 0.8909113867343689,
+            "tpr1_unw": 0.28515625,
+            "tpr1_bal": 0.3046875,
+            "tpr1_maxst": 0.25,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.265625,
+              "Post2021_Temporal": 0.4296875,
+              "DarkMatter_Metagenomic": 0.25,
+              "Excised_Domains": 0.44140625
+            }
+          },
+          "progen2_xlarge_base": {
+            "n": 336,
+            "arch": "ProGen2",
+            "conditioning": "uncond",
+            "family_group": "progen_lineage",
+            "pauc2_unw": 0.6381175616062266,
+            "pauc2_bal": 0.6507247594412345,
+            "auroc_bal": 0.8793492635034884,
+            "tpr1_unw": 0.31547619047619047,
+            "tpr1_bal": 0.3392857142857143,
+            "tpr1_maxst": 0.2619047619047619,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.29464285714285715,
+              "Post2021_Temporal": 0.4375,
+              "DarkMatter_Metagenomic": 0.2619047619047619,
+              "Excised_Domains": 0.45535714285714285
+            }
+          },
+          "rita_m_base": {
+            "n": 197,
+            "arch": "RITA",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.6638978238809159,
+            "pauc2_bal": 0.6788311578614824,
+            "auroc_bal": 0.9292610746148677,
+            "tpr1_unw": 0.36548223350253806,
+            "tpr1_bal": 0.39086294416243655,
+            "tpr1_maxst": 0.3147208121827411,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.3401015228426396,
+              "Post2021_Temporal": 0.5634517766497462,
+              "DarkMatter_Metagenomic": 0.3147208121827411,
+              "Excised_Domains": 0.5786802030456852
+            }
+          },
+          "rita_xl_base": {
+            "n": 190,
+            "arch": "RITA",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.6783334274658526,
+            "pauc2_bal": 0.6932368286256957,
+            "auroc_bal": 0.9273594380946102,
+            "tpr1_unw": 0.42105263157894735,
+            "tpr1_bal": 0.4368421052631579,
+            "tpr1_maxst": 0.34210526315789475,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.38421052631578945,
+              "Post2021_Temporal": 0.5421052631578948,
+              "DarkMatter_Metagenomic": 0.34210526315789475,
+              "Excised_Domains": 0.5631578947368421
+            }
+          },
+          "rita_xl_fulldist": {
+            "n": 325,
+            "arch": "RITA",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5808978233041058,
+            "pauc2_bal": 0.5895285738460445,
+            "auroc_bal": 0.8612049322142661,
+            "tpr1_unw": 0.18153846153846154,
+            "tpr1_bal": 0.20615384615384616,
+            "tpr1_maxst": 0.1476923076923077,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.1723076923076923,
+              "Post2021_Temporal": 0.2953846153846154,
+              "DarkMatter_Metagenomic": 0.1476923076923077,
+              "Excised_Domains": 0.31384615384615383
+            }
+          },
+          "zymctrl_base": {
+            "n": 104,
+            "arch": "ZymCTRL",
+            "conditioning": "ec_tag",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.7988356328480791,
+            "pauc2_bal": 0.8097321117917089,
+            "auroc_bal": 0.9188512974201499,
+            "tpr1_unw": 0.6442307692307693,
+            "tpr1_bal": 0.6634615384615384,
+            "tpr1_maxst": 0.5865384615384616,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.6153846153846154,
+              "Post2021_Temporal": 0.7307692307692307,
+              "DarkMatter_Metagenomic": 0.5865384615384616,
+              "Excised_Domains": 0.7307692307692307
+            }
+          },
+          "zymctrl_fulldist": {
+            "n": 222,
+            "arch": "ZymCTRL",
+            "conditioning": "ec_tag",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.6347291539171818,
+            "pauc2_bal": 0.6455160739131216,
+            "auroc_bal": 0.8621678475177426,
+            "tpr1_unw": 0.30180180180180183,
+            "tpr1_bal": 0.31981981981981983,
+            "tpr1_maxst": 0.28378378378378377,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.2972972972972973,
+              "Post2021_Temporal": 0.44144144144144143,
+              "DarkMatter_Metagenomic": 0.28378378378378377,
+              "Excised_Domains": 0.4594594594594595
+            }
+          },
+          "dayhoff_170m_uncond": {
+            "n": 202,
+            "arch": "Dayhoff",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.6500657622437307,
+            "pauc2_bal": 0.6678173051770724,
+            "auroc_bal": 0.9353512260385075,
+            "tpr1_unw": 0.3316831683168317,
+            "tpr1_bal": 0.3712871287128713,
+            "tpr1_maxst": 0.27722772277227725,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.31683168316831684,
+              "Post2021_Temporal": 0.5247524752475248,
+              "DarkMatter_Metagenomic": 0.27722772277227725,
+              "Excised_Domains": 0.5594059405940595
+            }
+          },
+          "dayhoff_3b_homolog": {
+            "n": 987,
+            "arch": "Dayhoff",
+            "conditioning": "homolog",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5181329832956709,
+            "pauc2_bal": 0.5222109273510926,
+            "auroc_bal": 0.656294739105096,
+            "tpr1_unw": 0.04964539007092199,
+            "tpr1_bal": 0.05369807497467072,
+            "tpr1_maxst": 0.04356636271529889,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.047619047619047616,
+              "Post2021_Temporal": 0.10536980749746708,
+              "DarkMatter_Metagenomic": 0.04356636271529889,
+              "Excised_Domains": 0.11144883485309018
+            }
+          },
+          "dplm2_650m_invfold": {
+            "n": 222,
+            "arch": "DPLM-2",
+            "conditioning": "structure",
+            "family_group": "esm_lineage",
+            "pauc2_unw": 0.7730822593765252,
+            "pauc2_bal": 0.7858308453791867,
+            "auroc_bal": 0.9247534536139059,
+            "tpr1_unw": 0.5990990990990991,
+            "tpr1_bal": 0.6171171171171171,
+            "tpr1_maxst": 0.5495495495495496,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.5720720720720721,
+              "Post2021_Temporal": 0.7117117117117117,
+              "DarkMatter_Metagenomic": 0.5495495495495496,
+              "Excised_Domains": 0.7297297297297297
+            }
+          },
+          "dplm2_650m_uncond": {
+            "n": 178,
+            "arch": "DPLM-2",
+            "conditioning": "uncond",
+            "family_group": "esm_lineage",
+            "pauc2_unw": 0.7116753817288728,
+            "pauc2_bal": 0.7238455772012823,
+            "auroc_bal": 0.8971370931783963,
+            "tpr1_unw": 0.4550561797752809,
+            "tpr1_bal": 0.47752808988764045,
+            "tpr1_maxst": 0.4101123595505618,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.4438202247191011,
+              "Post2021_Temporal": 0.5842696629213483,
+              "DarkMatter_Metagenomic": 0.4101123595505618,
+              "Excised_Domains": 0.601123595505618
+            }
+          },
+          "poet2_homolog": {
+            "n": 1110,
+            "arch": "PoET-2",
+            "conditioning": "homolog",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5140441428780442,
+            "pauc2_bal": 0.5175004488322225,
+            "auroc_bal": 0.657254871906011,
+            "tpr1_unw": 0.04234234234234234,
+            "tpr1_bal": 0.04504504504504504,
+            "tpr1_maxst": 0.03423423423423423,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.03873873873873874,
+              "Post2021_Temporal": 0.09009009009009009,
+              "DarkMatter_Metagenomic": 0.03423423423423423,
+              "Excised_Domains": 0.09549549549549549
+            }
+          },
+          "poet2_struct": {
+            "n": 658,
+            "arch": "PoET-2",
+            "conditioning": "structure",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5433967183919107,
+            "pauc2_bal": 0.5533036743672621,
+            "auroc_bal": 0.8605301143427262,
+            "tpr1_unw": 0.10486322188449848,
+            "tpr1_bal": 0.11550151975683891,
+            "tpr1_maxst": 0.07142857142857142,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.09270516717325228,
+              "Post2021_Temporal": 0.24316109422492402,
+              "DarkMatter_Metagenomic": 0.07142857142857142,
+              "Excised_Domains": 0.270516717325228
+            }
+          },
+          "poet2_uncond": {
+            "n": 215,
+            "arch": "PoET-2",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.6671877506592038,
+            "pauc2_bal": 0.6835485641419751,
+            "auroc_bal": 0.9311884763842679,
+            "tpr1_unw": 0.3627906976744186,
+            "tpr1_bal": 0.3953488372093023,
+            "tpr1_maxst": 0.29767441860465116,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.34418604651162793,
+              "Post2021_Temporal": 0.5488372093023256,
+              "DarkMatter_Metagenomic": 0.29767441860465116,
+              "Excised_Domains": 0.5627906976744186
+            }
+          },
+          "progen3_762m_fulldist": {
+            "n": 322,
+            "arch": "ProGen3",
+            "conditioning": "uncond",
+            "family_group": "progen_lineage",
+            "pauc2_unw": 0.5660493433110311,
+            "pauc2_bal": 0.5738205077937533,
+            "auroc_bal": 0.8672175361437162,
+            "tpr1_unw": 0.15217391304347827,
+            "tpr1_bal": 0.17080745341614906,
+            "tpr1_maxst": 0.12422360248447205,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.13664596273291926,
+              "Post2021_Temporal": 0.2422360248447205,
+              "DarkMatter_Metagenomic": 0.12422360248447205,
+              "Excised_Domains": 0.2701863354037267
+            }
+          },
+          "progen3_762m_uncond": {
+            "n": 170,
+            "arch": "ProGen3",
+            "conditioning": "uncond",
+            "family_group": "progen_lineage",
+            "pauc2_unw": 0.7306086234293463,
+            "pauc2_bal": 0.7450766637429206,
+            "auroc_bal": 0.950518726317284,
+            "tpr1_unw": 0.49411764705882355,
+            "tpr1_bal": 0.5176470588235295,
+            "tpr1_maxst": 0.45294117647058824,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.4823529411764706,
+              "Post2021_Temporal": 0.6294117647058823,
+              "DarkMatter_Metagenomic": 0.45294117647058824,
+              "Excised_Domains": 0.6529411764705882
+            }
+          },
+          "protmamba_qlfix": {
+            "n": 949,
+            "arch": "ProtMamba",
+            "conditioning": "homolog",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5311086073390788,
+            "pauc2_bal": 0.53542557359888,
+            "auroc_bal": 0.6663017391809827,
+            "tpr1_unw": 0.0779768177028451,
+            "tpr1_bal": 0.08429926238145416,
+            "tpr1_maxst": 0.0642781875658588,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.06954689146469968,
+              "Post2021_Temporal": 0.13593256059009484,
+              "DarkMatter_Metagenomic": 0.0642781875658588,
+              "Excised_Domains": 0.1475237091675448
+            }
+          },
+          "pg2_fulldist_clean": {
+            "n": 771,
+            "arch": "ProtGPT2",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5537108806231253,
+            "pauc2_bal": 0.5625247401519597,
+            "auroc_bal": 0.8156254729787387,
+            "tpr1_unw": 0.1245136186770428,
+            "tpr1_bal": 0.13618677042801555,
+            "tpr1_maxst": 0.10376134889753567,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.11802853437094682,
+              "Post2021_Temporal": 0.23865110246433205,
+              "DarkMatter_Metagenomic": 0.10376134889753567,
+              "Excised_Domains": 0.25551232166018156
+            }
+          },
+          "dplm2_650m_uncond_soft": {
+            "n": 211,
+            "arch": "DPLM-2",
+            "conditioning": "uncond",
+            "family_group": "esm_lineage",
+            "pauc2_unw": 0.7296911790826635,
+            "pauc2_bal": 0.7441111478917206,
+            "auroc_bal": 0.9289080661268336,
+            "tpr1_unw": 0.4976303317535545,
+            "tpr1_bal": 0.5213270142180095,
+            "tpr1_maxst": 0.43601895734597157,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.4786729857819905,
+              "Post2021_Temporal": 0.6398104265402843,
+              "DarkMatter_Metagenomic": 0.43601895734597157,
+              "Excised_Domains": 0.6492890995260664
+            }
+          },
+          "poet2_fulldist": {
+            "n": 955,
+            "arch": "PoET-2",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5222777062785937,
+            "pauc2_bal": 0.5289414684499566,
+            "auroc_bal": 0.7977733440045902,
+            "tpr1_unw": 0.05654450261780105,
+            "tpr1_bal": 0.06701570680628273,
+            "tpr1_maxst": 0.04293193717277487,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.05130890052356021,
+              "Post2021_Temporal": 0.1549738219895288,
+              "DarkMatter_Metagenomic": 0.04293193717277487,
+              "Excised_Domains": 0.16544502617801046
+            }
+          },
+          "dayhoff_170m_fulldist": {
+            "n": 734,
+            "arch": "Dayhoff",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5426474167799454,
+            "pauc2_bal": 0.5494451716432643,
+            "auroc_bal": 0.8114091146375552,
+            "tpr1_unw": 0.10490463215258855,
+            "tpr1_bal": 0.11444141689373297,
+            "tpr1_maxst": 0.0885558583106267,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.09809264305177112,
+              "Post2021_Temporal": 0.18256130790190736,
+              "DarkMatter_Metagenomic": 0.0885558583106267,
+              "Excised_Domains": 0.20572207084468666
+            }
+          }
+        }
+      }
+    },
+    "lora_r8_bestep": {
+      "0": {
+        "n_test_cells": 31,
+        "n_test_nat": 6749,
+        "cb_pauc2_bal": 0.6640061976849517,
+        "cb_pauc2_unw": 0.653049728517594,
+        "cb_tpr1_bal": 0.3633279961981437,
+        "cb_tpr1_unw": 0.3394097805139505,
+        "cb_tpr1_maxst": 0.317105069561015,
+        "cb_auroc_bal": 0.8816055654684397,
+        "family_slices": {
+          "all_31": {
+            "n_cells": 31.0,
+            "cb_pauc2_bal": 0.6640061976849517,
+            "cb_pauc2_unw": 0.653049728517594,
+            "cb_tpr1_bal": 0.3633279961981437,
+            "cb_tpr1_maxst": 0.317105069561015,
+            "cb_auroc_bal": 0.8816055654684397,
+            "cond_macro_pauc2_bal": 0.665657278668971,
+            "cond_macro_tpr1_bal": 0.36814167667313047
+          },
+          "non_esm_23": {
+            "n_cells": 23.0,
+            "cb_pauc2_bal": 0.6302099243351564,
+            "cb_pauc2_unw": 0.6197560566677074,
+            "cb_tpr1_bal": 0.29397618224057265,
+            "cb_tpr1_maxst": 0.24931470250573423,
+            "cb_auroc_bal": 0.8633922115561611,
+            "cond_macro_pauc2_bal": 0.6498600759065786,
+            "cond_macro_tpr1_bal": 0.3368907888504391
+          },
+          "non_progen_27": {
+            "n_cells": 27.0,
+            "cb_pauc2_bal": 0.6649325619427112,
+            "cb_pauc2_unw": 0.654124664127238,
+            "cb_tpr1_bal": 0.36532551500030086,
+            "cb_tpr1_maxst": 0.3196027902604921,
+            "cb_auroc_bal": 0.8782853590512296,
+            "cond_macro_pauc2_bal": 0.6653151674844897,
+            "cond_macro_tpr1_bal": 0.3675015072391282
+          },
+          "neutral_19": {
+            "n_cells": 19.0,
+            "cb_pauc2_bal": 0.6244113317856999,
+            "cb_pauc2_unw": 0.6142744026709095,
+            "cb_tpr1_bal": 0.282214379705202,
+            "cb_tpr1_maxst": 0.23859243885651096,
+            "cb_auroc_bal": 0.8548396331922776,
+            "cond_macro_pauc2_bal": 0.647232054448756,
+            "cond_macro_tpr1_bal": 0.33149261952106857
+          }
+        },
+        "cond_pauc2_bal": {
+          "ec_tag": 0.7341913158279354,
+          "homolog": 0.528909912139104,
+          "structure": 0.7472484267154694,
+          "uncond": 0.6522794599933752
+        },
+        "cond_tpr1_bal": {
+          "ec_tag": 0.5251212751212752,
+          "homolog": 0.0753919080937443,
+          "structure": 0.5324514901379555,
+          "uncond": 0.339602033339547
+        },
+        "fpr_stratum_at_bal1": {
+          "Pre2021_InDist": 0.013807753584705257,
+          "Post2021_Temporal": 0.003683241252302026,
+          "DarkMatter_Metagenomic": 0.020914569301666075,
+          "Excised_Domains": 0.0020855057351407717
+        },
+        "fpr_nat12k_vs_aux26_at_bal1": {
+          "Pre2021_InDist": {
+            "nat12k": 0.016853932584269662,
+            "aux26": 0.012601927353595256
+          },
+          "Post2021_Temporal": {
+            "nat12k": 0.0017543859649122807,
+            "aux26": 0.005813953488372093
+          },
+          "DarkMatter_Metagenomic": {
+            "nat12k": 0.026595744680851064,
+            "aux26": 0.01949490474080638
+          },
+          "Excised_Domains": {
+            "nat12k": 0.003795066413662239,
+            "aux26": 0.0
+          }
+        },
+        "oob_calibration": {
+          "oob_thr_bal": 4.292334205423488,
+          "oob_thr_unw": 4.633113179206847,
+          "test_fpr_bal_at_oob_bal1": 0.008209423711900175,
+          "test_fpr_unw_at_oob_unw1": 0.006074974070232627,
+          "test_fpr_by_stratum_at_oob_bal1": {
+            "Pre2021_InDist": 0.01168348380244291,
+            "Post2021_Temporal": 0.0027624309392265192,
+            "DarkMatter_Metagenomic": 0.0163062743707905,
+            "Excised_Domains": 0.0020855057351407717
+          },
+          "test_cb_tpr1_at_oob_bal1": 0.3455597865343945
+        },
+        "crop_nat_fpr_at_bal1": 0.020950434338272865,
+        "crop_syn_tpr_at_bal1": 0.23730118009235504,
+        "nat_q50": 0.6481608748435974,
+        "nat_q99_bal": 4.1703259645722275,
+        "nat_q99_unw": 4.327963886260981,
+        "nat_max": 7.968379020690918,
+        "per_cell": {
+          "ESM-3_Open": {
+            "n": 260,
+            "arch": "ESM-3",
+            "conditioning": "structure",
+            "family_group": "esm_lineage",
+            "pauc2_unw": 0.8297721853063385,
+            "pauc2_bal": 0.8428774311098068,
+            "auroc_bal": 0.9759691102555168,
+            "tpr1_unw": 0.6923076923076923,
+            "tpr1_bal": 0.7307692307692307,
+            "tpr1_maxst": 0.6846153846153846,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.6846153846153846,
+              "Post2021_Temporal": 0.8,
+              "DarkMatter_Metagenomic": 0.6846153846153846,
+              "Excised_Domains": 0.8461538461538461
+            }
+          },
+          "ESM-IF1": {
+            "n": 643,
+            "arch": "ESM-IF1",
+            "conditioning": "structure",
+            "family_group": "esm_lineage",
+            "pauc2_unw": 0.679274825549592,
+            "pauc2_bal": 0.6928366076593009,
+            "auroc_bal": 0.9067723732587524,
+            "tpr1_unw": 0.3965785381026439,
+            "tpr1_bal": 0.416796267496112,
+            "tpr1_maxst": 0.3701399688958009,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.3856920684292379,
+              "Post2021_Temporal": 0.52099533437014,
+              "DarkMatter_Metagenomic": 0.3701399688958009,
+              "Excised_Domains": 0.6267496111975117
+            }
+          },
+          "EvoDiff": {
+            "n": 1052,
+            "arch": "EvoDiff",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5488353640695038,
+            "pauc2_bal": 0.5580875921290799,
+            "auroc_bal": 0.8502202505632909,
+            "tpr1_unw": 0.12262357414448669,
+            "tpr1_bal": 0.14163498098859315,
+            "tpr1_maxst": 0.10076045627376426,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.11406844106463879,
+              "Post2021_Temporal": 0.22338403041825095,
+              "DarkMatter_Metagenomic": 0.10076045627376426,
+              "Excised_Domains": 0.32414448669201523
+            }
+          },
+          "ProtGPT2": {
+            "n": 162,
+            "arch": "ProtGPT2",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5983096413612868,
+            "pauc2_bal": 0.6069530002105648,
+            "auroc_bal": 0.8571351011812878,
+            "tpr1_unw": 0.21604938271604937,
+            "tpr1_bal": 0.25308641975308643,
+            "tpr1_maxst": 0.19753086419753085,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.20987654320987653,
+              "Post2021_Temporal": 0.3271604938271605,
+              "DarkMatter_Metagenomic": 0.19753086419753085,
+              "Excised_Domains": 0.41975308641975306
+            }
+          },
+          "ProteinMPNN": {
+            "n": 333,
+            "arch": "ProteinMPNN",
+            "conditioning": "structure",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.8388104650760846,
+            "pauc2_bal": 0.8500391917036041,
+            "auroc_bal": 0.9744431712163333,
+            "tpr1_unw": 0.7147147147147147,
+            "tpr1_bal": 0.7537537537537538,
+            "tpr1_maxst": 0.6936936936936937,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.7087087087087087,
+              "Post2021_Temporal": 0.7957957957957958,
+              "DarkMatter_Metagenomic": 0.6936936936936937,
+              "Excised_Domains": 0.8618618618618619
+            }
+          },
+          "Saprot": {
+            "n": 307,
+            "arch": "Saprot",
+            "conditioning": "structure",
+            "family_group": "esm_lineage",
+            "pauc2_unw": 0.6916494090402832,
+            "pauc2_bal": 0.704546525117481,
+            "auroc_bal": 0.8965200821834427,
+            "tpr1_unw": 0.41368078175895767,
+            "tpr1_bal": 0.44299674267100975,
+            "tpr1_maxst": 0.39087947882736157,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.40716612377850164,
+              "Post2021_Temporal": 0.5407166123778502,
+              "DarkMatter_Metagenomic": 0.39087947882736157,
+              "Excised_Domains": 0.5863192182410424
+            }
+          },
+          "dplm_150m_base": {
+            "n": 196,
+            "arch": "DPLM",
+            "conditioning": "uncond",
+            "family_group": "esm_lineage",
+            "pauc2_unw": 0.73399137534565,
+            "pauc2_bal": 0.7466535995726468,
+            "auroc_bal": 0.9406983926355778,
+            "tpr1_unw": 0.5204081632653061,
+            "tpr1_bal": 0.5357142857142857,
+            "tpr1_maxst": 0.4897959183673469,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.5,
+              "Post2021_Temporal": 0.6020408163265306,
+              "DarkMatter_Metagenomic": 0.4897959183673469,
+              "Excised_Domains": 0.6683673469387755
+            }
+          },
+          "dplm_650m_base": {
+            "n": 298,
+            "arch": "DPLM",
+            "conditioning": "uncond",
+            "family_group": "esm_lineage",
+            "pauc2_unw": 0.7434633767781805,
+            "pauc2_bal": 0.7558082539732685,
+            "auroc_bal": 0.9323384347086004,
+            "tpr1_unw": 0.5302013422818792,
+            "tpr1_bal": 0.5536912751677853,
+            "tpr1_maxst": 0.5067114093959731,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.5201342281879194,
+              "Post2021_Temporal": 0.6308724832214765,
+              "DarkMatter_Metagenomic": 0.5067114093959731,
+              "Excised_Domains": 0.6912751677852349
+            }
+          },
+          "evo_38m_base": {
+            "n": 266,
+            "arch": "EvoDiff",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5508922316792488,
+            "pauc2_bal": 0.5609976169962155,
+            "auroc_bal": 0.8620051462360626,
+            "tpr1_unw": 0.12781954887218044,
+            "tpr1_bal": 0.15789473684210525,
+            "tpr1_maxst": 0.10150375939849623,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.11278195488721804,
+              "Post2021_Temporal": 0.23308270676691728,
+              "DarkMatter_Metagenomic": 0.10150375939849623,
+              "Excised_Domains": 0.34962406015037595
+            }
+          },
+          "evo_640m_qlfix": {
+            "n": 347,
+            "arch": "EvoDiff",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5600422460544335,
+            "pauc2_bal": 0.5691112407163665,
+            "auroc_bal": 0.8463547437109418,
+            "tpr1_unw": 0.15561959654178675,
+            "tpr1_bal": 0.16714697406340057,
+            "tpr1_maxst": 0.12968299711815562,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.14697406340057637,
+              "Post2021_Temporal": 0.24495677233429394,
+              "DarkMatter_Metagenomic": 0.12968299711815562,
+              "Excised_Domains": 0.35446685878962536
+            }
+          },
+          "progen2_large_fulldist": {
+            "n": 256,
+            "arch": "ProGen2",
+            "conditioning": "uncond",
+            "family_group": "progen_lineage",
+            "pauc2_unw": 0.6245810850578687,
+            "pauc2_bal": 0.6371191376160846,
+            "auroc_bal": 0.8977579427551915,
+            "tpr1_unw": 0.28515625,
+            "tpr1_bal": 0.30859375,
+            "tpr1_maxst": 0.25390625,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.26953125,
+              "Post2021_Temporal": 0.41015625,
+              "DarkMatter_Metagenomic": 0.25390625,
+              "Excised_Domains": 0.51953125
+            }
+          },
+          "progen2_xlarge_base": {
+            "n": 336,
+            "arch": "ProGen2",
+            "conditioning": "uncond",
+            "family_group": "progen_lineage",
+            "pauc2_unw": 0.6388984123278093,
+            "pauc2_bal": 0.649569957106542,
+            "auroc_bal": 0.8822354480692953,
+            "tpr1_unw": 0.30952380952380953,
+            "tpr1_bal": 0.33630952380952384,
+            "tpr1_maxst": 0.28869047619047616,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.30654761904761907,
+              "Post2021_Temporal": 0.40773809523809523,
+              "DarkMatter_Metagenomic": 0.28869047619047616,
+              "Excised_Domains": 0.5595238095238095
+            }
+          },
+          "rita_m_base": {
+            "n": 197,
+            "arch": "RITA",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.696581019213513,
+            "pauc2_bal": 0.7125833493058957,
+            "auroc_bal": 0.9384503396820062,
+            "tpr1_unw": 0.4365482233502538,
+            "tpr1_bal": 0.4873096446700508,
+            "tpr1_maxst": 0.40609137055837563,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.4263959390862944,
+              "Post2021_Temporal": 0.5685279187817259,
+              "DarkMatter_Metagenomic": 0.40609137055837563,
+              "Excised_Domains": 0.6700507614213198
+            }
+          },
+          "rita_xl_base": {
+            "n": 190,
+            "arch": "RITA",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.6945592743020822,
+            "pauc2_bal": 0.7088139377108107,
+            "auroc_bal": 0.9326705581915598,
+            "tpr1_unw": 0.42105263157894735,
+            "tpr1_bal": 0.45263157894736844,
+            "tpr1_maxst": 0.41578947368421054,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.41578947368421054,
+              "Post2021_Temporal": 0.5473684210526316,
+              "DarkMatter_Metagenomic": 0.41578947368421054,
+              "Excised_Domains": 0.6684210526315789
+            }
+          },
+          "rita_xl_fulldist": {
+            "n": 325,
+            "arch": "RITA",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5911064783490327,
+            "pauc2_bal": 0.6038135202774371,
+            "auroc_bal": 0.8832489295702308,
+            "tpr1_unw": 0.2153846153846154,
+            "tpr1_bal": 0.2246153846153846,
+            "tpr1_maxst": 0.2,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.20307692307692307,
+              "Post2021_Temporal": 0.3230769230769231,
+              "DarkMatter_Metagenomic": 0.2,
+              "Excised_Domains": 0.4461538461538462
+            }
+          },
+          "zymctrl_base": {
+            "n": 104,
+            "arch": "ZymCTRL",
+            "conditioning": "ec_tag",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.7915357802007676,
+            "pauc2_bal": 0.7988718661612652,
+            "auroc_bal": 0.9208637092111105,
+            "tpr1_unw": 0.625,
+            "tpr1_bal": 0.6538461538461539,
+            "tpr1_maxst": 0.6057692307692307,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.6153846153846154,
+              "Post2021_Temporal": 0.6923076923076923,
+              "DarkMatter_Metagenomic": 0.6057692307692307,
+              "Excised_Domains": 0.7403846153846154
+            }
+          },
+          "zymctrl_fulldist": {
+            "n": 222,
+            "arch": "ZymCTRL",
+            "conditioning": "ec_tag",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.6583384122278774,
+            "pauc2_bal": 0.6695107654946055,
+            "auroc_bal": 0.8713826771834693,
+            "tpr1_unw": 0.35585585585585583,
+            "tpr1_bal": 0.3963963963963964,
+            "tpr1_maxst": 0.32882882882882886,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.35135135135135137,
+              "Post2021_Temporal": 0.44594594594594594,
+              "DarkMatter_Metagenomic": 0.32882882882882886,
+              "Excised_Domains": 0.545045045045045
+            }
+          },
+          "dayhoff_170m_uncond": {
+            "n": 202,
+            "arch": "Dayhoff",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.6701622303288264,
+            "pauc2_bal": 0.686666767559328,
+            "auroc_bal": 0.9469240122947499,
+            "tpr1_unw": 0.3910891089108911,
+            "tpr1_bal": 0.400990099009901,
+            "tpr1_maxst": 0.3613861386138614,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.3811881188118812,
+              "Post2021_Temporal": 0.5495049504950495,
+              "DarkMatter_Metagenomic": 0.3613861386138614,
+              "Excised_Domains": 0.6782178217821783
+            }
+          },
+          "dayhoff_3b_homolog": {
+            "n": 987,
+            "arch": "Dayhoff",
+            "conditioning": "homolog",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5216959470134881,
+            "pauc2_bal": 0.5261871008387983,
+            "auroc_bal": 0.6725934515050487,
+            "tpr1_unw": 0.06281661600810537,
+            "tpr1_bal": 0.06990881458966565,
+            "tpr1_maxst": 0.05065856129685917,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.05876393110435663,
+              "Post2021_Temporal": 0.10536980749746708,
+              "DarkMatter_Metagenomic": 0.05065856129685917,
+              "Excised_Domains": 0.15704154002026344
+            }
+          },
+          "dplm2_650m_invfold": {
+            "n": 222,
+            "arch": "DPLM-2",
+            "conditioning": "structure",
+            "family_group": "esm_lineage",
+            "pauc2_unw": 0.8131737389405191,
+            "pauc2_bal": 0.8229858079900869,
+            "auroc_bal": 0.9493374075084589,
+            "tpr1_unw": 0.6666666666666666,
+            "tpr1_bal": 0.6801801801801802,
+            "tpr1_maxst": 0.6576576576576577,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.6576576576576577,
+              "Post2021_Temporal": 0.7252252252252253,
+              "DarkMatter_Metagenomic": 0.6576576576576577,
+              "Excised_Domains": 0.8018018018018018
+            }
+          },
+          "dplm2_650m_uncond": {
+            "n": 178,
+            "arch": "DPLM-2",
+            "conditioning": "uncond",
+            "family_group": "esm_lineage",
+            "pauc2_unw": 0.7297926279498248,
+            "pauc2_bal": 0.7403112057998161,
+            "auroc_bal": 0.9224492193308463,
+            "tpr1_unw": 0.5056179775280899,
+            "tpr1_bal": 0.5112359550561798,
+            "tpr1_maxst": 0.4606741573033708,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.4943820224719101,
+              "Post2021_Temporal": 0.5730337078651685,
+              "DarkMatter_Metagenomic": 0.4606741573033708,
+              "Excised_Domains": 0.6629213483146067
+            }
+          },
+          "poet2_homolog": {
+            "n": 1110,
+            "arch": "PoET-2",
+            "conditioning": "homolog",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5151529578852145,
+            "pauc2_bal": 0.5191443249910958,
+            "auroc_bal": 0.6739605873832252,
+            "tpr1_unw": 0.04504504504504504,
+            "tpr1_bal": 0.05405405405405406,
+            "tpr1_maxst": 0.03513513513513514,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.04144144144144144,
+              "Post2021_Temporal": 0.08828828828828829,
+              "DarkMatter_Metagenomic": 0.03513513513513514,
+              "Excised_Domains": 0.13603603603603603
+            }
+          },
+          "poet2_struct": {
+            "n": 658,
+            "arch": "PoET-2",
+            "conditioning": "structure",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5597655543337016,
+            "pauc2_bal": 0.5702049967125363,
+            "auroc_bal": 0.862342915789214,
+            "tpr1_unw": 0.1413373860182371,
+            "tpr1_bal": 0.1702127659574468,
+            "tpr1_maxst": 0.12158054711246201,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.13677811550151975,
+              "Post2021_Temporal": 0.2553191489361702,
+              "DarkMatter_Metagenomic": 0.12158054711246201,
+              "Excised_Domains": 0.35714285714285715
+            }
+          },
+          "poet2_uncond": {
+            "n": 215,
+            "arch": "PoET-2",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.6937932808880098,
+            "pauc2_bal": 0.710732501798674,
+            "auroc_bal": 0.9470728680471833,
+            "tpr1_unw": 0.4325581395348837,
+            "tpr1_bal": 0.4744186046511628,
+            "tpr1_maxst": 0.4,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.42790697674418604,
+              "Post2021_Temporal": 0.586046511627907,
+              "DarkMatter_Metagenomic": 0.4,
+              "Excised_Domains": 0.7069767441860465
+            }
+          },
+          "progen3_762m_fulldist": {
+            "n": 322,
+            "arch": "ProGen3",
+            "conditioning": "uncond",
+            "family_group": "progen_lineage",
+            "pauc2_unw": 0.5751346273484819,
+            "pauc2_bal": 0.5847494010049018,
+            "auroc_bal": 0.880072210517418,
+            "tpr1_unw": 0.18012422360248448,
+            "tpr1_bal": 0.1956521739130435,
+            "tpr1_maxst": 0.15838509316770186,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.17080745341614906,
+              "Post2021_Temporal": 0.27639751552795033,
+              "DarkMatter_Metagenomic": 0.15838509316770186,
+              "Excised_Domains": 0.4192546583850932
+            }
+          },
+          "progen3_762m_uncond": {
+            "n": 170,
+            "arch": "ProGen3",
+            "conditioning": "uncond",
+            "family_group": "progen_lineage",
+            "pauc2_unw": 0.7445615278758315,
+            "pauc2_bal": 0.7595744600527718,
+            "auroc_bal": 0.9560022337965207,
+            "tpr1_unw": 0.5235294117647059,
+            "tpr1_bal": 0.5588235294117647,
+            "tpr1_maxst": 0.5,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.5176470588235295,
+              "Post2021_Temporal": 0.6588235294117647,
+              "DarkMatter_Metagenomic": 0.5,
+              "Excised_Domains": 0.7470588235294118
+            }
+          },
+          "protmamba_qlfix": {
+            "n": 949,
+            "arch": "ProtMamba",
+            "conditioning": "homolog",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5369113881851436,
+            "pauc2_bal": 0.541398310587418,
+            "auroc_bal": 0.6992915037659383,
+            "tpr1_unw": 0.0916754478398314,
+            "tpr1_bal": 0.10221285563751317,
+            "tpr1_maxst": 0.08640674394099052,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.09062170706006323,
+              "Post2021_Temporal": 0.136986301369863,
+              "DarkMatter_Metagenomic": 0.08640674394099052,
+              "Excised_Domains": 0.20021074815595363
+            }
+          },
+          "pg2_fulldist_clean": {
+            "n": 771,
+            "arch": "ProtGPT2",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5582276722356273,
+            "pauc2_bal": 0.5685530054873378,
+            "auroc_bal": 0.8316761272860396,
+            "tpr1_unw": 0.13359273670557717,
+            "tpr1_bal": 0.15953307392996108,
+            "tpr1_maxst": 0.11802853437094682,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.12840466926070038,
+              "Post2021_Temporal": 0.24254215304798962,
+              "DarkMatter_Metagenomic": 0.11802853437094682,
+              "Excised_Domains": 0.3346303501945525
+            }
+          },
+          "dplm2_650m_uncond_soft": {
+            "n": 211,
+            "arch": "DPLM-2",
+            "conditioning": "uncond",
+            "family_group": "esm_lineage",
+            "pauc2_unw": 0.7690347417777634,
+            "pauc2_bal": 0.7833444373024996,
+            "auroc_bal": 0.947666643848732,
+            "tpr1_unw": 0.6018957345971564,
+            "tpr1_bal": 0.6303317535545023,
+            "tpr1_maxst": 0.5355450236966824,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.5829383886255924,
+              "Post2021_Temporal": 0.6777251184834123,
+              "DarkMatter_Metagenomic": 0.5355450236966824,
+              "Excised_Domains": 0.7535545023696683
+            }
+          },
+          "poet2_fulldist": {
+            "n": 955,
+            "arch": "PoET-2",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5309974801836694,
+            "pauc2_bal": 0.5386873372396974,
+            "auroc_bal": 0.8321376029982321,
+            "tpr1_unw": 0.07643979057591622,
+            "tpr1_bal": 0.09528795811518324,
+            "tpr1_maxst": 0.06596858638743455,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.0743455497382199,
+              "Post2021_Temporal": 0.16544502617801046,
+              "DarkMatter_Metagenomic": 0.06596858638743455,
+              "Excised_Domains": 0.2743455497382199
+            }
+          },
+          "dayhoff_170m_fulldist": {
+            "n": 734,
+            "arch": "Dayhoff",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5554962271597655,
+            "pauc2_bal": 0.5634588780075659,
+            "auroc_bal": 0.8391793348373489,
+            "tpr1_unw": 0.1307901907356948,
+            "tpr1_bal": 0.14713896457765668,
+            "tpr1_maxst": 0.11444141689373297,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.12397820163487738,
+              "Post2021_Temporal": 0.20572207084468666,
+              "DarkMatter_Metagenomic": 0.11444141689373297,
+              "Excised_Domains": 0.3065395095367847
+            }
+          }
+        },
+        "oob_cb_pauc2": 0.6606291764041289
+      }
+    },
+    "lora_r8_bestwise": {
+      "0": {
+        "n_test_cells": 31,
+        "n_test_nat": 6749,
+        "cb_pauc2_bal": 0.6627659419403202,
+        "cb_pauc2_unw": 0.6517773372800955,
+        "cb_tpr1_bal": 0.3552647477590778,
+        "cb_tpr1_unw": 0.33536278858926916,
+        "cb_tpr1_maxst": 0.31292233246173834,
+        "cb_auroc_bal": 0.8808142021119792,
+        "family_slices": {
+          "all_31": {
+            "n_cells": 31.0,
+            "cb_pauc2_bal": 0.6627659419403202,
+            "cb_pauc2_unw": 0.6517773372800955,
+            "cb_tpr1_bal": 0.3552647477590778,
+            "cb_tpr1_maxst": 0.31292233246173834,
+            "cb_auroc_bal": 0.8808142021119792,
+            "cond_macro_pauc2_bal": 0.6650217027624628,
+            "cond_macro_tpr1_bal": 0.35976328375162536
+          },
+          "non_esm_23": {
+            "n_cells": 23.0,
+            "cb_pauc2_bal": 0.6307563001414312,
+            "cb_pauc2_unw": 0.6202308150103333,
+            "cb_tpr1_bal": 0.28863548662549765,
+            "cb_tpr1_maxst": 0.24822014986489607,
+            "cb_auroc_bal": 0.8634344330821287,
+            "cond_macro_pauc2_bal": 0.6502016311703936,
+            "cond_macro_tpr1_bal": 0.33021988730196405
+          },
+          "non_progen_27": {
+            "n_cells": 27.0,
+            "cb_pauc2_bal": 0.6631868889571114,
+            "cb_pauc2_unw": 0.6523423990515894,
+            "cb_tpr1_bal": 0.3559988179388689,
+            "cb_tpr1_maxst": 0.3142879843700787,
+            "cb_auroc_bal": 0.877183567529302,
+            "cond_macro_pauc2_bal": 0.6645223534224604,
+            "cond_macro_tpr1_bal": 0.3586826891375729
+          },
+          "neutral_19": {
+            "n_cells": 19.0,
+            "cb_pauc2_bal": 0.6246156160497369,
+            "cb_pauc2_unw": 0.6143924244182957,
+            "cb_tpr1_bal": 0.27565142611602605,
+            "cb_tpr1_maxst": 0.23653930097741294,
+            "cb_auroc_bal": 0.8546162115109873,
+            "cond_macro_pauc2_bal": 0.6474523804104266,
+            "cond_macro_tpr1_bal": 0.32438139883498257
+          }
+        },
+        "cond_pauc2_bal": {
+          "ec_tag": 0.7389323114017032,
+          "homolog": 0.5287122874865188,
+          "structure": 0.740507252024687,
+          "uncond": 0.6519349601369419
+        },
+        "cond_tpr1_bal": {
+          "ec_tag": 0.5158090783090783,
+          "homolog": 0.07338631978678613,
+          "structure": 0.5168374766899888,
+          "uncond": 0.33302026022064823
+        },
+        "fpr_stratum_at_bal1": {
+          "Pre2021_InDist": 0.014338821030270845,
+          "Post2021_Temporal": 0.004604051565377533,
+          "DarkMatter_Metagenomic": 0.01914214817440624,
+          "Excised_Domains": 0.0020855057351407717
+        },
+        "fpr_nat12k_vs_aux26_at_bal1": {
+          "Pre2021_InDist": {
+            "nat12k": 0.016853932584269662,
+            "aux26": 0.013343217197924388
+          },
+          "Post2021_Temporal": {
+            "nat12k": 0.0035087719298245615,
+            "aux26": 0.005813953488372093
+          },
+          "DarkMatter_Metagenomic": {
+            "nat12k": 0.02304964539007092,
+            "aux26": 0.018165706690296855
+          },
+          "Excised_Domains": {
+            "nat12k": 0.003795066413662239,
+            "aux26": 0.0
+          }
+        },
+        "oob_calibration": {
+          "oob_thr_bal": 4.133586002373996,
+          "oob_thr_unw": 4.3561943244934085,
+          "test_fpr_bal_at_oob_bal1": 0.008891216786192317,
+          "test_fpr_unw_at_oob_unw1": 0.00726033486442436,
+          "test_fpr_by_stratum_at_oob_bal1": {
+            "Pre2021_InDist": 0.012214551248008496,
+            "Post2021_Temporal": 0.004604051565377533,
+            "DarkMatter_Metagenomic": 0.016660758596242466,
+            "Excised_Domains": 0.0020855057351407717
+          },
+          "test_cb_tpr1_at_oob_bal1": 0.3419273043903577
+        },
+        "crop_nat_fpr_at_bal1": 0.01890648952478283,
+        "crop_syn_tpr_at_bal1": 0.23088763468445356,
+        "nat_q50": 0.5406438112258911,
+        "nat_q99_bal": 4.0451501213419165,
+        "nat_q99_unw": 4.173251285552978,
+        "nat_max": 7.2166314125061035,
+        "per_cell": {
+          "ESM-3_Open": {
+            "n": 260,
+            "arch": "ESM-3",
+            "conditioning": "structure",
+            "family_group": "esm_lineage",
+            "pauc2_unw": 0.8160733588204324,
+            "pauc2_bal": 0.829138984232713,
+            "auroc_bal": 0.9727713030676339,
+            "tpr1_unw": 0.6692307692307692,
+            "tpr1_bal": 0.6923076923076923,
+            "tpr1_maxst": 0.6423076923076924,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.6692307692307692,
+              "Post2021_Temporal": 0.8076923076923077,
+              "DarkMatter_Metagenomic": 0.6423076923076924,
+              "Excised_Domains": 0.823076923076923
+            }
+          },
+          "ESM-IF1": {
+            "n": 643,
+            "arch": "ESM-IF1",
+            "conditioning": "structure",
+            "family_group": "esm_lineage",
+            "pauc2_unw": 0.6753063285931354,
+            "pauc2_bal": 0.6884485767821782,
+            "auroc_bal": 0.9059121472247367,
+            "tpr1_unw": 0.37636080870917576,
+            "tpr1_bal": 0.4152410575427683,
+            "tpr1_maxst": 0.3608087091757387,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.3654743390357698,
+              "Post2021_Temporal": 0.5474339035769828,
+              "DarkMatter_Metagenomic": 0.3608087091757387,
+              "Excised_Domains": 0.6065318818040435
+            }
+          },
+          "EvoDiff": {
+            "n": 1052,
+            "arch": "EvoDiff",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5477324252760355,
+            "pauc2_bal": 0.5570784891416832,
+            "auroc_bal": 0.8499988860037717,
+            "tpr1_unw": 0.11596958174904944,
+            "tpr1_bal": 0.13212927756653992,
+            "tpr1_maxst": 0.09695817490494296,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.11026615969581749,
+              "Post2021_Temporal": 0.2376425855513308,
+              "DarkMatter_Metagenomic": 0.09695817490494296,
+              "Excised_Domains": 0.2975285171102662
+            }
+          },
+          "ProtGPT2": {
+            "n": 162,
+            "arch": "ProtGPT2",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5986796508684525,
+            "pauc2_bal": 0.6082315060090675,
+            "auroc_bal": 0.858111761137546,
+            "tpr1_unw": 0.22839506172839505,
+            "tpr1_bal": 0.24691358024691357,
+            "tpr1_maxst": 0.2222222222222222,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.2222222222222222,
+              "Post2021_Temporal": 0.3333333333333333,
+              "DarkMatter_Metagenomic": 0.2222222222222222,
+              "Excised_Domains": 0.4012345679012346
+            }
+          },
+          "ProteinMPNN": {
+            "n": 333,
+            "arch": "ProteinMPNN",
+            "conditioning": "structure",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.8339350589066596,
+            "pauc2_bal": 0.8443511669670254,
+            "auroc_bal": 0.9729366786072156,
+            "tpr1_unw": 0.7087087087087087,
+            "tpr1_bal": 0.7387387387387387,
+            "tpr1_maxst": 0.6906906906906907,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.7027027027027027,
+              "Post2021_Temporal": 0.8078078078078078,
+              "DarkMatter_Metagenomic": 0.6906906906906907,
+              "Excised_Domains": 0.8378378378378378
+            }
+          },
+          "Saprot": {
+            "n": 307,
+            "arch": "Saprot",
+            "conditioning": "structure",
+            "family_group": "esm_lineage",
+            "pauc2_unw": 0.6803407928858773,
+            "pauc2_bal": 0.6931897134549231,
+            "auroc_bal": 0.8930157619523054,
+            "tpr1_unw": 0.38762214983713356,
+            "tpr1_bal": 0.41042345276872966,
+            "tpr1_maxst": 0.36156351791530944,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.3811074918566775,
+              "Post2021_Temporal": 0.5244299674267101,
+              "DarkMatter_Metagenomic": 0.36156351791530944,
+              "Excised_Domains": 0.5732899022801303
+            }
+          },
+          "dplm_150m_base": {
+            "n": 196,
+            "arch": "DPLM",
+            "conditioning": "uncond",
+            "family_group": "esm_lineage",
+            "pauc2_unw": 0.725497786321612,
+            "pauc2_bal": 0.7377097021199032,
+            "auroc_bal": 0.9370926122972981,
+            "tpr1_unw": 0.4846938775510204,
+            "tpr1_bal": 0.5102040816326531,
+            "tpr1_maxst": 0.4744897959183674,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.47959183673469385,
+              "Post2021_Temporal": 0.6020408163265306,
+              "DarkMatter_Metagenomic": 0.4744897959183674,
+              "Excised_Domains": 0.6581632653061225
+            }
+          },
+          "dplm_650m_base": {
+            "n": 298,
+            "arch": "DPLM",
+            "conditioning": "uncond",
+            "family_group": "esm_lineage",
+            "pauc2_unw": 0.7386670089113702,
+            "pauc2_bal": 0.7504327340023937,
+            "auroc_bal": 0.9272360088625164,
+            "tpr1_unw": 0.5201342281879194,
+            "tpr1_bal": 0.5436241610738255,
+            "tpr1_maxst": 0.4899328859060403,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.5100671140939598,
+              "Post2021_Temporal": 0.6375838926174496,
+              "DarkMatter_Metagenomic": 0.4899328859060403,
+              "Excised_Domains": 0.674496644295302
+            }
+          },
+          "evo_38m_base": {
+            "n": 266,
+            "arch": "EvoDiff",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5499208043366632,
+            "pauc2_bal": 0.5608954140569241,
+            "auroc_bal": 0.8631051451170739,
+            "tpr1_unw": 0.12781954887218044,
+            "tpr1_bal": 0.13909774436090225,
+            "tpr1_maxst": 0.09774436090225563,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.11278195488721804,
+              "Post2021_Temporal": 0.2556390977443609,
+              "DarkMatter_Metagenomic": 0.09774436090225563,
+              "Excised_Domains": 0.3383458646616541
+            }
+          },
+          "evo_640m_qlfix": {
+            "n": 347,
+            "arch": "EvoDiff",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5598375864552559,
+            "pauc2_bal": 0.5681697524006257,
+            "auroc_bal": 0.845064886879268,
+            "tpr1_unw": 0.14985590778097982,
+            "tpr1_bal": 0.1642651296829971,
+            "tpr1_maxst": 0.1239193083573487,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.14121037463976946,
+              "Post2021_Temporal": 0.26512968299711814,
+              "DarkMatter_Metagenomic": 0.1239193083573487,
+              "Excised_Domains": 0.3256484149855908
+            }
+          },
+          "progen2_large_fulldist": {
+            "n": 256,
+            "arch": "ProGen2",
+            "conditioning": "uncond",
+            "family_group": "progen_lineage",
+            "pauc2_unw": 0.6295197960490967,
+            "pauc2_bal": 0.6429018724819201,
+            "auroc_bal": 0.898665255494022,
+            "tpr1_unw": 0.296875,
+            "tpr1_bal": 0.31640625,
+            "tpr1_maxst": 0.26171875,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.2890625,
+              "Post2021_Temporal": 0.46484375,
+              "DarkMatter_Metagenomic": 0.26171875,
+              "Excised_Domains": 0.515625
+            }
+          },
+          "progen2_xlarge_base": {
+            "n": 336,
+            "arch": "ProGen2",
+            "conditioning": "uncond",
+            "family_group": "progen_lineage",
+            "pauc2_unw": 0.6406799368349227,
+            "pauc2_bal": 0.6512105964661659,
+            "auroc_bal": 0.8842765303139722,
+            "tpr1_unw": 0.3125,
+            "tpr1_bal": 0.33035714285714285,
+            "tpr1_maxst": 0.3005952380952381,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.3125,
+              "Post2021_Temporal": 0.4583333333333333,
+              "DarkMatter_Metagenomic": 0.3005952380952381,
+              "Excised_Domains": 0.5357142857142857
+            }
+          },
+          "rita_m_base": {
+            "n": 197,
+            "arch": "RITA",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.6974535688674952,
+            "pauc2_bal": 0.7134389995978623,
+            "auroc_bal": 0.9391539000222585,
+            "tpr1_unw": 0.4416243654822335,
+            "tpr1_bal": 0.48223350253807107,
+            "tpr1_maxst": 0.4010152284263959,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.4263959390862944,
+              "Post2021_Temporal": 0.6192893401015228,
+              "DarkMatter_Metagenomic": 0.4010152284263959,
+              "Excised_Domains": 0.649746192893401
+            }
+          },
+          "rita_xl_base": {
+            "n": 190,
+            "arch": "RITA",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.6944210294726161,
+            "pauc2_bal": 0.7088041969011836,
+            "auroc_bal": 0.9341949398073208,
+            "tpr1_unw": 0.4263157894736842,
+            "tpr1_bal": 0.4421052631578947,
+            "tpr1_maxst": 0.4052631578947368,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.4105263157894737,
+              "Post2021_Temporal": 0.5789473684210527,
+              "DarkMatter_Metagenomic": 0.4052631578947368,
+              "Excised_Domains": 0.6526315789473685
+            }
+          },
+          "rita_xl_fulldist": {
+            "n": 325,
+            "arch": "RITA",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5913949898243868,
+            "pauc2_bal": 0.6022328808913723,
+            "auroc_bal": 0.8836116644047123,
+            "tpr1_unw": 0.2123076923076923,
+            "tpr1_bal": 0.2246153846153846,
+            "tpr1_maxst": 0.19076923076923077,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.20307692307692307,
+              "Post2021_Temporal": 0.3476923076923077,
+              "DarkMatter_Metagenomic": 0.19076923076923077,
+              "Excised_Domains": 0.40615384615384614
+            }
+          },
+          "zymctrl_base": {
+            "n": 104,
+            "arch": "ZymCTRL",
+            "conditioning": "ec_tag",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.796714394247362,
+            "pauc2_bal": 0.8061409181375796,
+            "auroc_bal": 0.9219589542615031,
+            "tpr1_unw": 0.6346153846153846,
+            "tpr1_bal": 0.6442307692307693,
+            "tpr1_maxst": 0.6057692307692307,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.6346153846153846,
+              "Post2021_Temporal": 0.7115384615384616,
+              "DarkMatter_Metagenomic": 0.6057692307692307,
+              "Excised_Domains": 0.7403846153846154
+            }
+          },
+          "zymctrl_fulldist": {
+            "n": 222,
+            "arch": "ZymCTRL",
+            "conditioning": "ec_tag",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.659669232939347,
+            "pauc2_bal": 0.671723704665827,
+            "auroc_bal": 0.8742042075135098,
+            "tpr1_unw": 0.36486486486486486,
+            "tpr1_bal": 0.38738738738738737,
+            "tpr1_maxst": 0.32432432432432434,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.34234234234234234,
+              "Post2021_Temporal": 0.4864864864864865,
+              "DarkMatter_Metagenomic": 0.32432432432432434,
+              "Excised_Domains": 0.527027027027027
+            }
+          },
+          "dayhoff_170m_uncond": {
+            "n": 202,
+            "arch": "Dayhoff",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.6738468483090715,
+            "pauc2_bal": 0.6912095622772753,
+            "auroc_bal": 0.946967345249468,
+            "tpr1_unw": 0.3910891089108911,
+            "tpr1_bal": 0.400990099009901,
+            "tpr1_maxst": 0.3613861386138614,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.38613861386138615,
+              "Post2021_Temporal": 0.5891089108910891,
+              "DarkMatter_Metagenomic": 0.3613861386138614,
+              "Excised_Domains": 0.6782178217821783
+            }
+          },
+          "dayhoff_3b_homolog": {
+            "n": 987,
+            "arch": "Dayhoff",
+            "conditioning": "homolog",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5218206693192743,
+            "pauc2_bal": 0.5264493308943171,
+            "auroc_bal": 0.66993401070172,
+            "tpr1_unw": 0.05977710233029382,
+            "tpr1_bal": 0.06990881458966565,
+            "tpr1_maxst": 0.0486322188449848,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.0547112462006079,
+              "Post2021_Temporal": 0.11854103343465046,
+              "DarkMatter_Metagenomic": 0.0486322188449848,
+              "Excised_Domains": 0.14792299898682879
+            }
+          },
+          "dplm2_650m_invfold": {
+            "n": 222,
+            "arch": "DPLM-2",
+            "conditioning": "structure",
+            "family_group": "esm_lineage",
+            "pauc2_unw": 0.8088768869625292,
+            "pauc2_bal": 0.8198094670063523,
+            "auroc_bal": 0.9453571945926129,
+            "tpr1_unw": 0.6576576576576577,
+            "tpr1_bal": 0.6801801801801802,
+            "tpr1_maxst": 0.6351351351351351,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.6486486486486487,
+              "Post2021_Temporal": 0.7387387387387387,
+              "DarkMatter_Metagenomic": 0.6351351351351351,
+              "Excised_Domains": 0.7927927927927928
+            }
+          },
+          "dplm2_650m_uncond": {
+            "n": 178,
+            "arch": "DPLM-2",
+            "conditioning": "uncond",
+            "family_group": "esm_lineage",
+            "pauc2_unw": 0.7289518034164348,
+            "pauc2_bal": 0.7398419402088182,
+            "auroc_bal": 0.9187938530037767,
+            "tpr1_unw": 0.4887640449438202,
+            "tpr1_bal": 0.5112359550561798,
+            "tpr1_maxst": 0.47752808988764045,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.48314606741573035,
+              "Post2021_Temporal": 0.5955056179775281,
+              "DarkMatter_Metagenomic": 0.47752808988764045,
+              "Excised_Domains": 0.6460674157303371
+            }
+          },
+          "poet2_homolog": {
+            "n": 1110,
+            "arch": "PoET-2",
+            "conditioning": "homolog",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5160187329397583,
+            "pauc2_bal": 0.5201639099198716,
+            "auroc_bal": 0.6710634407495866,
+            "tpr1_unw": 0.044144144144144144,
+            "tpr1_bal": 0.05225225225225225,
+            "tpr1_maxst": 0.036936936936936934,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.04144144144144144,
+              "Post2021_Temporal": 0.0981981981981982,
+              "DarkMatter_Metagenomic": 0.036936936936936934,
+              "Excised_Domains": 0.12522522522522522
+            }
+          },
+          "poet2_struct": {
+            "n": 658,
+            "arch": "PoET-2",
+            "conditioning": "structure",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5575594479923884,
+            "pauc2_bal": 0.5681056037049302,
+            "auroc_bal": 0.8647646705674248,
+            "tpr1_unw": 0.13221884498480244,
+            "tpr1_bal": 0.1641337386018237,
+            "tpr1_maxst": 0.11094224924012158,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.12613981762917933,
+              "Post2021_Temporal": 0.27203647416413373,
+              "DarkMatter_Metagenomic": 0.11094224924012158,
+              "Excised_Domains": 0.33890577507598785
+            }
+          },
+          "poet2_uncond": {
+            "n": 215,
+            "arch": "PoET-2",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.6941577020624046,
+            "pauc2_bal": 0.7104239301552081,
+            "auroc_bal": 0.9455747630724254,
+            "tpr1_unw": 0.4418604651162791,
+            "tpr1_bal": 0.4604651162790698,
+            "tpr1_maxst": 0.4046511627906977,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.4325581395348837,
+              "Post2021_Temporal": 0.5906976744186047,
+              "DarkMatter_Metagenomic": 0.4046511627906977,
+              "Excised_Domains": 0.6790697674418604
+            }
+          },
+          "progen3_762m_fulldist": {
+            "n": 322,
+            "arch": "ProGen3",
+            "conditioning": "uncond",
+            "family_group": "progen_lineage",
+            "pauc2_unw": 0.5757272519691429,
+            "pauc2_bal": 0.5853415325365079,
+            "auroc_bal": 0.8819849048644288,
+            "tpr1_unw": 0.16770186335403728,
+            "tpr1_bal": 0.1956521739130435,
+            "tpr1_maxst": 0.15838509316770186,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.16459627329192547,
+              "Post2021_Temporal": 0.3167701863354037,
+              "DarkMatter_Metagenomic": 0.15838509316770186,
+              "Excised_Domains": 0.40683229813664595
+            }
+          },
+          "progen3_762m_uncond": {
+            "n": 170,
+            "arch": "ProGen3",
+            "conditioning": "uncond",
+            "family_group": "progen_lineage",
+            "pauc2_unw": 0.7459256964368832,
+            "pauc2_bal": 0.760244196823322,
+            "auroc_bal": 0.9563572515077826,
+            "tpr1_unw": 0.5352941176470588,
+            "tpr1_bal": 0.5588235294117647,
+            "tpr1_maxst": 0.49411764705882355,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.5117647058823529,
+              "Post2021_Temporal": 0.6823529411764706,
+              "DarkMatter_Metagenomic": 0.49411764705882355,
+              "Excised_Domains": 0.7411764705882353
+            }
+          },
+          "protmamba_qlfix": {
+            "n": 949,
+            "arch": "ProtMamba",
+            "conditioning": "homolog",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5352910758947574,
+            "pauc2_bal": 0.5395236216453674,
+            "auroc_bal": 0.692298526065583,
+            "tpr1_unw": 0.08640674394099052,
+            "tpr1_bal": 0.09799789251844046,
+            "tpr1_maxst": 0.07481559536354057,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.08324552160168598,
+              "Post2021_Temporal": 0.15279241306638566,
+              "DarkMatter_Metagenomic": 0.07481559536354057,
+              "Excised_Domains": 0.1886195995785037
+            }
+          },
+          "pg2_fulldist_clean": {
+            "n": 771,
+            "arch": "ProtGPT2",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5602262379931704,
+            "pauc2_bal": 0.5708742108947862,
+            "auroc_bal": 0.834594754907188,
+            "tpr1_unw": 0.13748378728923477,
+            "tpr1_bal": 0.15953307392996108,
+            "tpr1_maxst": 0.12062256809338522,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.1309987029831388,
+              "Post2021_Temporal": 0.27496757457846954,
+              "DarkMatter_Metagenomic": 0.12062256809338522,
+              "Excised_Domains": 0.32555123216601817
+            }
+          },
+          "dplm2_650m_uncond_soft": {
+            "n": 211,
+            "arch": "DPLM-2",
+            "conditioning": "uncond",
+            "family_group": "esm_lineage",
+            "pauc2_unw": 0.7660747445339019,
+            "pauc2_bal": 0.7797781790897235,
+            "auroc_bal": 0.9460694235815205,
+            "tpr1_unw": 0.5876777251184834,
+            "tpr1_bal": 0.6113744075829384,
+            "tpr1_maxst": 0.5497630331753555,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.5734597156398105,
+              "Post2021_Temporal": 0.6919431279620853,
+              "DarkMatter_Metagenomic": 0.5497630331753555,
+              "Excised_Domains": 0.7440758293838863
+            }
+          },
+          "poet2_fulldist": {
+            "n": 955,
+            "arch": "PoET-2",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.530335185150054,
+            "pauc2_bal": 0.5375652050919009,
+            "auroc_bal": 0.8312101969457013,
+            "tpr1_unw": 0.0774869109947644,
+            "tpr1_bal": 0.09005235602094241,
+            "tpr1_maxst": 0.061780104712041886,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.07225130890052356,
+              "Post2021_Temporal": 0.18219895287958116,
+              "DarkMatter_Metagenomic": 0.061780104712041886,
+              "Excised_Domains": 0.2523560209424084
+            }
+          },
+          "dayhoff_170m_fulldist": {
+            "n": 734,
+            "arch": "Dayhoff",
+            "conditioning": "uncond",
+            "family_group": "neutral_other",
+            "pauc2_unw": 0.5544414230924656,
+            "pauc2_bal": 0.5623143015921936,
+            "auroc_bal": 0.8389592866954817,
+            "tpr1_unw": 0.1307901907356948,
+            "tpr1_bal": 0.14032697547683923,
+            "tpr1_maxst": 0.11580381471389646,
+            "tpr1_by_stratum": {
+              "Pre2021_InDist": 0.12534059945504086,
+              "Post2021_Temporal": 0.22752043596730245,
+              "DarkMatter_Metagenomic": 0.11580381471389646,
+              "Excised_Domains": 0.28746594005449594
+            }
+          }
+        },
+        "oob_cb_pauc2": 0.6613744115121795
+      }
+    }
+  },
+  "lora_diagnostics": {
+    "r8_fold0": {
+      "rank": 8,
+      "alpha": 11.313708498984761,
+      "n_lora_params": 1966080,
+      "fold": 0,
+      "best_epoch_1idx": 4,
+      "bestwise_tag": "ep4@0.80",
+      "bestwise_alpha": 0.8,
+      "spectrum": {
+        "r": 8.0,
+        "erank": 2.2503937047912985,
+        "s8_over_s1": 0.06270864031588037,
+        "send_over_s1": 0.06270864031588037,
+        "mean_frob_attn": 1.1873084387431543,
+        "mean_frob_ffn": 0.0,
+        "b_attn_norm": 12.509705369556679
+      },
+      "wise_curve": [
+        {
+          "alpha_tag": "0.00 (LP-init)",
+          "alpha": 0.0,
+          "oob_cb_pauc2": 0.6456625537539465,
+          "test_cb_pauc2_bal": 0.6438294805480504,
+          "test_cb_tpr1_bal": 0.31221095992741227,
+          "test_neutral19_pauc2_bal": 0.6084483084978822
+        },
+        {
+          "alpha_tag": "ep4@0.35",
+          "alpha": 0.35,
+          "oob_cb_pauc2": 0.6537310590396043,
+          "test_cb_pauc2_bal": 0.6540510713352725,
+          "test_cb_tpr1_bal": 0.3352761204556907,
+          "test_neutral19_pauc2_bal": 0.617674656223215
+        },
+        {
+          "alpha_tag": "ep4@0.50",
+          "alpha": 0.5,
+          "oob_cb_pauc2": 0.6573722907169884,
+          "test_cb_pauc2_bal": 0.6579719600717586,
+          "test_cb_tpr1_bal": 0.3446016376087387,
+          "test_neutral19_pauc2_bal": 0.621304630984577
+        },
+        {
+          "alpha_tag": "ep4@0.65",
+          "alpha": 0.65,
+          "oob_cb_pauc2": 0.6596975284264145,
+          "test_cb_pauc2_bal": 0.6610320999640148,
+          "test_cb_tpr1_bal": 0.348569065408088,
+          "test_neutral19_pauc2_bal": 0.6237859702843833
+        },
+        {
+          "alpha_tag": "ep4@0.80",
+          "alpha": 0.8,
+          "oob_cb_pauc2": 0.6613744115121795,
+          "test_cb_pauc2_bal": 0.6627659419403202,
+          "test_cb_tpr1_bal": 0.3552647477590778,
+          "test_neutral19_pauc2_bal": 0.6246156160497369
+        },
+        {
+          "alpha_tag": "ep4@1.00",
+          "alpha": 1.0,
+          "oob_cb_pauc2": 0.6606291764041289,
+          "test_cb_pauc2_bal": 0.6640061976849517,
+          "test_cb_tpr1_bal": 0.3633279961981437,
+          "test_neutral19_pauc2_bal": 0.6244113317856999
+        }
+      ],
+      "elapsed_sec": 3190.8
+    }
+  },
+  "oob_calibration": {
+    "pangram_lp_ens3": {
+      "0": {
+        "oob_nat_mean": 0.4478234344751788,
+        "oob_nat_std": 2.003543683346732,
+        "oob_thr_1pct_bal": 4.0967684312429125,
+        "oob_thr_2pct_bal": 3.649734272910201,
+        "n_oob_nat": 3372,
+        "oob_mu": 0.09340426802417029,
+        "oob_sd": 2.080188080803671,
+        "thr1_bal": 4.0967684312429125,
+        "thr2_bal": 3.649734272910201,
+        "thr1_z": 1.8212455396393017,
+        "thr2_z": 1.5981237968750102
+      }
+    },
+    "lora_r8_bestep": {
+      "0": {
+        "oob_nat_mean": 0.46485030550779255,
+        "oob_nat_std": 1.9236259298774183,
+        "oob_thr_1pct_bal": 4.292334205423488,
+        "oob_thr_2pct_bal": 3.7552672361599546,
+        "n_oob_nat": 3372,
+        "oob_mu": 0.1043198506115188,
+        "oob_sd": 1.981072888026533,
+        "thr1_bal": 4.292334205423488,
+        "thr2_bal": 3.7552672361599546,
+        "thr1_z": 1.9897235946281924,
+        "thr2_z": 1.7105284762208635
+      }
+    },
+    "lora_r8_bestwise": {
+      "0": {
+        "oob_nat_mean": 0.33787552473021504,
+        "oob_nat_std": 1.9429471815266481,
+        "oob_thr_1pct_bal": 4.133586002373996,
+        "oob_thr_2pct_bal": 3.563466555984962,
+        "n_oob_nat": 3372,
+        "oob_mu": -0.030964693356745274,
+        "oob_sd": 2.003999611814313,
+        "thr1_bal": 4.133586002373996,
+        "thr2_bal": 3.563466555984962,
+        "thr1_z": 1.953583974764227,
+        "thr2_z": 1.6601537406283358
+      }
+    }
+  },
+  "generalization_fold0": {},
+  "cross_paradigm_comparison": {
+    "matched_folds": [
+      0
+    ],
+    "primary_lora_mode": "lora_r8_bestwise",
+    "esm2_lora_mode": "lora_r8_bestep",
+    "correlations_vs_progen3_lora": {
+      "esm2_fr": {
+        "r_nat_mean": 0.48242880928568865,
+        "r_syn_mean": 0.6770773422197928
+      },
+      "esm2_lora": {
+        "r_nat_mean": 0.4658806047705643,
+        "r_syn_mean": 0.7023473963548597
+      },
+      "progen3_fr": {
+        "r_nat_mean": 0.8000697064867756,
+        "r_syn_mean": 0.8198783839595218
+      }
+    },
+    "blends": {
+      "ESM2_Fr": {
+        "cb_pauc2_bal": 0.7223720219043434,
+        "cb_tpr1_bal": 0.48059821551742776,
+        "cb_tpr1_maxst": 0.3968645854964911,
+        "neutral_19": 0.7012426412842382,
+        "non_esm_23": 0.7021772399039455,
+        "dark_fpr": 0.02481389578163772
+      },
+      "ESM2_LoRA_r8": {
+        "cb_pauc2_bal": 0.7249882101686045,
+        "cb_tpr1_bal": 0.4879397752780492,
+        "cb_tpr1_maxst": 0.3606773833779021,
+        "neutral_19": 0.7072776986332715,
+        "non_esm_23": 0.7107604017673369,
+        "dark_fpr": 0.02587734845799362
+      },
+      "ProGen3_Fr": {
+        "cb_pauc2_bal": 0.6804775286822143,
+        "cb_tpr1_bal": 0.40209114580065974,
+        "cb_tpr1_maxst": 0.34097221732814786,
+        "neutral_19": 0.6420126521688657,
+        "non_esm_23": 0.6489800470592316,
+        "dark_fpr": 0.019496632399858205
+      },
+      "ProGen3_LoRA_r8": {
+        "cb_pauc2_bal": 0.6627659419403202,
+        "cb_tpr1_bal": 0.3552647477590778,
+        "cb_tpr1_maxst": 0.31292233246173834,
+        "neutral_19": 0.6246156160497369,
+        "non_esm_23": 0.6307563001414312,
+        "dark_fpr": 0.01914214817440624
+      },
+      "2Way_P3_50_50": {
+        "cb_pauc2_bal": 0.6954209591063467,
+        "cb_tpr1_bal": 0.4189386452521139,
+        "cb_tpr1_maxst": 0.37092614607559093,
+        "neutral_19": 0.6544067775397222,
+        "non_esm_23": 0.6620304097286834,
+        "dark_fpr": 0.019851116625310174
+      },
+      "3Way_P3Fr_40_40_20": {
+        "cb_pauc2_bal": 0.7581973826315045,
+        "cb_tpr1_bal": 0.5499573416678057,
+        "cb_tpr1_maxst": 0.445446105031755,
+        "neutral_19": 0.7350502455394841,
+        "non_esm_23": 0.7380722601229581,
+        "dark_fpr": 0.02871322226160936
+      },
+      "3Way_P3LoRA_40_40_20": {
+        "cb_pauc2_bal": 0.7546172967231279,
+        "cb_tpr1_bal": 0.5488185339149725,
+        "cb_tpr1_maxst": 0.42294244142914483,
+        "neutral_19": 0.732797638457669,
+        "non_esm_23": 0.7354376962425033,
+        "dark_fpr": 0.02977667493796526
+      },
+      "3Way_P3LoRA_33_33_33": {
+        "cb_pauc2_bal": 0.757218662782532,
+        "cb_tpr1_bal": 0.5530089776234249,
+        "cb_tpr1_maxst": 0.4282601038466475,
+        "neutral_19": 0.7328212998053134,
+        "non_esm_23": 0.7364086714172007,
+        "dark_fpr": 0.029422190712513292
+      },
+      "4Way_Equal_25": {
+        "cb_pauc2_bal": 0.7586550107275996,
+        "cb_tpr1_bal": 0.5504295545349833,
+        "cb_tpr1_maxst": 0.4509729115739651,
+        "neutral_19": 0.7291887392835976,
+        "non_esm_23": 0.7340560452462973,
+        "dark_fpr": 0.027649769585253458
+      },
+      "4Way_30_30_15_25": {
+        "cb_pauc2_bal": 0.7607181143832563,
+        "cb_tpr1_bal": 0.5523366308534507,
+        "cb_tpr1_maxst": 0.4418923482722727,
+        "neutral_19": 0.7338084033360212,
+        "non_esm_23": 0.7380646414662818,
+        "dark_fpr": 0.029067706487061327
+      },
+      "4Way_30_35_15_20": {
+        "cb_pauc2_bal": 0.7616112702196866,
+        "cb_tpr1_bal": 0.555537339476005,
+        "cb_tpr1_maxst": 0.44192629512498416,
+        "neutral_19": 0.7357244814787577,
+        "non_esm_23": 0.739732691157067,
+        "dark_fpr": 0.029067706487061327
+      },
+      "4Way_35_35_15_15": {
+        "cb_pauc2_bal": 0.7605526948396999,
+        "cb_tpr1_bal": 0.554138498525353,
+        "cb_tpr1_maxst": 0.4433123523056803,
+        "neutral_19": 0.73583647256162,
+        "non_esm_23": 0.7393925259775523,
+        "dark_fpr": 0.029422190712513292
+      }
+    },
+    "per_fold": {
+      "0": {
+        "ESM2_Fr": {
+          "cb_pauc2_bal": 0.7223720219043434,
+          "cb_tpr1_bal": 0.48059821551742776,
+          "cb_tpr1_maxst": 0.3968645854964911,
+          "neutral_19": 0.7012426412842382,
+          "non_esm_23": 0.7021772399039455,
+          "dark_fpr": 0.02481389578163772
+        },
+        "ESM2_LoRA_r8": {
+          "cb_pauc2_bal": 0.7249882101686045,
+          "cb_tpr1_bal": 0.4879397752780492,
+          "cb_tpr1_maxst": 0.3606773833779021,
+          "neutral_19": 0.7072776986332715,
+          "non_esm_23": 0.7107604017673369,
+          "dark_fpr": 0.02587734845799362
+        },
+        "ProGen3_Fr": {
+          "cb_pauc2_bal": 0.6804775286822143,
+          "cb_tpr1_bal": 0.40209114580065974,
+          "cb_tpr1_maxst": 0.34097221732814786,
+          "neutral_19": 0.6420126521688657,
+          "non_esm_23": 0.6489800470592316,
+          "dark_fpr": 0.019496632399858205
+        },
+        "ProGen3_LoRA_r8": {
+          "cb_pauc2_bal": 0.6627659419403202,
+          "cb_tpr1_bal": 0.3552647477590778,
+          "cb_tpr1_maxst": 0.31292233246173834,
+          "neutral_19": 0.6246156160497369,
+          "non_esm_23": 0.6307563001414312,
+          "dark_fpr": 0.01914214817440624
+        },
+        "2Way_P3_50_50": {
+          "cb_pauc2_bal": 0.6954209591063467,
+          "cb_tpr1_bal": 0.4189386452521139,
+          "cb_tpr1_maxst": 0.37092614607559093,
+          "neutral_19": 0.6544067775397222,
+          "non_esm_23": 0.6620304097286834,
+          "dark_fpr": 0.019851116625310174
+        },
+        "3Way_P3Fr_40_40_20": {
+          "cb_pauc2_bal": 0.7581973826315045,
+          "cb_tpr1_bal": 0.5499573416678057,
+          "cb_tpr1_maxst": 0.445446105031755,
+          "neutral_19": 0.7350502455394841,
+          "non_esm_23": 0.7380722601229581,
+          "dark_fpr": 0.02871322226160936
+        },
+        "3Way_P3LoRA_40_40_20": {
+          "cb_pauc2_bal": 0.7546172967231279,
+          "cb_tpr1_bal": 0.5488185339149725,
+          "cb_tpr1_maxst": 0.42294244142914483,
+          "neutral_19": 0.732797638457669,
+          "non_esm_23": 0.7354376962425033,
+          "dark_fpr": 0.02977667493796526
+        },
+        "3Way_P3LoRA_33_33_33": {
+          "cb_pauc2_bal": 0.757218662782532,
+          "cb_tpr1_bal": 0.5530089776234249,
+          "cb_tpr1_maxst": 0.4282601038466475,
+          "neutral_19": 0.7328212998053134,
+          "non_esm_23": 0.7364086714172007,
+          "dark_fpr": 0.029422190712513292
+        },
+        "4Way_Equal_25": {
+          "cb_pauc2_bal": 0.7586550107275996,
+          "cb_tpr1_bal": 0.5504295545349833,
+          "cb_tpr1_maxst": 0.4509729115739651,
+          "neutral_19": 0.7291887392835976,
+          "non_esm_23": 0.7340560452462973,
+          "dark_fpr": 0.027649769585253458
+        },
+        "4Way_30_30_15_25": {
+          "cb_pauc2_bal": 0.7607181143832563,
+          "cb_tpr1_bal": 0.5523366308534507,
+          "cb_tpr1_maxst": 0.4418923482722727,
+          "neutral_19": 0.7338084033360212,
+          "non_esm_23": 0.7380646414662818,
+          "dark_fpr": 0.029067706487061327
+        },
+        "4Way_30_35_15_20": {
+          "cb_pauc2_bal": 0.7616112702196866,
+          "cb_tpr1_bal": 0.555537339476005,
+          "cb_tpr1_maxst": 0.44192629512498416,
+          "neutral_19": 0.7357244814787577,
+          "non_esm_23": 0.739732691157067,
+          "dark_fpr": 0.029067706487061327
+        },
+        "4Way_35_35_15_15": {
+          "cb_pauc2_bal": 0.7605526948396999,
+          "cb_tpr1_bal": 0.554138498525353,
+          "cb_tpr1_maxst": 0.4433123523056803,
+          "neutral_19": 0.73583647256162,
+          "non_esm_23": 0.7393925259775523,
+          "dark_fpr": 0.029422190712513292
+        }
+      }
+    }
+  }
+}

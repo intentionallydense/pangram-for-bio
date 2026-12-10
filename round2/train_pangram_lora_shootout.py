@@ -682,9 +682,11 @@ def predict_pangram_lora_detector(
         ord_sel = order[st : st + batch_size]
         if reverse:
             b_specs = [reverse_view_spec(view_specs[int(eval_view_indices[i])]) for i in ord_sel]
+            rev_flags: Optional[List[bool]] = [True] * len(b_specs)
         else:
             b_specs = [view_specs[int(eval_view_indices[i])] for i in ord_sel]
-        s_seq = det.forward_batch_specs(b_specs, device=device)
+            rev_flags = None
+        s_seq = det.forward_batch_specs(b_specs, device=device, reverse_flags=rev_flags)
         out[ord_sel] = s_seq.float().cpu().numpy()
     return out
 
@@ -1018,11 +1020,12 @@ def train_pangram_attn_lora(
                 else ep_specs[int(r)]
                 for r in sel_rows
             ]
+            b_rev_flags = [bool(ep_rev[int(r)]) for r in sel_rows] if rev_prob > 0.0 else None
             by = torch.from_numpy(split.y_canon[sel_rows]).to(device=dev, dtype=torch.float32)
             bw = torch.from_numpy(bw_np).to(device=dev, dtype=torch.float32)
             bst = torch.from_numpy(split.st_canon[sel_rows]).to(device=dev, dtype=torch.long)
 
-            s_seq = det.forward_batch_specs(b_specs, device=dev)
+            s_seq = det.forward_batch_specs(b_specs, device=dev, reverse_flags=b_rev_flags)
             tracker.record_microbatch_detached(s_seq, by, bst)
             loss_raw = hd27.compute_v27_tail_loss(
                 s_seq,

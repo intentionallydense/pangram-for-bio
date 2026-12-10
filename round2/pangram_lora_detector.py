@@ -1030,6 +1030,125 @@ def load_ankh3_encoder_pretrained(
 
 
 # =============================================================================
+# 1c. ProGen3 (`Profluent-Bio/progen3-3b`) Causal MoE Batch Converter & LoRA
+# =============================================================================
+
+PROGEN3_PROJ_MAP: Dict[str, str] = {
+    "q_proj": "q_proj",
+    "k_proj": "k_proj",
+    "v_proj": "v_proj",
+    "out_proj": "o_proj",
+}
+
+
+class ProGen3BatchConverter:
+    """Drop-in batch converter for `Profluent-Bio/progen3-3b` supporting native bidirectional
+    `N->C` (`<bos> 1 aa_1..aa_L 2 <eos>`) and `C->N` (`<bos> 2 aa_L..aa_1 1 <eos>`) sequences.
+
+    Note on reversed sequences:
+      - `batch_converter(batch, reverse_flags=...)` assumes each sequence string in `batch` is
+        ALREADY ordered in the orientation it will be read (i.e. `s_esm` when `is_rev=False`,
+        and `s_esm[::-1]` produced by `reverse_view_spec` when `is_rev=True`).
+      - When `is_rev=False`, wraps as `<bos> 1 + seq + 2 <eos>`.
+      - When `is_rev=True`, wraps as `<bos> 2 + seq + 1 <eos>` (matching `ProGen3BatchPreparer`
+        `prepare_clm(orig_seq, reverse_sequence=True)` bit-for-bit!).
+      - Token indices for length `L = len(seq)`:
+          * `0`: `<bos>`
+          * `1`: `1` (fwd) or `2` (rev)
+          * `2 .. L + 1`: residues (`tok_off + 1 .. tok_off + 1 + len(s_int)`)
+          * `L + 2`: `2` (fwd) or `1` (rev)
+          * `L + 3`: `<eos>`
+    """
+
+    def __init__(self, token_to_id_map: Dict[str, int]):
+        self.bos_idx = int(token_to_id_map["<bos>"])
+        self.eos_idx = int(token_to_id_map["<eos>"])
+        self.pad_idx = int(token_to_id_map["<pad>"])
+        self.dir1_idx = int(token_to_id_map["1"])
+        self.dir2_idx = int(token_to_id_map["2"])
+        self.unk_idx = int(token_to_id_map.get("X", token_to_id_map.get("<unk>", self.pad_idx)))
+        lut = [self.unk_idx] * 128
+        for ch, tid in token_to_id_map.items():
+            if len(ch) == 1 and ord(ch) < 128:
+                lut[ord(ch)] = int(tid)
+        self._lut = tuple(lut)
+
+    @classmethod
+    def from_progen3_tokenizer(cls, tokenizer: Any) -> "ProGen3BatchConverter":
+        tok_map: Dict[str, int] = {}
+        for key in ("<bos>", "<eos>", "<pad>", "<unk>", "1", "2", "X", "B", "Z", "U", "O", "J"):
+            tid = tokenizer.token_to_id(key)
+            if tid is not None:
+                tok_map[key] = int(tid)
+        for aa in CANONICAL_AA_STR:
+            tid = tokenizer.token_to_id(aa)
+            if tid is None:
+                raise RuntimeError(f"ProGen3 tokenizer missing canonical AA token {aa!r}")
+            tok_map[aa] = int(tid)
+        return cls(tok_map)
+
+    def __call__(
+        self,
+        batch: Sequence[Tuple[str, str]],
+        reverse_flags: Optional[Sequence[bool]] = None,
+    ) -> Tuple[List[str], List[str], torch.Tensor]:
+        B = len(batch)
+        labels = [b[0] for b in batch]
+        strs = [b[1] for b in batch]
+        max_len = max((len(s) for s in strs), default=0)
+        toks = torch.full((B, max_len + 4), self.pad_idx, dtype=torch.long)
+        lut = self._lut
+        for i, s in enumerate(strs):
+            is_rev = bool(reverse_flags[i]) if reverse_flags is not None else False
+            s_u = s.upper()
+            L = len(s_u)
+            toks[i, 0] = self.bos_idx
+            toks[i, 1] = self.dir2_idx if is_rev else self.dir1_idx
+            if L > 0:
+                toks[i, 2 : L + 2] = torch.tensor(
+                    [lut[ord(ch)] if ord(ch) < 128 else self.unk_idx for ch in s_u], dtype=torch.long
+                )
+            toks[i, L + 2] = self.dir1_idx if is_rev else self.dir2_idx
+            toks[i, L + 3] = self.eos_idx
+        return labels, strs, toks
+
+
+def get_progen3_layer_attn(layer: nn.Module) -> nn.Module:
+    """Return the `Attention` submodule of a ProGen3 `DecoderLayer` (handles `fused_attention_norm=True/False`)."""
+    if getattr(layer, "fused_attention_norm", False) and hasattr(layer, "norm_attn_norm"):
+        return layer.norm_attn_norm.self_attn
+    return layer.self_attn
+
+
+def load_progen3_backbone_pretrained(
+    model_id: str = "Profluent-Bio/progen3-3b",
+    device: str | torch.device = "cuda",
+) -> Tuple[nn.Module, ProGen3BatchConverter]:
+    """Load `ProGen3ForCausalLM` (`bf16` on CUDA) and extract its base `ProGen3Model` (dropping `lm_head`)."""
+    from progen3.batch_preparer import ProGen3BatchPreparer
+    from progen3.modeling import ProGen3ForCausalLM
+
+    dev_t = torch.device(device)
+    dtype = torch.bfloat16 if (dev_t.type == "cuda" and torch.cuda.is_bf16_supported()) else torch.float32
+    full_model = ProGen3ForCausalLM.from_pretrained(model_id, torch_dtype=dtype)
+    base_model = full_model.model.to(dev_t).eval()
+    del full_model
+    for p in base_model.parameters():
+        p.requires_grad_(False)
+    bp = ProGen3BatchPreparer()
+    bc = ProGen3BatchConverter.from_progen3_tokenizer(bp.tokenizer)
+    return base_model, bc
+
+
+def _clear_megablocks_aux_loss() -> None:
+    try:
+        import megablocks.layers.moe as mb_moe
+        mb_moe.clear_load_balancing_loss()
+    except Exception:
+        pass
+
+
+# =============================================================================
 # 2. Unified Attention-Only LoRA (`q, k, v, o`, Zero FFN) Across pLM Backbones
 # =============================================================================
 
@@ -1300,6 +1419,82 @@ def inject_ankh3_attn_lora(
     return units
 
 
+def _disable_progen3_memory_optimized_mlp(model: nn.Module) -> int:
+    """Disable MegaBlocks `memory_optimized_mlp` on frozen ProGen3 MoE layers.
+
+    In `megablocks==0.7.0`, `MemoryOptimizedGroupedGLU.backward` raises
+    `ValueError('Expected all MLP inputs to need grad.')` when `w1/v1/w2` have
+    `requires_grad=False`. Setting `memory_optimized_mlp=False` routes `GroupedGLU`
+    through `grouped_gemm.ops.gmm`, whose backward explicitly guards
+    `ctx.needs_input_grad[0]` / `[1]` so gradients flow cleanly through `dx`
+    without computing wasted MoE weight gradients.
+    """
+    n_flipped = 0
+    cfg = getattr(model, "config", None)
+    if cfg is not None and getattr(cfg, "moe_memory_optimized", False):
+        cfg.moe_memory_optimized = False
+    mb_args = getattr(model, "mb_args", None)
+    if mb_args is not None and getattr(mb_args, "memory_optimized_mlp", False):
+        mb_args.memory_optimized_mlp = False
+    for layer in getattr(model, "layers", ()):
+        moe = getattr(layer, "block_sparse_moe", None)
+        if moe is None:
+            continue
+        for obj in (
+            getattr(moe, "args", None),
+            getattr(getattr(moe, "experts", None), "args", None),
+            getattr(getattr(getattr(moe, "experts", None), "mlp", None), "args", None),
+        ):
+            if obj is not None and getattr(obj, "memory_optimized_mlp", False):
+                obj.memory_optimized_mlp = False
+                n_flipped += 1
+    return n_flipped
+
+
+def inject_progen3_attn_lora(
+    model: nn.Module,
+    start_layer_1idx: int = 1,
+    end_layer_1idx: int = 24,
+    r: int = 8,
+    alpha: float = 11.3137085,
+    attn_dropout: float = 0.10,
+    target_projs: Sequence[str] = ("q_proj", "k_proj", "v_proj", "out_proj"),
+) -> List[LoRALinear]:
+    """Freeze 100% of `ProGen3Model` (strictly ZERO MoE/FFN/router adapters) and wrap attention
+    projections (`q_proj, k_proj, v_proj, o_proj`) across 1-indexed `layers[start..end]` with
+    FP32-master `LoRALinear`.
+    """
+    bad = [p for p in target_projs if p not in PROGEN3_PROJ_MAP]
+    if bad:
+        raise ValueError(
+            f"Pangram Attention-only LoRA forbids non-attention targets {bad}; allowed={sorted(PROGEN3_PROJ_MAP)}"
+        )
+
+    for p in model.parameters():
+        p.requires_grad_(False)
+    _disable_progen3_memory_optimized_mlp(model)
+
+    n_layers = len(model.layers)
+    st0 = max(0, int(start_layer_1idx) - 1)
+    en0 = min(n_layers, int(end_layer_1idx))
+    units: List[LoRALinear] = []
+    for li in range(st0, en0):
+        attn = get_progen3_layer_attn(model.layers[li])
+        for pname in target_projs:
+            attr = PROGEN3_PROJ_MAP[pname]
+            mod = getattr(attn, attr)
+            if isinstance(mod, LoRALinear):
+                mod.reset_lora_zero()
+                units.append(mod)
+            elif isinstance(mod, nn.Linear):
+                wrapped = LoRALinear(mod, r=r, alpha=alpha, dropout=attn_dropout)
+                setattr(attn, attr, wrapped)
+                units.append(wrapped)
+            else:
+                raise TypeError(f"Unexpected module on ProGen3 layer {li + 1} {attr}: {type(mod)}")
+    return units
+
+
 def set_pangram_lora_train_mode(backbone: nn.Module, training: bool) -> None:
     """Keep frozen backbone layers deterministic (`eval()`), toggling ONLY LoRA dropout."""
     backbone.eval()
@@ -1523,7 +1718,7 @@ class UniversalPangramReadout(nn.Module):
 # 4. Unified `PangramBackboneLoRADetector` Wrapper (`ESM-2 650M` & `Tranception_Large`)
 # =============================================================================
 
-SUPPORTED_PANGRAM_BACKBONES: Tuple[str, ...] = ("esm2_650m", "tranception_large", "ankh3_large")
+SUPPORTED_PANGRAM_BACKBONES: Tuple[str, ...] = ("esm2_650m", "tranception_large", "ankh3_large", "progen3_3b")
 
 
 def default_lora_layer_bounds(backbone_kind: str, n_layers: int) -> Tuple[int, int, int]:
@@ -1600,6 +1795,23 @@ class PangramBackboneLoRADetector(nn.Module):
             self.lora_end_1idx = int(lora_end_1idx) if lora_end_1idx is not None else d_en
             self.early_cutoff_1idx = int(early_cutoff_1idx) if early_cutoff_1idx is not None else d_cut
             self.lora_units = inject_ankh3_attn_lora(
+                self.backbone,
+                start_layer_1idx=self.lora_start_1idx,
+                end_layer_1idx=self.lora_end_1idx,
+                r=self.lora_r,
+                alpha=self.lora_alpha,
+                attn_dropout=self.attn_dropout,
+                target_projs=self.target_projs,
+            )
+            self.n_layers = n_layers
+        elif backbone_kind == "progen3_3b":
+            self.backbone = backbone
+            n_layers = len(self.backbone.layers)
+            d_st, d_en, d_cut = default_lora_layer_bounds(backbone_kind, n_layers)
+            self.lora_start_1idx = int(lora_start_1idx) if lora_start_1idx is not None else d_st
+            self.lora_end_1idx = int(lora_end_1idx) if lora_end_1idx is not None else d_en
+            self.early_cutoff_1idx = int(early_cutoff_1idx) if early_cutoff_1idx is not None else d_cut
+            self.lora_units = inject_progen3_attn_lora(
                 self.backbone,
                 start_layer_1idx=self.lora_start_1idx,
                 end_layer_1idx=self.lora_end_1idx,
@@ -1701,6 +1913,12 @@ class PangramBackboneLoRADetector(nn.Module):
                     mod = getattr(attn, attr, None)
                     if isinstance(mod, LoRALinear):
                         bucket.extend(p for p in mod.parameters() if p.requires_grad)
+            elif self.backbone_kind == "progen3_3b":
+                attn = get_progen3_layer_attn(self.backbone.layers[li])
+                for attr in ("q_proj", "k_proj", "v_proj", "o_proj"):
+                    mod = getattr(attn, attr, None)
+                    if isinstance(mod, LoRALinear):
+                        bucket.extend(p for p in mod.parameters() if p.requires_grad)
             else:
                 assert isinstance(self.backbone, TranceptionBackbone)
                 attn = self.backbone.transformer.h[li].attn
@@ -1720,9 +1938,14 @@ class PangramBackboneLoRADetector(nn.Module):
         device: str | torch.device,
         use_bf16_autocast: bool = True,
         force_no_grad_all: bool = False,
+        reverse_flags: Optional[Sequence[bool]] = None,
     ) -> Tuple[torch.Tensor, List[int]]:
         """Run backbone through final normalized layer `H_last` -> `(B, T, d_emb)` float32 + `[len(s_esm)]`."""
-        _, _, b_toks = self.batch_converter([(f"x_{i}", sp[0]) for i, sp in enumerate(b_specs)])
+        batch_pairs = [(f"x_{i}", sp[0]) for i, sp in enumerate(b_specs)]
+        if self.backbone_kind == "progen3_3b":
+            _, _, b_toks = self.batch_converter(batch_pairs, reverse_flags=reverse_flags)
+        else:
+            _, _, b_toks = self.batch_converter(batch_pairs)
         b_toks = b_toks.to(device, non_blocking=True)
         esm_lens = [len(sp[0]) for sp in b_specs]
         sp_idx = self.n_layers if force_no_grad_all else self.split_idx
@@ -1785,6 +2008,66 @@ class PangramBackboneLoRADetector(nn.Module):
             )
             return h_last.float(), esm_lens
 
+        if self.backbone_kind == "progen3_3b":
+            dev_t = torch.device(device)
+            amp_enabled = bool(use_bf16_autocast and dev_t.type == "cuda" and torch.cuda.is_bf16_supported())
+            B, T = b_toks.shape
+            position_ids = torch.arange(T, device=dev_t, dtype=torch.long).unsqueeze(0).expand(B, T)
+            position_ids = position_ids.masked_fill(b_toks.eq(self.batch_converter.pad_idx), 0)
+            sequence_ids = torch.zeros((B, T), device=dev_t, dtype=torch.long)
+
+            with torch.no_grad():
+                with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=amp_enabled):
+                    x = self.backbone.embed_tokens(b_toks) + self.backbone.embed_seq_id(sequence_ids)
+                    if not amp_enabled:
+                        tgt_dt = get_progen3_layer_attn(self.backbone.layers[0]).q_proj.weight.dtype
+                        x = x.to(tgt_dt)
+                    for li in range(0, sp_idx):
+                        x = self.backbone.layers[li](
+                            x,
+                            position_ids=position_ids,
+                            past_key_value=None,
+                            output_attentions=False,
+                            output_router_weights=False,
+                            use_cache=False,
+                        )[0]
+
+            if sp_idx < self.n_layers:
+                x = x.detach()
+                use_ckpt = torch.is_grad_enabled() and self.ckpt_every_n > 0
+                with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=amp_enabled):
+                    for li in range(sp_idx, self.n_layers):
+                        layer_mod = self.backbone.layers[li]
+                        if use_ckpt and ((li - sp_idx) % self.ckpt_every_n == 0):
+                            x = torch.utils.checkpoint.checkpoint(
+                                lambda h, _m=layer_mod, _p=position_ids: _m(
+                                    h,
+                                    position_ids=_p,
+                                    past_key_value=None,
+                                    output_attentions=False,
+                                    output_router_weights=False,
+                                    use_cache=False,
+                                )[0],
+                                x,
+                                use_reentrant=False,
+                            )
+                        else:
+                            x = layer_mod(
+                                x,
+                                position_ids=position_ids,
+                                past_key_value=None,
+                                output_attentions=False,
+                                output_router_weights=False,
+                                use_cache=False,
+                            )[0]
+                    h_last = self.backbone.norm(x)
+            else:
+                with torch.no_grad():
+                    with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=amp_enabled):
+                        h_last = self.backbone.norm(x)
+            _clear_megablocks_aux_loss()
+            return h_last.float(), esm_lens
+
         assert isinstance(self.backbone, TranceptionBackbone)
         attn_mask = b_toks.ne(TRANCEPTION_PAD_IDX)
         h_last = self.backbone.forward_hidden(
@@ -1815,11 +2098,14 @@ class PangramBackboneLoRADetector(nn.Module):
         mask_mat = torch.zeros((B, L_max), dtype=torch.bool)
         eos_idx = torch.zeros(B, dtype=torch.long)
 
+        prefix_extra = 1 if self.backbone_kind == "progen3_3b" else 0
+        eos_offset = 3 if self.backbone_kind == "progen3_3b" else 1
         for i, ((_s_esm, s_int, tok_off), l_esm) in enumerate(zip(b_specs, esm_lens)):
-            eos_idx[i] = min(T_tot - 1, l_esm + 1)
+            eos_idx[i] = min(T_tot - 1, l_esm + eos_offset)
             L_i = len(s_int)
             if L_i > 0:
-                pos = torch.arange(tok_off, tok_off + L_i, dtype=torch.long).clamp(max=T_tot - 1)
+                t0_i = tok_off + prefix_extra
+                pos = torch.arange(t0_i, t0_i + L_i, dtype=torch.long).clamp(max=T_tot - 1)
                 gather_idx[i, :L_i] = pos
                 aa_mat[i, :L_i] = torch.tensor([AA_TO_ID[ch] for ch in s_int], dtype=torch.long)
                 mask_mat[i, :L_i] = True
@@ -1838,12 +2124,14 @@ class PangramBackboneLoRADetector(nn.Module):
         b_specs: Sequence[Tuple[str, str, int]],
         device: str | torch.device,
         use_bf16_autocast: bool = True,
+        reverse_flags: Optional[Sequence[bool]] = None,
     ) -> torch.Tensor:
         h_last_f, esm_lens = self.forward_hlast_tokens(
             b_specs=b_specs,
             device=device,
             use_bf16_autocast=use_bf16_autocast,
             force_no_grad_all=False,
+            reverse_flags=reverse_flags,
         )
         h_res, h_eos, aa_dev, mask_dev = self.gather_interior_and_eos(h_last_f, b_specs, esm_lens)
         return self.head(h_res, h_eos, aa_dev, mask_dev)
