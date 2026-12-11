@@ -546,7 +546,8 @@ def run_phase_lp(
             flush=True,
         )
 
-    for p_idx, proto in enumerate(need_gen):
+    for proto in need_gen:
+        p_idx = gen_protos.index(proto)
         sp = build_v4_split(ds, test_fold=0, protocol=proto, oob_shards_count=oob_shards)
         eval_global, eval_layout = sw.build_eval_view_layout(ds, sp, include_crops=False)
         lp_bundle = sw.train_lp_bundle_for_split(
@@ -966,6 +967,43 @@ def _try_claim_job(claim_dir: Path, job_id: str) -> Optional[Path]:
         return None
 
 
+def _verify_lora_artifact_meta(
+    obj: Dict[str, Any],
+    ds: V4Dataset,
+    oob_shards: int,
+    path_str: str,
+    job: Dict[str, Any],
+    args: argparse.Namespace,
+) -> None:
+    sw.verify_artifact_provenance(obj, ds, oob_shards, path_str)
+    if obj.get("model_id") and str(obj["model_id"]) != str(args.model_id):
+        raise ValueError(f"Model mismatch in {path_str}: got {obj.get('model_id')!r}, expected {args.model_id!r}")
+    if int(obj["rank"]) != int(job["rank"]):
+        raise ValueError(f"Rank mismatch in {path_str}: got {obj['rank']}, expected {job['rank']}")
+    if int(obj["fold"]) != int(job["fold"]):
+        raise ValueError(f"Fold mismatch in {path_str}: got {obj['fold']}, expected {job['fold']}")
+    if str(obj["protocol"]) != str(job["protocol"]):
+        raise ValueError(f"Protocol mismatch in {path_str}: got {obj['protocol']!r}, expected {job['protocol']!r}")
+    exp_ep = int(args.lora_epochs) if str(job["kind"]) == "main" else int(args.lora_gen_epochs)
+    if int(obj["epochs"]) != exp_ep:
+        raise ValueError(f"Epochs mismatch in {path_str}: got {obj['epochs']}, expected {exp_ep}")
+    exp_alpha = sw.resolve_lora_alpha(int(job["rank"]), str(args.lora_alpha_mode), float(args.lora_rslora_alpha))
+    if abs(float(obj["alpha"]) - float(exp_alpha)) > 1e-4:
+        raise ValueError(f"Alpha mismatch in {path_str}: got {obj['alpha']}, expected {exp_alpha}")
+
+
+def _lora_job_is_complete(job: Dict[str, Any], lora_dir: Path, ckpt_dir: Path) -> bool:
+    job_id = str(job["job_id"])
+    out_pt = lora_dir / f"{job_id}.pt"
+    if not out_pt.is_file():
+        return False
+    if str(job["kind"]) == "main":
+        ckpt_p = ckpt_dir / f"{job_id}_ckpt.pt"
+        if not ckpt_p.is_file():
+            return False
+    return True
+
+
 def run_esmc_lora_claim_queue_worker(
     ds: V4Dataset,
     jobs: List[Dict[str, Any]],
@@ -976,24 +1014,30 @@ def run_esmc_lora_claim_queue_worker(
 ) -> None:
     oob_shards = int(args.oob_shards)
     lora_dir = out_dir / "lora"
+    ckpt_dir = out_dir / "checkpoints"
     claim_dir = lora_dir / ".claims"
     claim_dir.mkdir(parents=True, exist_ok=True)
     for job in jobs:
         job_id = str(job["job_id"])
         out_pt = lora_dir / f"{job_id}.pt"
-        if args.resume and out_pt.is_file():
-            sw.verify_artifact_provenance(torch.load(out_pt, map_location="cpu", weights_only=False), ds, oob_shards, str(out_pt))
+        if args.resume and _lora_job_is_complete(job, lora_dir, ckpt_dir):
+            _verify_lora_artifact_meta(torch.load(out_pt, map_location="cpu", weights_only=False), ds, oob_shards, str(out_pt), job, args)
             continue
         claim_p = _try_claim_job(claim_dir, job_id)
         if claim_p is None:
             continue
         try:
+            # Re-check after acquiring claim to eliminate any completion-vs-unlink race
+            if args.resume and _lora_job_is_complete(job, lora_dir, ckpt_dir):
+                _verify_lora_artifact_meta(torch.load(out_pt, map_location="cpu", weights_only=False), ds, oob_shards, str(out_pt), job, args)
+                continue
             run_single_esmc_lora_job(ds, job, args, device=device, out_dir=out_dir, esmc_loader_fn=esmc_loader_fn)
-        finally:
+        except Exception:
             try:
                 claim_p.unlink(missing_ok=True)
             except Exception:
                 pass
+            raise
 
 
 def run_phase_lora(
@@ -1005,6 +1049,7 @@ def run_phase_lora(
 ) -> None:
     oob_shards = int(args.oob_shards)
     lora_dir = out_dir / "lora"
+    ckpt_dir = out_dir / "checkpoints"
     claim_dir = lora_dir / ".claims"
     lora_dir.mkdir(parents=True, exist_ok=True)
     claim_dir.mkdir(parents=True, exist_ok=True)
@@ -1018,8 +1063,8 @@ def run_phase_lora(
     pending: List[Dict[str, Any]] = []
     for job in all_jobs:
         p_out = lora_dir / f"{job['job_id']}.pt"
-        if args.resume and p_out.is_file():
-            sw.verify_artifact_provenance(torch.load(p_out, map_location="cpu", weights_only=False), ds, oob_shards, str(p_out))
+        if args.resume and _lora_job_is_complete(job, lora_dir, ckpt_dir):
+            _verify_lora_artifact_meta(torch.load(p_out, map_location="cpu", weights_only=False), ds, oob_shards, str(p_out), job, args)
             print(f"[Phase2-Resume] Skipping completed {job['job_id']}", flush=True)
         else:
             pending.append(job)
@@ -1266,11 +1311,15 @@ def _evaluate_cross_paradigm_comparison(
                 corrs_syn_fr[other].append(float(np.corrcoef(va_s, vb_s)[0, 1]))
 
         # Weight tuples: (esm2_fr, esm2_lora, progen3_fr, esmc_lora, esmc_fr)
+        _prim_parts = primary_lora_mode.split("_")
+        _esmc_lora_label = (
+            f"ESMC_LoRA_{_prim_parts[1]}" if (len(_prim_parts) >= 2 and _prim_parts[1].startswith("r")) else "ESMC_LoRA"
+        )
         blend_specs: Dict[str, Tuple[float, float, float, float, float]] = {
             "ESM2_Fr": (1.0, 0.0, 0.0, 0.0, 0.0),
             "ESM2_LoRA_r8": (0.0, 1.0, 0.0, 0.0, 0.0),
             "ProGen3_Fr": (0.0, 0.0, 1.0, 0.0, 0.0),
-            "ESMC_LoRA_r8": (0.0, 0.0, 0.0, 1.0, 0.0),
+            _esmc_lora_label: (0.0, 0.0, 0.0, 1.0, 0.0),
             "3Way_Base_40_40_20": (0.40, 0.40, 0.20, 0.0, 0.0),
             "3Way_Base_35_45_20": (0.35, 0.45, 0.20, 0.0, 0.0),
             "4Way_ECL_Equal_25": (0.25, 0.25, 0.25, 0.25, 0.0),
@@ -1344,6 +1393,28 @@ def _evaluate_cross_paradigm_comparison(
             for k in ("cb_pauc2_bal", "cb_tpr1_bal", "cb_tpr1_maxst", "neutral_19", "non_esm_23", "struct_pauc2", "homol_pauc2", "dark_fpr")
         }
     return summary
+
+
+def _select_primary_lora_mode(
+    ordered_modes: Sequence[str],
+    main_metrics: Dict[str, Dict[int, Dict[str, Any]]],
+) -> Optional[str]:
+    """Select the primary ESMC LoRA mode strictly by fold coverage first, then highest mean OOB CB pAUC@2%.
+    Never peeks at test metrics; prefers `_bestwise` candidates (falling back to `_bestep`)."""
+    cands = [m for m in ordered_modes if m.startswith("lora_r") and m.endswith("_bestwise") and main_metrics.get(m)]
+    if not cands:
+        cands = [m for m in ordered_modes if m.startswith("lora_r") and m.endswith("_bestep") and main_metrics.get(m)]
+    if not cands:
+        return None
+    max_n_folds = max(len(main_metrics[m]) for m in cands)
+    top_cov = [m for m in cands if len(main_metrics[m]) == max_n_folds]
+
+    def _oob_score(m: str) -> float:
+        vals = [float(fm.get("oob_cb_pauc2", float("nan"))) for fm in main_metrics[m].values()]
+        finite = [v for v in vals if math.isfinite(v)]
+        return float(np.mean(finite)) if finite else -1.0
+
+    return max(top_cov, key=_oob_score)
 
 
 def run_phase_aggregate(
@@ -1468,18 +1539,23 @@ def run_phase_aggregate(
         set.intersection(*(set(main_metrics[m].keys()) for m in ordered_modes)) if ordered_modes else set()
     )
     matched_summary = {m: sw._mean_std_across_folds(main_metrics[m], matched_folds) for m in ordered_modes if matched_folds}
+    full_fold_modes = [m for m in ordered_modes if all_eval_folds and set(all_eval_folds).issubset(set(main_metrics[m].keys()))]
+    full_fold_summary = (
+        {m: sw._mean_std_across_folds(main_metrics[m], all_eval_folds) for m in full_fold_modes}
+        if (len(all_eval_folds) > len(matched_folds) and full_fold_modes)
+        else {}
+    )
 
-    primary_lora_mode = next((m for m in reversed(ordered_modes) if m.endswith("_bestwise")), None)
-    if primary_lora_mode is None:
-        primary_lora_mode = next((m for m in reversed(ordered_modes) if m.endswith("_bestep")), None)
+    primary_lora_mode = _select_primary_lora_mode(ordered_modes, main_metrics)
+    primary_folds = sorted(main_metrics[primary_lora_mode].keys()) if primary_lora_mode is not None else []
     cross_cmp = None
-    if primary_lora_mode is not None and matched_folds:
+    if primary_lora_mode is not None and primary_folds:
         cross_cmp = _evaluate_cross_paradigm_comparison(
             ds=ds,
             oob_shards=oob_shards,
             esmc_lora_oof_by_fold=oof_logits[primary_lora_mode],
             esmc_lora_oob_cal_by_fold=oob_cal_by_mode[primary_lora_mode],
-            folds=matched_folds,
+            folds=primary_folds,
             primary_lora_mode=primary_lora_mode,
             esmc_frozen_dir=Path(args.esmc_frozen_dir),
         )
@@ -1508,20 +1584,22 @@ def run_phase_aggregate(
         "",
     ]
 
-    if matched_folds:
-        lines.append(f"1. MATCHED-FOLD COMPARISON (Folds={matched_folds}):")
+    def _append_main_table(title: str, modes_use: Sequence[str], folds_use: Sequence[int], summ_map: Dict[str, Any]) -> None:
+        lines.append(f"{title} (Folds={list(folds_use)}):")
         lines.append(
-            f"  {'Mode':<22} | {'CB pA2(bal)':>13} | {'TPR@1(bal)':>12} | {'TPR@1(maxS)':>11} | "
+            f"  {'Mode':<22} | {'OOB pA2':>7} | {'CB pA2(bal)':>13} | {'TPR@1(bal)':>12} | {'TPR@1(maxS)':>11} | "
             f"{'NonESM pA2':>10} | {'Neut19 pA2':>10} | {'Struct pA2':>10} | {'Homol pA2':>9} | {'DarkFPR':>7} | {'OOB->Te':>7}"
         )
-        lines.append("  " + "-" * 134)
-        for m in ordered_modes:
-            ms = matched_summary[m]
-            struct_vals = [float(main_metrics[m][f]["cond_pauc2_bal"].get("structure", float("nan"))) for f in matched_folds]
-            homol_vals = [float(main_metrics[m][f]["cond_pauc2_bal"].get("homolog", float("nan"))) for f in matched_folds]
-            dark_vals = [float(main_metrics[m][f]["fpr_stratum_at_bal1"].get("DarkMatter_Metagenomic", float("nan"))) for f in matched_folds]
+        lines.append("  " + "-" * 144)
+        for m in modes_use:
+            ms = summ_map[m]
+            oob_vals = [float(main_metrics[m][f].get("oob_cb_pauc2", float("nan"))) for f in folds_use]
+            oob_s = f"{float(np.nanmean(oob_vals)):7.4f}" if any(math.isfinite(v) for v in oob_vals) else "      —"
+            struct_vals = [float(main_metrics[m][f]["cond_pauc2_bal"].get("structure", float("nan"))) for f in folds_use]
+            homol_vals = [float(main_metrics[m][f]["cond_pauc2_bal"].get("homolog", float("nan"))) for f in folds_use]
+            dark_vals = [float(main_metrics[m][f]["fpr_stratum_at_bal1"].get("DarkMatter_Metagenomic", float("nan"))) for f in folds_use]
             lines.append(
-                f"  {m:<22} | {ms['cb_pauc2_bal_mean']:.4f}±{ms['cb_pauc2_bal_std']:.4f} | "
+                f"  {m:<22} | {oob_s} | {ms['cb_pauc2_bal_mean']:.4f}±{ms['cb_pauc2_bal_std']:.4f} | "
                 f"{ms['cb_tpr1_bal_mean'] * 100:5.2f}±{ms['cb_tpr1_bal_std'] * 100:4.2f}% | "
                 f"{ms['cb_tpr1_maxst_mean'] * 100:10.2f}% | "
                 f"{ms['non_esm_23_pauc2_bal_mean']:10.4f} | "
@@ -1532,6 +1610,12 @@ def run_phase_aggregate(
                 f"{ms['realized_fpr_bal_at_oob1_mean'] * 100:6.2f}%"
             )
         lines.append("")
+
+    if full_fold_summary:
+        _append_main_table("1a. FULL-FOLD SUMMARY", full_fold_modes, all_eval_folds, full_fold_summary)
+    if matched_folds:
+        tbl_lbl = "1b. MATCHED-FOLD COMPARISON" if full_fold_summary else "1. MATCHED-FOLD COMPARISON"
+        _append_main_table(tbl_lbl, ordered_modes, matched_folds, matched_summary)
 
     if lora_diags:
         lines.append("2. ESMC-600M ATTENTION-LoRA DIAGNOSTICS, SPECTRUM & WiSE-FT CURVES:")
@@ -1560,6 +1644,18 @@ def run_phase_aggregate(
                 gm = gen_metrics[proto].get(m)
                 cells_s.append(f"{gm['cb_pauc2_bal']:.4f} ({gm['cb_tpr1_bal'] * 100:4.1f}%)" if gm else "—")
             lines.append(f"  {proto:<28} | " + " | ".join(f"{c:<18}" for c in cells_s))
+        loao_present = [p for p in ("loao_Dayhoff", "loao_EvoDiff", "loao_PoET-2", "loao_ProtMamba") if p in gen_metrics]
+        if len(loao_present) >= 2:
+            lines.append("  " + "-" * (len(hdr) - 2))
+            mean_cells = []
+            for m in ordered_modes:
+                p2_vals = [gen_metrics[p][m]["cb_pauc2_bal"] for p in loao_present if m in gen_metrics[p]]
+                tp_vals = [gen_metrics[p][m]["cb_tpr1_bal"] for p in loao_present if m in gen_metrics[p]]
+                if len(p2_vals) == len(loao_present):
+                    mean_cells.append(f"{float(np.mean(p2_vals)):.4f} ({float(np.mean(tp_vals)) * 100:4.1f}%)")
+                else:
+                    mean_cells.append("—")
+            lines.append(f"  {f'LOAO-{len(loao_present)} Mean':<28} | " + " | ".join(f"{c:<18}" for c in mean_cells))
         lines.append("")
 
     if cross_cmp is not None:
@@ -1598,8 +1694,10 @@ def run_phase_aggregate(
         "model_id": str(args.model_id),
         "config": {k: (str(v) if isinstance(v, Path) else v) for k, v in vars(args).items()},
         "ordered_modes": ordered_modes,
+        "primary_lora_mode": primary_lora_mode,
         "all_eval_folds": all_eval_folds,
         "matched_folds": matched_folds,
+        "main_summary_full_folds": full_fold_summary,
         "main_summary_matched_folds": matched_summary,
         "main_per_fold": {m: {str(k): v for k, v in fd.items()} for m, fd in main_metrics.items()},
         "lora_diagnostics": lora_diags,
@@ -1676,7 +1774,7 @@ def run_study(
         run_esmc_smoke_test(
             model_id=str(args.model_id),
             device=devs[0],
-            lora_r=sw.parse_int_list(args.lora_ranks)[0],
+            lora_r=max(sw.parse_int_list(args.lora_ranks)),
             micro_batch_size=int(args.lora_micro_batch_size),
             ckpt_every_n=int(args.lora_ckpt_every_n),
         )

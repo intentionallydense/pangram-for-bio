@@ -4,10 +4,11 @@
 #
 # Mode & expansion overrides (via env vars):
 #   ESMC_MODE=both|frozen|lora        (default: both)
-#   ESMC_FOLDS=0                      (expand to 0,1,2,3,4 for full 5-fold)
-#   ESMC_GEN_PROTOCOLS=""             (expand to loao_PoET-2,loao_EvoDiff,loao_Dayhoff,loao_ProtMamba,lofo_esm_lineage_strict,lofo_progen_lineage_strict)
+#   ESMC_FOLDS=0                      (shared default; override per-arm via ESMC_FROZEN_FOLDS / ESMC_LORA_FOLDS)
+#   ESMC_GEN_PROTOCOLS=""             (shared default; override per-arm via ESMC_FROZEN_GEN_PROTOCOLS / ESMC_LORA_GEN_PROTOCOLS)
 #   ESMC_FIXED_LAYERS=""              (e.g. "6,35,36" to skip Stage-1 greedy when scaling to Folds 1..4)
-#   ESMC_LORA_RANKS="8"
+#   ESMC_LORA_RANKS="8"               (e.g. "4,8,16,32" for rank sweep)
+#   ESMC_FROZEN_MAX_PARALLEL_FOLDS=0  (0 = auto RAM-safe limit across GPUs)
 
 VAST_NUM_GPUS="${VAST_NUM_GPUS:-1}"
 VAST_MAX_DPH="${VAST_MAX_DPH:-3.60}"
@@ -16,6 +17,7 @@ VAST_MIN_INET_DOWN="500"
 VAST_MIN_GPU_RAM="${VAST_MIN_GPU_RAM:-75}"
 VAST_MIN_CPU_RAM="${VAST_MIN_CPU_RAM:-180}"
 VAST_MIN_AVAIL_RAM_GIB="${VAST_MIN_AVAIL_RAM_GIB:-140}"
+VAST_MIN_AVAIL_RAM_GIB_STAGE2="${VAST_MIN_AVAIL_RAM_GIB_STAGE2:-95}"
 VAST_GPU_NAME_FILTER="${VAST_GPU_NAME_FILTER:-H100}"
 VAST_IMAGE="pytorch/pytorch:2.5.1-cuda12.4-cudnn9-devel"
 VAST_DISK_GB="120"
@@ -28,6 +30,11 @@ ESMC_MODEL_ID="${ESMC_MODEL_ID:-biohub/ESMC-600M}"
 ESMC_MODE="${ESMC_MODE:-both}"
 ESMC_FOLDS="${ESMC_FOLDS:-0}"
 ESMC_GEN_PROTOCOLS="${ESMC_GEN_PROTOCOLS:-}"
+ESMC_FROZEN_FOLDS="${ESMC_FROZEN_FOLDS:-${ESMC_FOLDS}}"
+ESMC_FROZEN_GEN_PROTOCOLS="${ESMC_FROZEN_GEN_PROTOCOLS:-${ESMC_GEN_PROTOCOLS}}"
+ESMC_FROZEN_MAX_PARALLEL_FOLDS="${ESMC_FROZEN_MAX_PARALLEL_FOLDS:-0}"
+ESMC_LORA_FOLDS="${ESMC_LORA_FOLDS:-${ESMC_FOLDS}}"
+ESMC_LORA_GEN_PROTOCOLS="${ESMC_LORA_GEN_PROTOCOLS:-${ESMC_GEN_PROTOCOLS}}"
 ESMC_FIXED_LAYERS="${ESMC_FIXED_LAYERS:-}"
 ESMC_LORA_RANKS="${ESMC_LORA_RANKS:-8}"
 ESMC_EXTRACT_BS="${ESMC_EXTRACT_BS:-128}"

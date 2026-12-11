@@ -73,7 +73,7 @@ max_dph = float(os.environ.get("MAX_DPH", "3.60"))
 gpu_filter = os.environ.get("GPU_FILTER", "").strip().lower()
 try: d = json.load(sys.stdin)
 except Exception: d = []
-bad = ("CMP","Quadro","RTX 8000","Q RTX","V100","P100","P40","T4","Titan","2080","GTX","4080","4070","4060","5090","5080","5070","B200","B100","B300","GB200","PRO 6000","PRO_6000","PRO 5000","Blackwell")
+bad = ("CMP","Quadro","RTX 8000","Q RTX","V100","P100","P40","T4","Titan","2080","GTX","4080","4070","4060","5090","5080","5070","B200","B100","B300","GB200","GH200","PRO 6000","PRO_6000","PRO 5000","Blackwell")
 slow_geo = (", CN",", HK",", TW",", VN","China","Hong Kong")
 cands_pref, cands_fb = [], []
 for o in d:
@@ -139,8 +139,12 @@ print(d.get("ssh_host") or ""); print(d.get("ssh_port") or "")
 
   if [ "$ssh_ready" -eq 1 ]; then
     need_ram_gib=40
-    if [ "${ESMC_MODE}" != "lora" ] && [ -z "${ESMC_FIXED_LAYERS}" ]; then
-      need_ram_gib="${VAST_MIN_AVAIL_RAM_GIB:-140}"
+    if [ "${ESMC_MODE}" != "lora" ]; then
+      if [ -z "${ESMC_FIXED_LAYERS}" ]; then
+        need_ram_gib="${VAST_MIN_AVAIL_RAM_GIB:-140}"
+      else
+        need_ram_gib="${VAST_MIN_AVAIL_RAM_GIB_STAGE2:-95}"
+      fi
     fi
     probe_ok="$(ssh -i "$SSH_KEY" -p "$port" -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 -o BatchMode=yes "root@${host}" "NEED_RAM_GIB=${need_ram_gib}"' bash -s' <<'REMOTE_PROBE' 2>/dev/null || echo "PROBE_ERR"
       export PATH="/opt/conda/bin:/usr/local/bin:$PATH"
@@ -160,7 +164,13 @@ try:
         if m_s != "max":
             cg_avail_gib = max(0.0, (float(m_s) - float(fc.read().strip())) / (1024.0 ** 3))
 except Exception:
-    pass
+    try:
+        with open("/sys/fs/cgroup/memory/memory.limit_in_bytes") as fm, open("/sys/fs/cgroup/memory/memory.usage_in_bytes") as fc:
+            lim = int(fm.read().strip())
+            if 0 < lim < (1 << 60):
+                cg_avail_gib = max(0.0, float(lim - int(fc.read().strip())) / (1024.0 ** 3))
+    except Exception:
+        pass
 eff_gib = mem_avail_gib if cg_avail_gib is None else min(mem_avail_gib, cg_avail_gib)
 if eff_gib is None or eff_gib < need_gib:
     print(f"PROBE_LOW_RAM eff={eff_gib:.1f}GiB host={mem_avail_gib} cg={cg_avail_gib} need={need_gib:.0f}GiB")
@@ -195,7 +205,7 @@ rsync_retry --include 'v4_sequences.tsv' --include 'v4_matched_pairs.tsv' --incl
 for sub in stage1_greedy main gen checkpoints; do
   [ -d "${LOCAL_FROZEN_ROOT}/${sub}" ] && [ -n "$(ls -A "${LOCAL_FROZEN_ROOT}/${sub}" 2>/dev/null)" ] && rsync_retry "${LOCAL_FROZEN_ROOT}/${sub}/" "root@${host}:${REMOTE_FROZEN_ROOT}/${sub}/" || true
 done
-for sub in lp_inits lp lora; do
+for sub in lp_inits lp lora checkpoints; do
   [ -d "${LOCAL_LORA_ROOT}/${sub}" ] && [ -n "$(ls -A "${LOCAL_LORA_ROOT}/${sub}" 2>/dev/null)" ] && rsync_retry --exclude '.claims/' "${LOCAL_LORA_ROOT}/${sub}/" "root@${host}:${REMOTE_LORA_ROOT}/${sub}/" || true
 done
 
@@ -205,6 +215,11 @@ rsync_retry "./esmc_v44_remote.sh" "root@${host}:${REMOTE_ROOT}/esmc_v44_remote.
   printf 'ESMC_MODE=%q\n' "${ESMC_MODE}"
   printf 'ESMC_FOLDS=%q\n' "${ESMC_FOLDS}"
   printf 'ESMC_GEN_PROTOCOLS=%q\n' "${ESMC_GEN_PROTOCOLS}"
+  printf 'ESMC_FROZEN_FOLDS=%q\n' "${ESMC_FROZEN_FOLDS}"
+  printf 'ESMC_FROZEN_GEN_PROTOCOLS=%q\n' "${ESMC_FROZEN_GEN_PROTOCOLS}"
+  printf 'ESMC_FROZEN_MAX_PARALLEL_FOLDS=%q\n' "${ESMC_FROZEN_MAX_PARALLEL_FOLDS}"
+  printf 'ESMC_LORA_FOLDS=%q\n' "${ESMC_LORA_FOLDS}"
+  printf 'ESMC_LORA_GEN_PROTOCOLS=%q\n' "${ESMC_LORA_GEN_PROTOCOLS}"
   printf 'ESMC_FIXED_LAYERS=%q\n' "${ESMC_FIXED_LAYERS}"
   printf 'ESMC_LORA_RANKS=%q\n' "${ESMC_LORA_RANKS}"
   printf 'ESMC_EXTRACT_BS=%q\n' "${ESMC_EXTRACT_BS}"
@@ -212,7 +227,7 @@ rsync_retry "./esmc_v44_remote.sh" "root@${host}:${REMOTE_ROOT}/esmc_v44_remote.
   printf 'ESMC_LORA_CKPT_EVERY_N=%q\n' "${ESMC_LORA_CKPT_EVERY_N}"
 } | $SSH "root@${host}" "cat > ${REMOTE_ROOT}/.run_env" || exit 1
 
-echo "[esmc-v44] launching remote (mode=${ESMC_MODE}, folds=${ESMC_FOLDS}) at $(date -u +%FT%TZ)..."
+echo "[esmc-v44] launching remote (mode=${ESMC_MODE}, frozen_folds=${ESMC_FROZEN_FOLDS}, lora_folds=${ESMC_LORA_FOLDS}, ranks=${ESMC_LORA_RANKS}) at $(date -u +%FT%TZ)..."
 $SSH -n "root@${host}" "chmod +x ${REMOTE_ROOT}/esmc_v44_remote.sh; nohup setsid bash ${REMOTE_ROOT}/esmc_v44_remote.sh </dev/null >${REMOTE_ROOT}/esmc_v44_remote.log 2>&1 & echo \$! > ${REMOTE_ROOT}/job.pid" || exit 1
 
 ssh_fail_streak=0; loop_tick=0
@@ -231,13 +246,13 @@ while true; do
   fi
   ssh_fail_streak=0; loop_tick=$((loop_tick + 1))
   if [ "$((loop_tick % 16))" -eq 0 ] && [[ "$st_head" == "STATE=RUNNING" ]]; then
-    [ "${ESMC_MODE}" != "lora" ] && rsync_retry --exclude 'checkpoints/' "root@${host}:${REMOTE_FROZEN_ROOT}/" "${LOCAL_FROZEN_ROOT}/" >/dev/null 2>&1 || true
-    [ "${ESMC_MODE}" != "frozen" ] && rsync_retry --exclude 'checkpoints/' --exclude '.claims/' "root@${host}:${REMOTE_LORA_ROOT}/" "${LOCAL_LORA_ROOT}/" >/dev/null 2>&1 || true
+    [ "${ESMC_MODE}" != "lora" ] && rsync_retry --exclude '*.tmp*' --exclude '.fold_claims/' "root@${host}:${REMOTE_FROZEN_ROOT}/" "${LOCAL_FROZEN_ROOT}/" >/dev/null 2>&1 || true
+    [ "${ESMC_MODE}" != "frozen" ] && rsync_retry --exclude '*.tmp*' --exclude '.claims/' "root@${host}:${REMOTE_LORA_ROOT}/" "${LOCAL_LORA_ROOT}/" >/dev/null 2>&1 || true
   fi
   if [[ "$st_head" == "STATE=DONE" ]]; then break
   elif [[ "$st_head" == STATE=FAILED* ]]; then
     rsync_retry "root@${host}:${REMOTE_ROOT}/esmc_v44_remote.log" "${PRIMARY_OUT_ROOT}/esmc_v44_remote.log" || true
-    [ "${ESMC_MODE}" != "lora" ] && rsync_retry "root@${host}:${REMOTE_FROZEN_ROOT}/" "${LOCAL_FROZEN_ROOT}/" || true
+    [ "${ESMC_MODE}" != "lora" ] && rsync_retry --exclude '.fold_claims/' "root@${host}:${REMOTE_FROZEN_ROOT}/" "${LOCAL_FROZEN_ROOT}/" || true
     [ "${ESMC_MODE}" != "frozen" ] && rsync_retry --exclude '.claims/' "root@${host}:${REMOTE_LORA_ROOT}/" "${LOCAL_LORA_ROOT}/" || true
     exit 1
   fi
@@ -246,21 +261,40 @@ done
 
 pull_ok=1
 rsync_retry "root@${host}:${REMOTE_ROOT}/esmc_v44_remote.log" "${PRIMARY_OUT_ROOT}/esmc_v44_remote.log" || true
-IFS=',' read -ra _EXP_FOLDS <<< "${ESMC_FOLDS}"
+IFS=',' read -ra _EXP_FR_FOLDS <<< "${ESMC_FROZEN_FOLDS}"
+IFS=',' read -ra _EXP_FR_GEN <<< "${ESMC_FROZEN_GEN_PROTOCOLS}"
+IFS=',' read -ra _EXP_LO_FOLDS <<< "${ESMC_LORA_FOLDS}"
+IFS=',' read -ra _EXP_LO_GEN <<< "${ESMC_LORA_GEN_PROTOCOLS}"
 IFS=',' read -ra _EXP_RANKS <<< "${ESMC_LORA_RANKS}"
 if [ "${ESMC_MODE}" = "both" ] || [ "${ESMC_MODE}" = "frozen" ]; then
-  rsync_retry "root@${host}:${REMOTE_FROZEN_ROOT}/" "${LOCAL_FROZEN_ROOT}/" || pull_ok=0
+  rsync_retry --exclude '.fold_claims/' "root@${host}:${REMOTE_FROZEN_ROOT}/" "${LOCAL_FROZEN_ROOT}/" || pull_ok=0
   for req in "${LOCAL_FROZEN_ROOT}/factorial_report.txt" "${LOCAL_FROZEN_ROOT}/factorial_summary.json" "${LOCAL_FROZEN_ROOT}/oof_predictions_head_2x2.tsv"; do
-    [ -s "$req" ] || pull_ok=0
+    [ -s "$req" ] || { echo "[esmc-v44] ERROR: missing frozen summary $req" >&2; pull_ok=0; }
   done
-  for fi in "${_EXP_FOLDS[@]}"; do
+  for fi in "${_EXP_FR_FOLDS[@]}"; do
     fi="${fi// /}"
     [ -z "$fi" ] && continue
     shopt -s nullglob
+    _f_main=("${LOCAL_FROZEN_ROOT}/main/fold${fi}__"*.pt)
     _f_ckpts=("${LOCAL_FROZEN_ROOT}/checkpoints/fold${fi}__"*"_ckpt.pt")
     shopt -u nullglob
+    if [ "${#_f_main[@]}" -eq 0 ] || [ ! -s "${_f_main[0]}" ]; then
+      echo "[esmc-v44] ERROR: missing frozen main artifact for fold ${fi} under ${LOCAL_FROZEN_ROOT}/main/" >&2
+      pull_ok=0
+    fi
     if [ "${#_f_ckpts[@]}" -eq 0 ] || [ ! -s "${_f_ckpts[0]}" ]; then
       echo "[esmc-v44] ERROR: missing frozen checkpoint for fold ${fi} under ${LOCAL_FROZEN_ROOT}/checkpoints/" >&2
+      pull_ok=0
+    fi
+  done
+  for gp in "${_EXP_FR_GEN[@]}"; do
+    gp="${gp// /}"
+    [ -z "$gp" ] && continue
+    shopt -s nullglob
+    _f_gen=("${LOCAL_FROZEN_ROOT}/gen/${gp}__"*.pt)
+    shopt -u nullglob
+    if [ "${#_f_gen[@]}" -eq 0 ] || [ ! -s "${_f_gen[0]}" ]; then
+      echo "[esmc-v44] ERROR: missing frozen gen artifact for ${gp} under ${LOCAL_FROZEN_ROOT}/gen/" >&2
       pull_ok=0
     fi
   done
@@ -268,17 +302,41 @@ fi
 if [ "${ESMC_MODE}" = "both" ] || [ "${ESMC_MODE}" = "lora" ]; then
   rsync_retry --exclude '.claims/' "root@${host}:${REMOTE_LORA_ROOT}/" "${LOCAL_LORA_ROOT}/" || pull_ok=0
   for req in "${LOCAL_LORA_ROOT}/sweep_report.txt" "${LOCAL_LORA_ROOT}/sweep_summary.json" "${LOCAL_LORA_ROOT}/oof_predictions_esmc_lora_v44.tsv"; do
-    [ -s "$req" ] || pull_ok=0
+    [ -s "$req" ] || { echo "[esmc-v44] ERROR: missing LoRA summary $req" >&2; pull_ok=0; }
   done
-  for fi in "${_EXP_FOLDS[@]}"; do
+  for fi in "${_EXP_LO_FOLDS[@]}"; do
     fi="${fi// /}"
     [ -z "$fi" ] && continue
     for rk in "${_EXP_RANKS[@]}"; do
       rk="${rk// /}"
       [ -z "$rk" ] && continue
+      _l_pt="${LOCAL_LORA_ROOT}/lora/main_r${rk}_fold${fi}.pt"
       _l_ckpt="${LOCAL_LORA_ROOT}/checkpoints/main_r${rk}_fold${fi}_ckpt.pt"
+      if [ ! -s "${_l_pt}" ]; then
+        echo "[esmc-v44] ERROR: missing LoRA result ${_l_pt}" >&2
+        pull_ok=0
+      fi
       if [ ! -s "${_l_ckpt}" ]; then
         echo "[esmc-v44] ERROR: missing LoRA checkpoint ${_l_ckpt}" >&2
+        pull_ok=0
+      fi
+    done
+  done
+  for gp in "${_EXP_LO_GEN[@]}"; do
+    gp="${gp// /}"
+    [ -z "$gp" ] && continue
+    for _lp_p in "${LOCAL_LORA_ROOT}/lp/gen_${gp}_fold0.pt" "${LOCAL_LORA_ROOT}/lp_inits/gen_${gp}_fold0.pt"; do
+      if [ ! -s "${_lp_p}" ]; then
+        echo "[esmc-v44] ERROR: missing LoRA LP gen artifact ${_lp_p}" >&2
+        pull_ok=0
+      fi
+    done
+    for rk in "${_EXP_RANKS[@]}"; do
+      rk="${rk// /}"
+      [ -z "$rk" ] && continue
+      _l_gen="${LOCAL_LORA_ROOT}/lora/gen_r${rk}_${gp}_fold0.pt"
+      if [ ! -s "${_l_gen}" ]; then
+        echo "[esmc-v44] ERROR: missing LoRA gen result ${_l_gen}" >&2
         pull_ok=0
       fi
     done
@@ -295,9 +353,9 @@ if [ "${ESMC_MODE}" = "both" ] || [ "${ESMC_MODE}" = "lora" ] || [ -s "${LOCAL_L
     --out-dir "${LOCAL_LORA_ROOT}" \
     --esmc-frozen-dir "${LOCAL_FROZEN_ROOT}" \
     --model-id "${ESMC_MODEL_ID}" \
-    --folds "${ESMC_FOLDS}" \
-    --gen-protocols "${ESMC_GEN_PROTOCOLS}" \
+    --folds "${ESMC_LORA_FOLDS}" \
+    --gen-protocols "${ESMC_LORA_GEN_PROTOCOLS}" \
     --lora-ranks "${ESMC_LORA_RANKS}" \
-    --skip-split-gate || echo "[esmc-v44] WARN: local post-pull aggregate returned non-zero" >&2
+    --skip-split-gate || { echo "[esmc-v44] ERROR: local post-pull aggregate failed (pulled artifacts are intact; tearing down instance)." >&2; exit 1; }
 fi
 echo "[esmc-v44] Exiting cleanly; cleanup trap will now destroy instance $INSTANCE_ID."

@@ -20,13 +20,18 @@ ESMC_MODEL_ID="${ESMC_MODEL_ID:-biohub/ESMC-600M}"
 ESMC_MODE="${ESMC_MODE:-both}"
 ESMC_FOLDS="${ESMC_FOLDS:-0}"
 ESMC_GEN_PROTOCOLS="${ESMC_GEN_PROTOCOLS:-}"
+ESMC_FROZEN_FOLDS="${ESMC_FROZEN_FOLDS:-${ESMC_FOLDS}}"
+ESMC_FROZEN_GEN_PROTOCOLS="${ESMC_FROZEN_GEN_PROTOCOLS:-${ESMC_GEN_PROTOCOLS}}"
+ESMC_FROZEN_MAX_PARALLEL_FOLDS="${ESMC_FROZEN_MAX_PARALLEL_FOLDS:-0}"
+ESMC_LORA_FOLDS="${ESMC_LORA_FOLDS:-${ESMC_FOLDS}}"
+ESMC_LORA_GEN_PROTOCOLS="${ESMC_LORA_GEN_PROTOCOLS:-${ESMC_GEN_PROTOCOLS}}"
 ESMC_FIXED_LAYERS="${ESMC_FIXED_LAYERS:-}"
 ESMC_LORA_RANKS="${ESMC_LORA_RANKS:-8}"
 ESMC_EXTRACT_BS="${ESMC_EXTRACT_BS:-128}"
 ESMC_LORA_MICRO_BS="${ESMC_LORA_MICRO_BS:-16}"
 ESMC_LORA_CKPT_EVERY_N="${ESMC_LORA_CKPT_EVERY_N:-0}"
 
-echo "[remote-esmc] host=$(hostname) date=$(date -u +%FT%TZ) mode=${ESMC_MODE} folds=${ESMC_FOLDS} model=${ESMC_MODEL_ID}"
+echo "[remote-esmc] host=$(hostname) date=$(date -u +%FT%TZ) mode=${ESMC_MODE} frozen_folds=${ESMC_FROZEN_FOLDS} lora_folds=${ESMC_LORA_FOLDS} ranks=${ESMC_LORA_RANKS} model=${ESMC_MODEL_ID}"
 nvidia-smi --query-gpu=index,name,memory.total,driver_version --format=csv,noheader
 free -h || true
 df -h / /dev/shm || true
@@ -53,7 +58,7 @@ for fn in ("config.json", "tokenizer.json", "model.safetensors"):
 print(f"[remote-esmc] HF files ready in {time.time() - t0:.1f}s", flush=True)
 PY
 
-echo "[remote-esmc] running pre-flight ESMC-600M strict load + vocab + padding + GFP MLM + 3-step bf16 LoRA smoke test..."
+echo "[remote-esmc] running pre-flight ESMC-600M strict load + vocab + padding + Ubiquitin MLM + 3-step bf16 LoRA smoke test..."
 "$PY_BIN" -u round2/train_esmc_v44_lora.py \
   --smoke-test-esmc \
   --model-id "${ESMC_MODEL_ID}" \
@@ -68,14 +73,15 @@ LORA_OUT="/root/plm_gen_esmc_v44/round2/esmc_600m_v44_lora"
 mkdir -p "${FROZEN_OUT}" "${LORA_OUT}"
 
 if [ "${ESMC_MODE}" = "both" ] || [ "${ESMC_MODE}" = "frozen" ]; then
-  echo "[remote-esmc] === Launching ESMC-600M v4.4 Frozen Multi-Layer (folds=${ESMC_FOLDS}) at $(date -u +%FT%TZ) ==="
+  echo "[remote-esmc] === Launching ESMC-600M v4.4 Frozen Multi-Layer (folds=${ESMC_FROZEN_FOLDS}, gen=${ESMC_FROZEN_GEN_PROTOCOLS:-none}) at $(date -u +%FT%TZ) ==="
   FROZEN_ARGS=(
     --model-id "${ESMC_MODEL_ID}"
     --v4-split-dir /root/plm_gen_esmc_v44/round2/v4_split
     --out-dir "${FROZEN_OUT}"
     --oob-shards 1
-    --folds "${ESMC_FOLDS}"
-    --gen-protocols "${ESMC_GEN_PROTOCOLS}"
+    --folds "${ESMC_FROZEN_FOLDS}"
+    --gen-protocols "${ESMC_FROZEN_GEN_PROTOCOLS}"
+    --max-parallel-folds "${ESMC_FROZEN_MAX_PARALLEL_FOLDS}"
     --extract-batch-size "${ESMC_EXTRACT_BS}"
     --layers "6,13,20,26,30,33,35,36"
     --greedy-seeds 2
@@ -95,7 +101,7 @@ if [ "${ESMC_MODE}" = "both" ] || [ "${ESMC_MODE}" = "frozen" ]; then
 fi
 
 if [ "${ESMC_MODE}" = "both" ] || [ "${ESMC_MODE}" = "lora" ]; then
-  echo "[remote-esmc] === Launching ESMC-600M v4.4 All-Layer (L1..36) Attention-Only rsLoRA (folds=${ESMC_FOLDS}) at $(date -u +%FT%TZ) ==="
+  echo "[remote-esmc] === Launching ESMC-600M v4.4 All-Layer (L1..36) Attention-Only rsLoRA (folds=${ESMC_LORA_FOLDS}, ranks=${ESMC_LORA_RANKS}, gen=${ESMC_LORA_GEN_PROTOCOLS:-none}) at $(date -u +%FT%TZ) ==="
   "$PY_BIN" -u round2/train_esmc_v44_lora.py \
     --phase all \
     --v4-split-dir /root/plm_gen_esmc_v44/round2/v4_split \
@@ -103,8 +109,8 @@ if [ "${ESMC_MODE}" = "both" ] || [ "${ESMC_MODE}" = "lora" ]; then
     --esmc-frozen-dir "${FROZEN_OUT}" \
     --model-id "${ESMC_MODEL_ID}" \
     --oob-shards 1 \
-    --folds "${ESMC_FOLDS}" \
-    --gen-protocols "${ESMC_GEN_PROTOCOLS}" \
+    --folds "${ESMC_LORA_FOLDS}" \
+    --gen-protocols "${ESMC_LORA_GEN_PROTOCOLS}" \
     --extract-batch-size "${ESMC_EXTRACT_BS}" \
     --lora-ranks "${ESMC_LORA_RANKS}" \
     --lora-alpha-mode rslora \

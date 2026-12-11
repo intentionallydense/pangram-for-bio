@@ -581,6 +581,7 @@ def test_esmc_lp_ft_equivalence_and_end_to_end() -> None:
         assert cmp_res is not None
         assert cmp_res["oob_z_mode"] == "unweighted_uniform"
         assert cmp_res["esm2_lora_mode"] == "lora_r8_bestwise"
+        assert "ESMC_LoRA_r2" in cmp_res["blends"]
         assert "5Way_Equal_20" in cmp_res["blends"] and "2Way_ESMC_50_50" in cmp_res["blends"]
         # Fail-closed check when OOB calibration is missing
         (base_root / "progen3_3b_v44_frozen" / "checkpoints" / "fold0__L4+L20+L23_pc64__logit2_ckpt.pt").unlink()
@@ -601,12 +602,55 @@ def test_esmc_lp_ft_equivalence_and_end_to_end() -> None:
     print(f"[PASS] test_esmc_lp_ft_equivalence_and_end_to_end (LP-FT diff={diff:.2e}, QR mu_ref, Stage-1 Greedy + Stage-2 + LoRA + 5-Way Cross-Cmp OK)")
 
 
+def test_esmc_rank_selection_resume_and_frozen_worker() -> None:
+    # 1. _select_primary_lora_mode: strictly OOB on equal fold coverage, prefers higher fold coverage in mixed-fold runs
+    mm_eq = {
+        "pangram_lp_ens3": {0: {"cb_pauc2_bal": 0.99}},
+        "lora_r4_bestwise": {0: {"oob_cb_pauc2": 0.740, "cb_pauc2_bal": 0.700}},
+        "lora_r8_bestwise": {0: {"oob_cb_pauc2": 0.760, "cb_pauc2_bal": 0.710}},
+        "lora_r16_bestwise": {0: {"oob_cb_pauc2": 0.755, "cb_pauc2_bal": 0.990}},  # higher test, lower OOB -> must NOT win
+    }
+    assert el._select_primary_lora_mode(list(mm_eq.keys()), mm_eq) == "lora_r8_bestwise"
+    mm_mixed = dict(mm_eq)
+    mm_mixed["lora_r16_bestwise"] = {
+        0: {"oob_cb_pauc2": 0.755},
+        1: {"oob_cb_pauc2": 0.752},
+    }
+    assert el._select_primary_lora_mode(list(mm_mixed.keys()), mm_mixed) == "lora_r16_bestwise"
+
+    # 2. _lora_job_is_complete requires both .pt and _ckpt.pt for main, only .pt for gen
+    with tempfile.TemporaryDirectory() as td:
+        ld, cd = Path(td) / "lora", Path(td) / "checkpoints"
+        ld.mkdir()
+        cd.mkdir()
+        j_main = {"kind": "main", "job_id": "main_r8_fold0"}
+        j_gen = {"kind": "gen", "job_id": "gen_r8_loao_Dayhoff_fold0"}
+        (ld / "main_r8_fold0.pt").write_bytes(b"x")
+        assert not el._lora_job_is_complete(j_main, ld, cd), "main job without ckpt must not be treated as complete!"
+        (cd / "main_r8_fold0_ckpt.pt").write_bytes(b"x")
+        assert el._lora_job_is_complete(j_main, ld, cd)
+        (ld / "gen_r8_loao_Dayhoff_fold0.pt").write_bytes(b"x")
+        assert el._lora_job_is_complete(j_gen, ld, cd)
+
+        # 3. Frozen worker claim helper prevents duplicate fold execution
+        cdir = Path(td) / ".fold_claims"
+        cdir.mkdir()
+        c1 = ef._try_claim_fold(cdir, 2)
+        c2 = ef._try_claim_fold(cdir, 2)
+        assert c1 is not None and c2 is None
+        c1.unlink()
+        c3 = ef._try_claim_fold(cdir, 2)
+        assert c3 is not None
+    print("[PASS] test_esmc_rank_selection_resume_and_frozen_worker")
+
+
 def main() -> None:
     test_esmc_reference_parity()
     test_esmc_padding_invariance()
     test_esmc_batch_converter_and_gather()
     test_esmc_lora_injection_grads_and_wise()
     test_esmc_lp_ft_equivalence_and_end_to_end()
+    test_esmc_rank_selection_resume_and_frozen_worker()
     print("\nALL ESMC-600M v4.4 UNIT & PARITY TESTS PASSED!")
 
 

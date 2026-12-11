@@ -21,6 +21,8 @@ from __future__ import annotations
 import argparse
 import gc
 import json
+import os
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -382,6 +384,209 @@ def extract_esmc_multilayer_cache(
 # 2. End-to-End Stage-1 Greedy Selection + Stage-2 Fold-Local Export + Gen Eval
 # =============================================================================
 
+def _get_effective_avail_ram_gib() -> Optional[float]:
+    """Return effective available host RAM in GiB (min of `/proc/meminfo` MemAvailable and cgroup v2/v1 limit)."""
+    mem_avail_gib: Optional[float] = None
+    try:
+        with open("/proc/meminfo", "r", encoding="utf-8") as fh:
+            for line in fh:
+                if line.startswith("MemAvailable:"):
+                    mem_avail_gib = float(line.split()[1]) / (1024.0 * 1024.0)
+                    break
+    except Exception:
+        pass
+    cg_avail_gib: Optional[float] = None
+    try:
+        with open("/sys/fs/cgroup/memory.max", "r", encoding="utf-8") as fm, open(
+            "/sys/fs/cgroup/memory.current", "r", encoding="utf-8"
+        ) as fc:
+            m_s = fm.read().strip()
+            if m_s != "max":
+                cg_avail_gib = max(0.0, (float(m_s) - float(fc.read().strip())) / (1024.0 ** 3))
+    except Exception:
+        try:
+            with open("/sys/fs/cgroup/memory/memory.limit_in_bytes", "r", encoding="utf-8") as fm, open(
+                "/sys/fs/cgroup/memory/memory.usage_in_bytes", "r", encoding="utf-8"
+            ) as fc:
+                lim = int(fm.read().strip())
+                if 0 < lim < (1 << 60):
+                    cg_avail_gib = max(0.0, float(lim - int(fc.read().strip())) / (1024.0 ** 3))
+        except Exception:
+            pass
+    if mem_avail_gib is None:
+        return cg_avail_gib
+    return mem_avail_gib if cg_avail_gib is None else min(mem_avail_gib, cg_avail_gib)
+
+
+def _verify_frozen_artifact_meta(
+    obj: Dict[str, Any],
+    ds: V4Dataset,
+    oob_shards: int,
+    path_str: str,
+    model_id: str,
+    expected_layers: Sequence[int],
+    expected_config_id: str,
+    expected_fold: int,
+    expected_protocol: str = "full",
+) -> None:
+    sw.verify_artifact_provenance(obj, ds, oob_shards, path_str)
+    if obj.get("model_id") and str(obj["model_id"]) != str(model_id):
+        raise ValueError(f"Model mismatch in {path_str}: got {obj.get('model_id')!r}, expected {model_id!r}")
+    if "fold" in obj and int(obj["fold"]) != int(expected_fold):
+        raise ValueError(f"Fold mismatch in {path_str}: got {obj['fold']}, expected {expected_fold}")
+    if "protocol" in obj and str(obj["protocol"]) != str(expected_protocol):
+        raise ValueError(f"Protocol mismatch in {path_str}: got {obj['protocol']!r}, expected {expected_protocol!r}")
+    if "config_id" in obj and str(obj["config_id"]) != str(expected_config_id):
+        raise ValueError(f"Config mismatch in {path_str}: got {obj['config_id']!r}, expected {expected_config_id!r}")
+    if "layers" in obj and sorted(int(l) for l in obj["layers"]) != sorted(int(l) for l in expected_layers):
+        raise ValueError(f"Layers mismatch in {path_str}: got {obj['layers']}, expected {list(expected_layers)}")
+
+
+def _try_claim_fold(claim_dir: Path, fi: int) -> Optional[Path]:
+    claim_p = claim_dir / f"fold{fi}.claim"
+    try:
+        fd = os.open(str(claim_p), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(f"pid={os.getpid()} ts={time.time():.3f}\n")
+        return claim_p
+    except FileExistsError:
+        return None
+
+
+def _run_esmc_frozen_single_fold(
+    ds: V4Dataset,
+    fi: int,
+    winning_layers: List[int],
+    win_cid: str,
+    gen_protos: Sequence[str],
+    oob_shards: int,
+    args: argparse.Namespace,
+    dev0: str,
+    main_dir: Path,
+    gen_dir: Path,
+    ckpt_dir: Path,
+    esmc_loader_fn: Optional[Callable[[str, str], Tuple[Any, Any, List[int], int, int]]] = None,
+) -> None:
+    mp = main_dir / f"fold{fi}__{win_cid}.pt"
+    ckp = ckpt_dir / f"fold{fi}__{win_cid}_ckpt.pt"
+    need_main = True
+    if args.resume and mp.is_file() and ckp.is_file():
+        _verify_frozen_artifact_meta(
+            torch.load(mp, map_location="cpu", weights_only=False),
+            ds, oob_shards, str(mp), str(args.model_id), winning_layers, win_cid, fi, "full",
+        )
+        need_main = False
+    need_gen = (fi == 0) and any(
+        not (args.resume and (gen_dir / f"{proto}__{win_cid}.pt").is_file()) for proto in gen_protos
+    )
+    if not need_main and not need_gen:
+        print(f"[ESMC-Stage2] Skipping completed Fold {fi} {win_cid}", flush=True)
+        return
+
+    cache_f = extract_esmc_multilayer_cache(
+        ds=ds,
+        layers=winning_layers,
+        model_id=str(args.model_id),
+        device=dev0,
+        batch_size=int(args.extract_batch_size),
+        k_basis=int(args.k_basis),
+        samples_per_nat=int(args.samples_per_nat),
+        basis_exclude_folds=(fi,),
+        seed=int(args.seed),
+        esmc_loader_fn=esmc_loader_fn,
+    )
+    n_bg = int(cache_f.n_naturals)
+    sp_f = build_v4_split(ds, test_fold=fi, protocol="full", oob_shards_count=oob_shards)
+    ev_g, ev_lay = sw.build_eval_view_layout(ds, sp_f, include_crops=True)
+    nat_tr = sp_f.neg_canon_global[sp_f.neg_canon_global < n_bg].astype(np.int64)
+    views_tr, _, _, _, _, _ = sw.augment_v4_stage_a_pairs(
+        sp_f, ds.crop_view_of, crop_weight_share=float(args.crop_jitter_prob)
+    )
+    union_f = np.unique(np.concatenate([views_tr, sp_f.oob_val_nat_global, sp_f.oob_val_syn_global, ev_g]))
+    v2s_f = {int(v): i for i, v in enumerate(union_f.tolist())}
+
+    lay_f, tok_f, m_f, preproc_f = ab.materialize_fold_multilayer_tensor(
+        cache=cache_f, nat_train_indices=nat_tr, target_indices=union_f,
+        n_pcs=int(args.n_pcs), device=dev0, return_preproc=True,
+    )
+
+    if need_main:
+        obj_f = h2.train_and_eval_2x2_config(
+            tok_feats=tok_f, tok_mask=m_f, layout=lay_f, view_to_slot=v2s_f,
+            ds=ds, sp=sp_f, eval_global=ev_g, eval_layout=ev_lay,
+            subset_layers=winning_layers, n_pcs=int(args.n_pcs), stats_mode=str(args.stats_mode),
+            n_seeds=int(args.seeds), args=args, device=dev0,
+            seed_base=int(args.seed) + 21000 + 1000 * fi, tag=f"F{fi}-{win_cid}",
+            save_state_dicts=True,
+        )
+        obj_f["fold"] = fi
+        obj_f["protocol"] = "full"
+        obj_f["basis_exclude_folds"] = [fi]
+        obj_f["model_id"] = str(args.model_id)
+        col_indices = h2.col_indices_for_pcs_and_stats(
+            lay_f, winning_layers, n_pcs=int(args.n_pcs), stats_mode=str(args.stats_mode)
+        )
+        sw.atomic_torch_save(
+            {
+                "backbone": "esmc_600m",
+                "model_id": str(args.model_id),
+                "split_version": ds.split_version,
+                "split_sha256": ds.split_sha256,
+                "oob_shards": oob_shards,
+                "fold": fi,
+                "config_id": win_cid,
+                "layers": list(winning_layers),
+                "n_pcs_per_layer": int(args.n_pcs),
+                "stats_mode": str(args.stats_mode),
+                "d_in": len(col_indices),
+                "d_model": int(args.head_d_model),
+                "head_n_heads": int(args.head_n_heads),
+                "head_conv_kernel": int(args.head_conv_kernel),
+                "head_dropout": float(args.head_dropout),
+                "col_indices": list(col_indices),
+                "basis_exclude_folds": [fi],
+                "oob_calibration": h2.compute_oob_calibration(obj_f["ens_oob_nat_logits"], obj_f["oob_nat_strata"]),
+                "preprocessor": h2.slice_preproc_for_config(preproc_f, winning_layers, int(args.n_pcs), col_indices),
+                "seed_state_dicts": obj_f.pop("seed_state_dicts"),
+            },
+            ckp,
+        )
+        sw.atomic_torch_save(obj_f, mp)
+
+    if need_gen:
+        for p_idx, proto in enumerate(gen_protos):
+            gp = gen_dir / f"{proto}__{win_cid}.pt"
+            if args.resume and gp.is_file():
+                _verify_frozen_artifact_meta(
+                    torch.load(gp, map_location="cpu", weights_only=False),
+                    ds, oob_shards, str(gp), str(args.model_id), winning_layers, win_cid, 0, proto,
+                )
+                continue
+            sp_p = build_v4_split(ds, test_fold=0, protocol=proto, oob_shards_count=oob_shards)
+            nat_tr_p = sp_p.neg_canon_global[sp_p.neg_canon_global < n_bg].astype(np.int64)
+            assert np.array_equal(nat_tr_p, nat_tr), (
+                f"Gen protocol {proto} training naturals diverged from Fold-0 full split!"
+            )
+            ev_g_p, ev_lay_p = sw.build_eval_view_layout(ds, sp_p, include_crops=False)
+            obj_p = h2.train_and_eval_2x2_config(
+                tok_feats=tok_f, tok_mask=m_f, layout=lay_f, view_to_slot=v2s_f,
+                ds=ds, sp=sp_p, eval_global=ev_g_p, eval_layout=ev_lay_p,
+                subset_layers=winning_layers, n_pcs=int(args.n_pcs), stats_mode=str(args.stats_mode),
+                n_seeds=int(args.gen_seeds), args=args, device=dev0,
+                seed_base=int(args.seed) + 51000 + 211 * p_idx, tag=f"F0-{proto}-{win_cid}",
+                save_state_dicts=False,
+            )
+            obj_p["fold"] = 0
+            obj_p["protocol"] = proto
+            obj_p["model_id"] = str(args.model_id)
+            sw.atomic_torch_save(obj_p, gp)
+
+    del cache_f, tok_f, m_f, preproc_f
+    gc.collect()
+    if dev0.startswith("cuda"):
+        torch.cuda.empty_cache()
+
+
 def run_esmc_frozen_study(
     args: argparse.Namespace,
     esmc_loader_fn: Optional[Callable[[str, str], Tuple[Any, Any, List[int], int, int]]] = None,
@@ -391,7 +596,8 @@ def run_esmc_frozen_study(
     main_dir = out_dir / "main"
     gen_dir = out_dir / "gen"
     ckpt_dir = out_dir / "checkpoints"
-    for d in (out_dir, stage1_dir, main_dir, gen_dir, ckpt_dir):
+    claim_dir = out_dir / ".fold_claims"
+    for d in (out_dir, stage1_dir, main_dir, gen_dir, ckpt_dir, claim_dir):
         d.mkdir(parents=True, exist_ok=True)
 
     grid_layers = sorted(sw.parse_int_list(args.layers))
@@ -409,7 +615,7 @@ def run_esmc_frozen_study(
         seed=int(args.seed),
         verify_provenance=True,
     )
-    if not args.skip_split_gate and not args.aggregate_only:
+    if not args.skip_split_gate and not args.aggregate_only and not args.frozen_worker_mode:
         from pre_gpu_split_gate import run_pre_gpu_split_gate
 
         run_pre_gpu_split_gate(split_dir=Path(args.v4_split_dir), oob_shards_count=oob_shards, ds=ds, quiet=False)
@@ -429,9 +635,9 @@ def run_esmc_frozen_study(
             winning_layers = sorted(int(l) for l in s1_prev["winning_layers"])
             print(f"[ESMC-Stage1] Resumed winning layers from disk: {winning_layers}", flush=True)
 
-    sp0 = build_v4_split(ds, test_fold=0, protocol="full", oob_shards_count=oob_shards)
-    eval0_g, eval0_lay = sw.build_eval_view_layout(ds, sp0, include_crops=True)
     if winning_layers is None:
+        sp0 = build_v4_split(ds, test_fold=0, protocol="full", oob_shards_count=oob_shards)
+        eval0_g, eval0_lay = sw.build_eval_view_layout(ds, sp0, include_crops=True)
         cache_s1 = extract_esmc_multilayer_cache(
             ds=ds,
             layers=grid_layers,
@@ -520,116 +726,148 @@ def run_esmc_frozen_study(
     assert winning_layers is not None
     win_cid = h2.make_2x2_config_id(winning_layers, int(args.n_pcs), str(args.stats_mode))
 
-    # Stage 2 (requested folds at k_basis=128, strict fold-local basis_exclude_folds=(fi,))
+    # Clear stale fold claim locks ONLY in parent coordinator
+    if not args.frozen_worker_mode:
+        for stale in claim_dir.glob("*.claim"):
+            stale.unlink(missing_ok=True)
+
+    pending_folds: List[int] = []
     for fi in folds:
         mp = main_dir / f"fold{fi}__{win_cid}.pt"
         ckp = ckpt_dir / f"fold{fi}__{win_cid}_ckpt.pt"
         need_main = True
         if args.resume and mp.is_file() and ckp.is_file():
-            sw.verify_artifact_provenance(torch.load(mp, map_location="cpu", weights_only=False), ds, oob_shards, str(mp))
+            _verify_frozen_artifact_meta(
+                torch.load(mp, map_location="cpu", weights_only=False),
+                ds, oob_shards, str(mp), str(args.model_id), winning_layers, win_cid, fi, "full",
+            )
             need_main = False
         need_gen = (fi == 0) and any(
             not (args.resume and (gen_dir / f"{proto}__{win_cid}.pt").is_file()) for proto in gen_protos
         )
-        if not need_main and not need_gen:
+        if need_main or need_gen:
+            pending_folds.append(fi)
+        else:
             print(f"[ESMC-Stage2] Skipping completed Fold {fi} {win_cid}", flush=True)
-            continue
 
-        cache_f = extract_esmc_multilayer_cache(
-            ds=ds,
-            layers=winning_layers,
-            model_id=str(args.model_id),
-            device=dev0,
-            batch_size=int(args.extract_batch_size),
-            k_basis=int(args.k_basis),
-            samples_per_nat=int(args.samples_per_nat),
-            basis_exclude_folds=(fi,),
-            seed=int(args.seed),
-            esmc_loader_fn=esmc_loader_fn,
-        )
-        n_bg = int(cache_f.n_naturals)
-        sp_f = build_v4_split(ds, test_fold=fi, protocol="full", oob_shards_count=oob_shards)
-        ev_g, ev_lay = sw.build_eval_view_layout(ds, sp_f, include_crops=True)
-        nat_tr = sp_f.neg_canon_global[sp_f.neg_canon_global < n_bg].astype(np.int64)
-        views_tr, _, _, _, _, _ = sw.augment_v4_stage_a_pairs(
-            sp_f, ds.crop_view_of, crop_weight_share=float(args.crop_jitter_prob)
-        )
-        union_f = np.unique(np.concatenate([views_tr, sp_f.oob_val_nat_global, sp_f.oob_val_syn_global, ev_g]))
-        v2s_f = {int(v): i for i, v in enumerate(union_f.tolist())}
-
-        lay_f, tok_f, m_f, preproc_f = ab.materialize_fold_multilayer_tensor(
-            cache=cache_f, nat_train_indices=nat_tr, target_indices=union_f,
-            n_pcs=int(args.n_pcs), device=dev0, return_preproc=True,
-        )
-
-        if need_main:
-            obj_f = h2.train_and_eval_2x2_config(
-                tok_feats=tok_f, tok_mask=m_f, layout=lay_f, view_to_slot=v2s_f,
-                ds=ds, sp=sp_f, eval_global=ev_g, eval_layout=ev_lay,
-                subset_layers=winning_layers, n_pcs=int(args.n_pcs), stats_mode=str(args.stats_mode),
-                n_seeds=int(args.seeds), args=args, device=dev0,
-                seed_base=int(args.seed) + 21000 + 1000 * fi, tag=f"F{fi}-{win_cid}",
-                save_state_dicts=True,
-            )
-            obj_f["fold"] = fi
-            obj_f["protocol"] = "full"
-            obj_f["basis_exclude_folds"] = [fi]
-            obj_f["model_id"] = str(args.model_id)
-            col_indices = h2.col_indices_for_pcs_and_stats(
-                lay_f, winning_layers, n_pcs=int(args.n_pcs), stats_mode=str(args.stats_mode)
-            )
-            sw.atomic_torch_save(
-                {
-                    "backbone": "esmc_600m",
-                    "model_id": str(args.model_id),
-                    "split_version": ds.split_version,
-                    "split_sha256": ds.split_sha256,
-                    "oob_shards": oob_shards,
-                    "fold": fi,
-                    "config_id": win_cid,
-                    "layers": list(winning_layers),
-                    "n_pcs_per_layer": int(args.n_pcs),
-                    "stats_mode": str(args.stats_mode),
-                    "d_in": len(col_indices),
-                    "d_model": int(args.head_d_model),
-                    "head_n_heads": int(args.head_n_heads),
-                    "head_conv_kernel": int(args.head_conv_kernel),
-                    "head_dropout": float(args.head_dropout),
-                    "col_indices": list(col_indices),
-                    "basis_exclude_folds": [fi],
-                    "oob_calibration": h2.compute_oob_calibration(obj_f["ens_oob_nat_logits"], obj_f["oob_nat_strata"]),
-                    "preprocessor": h2.slice_preproc_for_config(preproc_f, winning_layers, int(args.n_pcs), col_indices),
-                    "seed_state_dicts": obj_f.pop("seed_state_dicts"),
-                },
-                ckp,
-            )
-            sw.atomic_torch_save(obj_f, mp)
-
-        if need_gen:
-            for p_idx, proto in enumerate(gen_protos):
-                gp = gen_dir / f"{proto}__{win_cid}.pt"
-                if args.resume and gp.is_file():
-                    sw.verify_artifact_provenance(torch.load(gp, map_location="cpu", weights_only=False), ds, oob_shards, str(gp))
-                    continue
-                sp_p = build_v4_split(ds, test_fold=0, protocol=proto, oob_shards_count=oob_shards)
-                ev_g_p, ev_lay_p = sw.build_eval_view_layout(ds, sp_p, include_crops=False)
-                obj_p = h2.train_and_eval_2x2_config(
-                    tok_feats=tok_f, tok_mask=m_f, layout=lay_f, view_to_slot=v2s_f,
-                    ds=ds, sp=sp_p, eval_global=ev_g_p, eval_layout=ev_lay_p,
-                    subset_layers=winning_layers, n_pcs=int(args.n_pcs), stats_mode=str(args.stats_mode),
-                    n_seeds=int(args.gen_seeds), args=args, device=dev0,
-                    seed_base=int(args.seed) + 51000 + 211 * p_idx, tag=f"F0-{proto}-{win_cid}",
-                    save_state_dicts=False,
+    # Worker subprocess mode: claim pending folds atomically on our assigned single GPU and exit without aggregating
+    if args.frozen_worker_mode:
+        for fi in pending_folds:
+            claim_p = _try_claim_fold(claim_dir, fi)
+            if claim_p is None:
+                continue
+            try:
+                _run_esmc_frozen_single_fold(
+                    ds=ds, fi=fi, winning_layers=winning_layers, win_cid=win_cid,
+                    gen_protos=gen_protos, oob_shards=oob_shards, args=args, dev0=dev0,
+                    main_dir=main_dir, gen_dir=gen_dir, ckpt_dir=ckpt_dir, esmc_loader_fn=esmc_loader_fn,
                 )
-                obj_p["fold"] = 0
-                obj_p["protocol"] = proto
-                obj_p["model_id"] = str(args.model_id)
-                sw.atomic_torch_save(obj_p, gp)
+            except Exception:
+                try:
+                    claim_p.unlink(missing_ok=True)
+                except Exception:
+                    pass
+                raise
+        return
 
-        del cache_f, tok_f, m_f, preproc_f
-        gc.collect()
-        if dev0.startswith("cuda"):
-            torch.cuda.empty_cache()
+    # Parent coordinator: run RAM-safe multi-GPU isolated fold workers when >1 GPU & >1 pending fold
+    n_workers = 1
+    if len(devices) > 1 and len(pending_folds) > 1 and esmc_loader_fn is None:
+        avail_ram_gib = _get_effective_avail_ram_gib()
+        # Each 3-layer k_basis=128 fold cache uses ~64-66 GiB RAM; budget 80 GiB/worker for safety margin.
+        max_by_ram = max(1, int(avail_ram_gib // 80.0)) if avail_ram_gib is not None else 1
+        cap = int(args.max_parallel_folds) if int(args.max_parallel_folds) > 0 else len(devices)
+        n_workers = max(1, min(len(devices), len(pending_folds), max_by_ram, cap))
+        print(
+            f"[ESMC-Stage2] Multi-GPU fold planner: pending_folds={pending_folds}, gpus={len(devices)}, "
+            f"avail_ram={avail_ram_gib if avail_ram_gib is not None else -1.0:.1f}GiB -> launching {n_workers} parallel worker(s)",
+            flush=True,
+        )
+
+    if n_workers > 1:
+        procs: List[Tuple[str, subprocess.Popen]] = []
+        win_layers_csv = ",".join(str(l) for l in winning_layers)
+        folds_csv = ",".join(str(f) for f in pending_folds)
+        for dev_s in devices[:n_workers]:
+            env = dict(os.environ)
+            if dev_s.startswith("cuda:"):
+                env["CUDA_VISIBLE_DEVICES"] = dev_s.split(":", 1)[1]
+                child_dev = "cuda:0"
+            else:
+                child_dev = dev_s
+            cmd = [
+                sys.executable, "-u", str(Path(__file__).resolve()),
+                "--frozen-worker-mode", "--skip-split-gate",
+                "--model-id", str(args.model_id),
+                "--v4-split-dir", str(args.v4_split_dir),
+                "--out-dir", str(out_dir),
+                "--oob-shards", str(args.oob_shards),
+                "--devices", child_dev,
+                "--seed", str(args.seed),
+                "--crop-jitter-prob", str(args.crop_jitter_prob),
+                "--layers", str(args.layers),
+                "--fixed-layers", win_layers_csv,
+                "--greedy-seeds", str(args.greedy_seeds),
+                "--stage1-k-basis", str(args.stage1_k_basis),
+                "--n-pcs", str(args.n_pcs),
+                "--stats-mode", str(args.stats_mode),
+                "--k-basis", str(args.k_basis),
+                "--samples-per-nat", str(args.samples_per_nat),
+                "--extract-batch-size", str(args.extract_batch_size),
+                "--folds", folds_csv,
+                "--seeds", str(args.seeds),
+                "--gen-protocols", str(args.gen_protocols),
+                "--gen-seeds", str(args.gen_seeds),
+                "--head-d-model", str(args.head_d_model),
+                "--head-epochs", str(args.head_epochs),
+                "--head-batch-size", str(args.head_batch_size),
+                "--head-lr", str(args.head_lr),
+                "--head-wd", str(args.head_wd),
+                "--head-dropout", str(args.head_dropout),
+                "--head-n-heads", str(args.head_n_heads),
+                "--head-conv-kernel", str(args.head_conv_kernel),
+                "--head-paired-loss-weight", str(args.head_paired_loss_weight),
+                "--head-paired-margin", str(args.head_paired_margin),
+                "--head-select-mode", str(args.head_select_mode),
+            ]
+            if not args.resume:
+                cmd.append("--no-resume")
+            if not args.head_paired_co_batch:
+                cmd.append("--no-head-paired-co-batch")
+            procs.append((dev_s, subprocess.Popen(cmd, env=env)))
+
+        failed_rc: Optional[Tuple[str, int]] = None
+        while procs:
+            still_running: List[Tuple[str, subprocess.Popen]] = []
+            for dev_s, proc in procs:
+                rc = proc.poll()
+                if rc is None:
+                    still_running.append((dev_s, proc))
+                elif rc != 0:
+                    failed_rc = (dev_s, rc)
+                    break
+            if failed_rc is not None:
+                for _d, p in still_running:
+                    try:
+                        p.terminate()
+                    except Exception:
+                        pass
+                for _d, p in still_running:
+                    try:
+                        p.wait(timeout=15)
+                    except Exception:
+                        p.kill()
+                raise RuntimeError(f"ESMC Frozen worker on {failed_rc[0]} exited with rc={failed_rc[1]}!")
+            procs = still_running
+            if procs:
+                time.sleep(2.0)
+    else:
+        for fi in pending_folds:
+            _run_esmc_frozen_single_fold(
+                ds=ds, fi=fi, winning_layers=winning_layers, win_cid=win_cid,
+                gen_protos=gen_protos, oob_shards=oob_shards, args=args, dev0=dev0,
+                main_dir=main_dir, gen_dir=gen_dir, ckpt_dir=ckpt_dir, esmc_loader_fn=esmc_loader_fn,
+            )
 
     h2.run_2x2_aggregate(ds, args, out_dir)
     _relabel_frozen_report_header(out_dir, str(args.model_id))
@@ -659,6 +897,8 @@ def build_arg_parser() -> argparse.ArgumentParser:
     ap.add_argument("--no-resume", dest="resume", action="store_false")
     ap.add_argument("--skip-split-gate", action="store_true")
     ap.add_argument("--aggregate-only", action="store_true")
+    ap.add_argument("--frozen-worker-mode", action="store_true")
+    ap.add_argument("--max-parallel-folds", type=int, default=0, help="0 = auto RAM-safe limit across GPUs")
 
     ap.add_argument("--layers", type=str, default=DEFAULT_ESMC_LAYERS)
     ap.add_argument("--fixed-layers", type=str, default="", help="Skip Stage-1 greedy and use these 3 layers directly.")

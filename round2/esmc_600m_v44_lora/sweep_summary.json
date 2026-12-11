@@ -51,12 +51,14 @@
     "lora_r8_bestep",
     "lora_r8_bestwise"
   ],
+  "primary_lora_mode": "lora_r8_bestwise",
   "all_eval_folds": [
     0
   ],
   "matched_folds": [
     0
   ],
+  "main_summary_full_folds": {},
   "main_summary_matched_folds": {
     "pangram_lp_ens3": {
       "folds": [
