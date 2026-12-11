@@ -196,8 +196,9 @@ done
 SSH="ssh -i ${SSH_KEY} -p ${port} -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20 -o ServerAliveInterval=30 -o ServerAliveCountMax=6"
 RSH="ssh -i ${SSH_KEY} -p ${port} -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20"
 rsync_retry() { for try in 1 2 3; do rsync -az -e "$RSH" "$@" && return 0; sleep 8; done; return 1; }
+ssh_retry() { for try in 1 2 3; do $SSH "$@" && return 0; sleep 6; done; return 1; }
 
-$SSH "root@${host}" "mkdir -p ${REMOTE_ROOT}/round2/v4_split ${REMOTE_FROZEN_ROOT} ${REMOTE_LORA_ROOT}" || exit 1
+ssh_retry "root@${host}" "mkdir -p ${REMOTE_ROOT}/round2/v4_split ${REMOTE_FROZEN_ROOT} ${REMOTE_LORA_ROOT}" || exit 1
 rsync_retry --include '*.py' --exclude '*' "${PROJECT_DIR}/round2/" "root@${host}:${REMOTE_ROOT}/round2/" || exit 1
 rsync_retry --include 'v4_sequences.tsv' --include 'v4_matched_pairs.tsv' --include 'v4_viral_exclusions.tsv' --include 'v4_split_metadata.json' --include 'v4_split_loader.py' --exclude '*' "${V4_SPLIT_DIR}/" "root@${host}:${REMOTE_ROOT}/round2/v4_split/" || exit 1
 
@@ -210,7 +211,7 @@ for sub in lp_inits lp lora checkpoints; do
 done
 
 rsync_retry "./esmc_v44_remote.sh" "root@${host}:${REMOTE_ROOT}/esmc_v44_remote.sh" || exit 1
-{
+_run_env_payload="$(
   printf 'ESMC_MODEL_ID=%q\n' "${ESMC_MODEL_ID}"
   printf 'ESMC_MODE=%q\n' "${ESMC_MODE}"
   printf 'ESMC_FOLDS=%q\n' "${ESMC_FOLDS}"
@@ -225,10 +226,15 @@ rsync_retry "./esmc_v44_remote.sh" "root@${host}:${REMOTE_ROOT}/esmc_v44_remote.
   printf 'ESMC_EXTRACT_BS=%q\n' "${ESMC_EXTRACT_BS}"
   printf 'ESMC_LORA_MICRO_BS=%q\n' "${ESMC_LORA_MICRO_BS}"
   printf 'ESMC_LORA_CKPT_EVERY_N=%q\n' "${ESMC_LORA_CKPT_EVERY_N}"
-} | $SSH "root@${host}" "cat > ${REMOTE_ROOT}/.run_env" || exit 1
+)"
+for _try in 1 2 3; do
+  printf '%s\n' "${_run_env_payload}" | $SSH "root@${host}" "cat > ${REMOTE_ROOT}/.run_env" && break
+  [ "$_try" -eq 3 ] && exit 1
+  sleep 6
+done
 
 echo "[esmc-v44] launching remote (mode=${ESMC_MODE}, frozen_folds=${ESMC_FROZEN_FOLDS}, lora_folds=${ESMC_LORA_FOLDS}, ranks=${ESMC_LORA_RANKS}) at $(date -u +%FT%TZ)..."
-$SSH -n "root@${host}" "chmod +x ${REMOTE_ROOT}/esmc_v44_remote.sh; nohup setsid bash ${REMOTE_ROOT}/esmc_v44_remote.sh </dev/null >${REMOTE_ROOT}/esmc_v44_remote.log 2>&1 & echo \$! > ${REMOTE_ROOT}/job.pid" || exit 1
+ssh_retry -n "root@${host}" "chmod +x ${REMOTE_ROOT}/esmc_v44_remote.sh; nohup setsid bash ${REMOTE_ROOT}/esmc_v44_remote.sh </dev/null >${REMOTE_ROOT}/esmc_v44_remote.log 2>&1 & echo \$! > ${REMOTE_ROOT}/job.pid" || exit 1
 
 ssh_fail_streak=0; loop_tick=0
 while true; do
