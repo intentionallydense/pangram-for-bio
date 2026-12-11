@@ -27,7 +27,7 @@ import json
 import math
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
+from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple, Union
 
 import numpy as np
 import torch
@@ -1149,6 +1149,533 @@ def _clear_megablocks_aux_loss() -> None:
 
 
 # =============================================================================
+# 1d. Pure-PyTorch ESMC (`biohub/ESMC-600M`, 36-Layer SwiGLU + QK-LN + RoPE MLM)
+# =============================================================================
+
+ESMC_CLS_IDX: int = 0
+ESMC_PAD_IDX: int = 1
+ESMC_EOS_IDX: int = 2
+ESMC_UNK_IDX: int = 3
+ESMC_MASK_IDX: int = 32
+
+ESMC_VOCAB: Dict[str, int] = {
+    "<cls>": 0,
+    "<pad>": 1,
+    "<eos>": 2,
+    "<unk>": 3,
+    "L": 4,
+    "A": 5,
+    "G": 6,
+    "V": 7,
+    "S": 8,
+    "E": 9,
+    "R": 10,
+    "T": 11,
+    "I": 12,
+    "D": 13,
+    "P": 14,
+    "K": 15,
+    "Q": 16,
+    "N": 17,
+    "F": 18,
+    "Y": 19,
+    "M": 20,
+    "H": 21,
+    "W": 22,
+    "C": 23,
+    "X": 24,
+    "B": 25,
+    "U": 26,
+    "Z": 27,
+    "O": 28,
+    ".": 29,
+    "-": 30,
+    "|": 31,
+    "<mask>": 32,
+}
+
+# Canonical 20-AA token IDs ordered by `CANONICAL_AA_STR` ("ACDEFGHIKLMNPQRSTVWY")
+ESMC_AA20_TOKEN_IDS: Tuple[int, ...] = tuple(ESMC_VOCAB[aa] for aa in CANONICAL_AA_STR)
+
+ESMC_PROJ_MAP: Dict[str, str] = {
+    "q_proj": "q_proj",
+    "k_proj": "k_proj",
+    "v_proj": "v_proj",
+    "out_proj": "o_proj",
+}
+
+
+@dataclass
+class ESMCConfigLite:
+    """Minimal configuration for `ESMCBackbone` matching `biohub/ESMC-600M/config.json`."""
+
+    vocab_size: int = 64
+    hidden_size: int = 1152
+    num_attention_heads: int = 18
+    num_hidden_layers: int = 36
+    intermediate_size: int = 3072
+    pad_token_id: int = ESMC_PAD_IDX
+    bos_token_id: int = ESMC_CLS_IDX
+    eos_token_id: int = ESMC_EOS_IDX
+    mask_token_id: int = ESMC_MASK_IDX
+    rope_theta: float = 10000.0
+    layer_norm_eps: float = 1e-5
+    scale_residue: bool = True
+
+    @property
+    def head_dim(self) -> int:
+        return self.hidden_size // self.num_attention_heads
+
+    @classmethod
+    def from_dict(cls, d: Dict[str, Any]) -> "ESMCConfigLite":
+        hidden_size = int(d.get("hidden_size", d.get("d_model", 1152)))
+        num_heads = int(d.get("num_attention_heads", d.get("n_heads", 18)))
+        num_layers = int(d.get("num_hidden_layers", d.get("n_layers", 36)))
+        default_inter = int(((8.0 / 3.0 * hidden_size) + 255) // 256 * 256)
+        inter_size = int(d.get("intermediate_size") or default_inter)
+        rope_params = d.get("rope_parameters") or {}
+        rope_theta = float(rope_params.get("rope_theta", d.get("rope_theta", 10000.0)))
+        return cls(
+            vocab_size=int(d.get("vocab_size", 64)),
+            hidden_size=hidden_size,
+            num_attention_heads=num_heads,
+            num_hidden_layers=num_layers,
+            intermediate_size=inter_size,
+            pad_token_id=int(d.get("pad_token_id", ESMC_PAD_IDX)),
+            bos_token_id=int(d.get("bos_token_id", ESMC_CLS_IDX)),
+            eos_token_id=int(d.get("eos_token_id", ESMC_EOS_IDX)),
+            mask_token_id=int(d.get("mask_token_id", ESMC_MASK_IDX)),
+            rope_theta=rope_theta,
+            layer_norm_eps=float(d.get("layer_norm_eps", 1e-5)),
+            scale_residue=bool(d.get("scale_residue", True)),
+        )
+
+    @classmethod
+    def from_pretrained_dir(cls, ckpt_dir: Path | str) -> "ESMCConfigLite":
+        with open(Path(ckpt_dir) / "config.json", "r", encoding="utf-8") as fh:
+            return cls.from_dict(json.load(fh))
+
+
+class ESMCBatchConverter:
+    """Drop-in batch converter for `biohub/ESMC-*` matching `ESM-2` token positions bit-for-bit.
+
+    Token layout for sequence `s` of length `L`:
+      - index `0`: `<cls>` (0)
+      - indices `1 .. L`: amino acids (`ESMC_VOCAB[aa]`, fallback `<unk>` = 3)
+      - index `L + 1`: `<eos>` (2)
+      - indices `> L + 1`: `<pad>` (1)
+    """
+
+    def __init__(self, vocab: Optional[Dict[str, int]] = None):
+        self.vocab: Dict[str, int] = dict(ESMC_VOCAB if vocab is None else vocab)
+        self.cls_idx: int = int(self.vocab["<cls>"])
+        self.pad_idx: int = int(self.vocab["<pad>"])
+        self.eos_idx: int = int(self.vocab["<eos>"])
+        self.unk_idx: int = int(self.vocab["<unk>"])
+        self.mask_idx: int = int(self.vocab["<mask>"])
+
+    def encode_sequence(self, seq: str) -> List[int]:
+        v = self.vocab
+        unk = self.unk_idx
+        return [self.cls_idx] + [v.get(ch, unk) for ch in seq.upper()] + [self.eos_idx]
+
+    def __call__(
+        self, raw_batch: Sequence[Tuple[str, str]]
+    ) -> Tuple[List[str], List[str], torch.Tensor]:
+        labels = [str(lbl) for lbl, _ in raw_batch]
+        strs = [str(seq) for _, seq in raw_batch]
+        encoded = [self.encode_sequence(s) for s in strs]
+        max_len = max((len(e) for e in encoded), default=2)
+        toks = torch.full((len(encoded), max_len), self.pad_idx, dtype=torch.long)
+        for i, e in enumerate(encoded):
+            toks[i, : len(e)] = torch.tensor(e, dtype=torch.long)
+        return labels, strs, toks
+
+
+def _fp32_layernorm(x: torch.Tensor, ln: nn.LayerNorm) -> torch.Tensor:
+    """Run `nn.LayerNorm` with exact fp32 statistics and cast back to `x.dtype`."""
+    w = ln.weight.float() if ln.weight is not None else None
+    b = ln.bias.float() if ln.bias is not None else None
+    return F.layer_norm(x.float(), ln.normalized_shape, w, b, ln.eps).to(x.dtype)
+
+
+class ESMCRotaryEmbedding(nn.Module):
+    """Exact pure-PyTorch GPT-NeoX RoPE matching `esm.models.esmc.layers.EsmcRotaryEmbedding`.
+
+    Recomputes `inv_freq` in fp32 on device moves and avoids saving inference-mode tensors across
+    grad boundaries.
+    """
+
+    def __init__(self, dim: int, base: float = 10000.0, device=None):
+        super().__init__()
+        self.dim = int(dim)
+        self.base = float(base)
+        self._seq_len_cached: int = 0
+        self._cos_cached: Optional[torch.Tensor] = None
+        self._sin_cached: Optional[torch.Tensor] = None
+        self.register_buffer("inv_freq", self._compute_inv_freq(device=device), persistent=False)
+
+    def _compute_inv_freq(self, device=None) -> torch.Tensor:
+        return 1.0 / (
+            self.base ** (torch.arange(0, self.dim, 2, device=device, dtype=torch.float32) / self.dim)
+        )
+
+    def _apply(self, fn, recurse: bool = True):
+        result = super()._apply(fn, recurse=recurse)
+        dev = self.inv_freq.device
+        if not self.inv_freq.is_meta:
+            self.register_buffer("inv_freq", self._compute_inv_freq(device=dev), persistent=False)
+        self._seq_len_cached = 0
+        self._cos_cached = None
+        self._sin_cached = None
+        return result
+
+    def _update_cos_sin_cache(self, seqlen: int, device: torch.device, dtype: torch.dtype) -> None:
+        need_refresh = (
+            seqlen > self._seq_len_cached
+            or self._cos_cached is None
+            or self._sin_cached is None
+            or self._cos_cached.device != device
+            or self._cos_cached.dtype != dtype
+            or (not torch.is_inference_mode_enabled() and self._cos_cached.is_inference())
+        )
+        if need_refresh:
+            self._seq_len_cached = seqlen
+            t = torch.arange(seqlen, device=device, dtype=torch.float32)
+            inv_freq = self.inv_freq.to(device=device, dtype=torch.float32)
+            freqs = torch.outer(t, inv_freq)
+            # Repeat [cos, cos] along last dim matching `einops.repeat(cos, "s d -> s 1 (2 d)")`
+            self._cos_cached = torch.cat((torch.cos(freqs), torch.cos(freqs)), dim=-1).to(dtype)
+            self._sin_cached = torch.cat((torch.sin(freqs), torch.sin(freqs)), dim=-1).to(dtype)
+
+    @staticmethod
+    def _rotate_half(x: torch.Tensor) -> torch.Tensor:
+        x1, x2 = x.chunk(2, dim=-1)
+        return torch.cat((-x2, x1), dim=-1)
+
+    def forward(self, q: torch.Tensor, k: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
+        """Apply RoPE to `q, k` of shape `(B, L, H, head_dim)`."""
+        seqlen = q.size(1)
+        self._update_cos_sin_cache(seqlen, device=q.device, dtype=q.dtype)
+        assert self._cos_cached is not None and self._sin_cached is not None
+        cos = self._cos_cached[:seqlen].unsqueeze(0).unsqueeze(2)  # (1, L, 1, head_dim)
+        sin = self._sin_cached[:seqlen].unsqueeze(0).unsqueeze(2)
+        q_rot = q * cos + self._rotate_half(q) * sin
+        k_rot = k * cos + self._rotate_half(k) * sin
+        return q_rot, k_rot
+
+
+class ESMCSelfAttention(nn.Module):
+    """Unfused Q/K/V/O multi-head self-attention with full-`d_model` QK LayerNorm + RoPE + SDPA."""
+
+    def __init__(self, config: ESMCConfigLite):
+        super().__init__()
+        self.d_model = int(config.hidden_size)
+        self.n_heads = int(config.num_attention_heads)
+        self.head_dim = int(config.head_dim)
+        if self.d_model != self.n_heads * self.head_dim:
+            raise ValueError(f"hidden_size {self.d_model} not divisible by n_heads {self.n_heads}")
+
+        self.q_proj = nn.Linear(self.d_model, self.d_model, bias=False)
+        self.k_proj = nn.Linear(self.d_model, self.d_model, bias=False)
+        self.v_proj = nn.Linear(self.d_model, self.d_model, bias=False)
+        self.o_proj = nn.Linear(self.d_model, self.d_model, bias=False)
+        self.q_norm = nn.LayerNorm(self.d_model, eps=config.layer_norm_eps, bias=False)
+        self.k_norm = nn.LayerNorm(self.d_model, eps=config.layer_norm_eps, bias=False)
+        self.rotary = ESMCRotaryEmbedding(self.head_dim, base=config.rope_theta)
+
+    def forward(self, x: torch.Tensor, attn_mask: Optional[torch.Tensor] = None) -> torch.Tensor:
+        B, L, D = x.shape
+        q = _fp32_layernorm(self.q_proj(x), self.q_norm)
+        k = _fp32_layernorm(self.k_proj(x), self.k_norm)
+        v = self.v_proj(x)
+
+        q = q.view(B, L, self.n_heads, self.head_dim)
+        k = k.view(B, L, self.n_heads, self.head_dim)
+        v = v.view(B, L, self.n_heads, self.head_dim)
+
+        q, k = self.rotary(q, k)
+
+        q = q.transpose(1, 2)  # (B, H, L, head_dim)
+        k = k.transpose(1, 2)
+        v = v.transpose(1, 2)
+        ctx = F.scaled_dot_product_attention(q, k, v, attn_mask=attn_mask, dropout_p=0.0)
+        ctx = ctx.transpose(1, 2).reshape(B, L, D)
+        return self.o_proj(ctx)
+
+
+class ESMCMLP(nn.Module):
+    """Unfused SwiGLU MLP matching `biohub/ESMC-*` (`down_proj(silu(gate_proj(x)) * up_proj(x))`)."""
+
+    def __init__(self, config: ESMCConfigLite):
+        super().__init__()
+        self.gate_proj = nn.Linear(config.hidden_size, config.intermediate_size, bias=False)
+        self.up_proj = nn.Linear(config.hidden_size, config.intermediate_size, bias=False)
+        self.down_proj = nn.Linear(config.intermediate_size, config.hidden_size, bias=False)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return self.down_proj(F.silu(self.gate_proj(x)) * self.up_proj(x))
+
+
+class ESMCTransformerLayer(nn.Module):
+    """Pre-LN Attention + Pre-LN SwiGLU block with exact `sqrt(n_layers / 36)` residue scaling."""
+
+    def __init__(self, config: ESMCConfigLite):
+        super().__init__()
+        self.input_layernorm = nn.LayerNorm(config.hidden_size, eps=config.layer_norm_eps, bias=True)
+        self.self_attn = ESMCSelfAttention(config)
+        self.post_attention_layernorm = nn.LayerNorm(config.hidden_size, eps=config.layer_norm_eps, bias=True)
+        self.mlp = ESMCMLP(config)
+        self.scaling_factor: float = (
+            math.sqrt(float(config.num_hidden_layers) / 36.0) if config.scale_residue else 1.0
+        )
+
+    def forward(self, x: torch.Tensor, attn_mask: Optional[torch.Tensor] = None) -> torch.Tensor:
+        attn_out = self.self_attn(_fp32_layernorm(x, self.input_layernorm), attn_mask=attn_mask)
+        x = x + attn_out / self.scaling_factor
+        ffn_out = self.mlp(_fp32_layernorm(x, self.post_attention_layernorm))
+        x = x + ffn_out / self.scaling_factor
+        return x
+
+
+class ESMCLMHead(nn.Module):
+    """Masked-LM head matching `biohub/ESMC-*`: `Linear -> GELU -> LayerNorm -> Linear`."""
+
+    def __init__(self, config: ESMCConfigLite):
+        super().__init__()
+        self.dense = nn.Linear(config.hidden_size, config.hidden_size, bias=True)
+        self.layer_norm = nn.LayerNorm(config.hidden_size, eps=config.layer_norm_eps, bias=True)
+        self.decoder = nn.Linear(config.hidden_size, config.vocab_size, bias=True)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        h = F.gelu(self.dense(x))
+        h = _fp32_layernorm(h, self.layer_norm)
+        return self.decoder(h)
+
+
+class ESMCBackbone(nn.Module):
+    """Pure-PyTorch `biohub/ESMC-600M` encoder + optional `lm_head` with exact multi-layer tapping,
+    gradient checkpointing, and zero dependency on `esm` or `transformers>=5.x`.
+    """
+
+    def __init__(self, config: ESMCConfigLite, include_lm_head: bool = True):
+        super().__init__()
+        self.config = config
+        self.embed_dim = int(config.hidden_size)
+        self.n_layers = int(config.num_hidden_layers)
+        self.pad_idx = int(config.pad_token_id)
+
+        self.embed_tokens = nn.Embedding(config.vocab_size, config.hidden_size)
+        self.layers = nn.ModuleList([ESMCTransformerLayer(config) for _ in range(config.num_hidden_layers)])
+        self.norm = nn.LayerNorm(config.hidden_size, eps=config.layer_norm_eps, bias=False)
+        self.lm_head: Optional[ESMCLMHead] = ESMCLMHead(config) if include_lm_head else None
+
+    def forward_hidden(
+        self,
+        input_ids: torch.Tensor,
+        attention_mask: Optional[torch.Tensor] = None,
+        split_idx: int = 0,
+        ckpt_every_n: int = 0,
+        use_bf16_autocast: bool = True,
+        repr_layers: Optional[Sequence[int]] = None,
+        return_logits: bool = False,
+    ) -> Union[torch.Tensor, Dict[str, Any]]:
+        """Run the ESMC stack.
+
+        - When `repr_layers is None and not return_logits`: returns final post-`norm` tensor `(B, L, D)`.
+        - Otherwise: returns `{"last_hidden_state": h_last, "representations": {layer_idx: Tensor}, "logits": Tensor|None}`
+          where layer `0` is raw embeddings, `1..n_layers-1` is post-block `i-1` (pre-norm), and
+          `n_layers` (`36`) is post-`self.norm` (matching both `EsmcModel` and `ESM-2`).
+        """
+        dev_t = input_ids.device
+        amp_enabled = bool(use_bf16_autocast and dev_t.type == "cuda" and torch.cuda.is_bf16_supported())
+        if attention_mask is None:
+            bool_mask = input_ids.ne(self.pad_idx)
+        else:
+            bool_mask = attention_mask.bool()
+        # Exact `EsmcModel.forward` mask convention: `None` when unpadded, else `(B, 1, 1, L)` bool (`True`=attend).
+        attn_mask = None if bool(bool_mask.all().item()) else bool_mask[:, None, None, :]
+
+        want_set = set(int(l) for l in repr_layers) if repr_layers is not None else set()
+        reps: Dict[int, torch.Tensor] = {}
+        sp = max(0, min(self.n_layers, int(split_idx)))
+
+        with torch.no_grad():
+            with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=amp_enabled):
+                x = self.embed_tokens(input_ids)
+                if 0 in want_set:
+                    reps[0] = x
+                for li in range(0, sp):
+                    x = self.layers[li](x, attn_mask=attn_mask)
+                    layer_1idx = li + 1
+                    if layer_1idx < self.n_layers and layer_1idx in want_set:
+                        reps[layer_1idx] = x
+
+        if sp < self.n_layers:
+            x = x.detach()
+            use_ckpt = torch.is_grad_enabled() and int(ckpt_every_n) > 0
+            with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=amp_enabled):
+                for li in range(sp, self.n_layers):
+                    layer_mod = self.layers[li]
+                    if use_ckpt and ((li - sp) % int(ckpt_every_n) == 0):
+                        x = torch.utils.checkpoint.checkpoint(
+                            lambda h, _m=layer_mod, _am=attn_mask: _m(h, attn_mask=_am),
+                            x,
+                            use_reentrant=False,
+                        )
+                    else:
+                        x = layer_mod(x, attn_mask=attn_mask)
+                    layer_1idx = li + 1
+                    if layer_1idx < self.n_layers and layer_1idx in want_set:
+                        reps[layer_1idx] = x
+                h_last = _fp32_layernorm(x, self.norm)
+        else:
+            with torch.no_grad():
+                with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=amp_enabled):
+                    h_last = _fp32_layernorm(x, self.norm)
+
+        if self.n_layers in want_set:
+            reps[self.n_layers] = h_last
+
+        if repr_layers is None and not return_logits:
+            return h_last
+
+        logits = None
+        if return_logits:
+            if self.lm_head is None:
+                raise RuntimeError("return_logits=True requested on ESMCBackbone with include_lm_head=False!")
+            with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=amp_enabled):
+                logits = self.lm_head(h_last)
+        return {
+            "last_hidden_state": h_last,
+            "representations": reps,
+            "logits": logits,
+        }
+
+
+def _cast_esmc_backbone_cuda(
+    model: ESMCBackbone,
+    device: str | torch.device,
+    force_dtype: Optional[torch.dtype] = None,
+) -> ESMCBackbone:
+    """Cast frozen ESMC weights to `bf16` on CUDA while keeping `nn.LayerNorm` weights/biases in `fp32`."""
+    dev = torch.device(device)
+    model = model.eval().to(dev)
+    target_dtype = force_dtype
+    if target_dtype is None and dev.type == "cuda":
+        target_dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+    if target_dtype is not None:
+        model = model.to(target_dtype)
+        for mod in model.modules():
+            if isinstance(mod, nn.LayerNorm):
+                mod.float()
+    return model
+
+
+def map_hf_esmc_state_dict(
+    raw_sd: Dict[str, torch.Tensor],
+    cfg: ESMCConfigLite,
+    include_lm_head: bool = True,
+) -> Dict[str, torch.Tensor]:
+    """Translate a `biohub/ESMC-*` published safetensors (or native fused `.pth`) state_dict into
+    `ESMCBackbone`'s exact state_dict keys."""
+    mapped: Dict[str, torch.Tensor] = {}
+    is_published = any(k.startswith("esmc.layers.0.") or k.startswith("layers.0.") for k in raw_sd)
+
+    if is_published:
+        for k, v in raw_sd.items():
+            if k.endswith("_extra_state"):
+                continue
+            if k.startswith("esmc."):
+                mapped[k[len("esmc.") :]] = v
+            elif k.startswith("lm_head."):
+                if include_lm_head:
+                    mapped[k] = v
+            elif k.startswith(("embed_tokens.", "layers.", "norm.")):
+                mapped[k] = v
+    else:
+        # Legacy fused `.pth` layout (`embed.weight`, `transformer.blocks.{i}.*`, `sequence_head.*`)
+        mapped["embed_tokens.weight"] = raw_sd["embed.weight"]
+        mapped["norm.weight"] = raw_sd["transformer.norm.weight"]
+        for i in range(int(cfg.num_hidden_layers)):
+            bi = f"transformer.blocks.{i}."
+            bo = f"layers.{i}."
+            mapped[f"{bo}input_layernorm.weight"] = raw_sd[f"{bi}attn.layernorm_qkv.0.weight"] if f"{bi}attn.layernorm_qkv.0.weight" in raw_sd else raw_sd[f"{bi}attn.layernorm_qkv.layer_norm_weight"]
+            mapped[f"{bo}input_layernorm.bias"] = raw_sd[f"{bi}attn.layernorm_qkv.0.bias"] if f"{bi}attn.layernorm_qkv.0.bias" in raw_sd else raw_sd[f"{bi}attn.layernorm_qkv.layer_norm_bias"]
+            qkv_w = raw_sd[f"{bi}attn.layernorm_qkv.1.weight"] if f"{bi}attn.layernorm_qkv.1.weight" in raw_sd else raw_sd[f"{bi}attn.layernorm_qkv.weight"]
+            q_w, k_w, v_w = torch.chunk(qkv_w, 3, dim=0)
+            mapped[f"{bo}self_attn.q_proj.weight"] = q_w.clone()
+            mapped[f"{bo}self_attn.k_proj.weight"] = k_w.clone()
+            mapped[f"{bo}self_attn.v_proj.weight"] = v_w.clone()
+            mapped[f"{bo}self_attn.o_proj.weight"] = raw_sd[f"{bi}attn.out_proj.weight"]
+            mapped[f"{bo}self_attn.q_norm.weight"] = raw_sd[f"{bi}attn.q_ln.weight"]
+            mapped[f"{bo}self_attn.k_norm.weight"] = raw_sd[f"{bi}attn.k_ln.weight"]
+            mapped[f"{bo}post_attention_layernorm.weight"] = raw_sd[f"{bi}ffn.0.weight"] if f"{bi}ffn.0.weight" in raw_sd else raw_sd[f"{bi}ffn.layer_norm_weight"]
+            mapped[f"{bo}post_attention_layernorm.bias"] = raw_sd[f"{bi}ffn.0.bias"] if f"{bi}ffn.0.bias" in raw_sd else raw_sd[f"{bi}ffn.layer_norm_bias"]
+            fc1_w = raw_sd[f"{bi}ffn.1.weight"] if f"{bi}ffn.1.weight" in raw_sd else raw_sd[f"{bi}ffn.fc1_weight"]
+            g_w, u_w = torch.chunk(fc1_w, 2, dim=0)
+            mapped[f"{bo}mlp.gate_proj.weight"] = g_w.clone()
+            mapped[f"{bo}mlp.up_proj.weight"] = u_w.clone()
+            mapped[f"{bo}mlp.down_proj.weight"] = raw_sd[f"{bi}ffn.3.weight"] if f"{bi}ffn.3.weight" in raw_sd else raw_sd[f"{bi}ffn.fc2_weight"]
+        if include_lm_head:
+            pfx = "sequence_head." if "sequence_head.0.weight" in raw_sd else "lm_head."
+            mapped["lm_head.dense.weight"] = raw_sd[f"{pfx}0.weight"]
+            mapped["lm_head.dense.bias"] = raw_sd[f"{pfx}0.bias"]
+            mapped["lm_head.layer_norm.weight"] = raw_sd[f"{pfx}2.weight"]
+            mapped["lm_head.layer_norm.bias"] = raw_sd[f"{pfx}2.bias"]
+            mapped["lm_head.decoder.weight"] = raw_sd[f"{pfx}3.weight"]
+            mapped["lm_head.decoder.bias"] = raw_sd[f"{pfx}3.bias"]
+
+    return mapped
+
+
+def load_esmc_backbone_pretrained(
+    model_id_or_dir: str | Path = "biohub/ESMC-600M",
+    device: str | torch.device = "cpu",
+    include_lm_head: bool = True,
+    force_dtype: Optional[torch.dtype] = None,
+) -> Tuple[ESMCBackbone, ESMCBatchConverter]:
+    """Load `biohub/ESMC-600M` (from local dir or HuggingFace Hub) into `ESMCBackbone`
+    with strict 100% key verification (`476` tensors with `include_lm_head=True`, `470` without).
+    """
+    src = Path(model_id_or_dir)
+    if src.is_dir() and (src / "config.json").is_file():
+        cfg = ESMCConfigLite.from_pretrained_dir(src)
+        st_p = src / "model.safetensors"
+        idx_p = src / "model.safetensors.index.json"
+        if st_p.is_file():
+            from safetensors.torch import load_file as load_safetensors
+            raw_sd = load_safetensors(str(st_p), device="cpu")
+        elif idx_p.is_file():
+            from safetensors.torch import load_file as load_safetensors
+            idx = json.loads(idx_p.read_text(encoding="utf-8"))
+            raw_sd = {}
+            for shard_name in sorted(set(idx["weight_map"].values())):
+                raw_sd.update(load_safetensors(str(src / shard_name), device="cpu"))
+        else:
+            raise FileNotFoundError(f"No model.safetensors found in {src}")
+    else:
+        from huggingface_hub import hf_hub_download
+        from safetensors.torch import load_file as load_safetensors
+
+        cfg_p = hf_hub_download(repo_id=str(model_id_or_dir), filename="config.json")
+        with open(cfg_p, "r", encoding="utf-8") as fh:
+            cfg = ESMCConfigLite.from_dict(json.load(fh))
+        wt_p = hf_hub_download(repo_id=str(model_id_or_dir), filename="model.safetensors")
+        raw_sd = load_safetensors(str(wt_p), device="cpu")
+
+    model = ESMCBackbone(cfg, include_lm_head=include_lm_head)
+    mapped_sd = map_hf_esmc_state_dict(raw_sd, cfg, include_lm_head=include_lm_head)
+    del raw_sd
+    model.load_state_dict(mapped_sd, strict=True)
+    del mapped_sd
+    for p in model.parameters():
+        p.requires_grad_(False)
+    model = _cast_esmc_backbone_cuda(model, device=device, force_dtype=force_dtype)
+    return model, ESMCBatchConverter()
+
+
+# =============================================================================
 # 2. Unified Attention-Only LoRA (`q, k, v, o`, Zero FFN) Across pLM Backbones
 # =============================================================================
 
@@ -1495,6 +2022,49 @@ def inject_progen3_attn_lora(
     return units
 
 
+def inject_esmc_attn_lora(
+    model: ESMCBackbone,
+    start_layer_1idx: int = 1,
+    end_layer_1idx: int = 36,
+    r: int = 8,
+    alpha: float = 11.3137085,
+    attn_dropout: float = 0.10,
+    target_projs: Sequence[str] = ("q_proj", "k_proj", "v_proj", "out_proj"),
+) -> List[LoRALinear]:
+    """Freeze 100% of `ESMCBackbone` (strictly ZERO SwiGLU/FFN/LayerNorm/lm_head adapters) and
+    wrap attention projections (`q_proj, k_proj, v_proj, o_proj`) across 1-indexed `layers[start..end]`
+    with FP32-master `LoRALinear`.
+    """
+    bad = [p for p in target_projs if p not in ESMC_PROJ_MAP]
+    if bad:
+        raise ValueError(
+            f"Pangram Attention-only LoRA forbids non-attention targets {bad}; allowed={sorted(ESMC_PROJ_MAP)}"
+        )
+
+    for p in model.parameters():
+        p.requires_grad_(False)
+
+    n_layers = len(model.layers)
+    st0 = max(0, int(start_layer_1idx) - 1)
+    en0 = min(n_layers, int(end_layer_1idx))
+    units: List[LoRALinear] = []
+    for li in range(st0, en0):
+        attn = model.layers[li].self_attn
+        for pname in target_projs:
+            attr = ESMC_PROJ_MAP[pname]
+            mod = getattr(attn, attr)
+            if isinstance(mod, LoRALinear):
+                mod.reset_lora_zero()
+                units.append(mod)
+            elif isinstance(mod, nn.Linear):
+                wrapped = LoRALinear(mod, r=r, alpha=alpha, dropout=attn_dropout)
+                setattr(attn, attr, wrapped)
+                units.append(wrapped)
+            else:
+                raise TypeError(f"Unexpected module on ESMC layer {li + 1} {attr}: {type(mod)}")
+    return units
+
+
 def set_pangram_lora_train_mode(backbone: nn.Module, training: bool) -> None:
     """Keep frozen backbone layers deterministic (`eval()`), toggling ONLY LoRA dropout."""
     backbone.eval()
@@ -1718,7 +2288,7 @@ class UniversalPangramReadout(nn.Module):
 # 4. Unified `PangramBackboneLoRADetector` Wrapper (`ESM-2 650M` & `Tranception_Large`)
 # =============================================================================
 
-SUPPORTED_PANGRAM_BACKBONES: Tuple[str, ...] = ("esm2_650m", "tranception_large", "ankh3_large", "progen3_3b")
+SUPPORTED_PANGRAM_BACKBONES: Tuple[str, ...] = ("esm2_650m", "tranception_large", "ankh3_large", "progen3_3b", "esmc_600m")
 
 
 def default_lora_layer_bounds(backbone_kind: str, n_layers: int) -> Tuple[int, int, int]:
@@ -1812,6 +2382,24 @@ class PangramBackboneLoRADetector(nn.Module):
             self.lora_end_1idx = int(lora_end_1idx) if lora_end_1idx is not None else d_en
             self.early_cutoff_1idx = int(early_cutoff_1idx) if early_cutoff_1idx is not None else d_cut
             self.lora_units = inject_progen3_attn_lora(
+                self.backbone,
+                start_layer_1idx=self.lora_start_1idx,
+                end_layer_1idx=self.lora_end_1idx,
+                r=self.lora_r,
+                alpha=self.lora_alpha,
+                attn_dropout=self.attn_dropout,
+                target_projs=self.target_projs,
+            )
+            self.n_layers = n_layers
+        elif backbone_kind == "esmc_600m":
+            assert isinstance(backbone, ESMCBackbone)
+            self.backbone = backbone
+            n_layers = len(self.backbone.layers)
+            d_st, d_en, d_cut = default_lora_layer_bounds(backbone_kind, n_layers)
+            self.lora_start_1idx = int(lora_start_1idx) if lora_start_1idx is not None else d_st
+            self.lora_end_1idx = int(lora_end_1idx) if lora_end_1idx is not None else d_en
+            self.early_cutoff_1idx = int(early_cutoff_1idx) if early_cutoff_1idx is not None else d_cut
+            self.lora_units = inject_esmc_attn_lora(
                 self.backbone,
                 start_layer_1idx=self.lora_start_1idx,
                 end_layer_1idx=self.lora_end_1idx,
@@ -1915,6 +2503,13 @@ class PangramBackboneLoRADetector(nn.Module):
                         bucket.extend(p for p in mod.parameters() if p.requires_grad)
             elif self.backbone_kind == "progen3_3b":
                 attn = get_progen3_layer_attn(self.backbone.layers[li])
+                for attr in ("q_proj", "k_proj", "v_proj", "o_proj"):
+                    mod = getattr(attn, attr, None)
+                    if isinstance(mod, LoRALinear):
+                        bucket.extend(p for p in mod.parameters() if p.requires_grad)
+            elif self.backbone_kind == "esmc_600m":
+                assert isinstance(self.backbone, ESMCBackbone)
+                attn = self.backbone.layers[li].self_attn
                 for attr in ("q_proj", "k_proj", "v_proj", "o_proj"):
                     mod = getattr(attn, attr, None)
                     if isinstance(mod, LoRALinear):
@@ -2066,6 +2661,19 @@ class PangramBackboneLoRADetector(nn.Module):
                     with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=amp_enabled):
                         h_last = self.backbone.norm(x)
             _clear_megablocks_aux_loss()
+            return h_last.float(), esm_lens
+
+        if self.backbone_kind == "esmc_600m":
+            assert isinstance(self.backbone, ESMCBackbone)
+            attn_mask = b_toks.ne(self.backbone.pad_idx)
+            h_last = self.backbone.forward_hidden(
+                input_ids=b_toks,
+                attention_mask=attn_mask,
+                split_idx=sp_idx,
+                ckpt_every_n=self.ckpt_every_n,
+                use_bf16_autocast=use_bf16_autocast,
+            )
+            assert isinstance(h_last, torch.Tensor)
             return h_last.float(), esm_lens
 
         assert isinstance(self.backbone, TranceptionBackbone)
