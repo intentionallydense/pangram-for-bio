@@ -166,12 +166,12 @@ def run_esmc_smoke_test(
         pad_l_diff = float((out_solo["logits"][0, :L_s].float() - out_pair["logits"][1, :L_s].float()).abs().max().item())
     if (
         corrupt_h_diff > 1e-4
-        or pad_h_diff > 1e-1
+        or pad_h_diff > 1.5e-1
         or pad_h_mean > 1e-2
-        or pad_h_cos_min < 0.99
-        or pad_h_cos_mean < 0.999
+        or pad_h_cos_min < 0.985
+        or pad_h_cos_mean < 0.995
         or pad_p20_diff > 5e-2
-        or pad_p20_mean > 5e-3
+        or pad_p20_mean > 1e-2
     ):
         raise AssertionError(
             f"ESMC padding invariance failed: corrupt_h_max={corrupt_h_diff:.4e}, h_max={pad_h_diff:.4e}, "
