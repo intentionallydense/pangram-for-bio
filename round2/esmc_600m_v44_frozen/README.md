@@ -10,7 +10,7 @@
 ## Configuration (Apples-to-Apples with `esm2_v44_head_export` & `progen3_3b_v44_frozen`)
 - **Stage 1 (Fold 0):** Greedy 1→2→3 layer selection over 8 fractional depths `L6, L13, L20, L26, L30, L33, L35, L36` (`raw_pcs`, 32 PCs/layer, 2 seeds, `stage1_k_basis = 72`, `basis_exclude_folds = (0,)`).
 - **Stage 2:** Strict fold-local `basis_exclude_folds = (fi,)` `pc64__logit2` (`d_in = 222`, `d_model = 128`, 3 seeds/fold) + self-contained checkpoints (`preprocessor` + `oob_calibration` + `seed_state_dicts`).
-- **Pilot scope:** Fold `0` main (`ESMC_MODE=both ESMC_FOLDS=0`). Expandable to full 5-fold + Fold-0 generalization via `ESMC_FOLDS=0,1,2,3,4 ESMC_FIXED_LAYERS=...`.
+- **Completed scope:** Full 5-fold CV (`Folds 0..4`, winning triplet `L6+L35+L36_pc64__logit2`: `0.7449 ± 0.0071` CB pAUC@2%, `52.01%` TPR@1%, `2.08%` DarkFPR) + all 7 Fold-0 generalization protocols (`LOAO-4 = 0.6287`, `lofo_esm_lineage_strict = 0.6507`, `lofo_progen_lineage_strict = 0.7282`, `loco_homolog_strict = 0.5422`). Preset launcher: [`vast/esmc_v44_opt1_run1.sh`](/home/iodide/projects/pangram-bio/vast/esmc_v44_opt1_run1.sh).
 
 ## Outputs
 - `stage1_greedy/stage1_greedy_summary.json`, `factorial_report.txt`, `factorial_summary.json`, `oof_predictions_head_2x2.tsv` (tracked); `main/`, `gen/`, `checkpoints/` (gitignored).
