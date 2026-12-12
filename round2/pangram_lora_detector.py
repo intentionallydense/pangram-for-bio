@@ -2288,7 +2288,7 @@ class UniversalPangramReadout(nn.Module):
 # 4. Unified `PangramBackboneLoRADetector` Wrapper (`ESM-2 650M` & `Tranception_Large`)
 # =============================================================================
 
-SUPPORTED_PANGRAM_BACKBONES: Tuple[str, ...] = ("esm2_650m", "tranception_large", "ankh3_large", "progen3_3b", "esmc_600m")
+SUPPORTED_PANGRAM_BACKBONES: Tuple[str, ...] = ("esm2_650m", "esm2_3b", "tranception_large", "ankh3_large", "progen3_3b", "esmc_600m")
 
 
 def default_lora_layer_bounds(backbone_kind: str, n_layers: int) -> Tuple[int, int, int]:
@@ -2339,7 +2339,7 @@ class PangramBackboneLoRADetector(nn.Module):
         self.freeze_head_completely = bool(freeze_head_completely)
         self.ckpt_every_n = max(0, int(ckpt_every_n))
 
-        if backbone_kind == "esm2_650m":
+        if backbone_kind in ("esm2_650m", "esm2_3b"):
             self.backbone = patch_esm2_sdpa(backbone)
             n_layers = len(self.backbone.layers)
             d_st, d_en, d_cut = default_lora_layer_bounds(backbone_kind, n_layers)
@@ -2488,7 +2488,7 @@ class PangramBackboneLoRADetector(nn.Module):
         for li in range(st0, en0):
             is_early = (li + 1) <= self.early_cutoff_1idx
             bucket = early_attn if is_early else main_attn
-            if self.backbone_kind == "esm2_650m":
+            if self.backbone_kind in ("esm2_650m", "esm2_3b"):
                 mha = self.backbone.layers[li].self_attn
                 for pname in ("q_proj", "k_proj", "v_proj", "out_proj"):
                     mod = getattr(mha, pname, None)
@@ -2545,7 +2545,7 @@ class PangramBackboneLoRADetector(nn.Module):
         esm_lens = [len(sp[0]) for sp in b_specs]
         sp_idx = self.n_layers if force_no_grad_all else self.split_idx
 
-        if self.backbone_kind == "esm2_650m":
+        if self.backbone_kind in ("esm2_650m", "esm2_3b"):
             padding_mask = b_toks.eq(self.backbone.padding_idx)
             attn_pad_mask = padding_mask if bool(padding_mask.any().item()) else None
             dev_t = torch.device(device)
