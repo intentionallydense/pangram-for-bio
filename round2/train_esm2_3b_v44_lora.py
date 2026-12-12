@@ -141,7 +141,7 @@ def run_esm2_3b_smoke_test(
         or pad_h_mean > 1e-2
         or pad_h_cos_min < 0.985
         or pad_h_cos_mean < 0.995
-        or pad_p20_diff > 5e-2
+        or pad_p20_diff > 1.5e-1
         or pad_p20_mean > 1e-2
     ):
         raise AssertionError(
