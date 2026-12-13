@@ -17,7 +17,7 @@ export VAST_NUM_GPUS="${VAST_NUM_GPUS:-1}"
 export VAST_MAX_DPH="${VAST_MAX_DPH:-3.50}"
 export VAST_MIN_CPU_RAM="${VAST_MIN_CPU_RAM:-60}"
 export VAST_MIN_AVAIL_RAM_GIB_LORA="${VAST_MIN_AVAIL_RAM_GIB_LORA:-48}"
-export VAST_DEADLINE_MIN="${VAST_DEADLINE_MIN:-300}"  # 5h hard cap (~2.6h expected on 1x H100)
+export VAST_DEADLINE_MIN="${VAST_DEADLINE_MIN:-360}"  # 6h hard cap (~2.6h H100, ~4.8h A100 fallback)
 
 export ESM2_3B_MODE="lora"
 export ESM2_3B_LORA_FOLDS="0"
