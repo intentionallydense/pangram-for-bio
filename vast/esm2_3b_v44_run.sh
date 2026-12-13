@@ -145,7 +145,7 @@ print(d.get("ssh_host") or ""); print(d.get("ssh_port") or "")
   done
 
   if [ "$ssh_ready" -eq 1 ]; then
-    need_ram_gib=120
+    need_ram_gib="${VAST_MIN_AVAIL_RAM_GIB_LORA:-120}"
     if [ "${ESM2_3B_MODE}" != "lora" ]; then
       if [ -z "${ESM2_3B_FIXED_LAYERS}" ]; then
         need_ram_gib="${VAST_MIN_AVAIL_RAM_GIB:-220}"
