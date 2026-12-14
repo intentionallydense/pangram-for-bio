@@ -1,0 +1,804 @@
+{
+  "cohort": "full",
+  "split_group": "homology_cluster_id",
+  "seed": 42028,
+  "evaluation": "5-fold out-of-fold; all target-derived rows remain in one split group",
+  "n_rows": 12280,
+  "n_targets": 1000,
+  "n_groups": 343,
+  "n_natural": 1000,
+  "n_ai": 11280,
+  "counts_by_plm": {
+    "DPLM-150M": 1000,
+    "ESM-IF1": 1000,
+    "ESM3-open": 1000,
+    "EvoDiff_OA_DM_38M": 1000,
+    "ProGen2-small": 1000,
+    "ProtGPT2": 1000,
+    "ProtMamba-Long-foundation": 1000,
+    "ProteinMPNN-v_48_020": 1000,
+    "RITA-L": 1000,
+    "RITA-s": 1000,
+    "SaProt-IF-650M": 1000,
+    "ZymCTRL": 280
+  },
+  "quality_rule": "all rows",
+  "embedding": "ESM-2 esm2_t6_8M_UR50D layer 6, 320-dimensional mean residue pooling",
+  "length_adjustment": "Within each training fold, regress each embedding dimension on log1p(sequence_length); subtract fitted prediction before standardization and balanced logistic regression. Separate fits for Stage 1 and Stage 2.",
+  "stage1_natural_vs_ai": {
+    "n": 12280,
+    "accuracy": 0.7737785016286645,
+    "balanced_accuracy": 0.7109964539007092,
+    "macro_f1": 0.5893139751160229,
+    "per_class": {
+      "AI-generated": {
+        "precision": 0.9605633802816902,
+        "recall": 0.7859929078014184,
+        "f1-score": 0.8645538761579717,
+        "support": 11280.0
+      },
+      "natural": {
+        "precision": 0.20852459016393443,
+        "recall": 0.636,
+        "f1-score": 0.31407407407407406,
+        "support": 1000.0
+      },
+      "macro avg": {
+        "precision": 0.5845439852228123,
+        "recall": 0.7109964539007092,
+        "f1-score": 0.5893139751160229,
+        "support": 12280.0
+      },
+      "weighted avg": {
+        "precision": 0.899322436461026,
+        "recall": 0.7737785016286645,
+        "f1-score": 0.8197265307114003,
+        "support": 12280.0
+      }
+    },
+    "labels": [
+      "AI-generated",
+      "natural"
+    ],
+    "confusion_matrix": [
+      [
+        8866,
+        2414
+      ],
+      [
+        364,
+        636
+      ]
+    ]
+  },
+  "stage2_plm_given_true_ai": {
+    "n": 11280,
+    "accuracy": 0.5474290780141844,
+    "balanced_accuracy": 0.5257261904761906,
+    "macro_f1": 0.5192713854343266,
+    "per_class": {
+      "DPLM-150M": {
+        "precision": 0.7171428571428572,
+        "recall": 0.753,
+        "f1-score": 0.7346341463414634,
+        "support": 1000.0
+      },
+      "ESM-IF1": {
+        "precision": 0.3159392789373814,
+        "recall": 0.333,
+        "f1-score": 0.32424537487828625,
+        "support": 1000.0
+      },
+      "ESM3-open": {
+        "precision": 0.8732840549102429,
+        "recall": 0.827,
+        "f1-score": 0.8495120698510529,
+        "support": 1000.0
+      },
+      "EvoDiff_OA_DM_38M": {
+        "precision": 0.34906315058986814,
+        "recall": 0.503,
+        "f1-score": 0.41212617779598526,
+        "support": 1000.0
+      },
+      "ProGen2-small": {
+        "precision": 0.6332046332046332,
+        "recall": 0.656,
+        "f1-score": 0.6444007858546169,
+        "support": 1000.0
+      },
+      "ProtGPT2": {
+        "precision": 0.5593376264949402,
+        "recall": 0.608,
+        "f1-score": 0.582654528030666,
+        "support": 1000.0
+      },
+      "ProtMamba-Long-foundation": {
+        "precision": 0.3342696629213483,
+        "recall": 0.238,
+        "f1-score": 0.2780373831775701,
+        "support": 1000.0
+      },
+      "ProteinMPNN-v_48_020": {
+        "precision": 0.8704284221525601,
+        "recall": 0.833,
+        "f1-score": 0.8513030148185999,
+        "support": 1000.0
+      },
+      "RITA-L": {
+        "precision": 0.19969512195121952,
+        "recall": 0.131,
+        "f1-score": 0.15821256038647344,
+        "support": 1000.0
+      },
+      "RITA-s": {
+        "precision": 0.2895981087470449,
+        "recall": 0.245,
+        "f1-score": 0.26543878656554715,
+        "support": 1000.0
+      },
+      "SaProt-IF-650M": {
+        "precision": 0.996996996996997,
+        "recall": 0.996,
+        "f1-score": 0.9964982491245623,
+        "support": 1000.0
+      },
+      "ZymCTRL": {
+        "precision": 0.10505050505050505,
+        "recall": 0.18571428571428572,
+        "f1-score": 0.13419354838709677,
+        "support": 280.0
+      },
+      "macro avg": {
+        "precision": 0.5203342015916331,
+        "recall": 0.5257261904761906,
+        "f1-score": 0.5192713854343266,
+        "support": 11280.0
+      },
+      "weighted avg": {
+        "precision": 0.54684167158362,
+        "recall": 0.5474290780141844,
+        "f1-score": 0.5438508218415967,
+        "support": 11280.0
+      }
+    },
+    "labels": [
+      "DPLM-150M",
+      "ESM-IF1",
+      "ESM3-open",
+      "EvoDiff_OA_DM_38M",
+      "ProGen2-small",
+      "ProtGPT2",
+      "ProtMamba-Long-foundation",
+      "ProteinMPNN-v_48_020",
+      "RITA-L",
+      "RITA-s",
+      "SaProt-IF-650M",
+      "ZymCTRL"
+    ],
+    "confusion_matrix": [
+      [
+        753,
+        35,
+        23,
+        18,
+        44,
+        24,
+        30,
+        21,
+        11,
+        16,
+        0,
+        25
+      ],
+      [
+        47,
+        333,
+        3,
+        132,
+        40,
+        64,
+        112,
+        11,
+        74,
+        81,
+        0,
+        103
+      ],
+      [
+        25,
+        4,
+        827,
+        6,
+        76,
+        16,
+        9,
+        29,
+        0,
+        2,
+        2,
+        4
+      ],
+      [
+        14,
+        72,
+        1,
+        503,
+        19,
+        43,
+        32,
+        6,
+        107,
+        164,
+        0,
+        39
+      ],
+      [
+        37,
+        45,
+        41,
+        22,
+        656,
+        55,
+        48,
+        17,
+        18,
+        33,
+        0,
+        28
+      ],
+      [
+        18,
+        58,
+        15,
+        57,
+        54,
+        608,
+        49,
+        8,
+        51,
+        49,
+        1,
+        32
+      ],
+      [
+        55,
+        179,
+        13,
+        118,
+        53,
+        97,
+        238,
+        17,
+        77,
+        64,
+        0,
+        89
+      ],
+      [
+        56,
+        16,
+        22,
+        12,
+        21,
+        7,
+        12,
+        833,
+        2,
+        12,
+        0,
+        7
+      ],
+      [
+        17,
+        144,
+        1,
+        268,
+        27,
+        68,
+        101,
+        2,
+        131,
+        164,
+        0,
+        77
+      ],
+      [
+        14,
+        110,
+        1,
+        289,
+        33,
+        63,
+        52,
+        6,
+        149,
+        245,
+        0,
+        38
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        1,
+        0,
+        0,
+        0,
+        996,
+        1
+      ],
+      [
+        14,
+        58,
+        0,
+        16,
+        13,
+        40,
+        28,
+        7,
+        36,
+        16,
+        0,
+        52
+      ]
+    ]
+  },
+  "full_cascade_natural_plus_plm": {
+    "n": 12280,
+    "accuracy": 0.4987785016286645,
+    "balanced_accuracy": 0.47491208791208783,
+    "macro_f1": 0.4667573673747715,
+    "per_class": {
+      "natural": {
+        "precision": 0.20852459016393443,
+        "recall": 0.636,
+        "f1-score": 0.31407407407407406,
+        "support": 1000.0
+      },
+      "DPLM-150M": {
+        "precision": 0.7117768595041323,
+        "recall": 0.689,
+        "f1-score": 0.7002032520325203,
+        "support": 1000.0
+      },
+      "ESM-IF1": {
+        "precision": 0.25757575757575757,
+        "recall": 0.153,
+        "f1-score": 0.191969887076537,
+        "support": 1000.0
+      },
+      "ESM3-open": {
+        "precision": 0.880469583778015,
+        "recall": 0.825,
+        "f1-score": 0.8518327310273619,
+        "support": 1000.0
+      },
+      "EvoDiff_OA_DM_38M": {
+        "precision": 0.37332139659803043,
+        "recall": 0.417,
+        "f1-score": 0.3939537080774681,
+        "support": 1000.0
+      },
+      "ProGen2-small": {
+        "precision": 0.639763779527559,
+        "recall": 0.65,
+        "f1-score": 0.6448412698412699,
+        "support": 1000.0
+      },
+      "ProtGPT2": {
+        "precision": 0.5581162324649298,
+        "recall": 0.557,
+        "f1-score": 0.5575575575575575,
+        "support": 1000.0
+      },
+      "ProtMamba-Long-foundation": {
+        "precision": 0.3047619047619048,
+        "recall": 0.096,
+        "f1-score": 0.14600760456273765,
+        "support": 1000.0
+      },
+      "ProteinMPNN-v_48_020": {
+        "precision": 0.867178924259056,
+        "recall": 0.79,
+        "f1-score": 0.826792255363684,
+        "support": 1000.0
+      },
+      "RITA-L": {
+        "precision": 0.20394736842105263,
+        "recall": 0.093,
+        "f1-score": 0.12774725274725274,
+        "support": 1000.0
+      },
+      "RITA-s": {
+        "precision": 0.2861150070126227,
+        "recall": 0.204,
+        "f1-score": 0.2381786339754816,
+        "support": 1000.0
+      },
+      "SaProt-IF-650M": {
+        "precision": 0.996996996996997,
+        "recall": 0.996,
+        "f1-score": 0.9964982491245623,
+        "support": 1000.0
+      },
+      "ZymCTRL": {
+        "precision": 0.09223300970873786,
+        "recall": 0.06785714285714285,
+        "f1-score": 0.07818930041152264,
+        "support": 280.0
+      },
+      "macro avg": {
+        "precision": 0.49082933929021,
+        "recall": 0.47491208791208794,
+        "f1-score": 0.4667573673747715,
+        "support": 12280.0
+      },
+      "weighted avg": {
+        "precision": 0.5141998081256057,
+        "recall": 0.4987785016286645,
+        "f1-score": 0.4895398599003041,
+        "support": 12280.0
+      }
+    },
+    "labels": [
+      "natural",
+      "DPLM-150M",
+      "ESM-IF1",
+      "ESM3-open",
+      "EvoDiff_OA_DM_38M",
+      "ProGen2-small",
+      "ProtGPT2",
+      "ProtMamba-Long-foundation",
+      "ProteinMPNN-v_48_020",
+      "RITA-L",
+      "RITA-s",
+      "SaProt-IF-650M",
+      "ZymCTRL"
+    ],
+    "confusion_matrix": [
+      [
+        636,
+        25,
+        73,
+        1,
+        55,
+        10,
+        67,
+        27,
+        8,
+        43,
+        38,
+        0,
+        17
+      ],
+      [
+        126,
+        689,
+        18,
+        20,
+        16,
+        44,
+        15,
+        21,
+        19,
+        6,
+        15,
+        0,
+        11
+      ],
+      [
+        500,
+        35,
+        153,
+        2,
+        84,
+        36,
+        43,
+        31,
+        8,
+        29,
+        50,
+        0,
+        29
+      ],
+      [
+        5,
+        24,
+        4,
+        825,
+        6,
+        76,
+        16,
+        8,
+        29,
+        0,
+        2,
+        2,
+        3
+      ],
+      [
+        225,
+        11,
+        49,
+        0,
+        417,
+        17,
+        37,
+        10,
+        4,
+        77,
+        132,
+        0,
+        21
+      ],
+      [
+        80,
+        35,
+        31,
+        37,
+        16,
+        650,
+        51,
+        34,
+        15,
+        7,
+        29,
+        0,
+        15
+      ],
+      [
+        163,
+        13,
+        35,
+        15,
+        46,
+        52,
+        557,
+        18,
+        7,
+        29,
+        47,
+        1,
+        17
+      ],
+      [
+        474,
+        48,
+        73,
+        13,
+        52,
+        50,
+        70,
+        96,
+        17,
+        34,
+        44,
+        0,
+        29
+      ],
+      [
+        53,
+        54,
+        15,
+        22,
+        12,
+        21,
+        7,
+        10,
+        790,
+        2,
+        11,
+        0,
+        3
+      ],
+      [
+        407,
+        12,
+        58,
+        1,
+        176,
+        23,
+        50,
+        26,
+        2,
+        93,
+        130,
+        0,
+        22
+      ],
+      [
+        264,
+        12,
+        57,
+        1,
+        224,
+        27,
+        53,
+        19,
+        5,
+        115,
+        204,
+        0,
+        19
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        1,
+        0,
+        0,
+        0,
+        996,
+        1
+      ],
+      [
+        117,
+        10,
+        28,
+        0,
+        13,
+        10,
+        30,
+        14,
+        7,
+        21,
+        11,
+        0,
+        19
+      ]
+    ]
+  },
+  "per_plm": [
+    {
+      "plm": "DPLM-150M",
+      "n": 1000,
+      "stage1_ai_recall": 0.874,
+      "stage2_source_recall": 0.753,
+      "cascade_correct_source_rate": 0.689
+    },
+    {
+      "plm": "ESM-IF1",
+      "n": 1000,
+      "stage1_ai_recall": 0.5,
+      "stage2_source_recall": 0.333,
+      "cascade_correct_source_rate": 0.153
+    },
+    {
+      "plm": "ESM3-open",
+      "n": 1000,
+      "stage1_ai_recall": 0.995,
+      "stage2_source_recall": 0.827,
+      "cascade_correct_source_rate": 0.825
+    },
+    {
+      "plm": "EvoDiff_OA_DM_38M",
+      "n": 1000,
+      "stage1_ai_recall": 0.775,
+      "stage2_source_recall": 0.503,
+      "cascade_correct_source_rate": 0.417
+    },
+    {
+      "plm": "ProGen2-small",
+      "n": 1000,
+      "stage1_ai_recall": 0.92,
+      "stage2_source_recall": 0.656,
+      "cascade_correct_source_rate": 0.65
+    },
+    {
+      "plm": "ProtGPT2",
+      "n": 1000,
+      "stage1_ai_recall": 0.837,
+      "stage2_source_recall": 0.608,
+      "cascade_correct_source_rate": 0.557
+    },
+    {
+      "plm": "ProtMamba-Long-foundation",
+      "n": 1000,
+      "stage1_ai_recall": 0.526,
+      "stage2_source_recall": 0.238,
+      "cascade_correct_source_rate": 0.096
+    },
+    {
+      "plm": "ProteinMPNN-v_48_020",
+      "n": 1000,
+      "stage1_ai_recall": 0.947,
+      "stage2_source_recall": 0.833,
+      "cascade_correct_source_rate": 0.79
+    },
+    {
+      "plm": "RITA-L",
+      "n": 1000,
+      "stage1_ai_recall": 0.593,
+      "stage2_source_recall": 0.131,
+      "cascade_correct_source_rate": 0.093
+    },
+    {
+      "plm": "RITA-s",
+      "n": 1000,
+      "stage1_ai_recall": 0.736,
+      "stage2_source_recall": 0.245,
+      "cascade_correct_source_rate": 0.204
+    },
+    {
+      "plm": "SaProt-IF-650M",
+      "n": 1000,
+      "stage1_ai_recall": 1.0,
+      "stage2_source_recall": 0.996,
+      "cascade_correct_source_rate": 0.996
+    },
+    {
+      "plm": "ZymCTRL",
+      "n": 280,
+      "stage1_ai_recall": 0.5821428571428572,
+      "stage2_source_recall": 0.18571428571428572,
+      "cascade_correct_source_rate": 0.06785714285714285
+    }
+  ],
+  "folds": [
+    {
+      "fold": 1,
+      "test_rows": 2480,
+      "test_targets": 202,
+      "test_groups": 67,
+      "test_natural": 202,
+      "test_ai": 2278,
+      "target_overlap": 0,
+      "group_overlap": 0
+    },
+    {
+      "fold": 2,
+      "test_rows": 2444,
+      "test_targets": 199,
+      "test_groups": 68,
+      "test_natural": 199,
+      "test_ai": 2245,
+      "target_overlap": 0,
+      "group_overlap": 0
+    },
+    {
+      "fold": 3,
+      "test_rows": 2468,
+      "test_targets": 201,
+      "test_groups": 71,
+      "test_natural": 201,
+      "test_ai": 2267,
+      "target_overlap": 0,
+      "group_overlap": 0
+    },
+    {
+      "fold": 4,
+      "test_rows": 2444,
+      "test_targets": 199,
+      "test_groups": 68,
+      "test_natural": 199,
+      "test_ai": 2245,
+      "target_overlap": 0,
+      "group_overlap": 0
+    },
+    {
+      "fold": 5,
+      "test_rows": 2444,
+      "test_targets": 199,
+      "test_groups": 69,
+      "test_natural": 199,
+      "test_ai": 2245,
+      "target_overlap": 0,
+      "group_overlap": 0
+    }
+  ],
+  "interpretation_limits": [
+    "Homology-cluster split is a sequence-similarity transfer test, not a curated family-held-out benchmark.",
+    "Generated rows are target-conditioned; scores apply to these specific checkpoints and procedures.",
+    "Quality subset selection is based on predicted structure similarity/confidence and is not functional validation.",
+    "ZymCTRL is available only for enzyme-annotated targets; its estimates have lower support."
+  ]
+}
