@@ -1,0 +1,97 @@
+---
+license: mit
+tags:
+  - protein-language-model
+  - esm2
+  - biosecurity
+  - synthetic-protein-detection
+  - lora
+  - biology
+library_name: pytorch
+base_model: facebook/esm2_t36_3B_UR50D
+---
+
+# ProteinLens — ESM-2 3B (`v4.4`, Flagship Backbone)
+
+**ProteinLens** synthetic-vs-natural protein detector built on [`facebook/esm2_t36_3B_UR50D`](https://huggingface.co/facebook/esm2_t36_3B_UR50D) (36-layer, `d=2560` MLM), trained and evaluated across **5 strictly `<25%`-ID homology-clustered CV folds** (`v4.4`, `107,331` active sequences spanning **31 synthetic generator cells** and **4 natural strata**).
+
+This repository bundles **100% self-contained checkpoints** (no base ESM-2 3B weights redistributed) for both complementary arms, a standalone inference script ([`infer_proteinlens_esm2_3b.py`](./infer_proteinlens_esm2_3b.py)), and all out-of-fold evaluation scores under [`eval/`](./eval/):
+
+1. **Frozen Multi-Layer Per-Token Head (`frozen_head/`):** `L13 + L35 + L36` (`64` fold-local PCs/layer + inter-layer geometry + `lm_head/logit2`, `d_in = 222`), `3`-seed `V27CleanPerTokenDetector` (`d_model = 128`) per fold with strict fold-local PCA bases (`basis_exclude_folds = [fold]`).
+2. **All-36-Layer Attention-Only rsLoRA (`lora_all36_r4/` + `lora_all36_other_ranks/`):** Attention-only (`q, k, v, o`, zero FFN) rsLoRA across `L1..36` at the optimal **`r = 4`** (`2.95M` params, 5 folds; Fold-0 `r = 2` and `r = 8` also included) with `UniversalPangramReadout` (`pooled_plus_eos`).
+3. **5-Way Cross-Paradigm SOTA (`0.7972 ± 0.0073` 5-fold, `0.6814` LOAO-4):** Combining `ESM-2 3B Frozen (20%) + ESM-2 3B LoRA r=4 (25%) + ProGen3-3B Frozen (15%) + ESMC-600M Frozen (20%) + ESMC-600M LoRA r=8 (20%)` via strict unweighted OOB-Z calibration.
+
+---
+
+## 5-Fold Cross-Validation Results (`v4.4`, 31 Primary Generator Cells)
+
+| Model / Ensemble | 5-Fold `CB pAUC@2%(bal)` | `TPR@1%(bal)` | `TPR@1%(maxS)` | `Neut-19` | `NonESM` | `Struct` | `Homol` | `DarkFPR` | `OOB→Te` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `ESM2_3B_Fr (L13+L35+L36)` | `0.7416 ± 0.0051` | `51.86%` | `43.90%` | `0.7197` | `0.7247` | `0.8333` | `0.5626` | `2.07%` | `1.10%` |
+| `ESM2_3B_LoRA r=4 (bestep)` | `0.7554 ± 0.0091` | `53.96%` | `45.22%` | `0.7378` | `0.7427` | `0.8172` | `0.5707` | `2.31%` | `1.15%` |
+| `ESM2_3B_LoRA r=4 (bestwise)` | `0.7550 ± 0.0083` | `54.04%` | `45.07%` | `0.7371` | `0.7420` | `0.8163` | `0.5701` | `2.30%` | `1.16%` |
+| **`2-Way ESM-2 3B Blend (50/50)`** | **`0.7717`** | **`57.46%`** | **`48.50%`** | **`0.7510`** | **`0.7563`** | **`0.8521`** | **`0.5729`** | **`2.31%`** | — |
+| Prior 5-Way SOTA *(650M + P3 + ESMC)* | `0.7823 ± 0.0071` | `59.49%` | `50.97%` | `0.7546` | `0.7617` | `0.8625` | `0.5684` | `2.57%` | — |
+| **`5-Way SOTA (ESM-2 3B + P3 + ESMC)`** | **`0.7972 ± 0.0073`** | **`62.35%`** | **`53.28%`** | **`0.7695`** | **`0.7772`** | **`0.8752`** | **`0.5766`** | **`2.57%`** | — |
+
+### Fold-0 Rank Scaling Curve (`ESM-2 3B` Attention-LoRA)
+* `r = 2` (`1.47M` params): `0.7507` (`OOB 0.7638`, `erank = 1.36`)
+* **`r = 4` (`2.95M` params, peak):** **`0.7577`** (`OOB 0.7755`, `erank = 1.83`)
+* `r = 8` (`5.90M` params): `0.7469` (`OOB 0.7594`, `erank = 2.22`)
+
+### Fold-0 Zero-Shot Generalization (All 7 Protocols)
+
+| Protocol | `ESM2_3B_Fr` | `ESM2_3B_LoRA r=4` | **`5-Way SOTA`** |
+|---|---:|---:|---:|
+| `loao_Dayhoff` | `0.6651 (36.6%)` | `0.6976 (42.5%)` | **`0.7176 (46.4%)`** |
+| `loao_EvoDiff` | `0.6509 (31.3%)` | `0.6935 (41.3%)` | **`0.7253 (48.7%)`** |
+| `loao_PoET-2` | `0.6454 (32.1%)` | `0.6604 (33.9%)` | **`0.6864 (40.9%)`** |
+| `loao_ProtMamba` | `0.5774 (17.4%)` | `0.5905 (19.7%)` | **`0.5963 (21.8%)`** |
+| **`LOAO-4 Mean`** | `0.6347 (29.4%)` | **`0.6605 (34.4%)`** | **`0.6814 (39.4%)`** |
+| `lofo_esm_lineage_strict` *(8 ESM cells)* | `0.6359 (29.5%)` | `0.6487 (32.2%)` | **`0.6969 (42.6%)`** |
+| `lofo_progen_lineage_strict` *(4 ProGen cells)* | `0.7200 (46.5%)` | `0.7366 (51.3%)` | **`0.7787 (58.9%)`** |
+| `loco_homolog_strict` *(0 homologs in train)* | `0.5446 (10.2%)` | `0.5478 (10.8%)` | **`0.5555 (12.9%)`** *(4-arm)* |
+
+---
+
+## Quickstart
+
+Requires `torch`, `numpy`, and `fair-esm` (`pip install torch numpy fair-esm`):
+
+```bash
+python infer_proteinlens_esm2_3b.py \
+  --model-dir . \
+  --fasta proteins.fasta \
+  --mode blend \
+  --folds 0,1,2,3,4 \
+  --out scores_esm2_3b.tsv
+```
+
+```python
+from infer_proteinlens_esm2_3b import ProteinLensESM2_3B
+
+det_3b = ProteinLensESM2_3B(model_dir=".", mode="blend", folds=(0, 1, 2, 3, 4), device="cuda:0")
+res_3b = det_3b.score_sequences([("query_1", "MKTAYIAKQRQISFVKSHFSRQ...")])[0]
+
+# Recommended 5-Way SOTA Cross-Paradigm OOB-Z Blend (0.7972 5-fold CV):
+# score_5way = (
+#     0.20 * res_3b["frozen_z"]
+#   + 0.25 * res_3b["lora_z"]
+#   + 0.15 * res_progen3["score_z"]
+#   + 0.20 * res_esmc["frozen_z"]
+#   + 0.20 * res_esmc["lora_z"]
+# )
+```
+
+### Operating Thresholds (Mean Single-Fold OOB Across Folds `0..4`)
+* **2-Way ESM-2 3B Blend (`mode="blend"`):** `1% FPR >= +2.3534`, `2% FPR >= +2.0942`
+* **5-Way SOTA Ensemble (`20/25/15/20/20`):** `1% FPR >= +2.0691`, `2% FPR >= +1.8010`
+
+---
+
+## Evaluation Files (`eval/`) & Provenance
+* `eval/frozen_oof_predictions.tsv`, `eval/lora_oof_predictions.tsv` — Per-sequence out-of-fold logits (`99,543` rows across 5 folds; no raw sequences).
+* `eval/frozen_factorial_report.txt`, `eval/frozen_factorial_summary.json`, `eval/stage1_greedy_summary.json`
+* `eval/lora_sweep_report.txt`, `eval/lora_sweep_summary.json`
+* Full cross-model evaluation dataset (all 7 full-5-fold arms + Fold-0 pilots + unified 5-Way SOTA OOF table): [`sylvestris/proteinlens-v44-eval`](https://huggingface.co/datasets/sylvestris/proteinlens-v44-eval).
+* **Split provenance:** `split_version=v4.4`, `split_sha256=cbdd01a5dedb3ea1af9c770485ee83ab41ca97f992ef5ba0ae4eac469720715d`.

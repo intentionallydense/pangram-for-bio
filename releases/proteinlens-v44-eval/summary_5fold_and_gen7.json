@@ -1,0 +1,828 @@
+{
+  "dataset_name": "proteinlens-v44-eval",
+  "split_version": "v4.4",
+  "split_sha256": "cbdd01a5dedb3ea1af9c770485ee83ab41ca97f992ef5ba0ae4eac469720715d",
+  "n_oof_rows": 99543,
+  "five_fold_cv": {
+    "esm2_650m_fr": {
+      "cb_pauc2_bal_mean": 0.729187,
+      "cb_pauc2_bal_std": 0.010802,
+      "per_fold_pauc2_bal": [
+        0.722372,
+        0.736028,
+        0.711721,
+        0.733842,
+        0.741971
+      ],
+      "cb_tpr1_bal_mean": 0.492096,
+      "cb_tpr1_maxst_mean": 0.427637,
+      "neutral_19_mean": 0.705864,
+      "non_esm_23_mean": 0.709407,
+      "struct_pauc2_mean": 0.823326,
+      "homol_pauc2_mean": 0.552237,
+      "dark_fpr_mean": 0.020798,
+      "per_cell_pauc2_bal_mean": {
+        "ESM-3_Open": 0.894236,
+        "ESM-IF1": 0.745517,
+        "EvoDiff": 0.666535,
+        "ProtGPT2": 0.711834,
+        "ProteinMPNN": 0.936678,
+        "Saprot": 0.794921,
+        "dayhoff_170m_fulldist": 0.669011,
+        "dayhoff_170m_uncond": 0.814879,
+        "dayhoff_3b_homolog": 0.545273,
+        "dplm2_650m_invfold": 0.909171,
+        "dplm2_650m_uncond": 0.710224,
+        "dplm2_650m_uncond_soft": 0.695105,
+        "dplm_150m_base": 0.780334,
+        "dplm_650m_base": 0.758927,
+        "evo_38m_base": 0.677758,
+        "evo_640m_qlfix": 0.665363,
+        "pg2_fulldist_clean": 0.670665,
+        "poet2_fulldist": 0.645004,
+        "poet2_homolog": 0.530255,
+        "poet2_struct": 0.659435,
+        "poet2_uncond": 0.792825,
+        "progen2_large_fulldist": 0.715558,
+        "progen2_xlarge_base": 0.671942,
+        "progen3_762m_fulldist": 0.712531,
+        "progen3_762m_uncond": 0.804906,
+        "protmamba_qlfix": 0.581181,
+        "rita_m_base": 0.821207,
+        "rita_xl_base": 0.79944,
+        "rita_xl_fulldist": 0.724518,
+        "zymctrl_base": 0.78918,
+        "zymctrl_fulldist": 0.710377
+      },
+      "per_stratum_fpr_at_bal1_mean": {
+        "DarkMatter_Metagenomic": 0.020798,
+        "Excised_Domains": 0.006887,
+        "Post2021_Temporal": 0.005713,
+        "Pre2021_InDist": 0.007121
+      }
+    },
+    "esm2_650m_lora": {
+      "cb_pauc2_bal_mean": 0.731625,
+      "cb_pauc2_bal_std": 0.006732,
+      "per_fold_pauc2_bal": [
+        0.724988,
+        0.738172,
+        0.723927,
+        0.730514,
+        0.740523
+      ],
+      "cb_tpr1_bal_mean": 0.495311,
+      "cb_tpr1_maxst_mean": 0.411467,
+      "neutral_19_mean": 0.711659,
+      "non_esm_23_mean": 0.715713,
+      "struct_pauc2_mean": 0.801762,
+      "homol_pauc2_mean": 0.554305,
+      "dark_fpr_mean": 0.022366,
+      "per_cell_pauc2_bal_mean": {
+        "ESM-3_Open": 0.891788,
+        "ESM-IF1": 0.706446,
+        "EvoDiff": 0.679066,
+        "ProtGPT2": 0.702258,
+        "ProteinMPNN": 0.90663,
+        "Saprot": 0.785962,
+        "dayhoff_170m_fulldist": 0.676533,
+        "dayhoff_170m_uncond": 0.835476,
+        "dayhoff_3b_homolog": 0.548438,
+        "dplm2_650m_invfold": 0.889996,
+        "dplm2_650m_uncond": 0.695808,
+        "dplm2_650m_uncond_soft": 0.683386,
+        "dplm_150m_base": 0.803935,
+        "dplm_650m_base": 0.76165,
+        "evo_38m_base": 0.700611,
+        "evo_640m_qlfix": 0.679198,
+        "pg2_fulldist_clean": 0.678226,
+        "poet2_fulldist": 0.657767,
+        "poet2_homolog": 0.529604,
+        "poet2_struct": 0.629753,
+        "poet2_uncond": 0.817015,
+        "progen2_large_fulldist": 0.713548,
+        "progen2_xlarge_base": 0.672587,
+        "progen3_762m_fulldist": 0.724486,
+        "progen3_762m_uncond": 0.829256,
+        "protmamba_qlfix": 0.584872,
+        "rita_m_base": 0.833533,
+        "rita_xl_base": 0.806436,
+        "rita_xl_fulldist": 0.729166,
+        "zymctrl_base": 0.803762,
+        "zymctrl_fulldist": 0.72318
+      },
+      "per_stratum_fpr_at_bal1_mean": {
+        "DarkMatter_Metagenomic": 0.022366,
+        "Excised_Domains": 0.003547,
+        "Post2021_Temporal": 0.004238,
+        "Pre2021_InDist": 0.010099
+      }
+    },
+    "progen3_3b_fr": {
+      "cb_pauc2_bal_mean": 0.678852,
+      "cb_pauc2_bal_std": 0.00188,
+      "per_fold_pauc2_bal": [
+        0.680478,
+        0.676896,
+        0.676328,
+        0.67966,
+        0.680897
+      ],
+      "cb_tpr1_bal_mean": 0.386469,
+      "cb_tpr1_maxst_mean": 0.334987,
+      "neutral_19_mean": 0.637624,
+      "non_esm_23_mean": 0.645749,
+      "struct_pauc2_mean": 0.775934,
+      "homol_pauc2_mean": 0.527662,
+      "dark_fpr_mean": 0.017958,
+      "per_cell_pauc2_bal_mean": {
+        "ESM-3_Open": 0.872815,
+        "ESM-IF1": 0.708699,
+        "EvoDiff": 0.56067,
+        "ProtGPT2": 0.635764,
+        "ProteinMPNN": 0.896281,
+        "Saprot": 0.731676,
+        "dayhoff_170m_fulldist": 0.57268,
+        "dayhoff_170m_uncond": 0.729414,
+        "dayhoff_3b_homolog": 0.523292,
+        "dplm2_650m_invfold": 0.85996,
+        "dplm2_650m_uncond": 0.780334,
+        "dplm2_650m_uncond_soft": 0.771411,
+        "dplm_150m_base": 0.737347,
+        "dplm_650m_base": 0.729928,
+        "evo_38m_base": 0.578945,
+        "evo_640m_qlfix": 0.560047,
+        "pg2_fulldist_clean": 0.590925,
+        "poet2_fulldist": 0.548188,
+        "poet2_homolog": 0.518191,
+        "poet2_struct": 0.58617,
+        "poet2_uncond": 0.701139,
+        "progen2_large_fulldist": 0.672635,
+        "progen2_xlarge_base": 0.672242,
+        "progen3_762m_fulldist": 0.618269,
+        "progen3_762m_uncond": 0.774232,
+        "protmamba_qlfix": 0.541504,
+        "rita_m_base": 0.745376,
+        "rita_xl_base": 0.743118,
+        "rita_xl_fulldist": 0.653713,
+        "zymctrl_base": 0.771352,
+        "zymctrl_fulldist": 0.658088
+      },
+      "per_stratum_fpr_at_bal1_mean": {
+        "DarkMatter_Metagenomic": 0.017958,
+        "Excised_Domains": 0.006468,
+        "Post2021_Temporal": 0.00387,
+        "Pre2021_InDist": 0.01191
+      }
+    },
+    "esmc_600m_fr": {
+      "cb_pauc2_bal_mean": 0.744857,
+      "cb_pauc2_bal_std": 0.007065,
+      "per_fold_pauc2_bal": [
+        0.739198,
+        0.747721,
+        0.736432,
+        0.744329,
+        0.756607
+      ],
+      "cb_tpr1_bal_mean": 0.520079,
+      "cb_tpr1_maxst_mean": 0.455887,
+      "neutral_19_mean": 0.716538,
+      "non_esm_23_mean": 0.723763,
+      "struct_pauc2_mean": 0.832132,
+      "homol_pauc2_mean": 0.560758,
+      "dark_fpr_mean": 0.020803,
+      "per_cell_pauc2_bal_mean": {
+        "ESM-3_Open": 0.899574,
+        "ESM-IF1": 0.750897,
+        "EvoDiff": 0.660447,
+        "ProtGPT2": 0.725808,
+        "ProteinMPNN": 0.943459,
+        "Saprot": 0.816318,
+        "dayhoff_170m_fulldist": 0.669478,
+        "dayhoff_170m_uncond": 0.833481,
+        "dayhoff_3b_homolog": 0.555759,
+        "dplm2_650m_invfold": 0.905404,
+        "dplm2_650m_uncond": 0.750773,
+        "dplm2_650m_uncond_soft": 0.756899,
+        "dplm_150m_base": 0.79123,
+        "dplm_650m_base": 0.772928,
+        "evo_38m_base": 0.682906,
+        "evo_640m_qlfix": 0.661033,
+        "pg2_fulldist_clean": 0.679734,
+        "poet2_fulldist": 0.642616,
+        "poet2_homolog": 0.537346,
+        "poet2_struct": 0.677139,
+        "poet2_uncond": 0.802737,
+        "progen2_large_fulldist": 0.743401,
+        "progen2_xlarge_base": 0.71997,
+        "progen3_762m_fulldist": 0.726723,
+        "progen3_762m_uncond": 0.842246,
+        "protmamba_qlfix": 0.58917,
+        "rita_m_base": 0.837836,
+        "rita_xl_base": 0.824454,
+        "rita_xl_fulldist": 0.735588,
+        "zymctrl_base": 0.825558,
+        "zymctrl_fulldist": 0.729664
+      },
+      "per_stratum_fpr_at_bal1_mean": {
+        "DarkMatter_Metagenomic": 0.020803,
+        "Excised_Domains": 0.006885,
+        "Post2021_Temporal": 0.005529,
+        "Pre2021_InDist": 0.007122
+      }
+    },
+    "esmc_600m_lora8": {
+      "cb_pauc2_bal_mean": 0.747217,
+      "cb_pauc2_bal_std": 0.005355,
+      "per_fold_pauc2_bal": [
+        0.747819,
+        0.743724,
+        0.741154,
+        0.7465,
+        0.756888
+      ],
+      "cb_tpr1_bal_mean": 0.519748,
+      "cb_tpr1_maxst_mean": 0.454157,
+      "neutral_19_mean": 0.71938,
+      "non_esm_23_mean": 0.726326,
+      "struct_pauc2_mean": 0.820896,
+      "homol_pauc2_mean": 0.563083,
+      "dark_fpr_mean": 0.021295,
+      "per_cell_pauc2_bal_mean": {
+        "ESM-3_Open": 0.909911,
+        "ESM-IF1": 0.728219,
+        "EvoDiff": 0.667494,
+        "ProtGPT2": 0.73555,
+        "ProteinMPNN": 0.925041,
+        "Saprot": 0.805822,
+        "dayhoff_170m_fulldist": 0.670848,
+        "dayhoff_170m_uncond": 0.846603,
+        "dayhoff_3b_homolog": 0.556879,
+        "dplm2_650m_invfold": 0.903775,
+        "dplm2_650m_uncond": 0.765544,
+        "dplm2_650m_uncond_soft": 0.751803,
+        "dplm_150m_base": 0.809831,
+        "dplm_650m_base": 0.783331,
+        "evo_38m_base": 0.690034,
+        "evo_640m_qlfix": 0.670535,
+        "pg2_fulldist_clean": 0.686364,
+        "poet2_fulldist": 0.648191,
+        "poet2_homolog": 0.536846,
+        "poet2_struct": 0.652609,
+        "poet2_uncond": 0.823317,
+        "progen2_large_fulldist": 0.737952,
+        "progen2_xlarge_base": 0.708276,
+        "progen3_762m_fulldist": 0.734275,
+        "progen3_762m_uncond": 0.85676,
+        "protmamba_qlfix": 0.595524,
+        "rita_m_base": 0.841984,
+        "rita_xl_base": 0.827061,
+        "rita_xl_fulldist": 0.740816,
+        "zymctrl_base": 0.818715,
+        "zymctrl_fulldist": 0.733812
+      },
+      "per_stratum_fpr_at_bal1_mean": {
+        "DarkMatter_Metagenomic": 0.021295,
+        "Excised_Domains": 0.006051,
+        "Post2021_Temporal": 0.006083,
+        "Pre2021_InDist": 0.006803
+      }
+    },
+    "esmc_600m_lora16": {
+      "cb_pauc2_bal_mean": 0.744875,
+      "cb_pauc2_bal_std": 0.003851,
+      "per_fold_pauc2_bal": [
+        0.74156,
+        0.746477,
+        0.74135,
+        0.743343,
+        0.751643
+      ],
+      "cb_tpr1_bal_mean": 0.519519,
+      "cb_tpr1_maxst_mean": 0.444788,
+      "neutral_19_mean": 0.719088,
+      "non_esm_23_mean": 0.725691,
+      "struct_pauc2_mean": 0.811706,
+      "homol_pauc2_mean": 0.563322,
+      "dark_fpr_mean": 0.022293,
+      "per_cell_pauc2_bal_mean": {
+        "ESM-3_Open": 0.900657,
+        "ESM-IF1": 0.714857,
+        "EvoDiff": 0.67329,
+        "ProtGPT2": 0.729268,
+        "ProteinMPNN": 0.913855,
+        "Saprot": 0.798343,
+        "dayhoff_170m_fulldist": 0.675937,
+        "dayhoff_170m_uncond": 0.84155,
+        "dayhoff_3b_homolog": 0.556881,
+        "dplm2_650m_invfold": 0.894062,
+        "dplm2_650m_uncond": 0.762034,
+        "dplm2_650m_uncond_soft": 0.75014,
+        "dplm_150m_base": 0.803759,
+        "dplm_650m_base": 0.776367,
+        "evo_38m_base": 0.696935,
+        "evo_640m_qlfix": 0.674304,
+        "pg2_fulldist_clean": 0.688683,
+        "poet2_fulldist": 0.655082,
+        "poet2_homolog": 0.536196,
+        "poet2_struct": 0.648464,
+        "poet2_uncond": 0.815291,
+        "progen2_large_fulldist": 0.735924,
+        "progen2_xlarge_base": 0.705015,
+        "progen3_762m_fulldist": 0.736907,
+        "progen3_762m_uncond": 0.850377,
+        "protmamba_qlfix": 0.59689,
+        "rita_m_base": 0.842485,
+        "rita_xl_base": 0.820148,
+        "rita_xl_fulldist": 0.74078,
+        "zymctrl_base": 0.8217,
+        "zymctrl_fulldist": 0.734934
+      },
+      "per_stratum_fpr_at_bal1_mean": {
+        "DarkMatter_Metagenomic": 0.022293,
+        "Excised_Domains": 0.005634,
+        "Post2021_Temporal": 0.006266,
+        "Pre2021_InDist": 0.006271
+      }
+    },
+    "esm2_3b_fr": {
+      "cb_pauc2_bal_mean": 0.741553,
+      "cb_pauc2_bal_std": 0.005103,
+      "per_fold_pauc2_bal": [
+        0.737802,
+        0.741442,
+        0.737723,
+        0.739404,
+        0.751394
+      ],
+      "cb_tpr1_bal_mean": 0.518587,
+      "cb_tpr1_maxst_mean": 0.438964,
+      "neutral_19_mean": 0.719656,
+      "non_esm_23_mean": 0.724677,
+      "struct_pauc2_mean": 0.833333,
+      "homol_pauc2_mean": 0.562576,
+      "dark_fpr_mean": 0.020727,
+      "per_cell_pauc2_bal_mean": {
+        "ESM-3_Open": 0.882308,
+        "ESM-IF1": 0.760491,
+        "EvoDiff": 0.676784,
+        "ProtGPT2": 0.744109,
+        "ProteinMPNN": 0.940283,
+        "Saprot": 0.815083,
+        "dayhoff_170m_fulldist": 0.690024,
+        "dayhoff_170m_uncond": 0.8182,
+        "dayhoff_3b_homolog": 0.554417,
+        "dplm2_650m_invfold": 0.897454,
+        "dplm2_650m_uncond": 0.742352,
+        "dplm2_650m_uncond_soft": 0.726361,
+        "dplm_150m_base": 0.763239,
+        "dplm_650m_base": 0.733282,
+        "evo_38m_base": 0.694638,
+        "evo_640m_qlfix": 0.6771,
+        "pg2_fulldist_clean": 0.703616,
+        "poet2_fulldist": 0.655568,
+        "poet2_homolog": 0.539523,
+        "poet2_struct": 0.704381,
+        "poet2_uncond": 0.7829,
+        "progen2_large_fulldist": 0.739221,
+        "progen2_xlarge_base": 0.718212,
+        "progen3_762m_fulldist": 0.733158,
+        "progen3_762m_uncond": 0.803517,
+        "protmamba_qlfix": 0.593789,
+        "rita_m_base": 0.81974,
+        "rita_xl_base": 0.805621,
+        "rita_xl_fulldist": 0.742693,
+        "zymctrl_base": 0.802445,
+        "zymctrl_fulldist": 0.727637
+      },
+      "per_stratum_fpr_at_bal1_mean": {
+        "DarkMatter_Metagenomic": 0.020727,
+        "Excised_Domains": 0.007096,
+        "Post2021_Temporal": 0.004791,
+        "Pre2021_InDist": 0.007865
+      }
+    },
+    "esm2_3b_lora4": {
+      "cb_pauc2_bal_mean": 0.755422,
+      "cb_pauc2_bal_std": 0.009056,
+      "per_fold_pauc2_bal": [
+        0.757659,
+        0.751217,
+        0.743631,
+        0.753534,
+        0.771068
+      ],
+      "cb_tpr1_bal_mean": 0.539633,
+      "cb_tpr1_maxst_mean": 0.452179,
+      "neutral_19_mean": 0.737786,
+      "non_esm_23_mean": 0.742729,
+      "struct_pauc2_mean": 0.817152,
+      "homol_pauc2_mean": 0.570714,
+      "dark_fpr_mean": 0.023068,
+      "per_cell_pauc2_bal_mean": {
+        "ESM-3_Open": 0.886059,
+        "ESM-IF1": 0.720125,
+        "EvoDiff": 0.716898,
+        "ProtGPT2": 0.752148,
+        "ProteinMPNN": 0.899293,
+        "Saprot": 0.82291,
+        "dayhoff_170m_fulldist": 0.712038,
+        "dayhoff_170m_uncond": 0.860917,
+        "dayhoff_3b_homolog": 0.564956,
+        "dplm2_650m_invfold": 0.892462,
+        "dplm2_650m_uncond": 0.716743,
+        "dplm2_650m_uncond_soft": 0.70985,
+        "dplm_150m_base": 0.809687,
+        "dplm_650m_base": 0.777473,
+        "evo_38m_base": 0.728282,
+        "evo_640m_qlfix": 0.713132,
+        "pg2_fulldist_clean": 0.720208,
+        "poet2_fulldist": 0.688137,
+        "poet2_homolog": 0.542222,
+        "poet2_struct": 0.682065,
+        "poet2_uncond": 0.835418,
+        "progen2_large_fulldist": 0.746068,
+        "progen2_xlarge_base": 0.718192,
+        "progen3_762m_fulldist": 0.756279,
+        "progen3_762m_uncond": 0.844302,
+        "protmamba_qlfix": 0.604965,
+        "rita_m_base": 0.85483,
+        "rita_xl_base": 0.827482,
+        "rita_xl_fulldist": 0.759946,
+        "zymctrl_base": 0.813345,
+        "zymctrl_fulldist": 0.741647
+      },
+      "per_stratum_fpr_at_bal1_mean": {
+        "DarkMatter_Metagenomic": 0.023068,
+        "Excised_Domains": 0.004383,
+        "Post2021_Temporal": 0.005897,
+        "Pre2021_InDist": 0.006908
+      }
+    },
+    "old_5way_sota": {
+      "cb_pauc2_bal_mean": 0.782344,
+      "cb_pauc2_bal_std": 0.007091,
+      "per_fold_pauc2_bal": [
+        0.780193,
+        0.783349,
+        0.769941,
+        0.789373,
+        0.788863
+      ],
+      "cb_tpr1_bal_mean": 0.594884,
+      "cb_tpr1_maxst_mean": 0.5097,
+      "neutral_19_mean": 0.754631,
+      "non_esm_23_mean": 0.761669,
+      "struct_pauc2_mean": 0.862534,
+      "homol_pauc2_mean": 0.568418,
+      "dark_fpr_mean": 0.025702,
+      "per_cell_pauc2_bal_mean": {
+        "ESM-3_Open": 0.945448,
+        "ESM-IF1": 0.787942,
+        "EvoDiff": 0.71916,
+        "ProtGPT2": 0.765307,
+        "ProteinMPNN": 0.965576,
+        "Saprot": 0.841706,
+        "dayhoff_170m_fulldist": 0.713196,
+        "dayhoff_170m_uncond": 0.887037,
+        "dayhoff_3b_homolog": 0.562839,
+        "dplm2_650m_invfold": 0.938827,
+        "dplm2_650m_uncond": 0.778044,
+        "dplm2_650m_uncond_soft": 0.774971,
+        "dplm_150m_base": 0.849749,
+        "dplm_650m_base": 0.817598,
+        "evo_38m_base": 0.740451,
+        "evo_640m_qlfix": 0.71812,
+        "pg2_fulldist_clean": 0.720103,
+        "poet2_fulldist": 0.694208,
+        "poet2_homolog": 0.542014,
+        "poet2_struct": 0.695705,
+        "poet2_uncond": 0.866141,
+        "progen2_large_fulldist": 0.783459,
+        "progen2_xlarge_base": 0.740706,
+        "progen3_762m_fulldist": 0.776891,
+        "progen3_762m_uncond": 0.879329,
+        "protmamba_qlfix": 0.600401,
+        "rita_m_base": 0.88523,
+        "rita_xl_base": 0.866799,
+        "rita_xl_fulldist": 0.784972,
+        "zymctrl_base": 0.837592,
+        "zymctrl_fulldist": 0.773146
+      },
+      "per_stratum_fpr_at_bal1_mean": {
+        "DarkMatter_Metagenomic": 0.025702,
+        "Excised_Domains": 0.00313,
+        "Post2021_Temporal": 0.004974,
+        "Pre2021_InDist": 0.006591
+      }
+    },
+    "sota_5way_esm2_3b": {
+      "cb_pauc2_bal_mean": 0.797184,
+      "cb_pauc2_bal_std": 0.007299,
+      "per_fold_pauc2_bal": [
+        0.798349,
+        0.793481,
+        0.785344,
+        0.802398,
+        0.806347
+      ],
+      "cb_tpr1_bal_mean": 0.623471,
+      "cb_tpr1_maxst_mean": 0.532798,
+      "neutral_19_mean": 0.769781,
+      "non_esm_23_mean": 0.777475,
+      "struct_pauc2_mean": 0.875427,
+      "homol_pauc2_mean": 0.576624,
+      "dark_fpr_mean": 0.025698,
+      "per_cell_pauc2_bal_mean": {
+        "ESM-3_Open": 0.949319,
+        "ESM-IF1": 0.802011,
+        "EvoDiff": 0.738149,
+        "ProtGPT2": 0.78939,
+        "ProteinMPNN": 0.970791,
+        "Saprot": 0.861255,
+        "dayhoff_170m_fulldist": 0.735105,
+        "dayhoff_170m_uncond": 0.898092,
+        "dayhoff_3b_homolog": 0.570674,
+        "dplm2_650m_invfold": 0.941834,
+        "dplm2_650m_uncond": 0.798838,
+        "dplm2_650m_uncond_soft": 0.79746,
+        "dplm_150m_base": 0.85462,
+        "dplm_650m_base": 0.825443,
+        "evo_38m_base": 0.75844,
+        "evo_640m_qlfix": 0.736217,
+        "pg2_fulldist_clean": 0.744808,
+        "poet2_fulldist": 0.710873,
+        "poet2_homolog": 0.548374,
+        "poet2_struct": 0.72735,
+        "poet2_uncond": 0.874609,
+        "progen2_large_fulldist": 0.801696,
+        "progen2_xlarge_base": 0.768663,
+        "progen3_762m_fulldist": 0.795558,
+        "progen3_762m_uncond": 0.890162,
+        "protmamba_qlfix": 0.610825,
+        "rita_m_base": 0.895433,
+        "rita_xl_base": 0.880324,
+        "rita_xl_fulldist": 0.800762,
+        "zymctrl_base": 0.846609,
+        "zymctrl_fulldist": 0.789012
+      },
+      "per_stratum_fpr_at_bal1_mean": {
+        "DarkMatter_Metagenomic": 0.025698,
+        "Excised_Domains": 0.003548,
+        "Post2021_Temporal": 0.004791,
+        "Pre2021_InDist": 0.006272
+      }
+    }
+  },
+  "fold0_generalization_7proto": {
+    "loao_Dayhoff": {
+      "progen3_3b_fr": {
+        "cb_pauc2_bal": 0.600424,
+        "cb_tpr1_bal": 0.233275
+      },
+      "esmc_600m_fr": {
+        "cb_pauc2_bal": 0.664684,
+        "cb_tpr1_bal": 0.361681
+      },
+      "esmc_600m_lora8": {
+        "cb_pauc2_bal": 0.680994,
+        "cb_tpr1_bal": 0.385661
+      },
+      "esm2_3b_fr": {
+        "cb_pauc2_bal": 0.665054,
+        "cb_tpr1_bal": 0.366396
+      },
+      "esm2_3b_lora4": {
+        "cb_pauc2_bal": 0.697615,
+        "cb_tpr1_bal": 0.425028
+      },
+      "sota_5way": {
+        "n_arms": 5,
+        "cb_pauc2_bal": 0.717578,
+        "cb_tpr1_bal": 0.463669,
+        "cb_tpr1_maxst": 0.36547,
+        "dark_fpr": 0.027295
+      }
+    },
+    "loao_EvoDiff": {
+      "progen3_3b_fr": {
+        "cb_pauc2_bal": 0.561584,
+        "cb_tpr1_bal": 0.134857
+      },
+      "esmc_600m_fr": {
+        "cb_pauc2_bal": 0.643755,
+        "cb_tpr1_bal": 0.334418
+      },
+      "esmc_600m_lora8": {
+        "cb_pauc2_bal": 0.663361,
+        "cb_tpr1_bal": 0.361668
+      },
+      "esm2_3b_fr": {
+        "cb_pauc2_bal": 0.650932,
+        "cb_tpr1_bal": 0.313223
+      },
+      "esm2_3b_lora4": {
+        "cb_pauc2_bal": 0.693539,
+        "cb_tpr1_bal": 0.412885
+      },
+      "sota_5way": {
+        "n_arms": 5,
+        "cb_pauc2_bal": 0.72528,
+        "cb_tpr1_bal": 0.487386,
+        "cb_tpr1_maxst": 0.344266,
+        "dark_fpr": 0.026941
+      }
+    },
+    "loao_PoET-2": {
+      "progen3_3b_fr": {
+        "cb_pauc2_bal": 0.57979,
+        "cb_tpr1_bal": 0.176638
+      },
+      "esmc_600m_fr": {
+        "cb_pauc2_bal": 0.632414,
+        "cb_tpr1_bal": 0.28441
+      },
+      "esmc_600m_lora8": {
+        "cb_pauc2_bal": 0.64245,
+        "cb_tpr1_bal": 0.310272
+      },
+      "esm2_3b_fr": {
+        "cb_pauc2_bal": 0.645355,
+        "cb_tpr1_bal": 0.320964
+      },
+      "esm2_3b_lora4": {
+        "cb_pauc2_bal": 0.660387,
+        "cb_tpr1_bal": 0.339324
+      },
+      "sota_5way": {
+        "n_arms": 5,
+        "cb_pauc2_bal": 0.686365,
+        "cb_tpr1_bal": 0.40879,
+        "cb_tpr1_maxst": 0.284797,
+        "dark_fpr": 0.026941
+      }
+    },
+    "loao_ProtMamba": {
+      "progen3_3b_fr": {
+        "cb_pauc2_bal": 0.541484,
+        "cb_tpr1_bal": 0.099052
+      },
+      "esmc_600m_fr": {
+        "cb_pauc2_bal": 0.57407,
+        "cb_tpr1_bal": 0.172813
+      },
+      "esmc_600m_lora8": {
+        "cb_pauc2_bal": 0.577957,
+        "cb_tpr1_bal": 0.170706
+      },
+      "esm2_3b_fr": {
+        "cb_pauc2_bal": 0.577373,
+        "cb_tpr1_bal": 0.173867
+      },
+      "esm2_3b_lora4": {
+        "cb_pauc2_bal": 0.590482,
+        "cb_tpr1_bal": 0.19705
+      },
+      "sota_5way": {
+        "n_arms": 5,
+        "cb_pauc2_bal": 0.596296,
+        "cb_tpr1_bal": 0.218124,
+        "cb_tpr1_maxst": 0.149631,
+        "dark_fpr": 0.026586
+      }
+    },
+    "lofo_esm_lineage_strict": {
+      "progen3_3b_fr": {
+        "cb_pauc2_bal": 0.628806,
+        "cb_tpr1_bal": 0.275887
+      },
+      "esmc_600m_fr": {
+        "cb_pauc2_bal": 0.650651,
+        "cb_tpr1_bal": 0.32989
+      },
+      "esmc_600m_lora8": {
+        "cb_pauc2_bal": 0.671023,
+        "cb_tpr1_bal": 0.379385
+      },
+      "esm2_3b_fr": {
+        "cb_pauc2_bal": 0.635885,
+        "cb_tpr1_bal": 0.295256
+      },
+      "esm2_3b_lora4": {
+        "cb_pauc2_bal": 0.648738,
+        "cb_tpr1_bal": 0.322425
+      },
+      "sota_5way": {
+        "n_arms": 5,
+        "cb_pauc2_bal": 0.696851,
+        "cb_tpr1_bal": 0.425995,
+        "cb_tpr1_maxst": 0.298246,
+        "dark_fpr": 0.028713
+      }
+    },
+    "lofo_progen_lineage_strict": {
+      "progen3_3b_fr": {
+        "cb_pauc2_bal": 0.652097,
+        "cb_tpr1_bal": 0.341054
+      },
+      "esmc_600m_fr": {
+        "cb_pauc2_bal": 0.728192,
+        "cb_tpr1_bal": 0.486135
+      },
+      "esmc_600m_lora8": {
+        "cb_pauc2_bal": 0.737152,
+        "cb_tpr1_bal": 0.505645
+      },
+      "esm2_3b_fr": {
+        "cb_pauc2_bal": 0.719965,
+        "cb_tpr1_bal": 0.46506
+      },
+      "esm2_3b_lora4": {
+        "cb_pauc2_bal": 0.736625,
+        "cb_tpr1_bal": 0.513411
+      },
+      "sota_5way": {
+        "n_arms": 5,
+        "cb_pauc2_bal": 0.778664,
+        "cb_tpr1_bal": 0.589096,
+        "cb_tpr1_maxst": 0.472288,
+        "dark_fpr": 0.029068
+      }
+    },
+    "loco_homolog_strict": {
+      "progen3_3b_fr": {
+        "cb_pauc2_bal": 0.522394,
+        "cb_tpr1_bal": 0.056555
+      },
+      "esmc_600m_fr": {
+        "cb_pauc2_bal": 0.542184,
+        "cb_tpr1_bal": 0.095276
+      },
+      "esm2_3b_fr": {
+        "cb_pauc2_bal": 0.54463,
+        "cb_tpr1_bal": 0.102242
+      },
+      "esm2_3b_lora4": {
+        "cb_pauc2_bal": 0.547807,
+        "cb_tpr1_bal": 0.107558
+      },
+      "sota_5way": {
+        "n_arms": 4,
+        "cb_pauc2_bal": 0.555527,
+        "cb_tpr1_bal": 0.129487,
+        "cb_tpr1_maxst": 0.077534,
+        "dark_fpr": 0.02765
+      }
+    }
+  },
+  "arm_files": {
+    "esm2_650m_frozen": [
+      "arms/esm2_650m_frozen/factorial_report.txt",
+      "arms/esm2_650m_frozen/factorial_summary.json",
+      "arms/esm2_650m_frozen/oof_predictions_head_2x2.tsv"
+    ],
+    "esm2_650m_lora": [
+      "arms/esm2_650m_lora/sweep_report.txt",
+      "arms/esm2_650m_lora/sweep_summary.json",
+      "arms/esm2_650m_lora/oof_predictions_esm2_v44.tsv"
+    ],
+    "progen3_3b_frozen": [
+      "arms/progen3_3b_frozen/factorial_report.txt",
+      "arms/progen3_3b_frozen/factorial_summary.json",
+      "arms/progen3_3b_frozen/oof_predictions_head_2x2.tsv",
+      "arms/progen3_3b_frozen/comparison_vs_esm2_report.txt",
+      "arms/progen3_3b_frozen/comparison_vs_esm2_summary.json"
+    ],
+    "esmc_600m_frozen": [
+      "arms/esmc_600m_frozen/factorial_report.txt",
+      "arms/esmc_600m_frozen/factorial_summary.json",
+      "arms/esmc_600m_frozen/oof_predictions_head_2x2.tsv"
+    ],
+    "esmc_600m_lora": [
+      "arms/esmc_600m_lora/sweep_report.txt",
+      "arms/esmc_600m_lora/sweep_summary.json",
+      "arms/esmc_600m_lora/oof_predictions_esmc_lora_v44.tsv"
+    ],
+    "esm2_3b_frozen": [
+      "arms/esm2_3b_frozen/factorial_report.txt",
+      "arms/esm2_3b_frozen/factorial_summary.json",
+      "arms/esm2_3b_frozen/oof_predictions_head_2x2.tsv"
+    ],
+    "esm2_3b_lora": [
+      "arms/esm2_3b_lora/sweep_report.txt",
+      "arms/esm2_3b_lora/sweep_summary.json",
+      "arms/esm2_3b_lora/oof_predictions_esm2_3b_lora_v44.tsv"
+    ],
+    "ankh3_lora_pilot": [
+      "arms/ankh3_lora_pilot/sweep_report.txt",
+      "arms/ankh3_lora_pilot/sweep_summary.json",
+      "arms/ankh3_lora_pilot/oof_predictions_ankh3_v44.tsv"
+    ],
+    "progen3_lora_pilot": [
+      "arms/progen3_lora_pilot/sweep_report.txt",
+      "arms/progen3_lora_pilot/sweep_summary.json",
+      "arms/progen3_lora_pilot/oof_predictions_progen3_lora_v44.tsv"
+    ]
+  }
+}
