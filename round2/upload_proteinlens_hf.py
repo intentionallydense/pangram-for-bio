@@ -40,7 +40,7 @@ COLLECTION_NAMESPACE = "sylvestris"
 COLLECTION_TITLE = "ProteinLens v4.4"
 COLLECTION_DESC = (
     "Cross-paradigm synthetic protein detectors (ESM-2 3B, ESMC-600M, ProGen3-3B, ESM-2 650M) "
-    "and full 5-fold CV + 7-protocol zero-shot evaluation archive (5-Way SOTA CB pAUC@2% = 0.7972)."
+    "& v4.4 5-fold / 7-gen eval archive (0.7972 SOTA)."
 )
 COLLECTION_ITEMS: List[Tuple[str, str, str]] = [
     ("sylvestris/proteinlens-esm2-3b-v44", "model", "Flagship ESM-2 3B (Frozen + LoRA r=4; 0.7972 5-Way SOTA)"),
@@ -55,6 +55,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Upload ProteinLens v4.4 releases to HuggingFace (private by default).")
     ap.add_argument("--dry-run", action="store_true", help="Verify local release dirs and print planned actions only.")
     ap.add_argument("--public", action="store_true", help="Create repos/collection as public instead of private.")
+    ap.add_argument("--collection-only", action="store_true", help="Skip folder uploads and only create/update the HF Collection.")
     args = ap.parse_args()
     is_private = not args.public
 
@@ -78,18 +79,19 @@ def main() -> None:
     from huggingface_hub import HfApi
 
     api = HfApi(token=token)
-    for repo_id, repo_type, local_dir, commit_msg in UPLOAD_TARGETS:
-        print(f"[upload] ensuring {repo_type} repo {repo_id} (private={is_private})...", flush=True)
-        api.create_repo(repo_id=repo_id, repo_type=repo_type, private=is_private, exist_ok=True)
-        print(f"[upload] uploading {local_dir.name} -> {repo_id}...", flush=True)
-        api.upload_folder(
-            repo_id=repo_id,
-            repo_type=repo_type,
-            folder_path=str(local_dir),
-            commit_message=commit_msg,
-            ignore_patterns=["__pycache__/*", "*.pyc", ".DS_Store"],
-        )
-        print(f"[upload] DONE {repo_id}", flush=True)
+    if not args.collection_only:
+        for repo_id, repo_type, local_dir, commit_msg in UPLOAD_TARGETS:
+            print(f"[upload] ensuring {repo_type} repo {repo_id} (private={is_private})...", flush=True)
+            api.create_repo(repo_id=repo_id, repo_type=repo_type, private=is_private, exist_ok=True)
+            print(f"[upload] uploading {local_dir.name} -> {repo_id}...", flush=True)
+            api.upload_folder(
+                repo_id=repo_id,
+                repo_type=repo_type,
+                folder_path=str(local_dir),
+                commit_message=commit_msg,
+                ignore_patterns=["__pycache__/*", "*.pyc", ".DS_Store"],
+            )
+            print(f"[upload] DONE {repo_id}", flush=True)
 
     print(f"[collection] creating/updating '{COLLECTION_TITLE}' in namespace '{COLLECTION_NAMESPACE}'...", flush=True)
     col = api.create_collection(
