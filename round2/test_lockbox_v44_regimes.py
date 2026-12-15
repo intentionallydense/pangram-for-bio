@@ -228,14 +228,26 @@ def test_generator_long_lengths_and_consistency() -> None:
     assert pilot_cells_got == pilot_cells_exp, f"Track 1 pilot cell mismatch: {pilot_cells_got} != {pilot_cells_exp}"
     print(f"[PASS] 11. assemble_manifest parses all {len(pilot_cells_got)} Track-1 pilot orig_cell names identically to spec")
 
-    # 12. Shell syntax check on all Vast runner scripts
+    # 12. Verify ev._load_module loads ALL 4 release inference scripts cleanly (including @dataclass in esmc)
+    rel_dir = PROJECT_DIR / "releases"
+    for tag, sub, script, cls in (
+        ("esm2_3b", "proteinlens-esm2-3b-v44", "infer_proteinlens_esm2_3b.py", "ProteinLensESM2_3B"),
+        ("esmc_600m", "proteinlens-esmc-600m-v44", "infer_proteinlens_esmc.py", "ProteinLensESMC"),
+        ("esm2_650m", "proteinlens-esm2-650m-v44", "infer_proteinlens.py", "ProteinLensESM2"),
+        ("progen3_3b", "proteinlens-progen3-3b-v44", "infer_proteinlens_progen3.py", "ProteinLensProGen3"),
+    ):
+        mod = ev._load_module(f"test_mod_{tag}", rel_dir / sub / script)
+        assert hasattr(mod, cls), f"{script} missing class {cls}"
+    print("[PASS] 12. ev._load_module cleanly imports all 4 release inference scripts")
+
+    # 13. Shell syntax check on all Vast runner scripts
     for sh in sorted((PROJECT_DIR / "vast").glob("lockbox_v44_regimes_*.sh")):
         subprocess.run(["bash", "-n", str(sh)], check=True)
-    print("[PASS] 12. bash -n syntax check passed on all vast/lockbox_v44_regimes_*.sh scripts")
+    print("[PASS] 13. bash -n syntax check passed on all vast/lockbox_v44_regimes_*.sh scripts")
 
 
 if __name__ == "__main__":
     test_lockbox_inputs_and_zero_overlap()
     test_preprocess_and_metric_parity()
     test_generator_long_lengths_and_consistency()
-    print("\nALL 12 LOCKBOX TESTS PASSED!")
+    print("\nALL 13 LOCKBOX TESTS PASSED!")

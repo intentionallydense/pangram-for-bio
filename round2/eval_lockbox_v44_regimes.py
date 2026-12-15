@@ -153,6 +153,7 @@ def _load_module(name: str, py_path: Path):
     spec = importlib.util.spec_from_file_location(name, str(py_path))
     assert spec and spec.loader
     mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
     # Ensure release dir is on sys.path for construct_normalizer import
     rdir = str(py_path.parent)
     if rdir not in sys.path:

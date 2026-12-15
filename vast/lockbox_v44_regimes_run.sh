@@ -140,7 +140,7 @@ echo "[lockbox-run] SSH READY: root@${host}:${port} (instance=${INSTANCE_ID})"
 
 $RSH "root@${host}" "mkdir -p ${REMOTE_ROOT}/round2/v4_split ${REMOTE_ROOT}/round2/.natural_build ${REMOTE_ROOT}/round2/repos_cache ${REMOTE_LOCKBOX_DIR} ${REMOTE_ROOT}/releases"
 
-echo "[lockbox-run] staging scripts, lockbox inputs, v4.4 ref, viral refs, dplm repo, and 4 model releases..."
+echo "[lockbox-run] staging scripts, lockbox inputs, and 4 model releases (LOCKBOX_EVAL_ONLY=${LOCKBOX_EVAL_ONLY:-0})..."
 rsync -az -e "$RSH" \
   "${PROJECT_DIR}/round2/common.py" \
   "${PROJECT_DIR}/round2/construct_normalizer.py" \
@@ -148,15 +148,17 @@ rsync -az -e "$RSH" \
   "${PROJECT_DIR}/round2/eval_lockbox_v44_regimes.py" \
   "root@${host}:${REMOTE_ROOT}/round2/"
 
-rsync -az -e "$RSH" --exclude 'pdbs/' --exclude 'lockbox_remote.log' --exclude 'vast_lockbox_*' \
+rsync -az -e "$RSH" --exclude 'pdbs/' --exclude 'lockbox_remote.log*' --exclude 'vast_lockbox_*' \
   "${LOCAL_LOCKBOX_DIR}/" "root@${host}:${REMOTE_LOCKBOX_DIR}/"
 
-rsync -az -e "$RSH" "${V4_SPLIT_DIR}/v4_sequences.tsv" "root@${host}:${REMOTE_ROOT}/round2/v4_split/"
-rsync -az -e "$RSH" \
-  "${PROJECT_DIR}/round2/.natural_build/viral_ref_sprot_clean.fasta" \
-  "${PROJECT_DIR}/round2/.natural_build/viral_ref_large_nr90.fasta" \
-  "root@${host}:${REMOTE_ROOT}/round2/.natural_build/"
-rsync -az -e "$RSH" --exclude '.git/' "${PROJECT_DIR}/round2/repos_cache/dplm" "root@${host}:${REMOTE_ROOT}/round2/repos_cache/"
+if [ "${LOCKBOX_EVAL_ONLY:-0}" != "1" ]; then
+  rsync -az -e "$RSH" "${V4_SPLIT_DIR}/v4_sequences.tsv" "root@${host}:${REMOTE_ROOT}/round2/v4_split/"
+  rsync -az -e "$RSH" \
+    "${PROJECT_DIR}/round2/.natural_build/viral_ref_sprot_clean.fasta" \
+    "${PROJECT_DIR}/round2/.natural_build/viral_ref_large_nr90.fasta" \
+    "root@${host}:${REMOTE_ROOT}/round2/.natural_build/"
+  rsync -az -e "$RSH" --exclude '.git/' "${PROJECT_DIR}/round2/repos_cache/dplm" "root@${host}:${REMOTE_ROOT}/round2/repos_cache/"
+fi
 
 # Stage the 4 released model dirs (scripts + checkpoints only; skip eval/ TSVs to save transfer time)
 for rel in proteinlens-esm2-3b-v44 proteinlens-esmc-600m-v44 proteinlens-progen3-3b-v44 proteinlens-esm2-650m-v44; do
@@ -167,7 +169,7 @@ done
 rsync -az -e "$RSH" "${PROJECT_DIR}/vast/lockbox_v44_regimes_remote.sh" "root@${host}:${REMOTE_ROOT}/"
 
 echo "[lockbox-run] launching detached remote job at $(date -u +%FT%TZ)..."
-$RSH -n "root@${host}" "chmod +x ${REMOTE_ROOT}/lockbox_v44_regimes_remote.sh && setsid env LOCKBOX_TARGET_N=${LOCKBOX_TARGET_N} LOCKBOX_CELLS=${LOCKBOX_CELLS} bash ${REMOTE_ROOT}/lockbox_v44_regimes_remote.sh > ${REMOTE_ROOT}/remote.log 2>&1 < /dev/null &"
+$RSH -n "root@${host}" "chmod +x ${REMOTE_ROOT}/lockbox_v44_regimes_remote.sh && setsid -f env LOCKBOX_TARGET_N=${LOCKBOX_TARGET_N} LOCKBOX_CELLS=${LOCKBOX_CELLS} LOCKBOX_EVAL_ONLY=${LOCKBOX_EVAL_ONLY:-0} bash ${REMOTE_ROOT}/lockbox_v44_regimes_remote.sh > ${REMOTE_ROOT}/remote.log 2>&1 < /dev/null"
 
 ssh_fail_streak=0
 tick=0
