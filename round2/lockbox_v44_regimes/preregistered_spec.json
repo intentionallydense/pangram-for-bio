@@ -1,0 +1,311 @@
+{
+  "spec_version": "lockbox_v44_regimes_v1",
+  "created_utc": "2026-12-15T15:38:47Z",
+  "v44_split_sha256": "cbdd01a5dedb3ea1af9c770485ee83ab41ca97f992ef5ba0ae4eac469720715d",
+  "seed": 44001,
+  "mmseqs_exclusion_standard": {
+    "alignment_mode": 3,
+    "sensitivity_v44": 7.5,
+    "sensitivity_viral_sprot": 7.5,
+    "sensitivity_viral_nr90": 5.7,
+    "evalue": 0.05,
+    "min_fident": 0.25,
+    "min_max_cov": 0.3,
+    "internal_cluster_id": 0.3
+  },
+  "frozen_ensembles": {
+    "sota_5way_z": {
+      "esm2_3b_fr_z": 0.2,
+      "esm2_3b_lora4_z": 0.25,
+      "progen3_3b_fr_z": 0.15,
+      "esmc_600m_fr_z": 0.2,
+      "esmc_600m_lora8_z": 0.2
+    },
+    "old_5way_z": {
+      "esm2_650m_fr_z": 0.2,
+      "esm2_650m_lora_z": 0.25,
+      "progen3_3b_fr_z": 0.15,
+      "esmc_600m_fr_z": 0.2,
+      "esmc_600m_lora8_z": 0.2
+    }
+  },
+  "frozen_v44_oof_thresholds": {
+    "esm2_650m_fr_z": {
+      "v44_oof_bal_q99": 2.769916,
+      "v44_oof_bal_q98": 2.396662,
+      "v44_per_fold_q99_mean": 2.768964,
+      "v44_per_fold_q99_std": 0.130527,
+      "n_v44_oof_bg_nat": 33712
+    },
+    "esm2_650m_lora_z": {
+      "v44_oof_bal_q99": 2.275564,
+      "v44_oof_bal_q98": 1.983356,
+      "v44_per_fold_q99_mean": 2.257479,
+      "v44_per_fold_q99_std": 0.070981,
+      "n_v44_oof_bg_nat": 33712
+    },
+    "progen3_3b_fr_z": {
+      "v44_oof_bal_q99": 2.577725,
+      "v44_oof_bal_q98": 2.184507,
+      "v44_per_fold_q99_mean": 2.585791,
+      "v44_per_fold_q99_std": 0.10944,
+      "n_v44_oof_bg_nat": 33712
+    },
+    "esmc_600m_fr_z": {
+      "v44_oof_bal_q99": 2.937049,
+      "v44_oof_bal_q98": 2.495492,
+      "v44_per_fold_q99_mean": 2.927148,
+      "v44_per_fold_q99_std": 0.064207,
+      "n_v44_oof_bg_nat": 33712
+    },
+    "esmc_600m_lora8_z": {
+      "v44_oof_bal_q99": 2.358734,
+      "v44_oof_bal_q98": 2.071677,
+      "v44_per_fold_q99_mean": 2.354841,
+      "v44_per_fold_q99_std": 0.035053,
+      "n_v44_oof_bg_nat": 33712
+    },
+    "esm2_3b_fr_z": {
+      "v44_oof_bal_q99": 2.898394,
+      "v44_oof_bal_q98": 2.494289,
+      "v44_per_fold_q99_mean": 2.883104,
+      "v44_per_fold_q99_std": 0.110775,
+      "n_v44_oof_bg_nat": 33712
+    },
+    "esm2_3b_lora4_z": {
+      "v44_oof_bal_q99": 2.304401,
+      "v44_oof_bal_q98": 2.002089,
+      "v44_per_fold_q99_mean": 2.304254,
+      "v44_per_fold_q99_std": 0.058259,
+      "n_v44_oof_bg_nat": 33712
+    },
+    "sota_5way_z": {
+      "v44_oof_bal_q99": 2.116277,
+      "v44_oof_bal_q98": 1.823502,
+      "v44_per_fold_q99_mean": 2.105198,
+      "v44_per_fold_q99_std": 0.075641,
+      "n_v44_oof_bg_nat": 33712
+    },
+    "old_5way_z": {
+      "v44_oof_bal_q99": 2.11524,
+      "v44_oof_bal_q98": 1.843757,
+      "v44_per_fold_q99_mean": 2.104362,
+      "v44_per_fold_q99_std": 0.050568,
+      "n_v44_oof_bg_nat": 33712
+    }
+  },
+  "tracks": {
+    "track1_pilot_clean_lt25": {
+      "description": "Strict <25%-ID non-viral subset of 19 untouched Round-2 generation pilot cells",
+      "n_total": 1295,
+      "per_cell_counts": {
+        "esm3_condtrack": 8,
+        "esm3_fewsteps": 9,
+        "esm3_t710": 7,
+        "evo_base": 189,
+        "evo_order_entropy": 185,
+        "evo_scaffold": 142,
+        "evo_temp08": 186,
+        "if1_partial": 12,
+        "if1_t68": 23,
+        "mpnn_bbnoise": 21,
+        "mpnn_partial": 12,
+        "mpnn_t35": 17,
+        "mpnn_v002": 21,
+        "mpnn_v030": 21,
+        "pg2_base": 139,
+        "pg2_primed": 123,
+        "pg2_reppen_off": 129,
+        "sap_iter": 27,
+        "sap_t68": 24
+      }
+    },
+    "track2_fresh_regimes_50_500": {
+      "description": "10 fresh held-out decoding & conditioning regime cells in [50..500] aa (target N=300/cell)",
+      "target_n_per_cell": 300,
+      "cells": [
+        {
+          "cell": "progen3_762m_lowT",
+          "model": "Profluent-Bio/progen3-762m",
+          "regime": "uncond_T0.75_p0.90",
+          "len_range": [
+            50,
+            500
+          ]
+        },
+        {
+          "cell": "progen3_762m_highT",
+          "model": "Profluent-Bio/progen3-762m",
+          "regime": "uncond_T1.15_p0.98",
+          "len_range": [
+            50,
+            500
+          ]
+        },
+        {
+          "cell": "progen3_762m_infill50",
+          "model": "Profluent-Bio/progen3-762m",
+          "regime": "glm_infill_50pct_T1.0_p0.95",
+          "len_range": [
+            100,
+            480
+          ]
+        },
+        {
+          "cell": "progen2_large_lowT",
+          "model": "hugohrban/progen2-large",
+          "regime": "uncond_T0.75_p0.90",
+          "len_range": [
+            50,
+            500
+          ]
+        },
+        {
+          "cell": "progen2_large_highT",
+          "model": "hugohrban/progen2-large",
+          "regime": "uncond_T1.15_p0.98",
+          "len_range": [
+            50,
+            500
+          ]
+        },
+        {
+          "cell": "rita_xl_lowT",
+          "model": "lightonai/RITA_xl",
+          "regime": "uncond_T0.75_p0.90",
+          "len_range": [
+            50,
+            500
+          ]
+        },
+        {
+          "cell": "dplm_650m_fewsteps",
+          "model": "airkingbd/dplm_650m",
+          "regime": "uncond_steps25",
+          "len_range": [
+            50,
+            500
+          ]
+        },
+        {
+          "cell": "mpnn_fresh_t01",
+          "model": "ProteinMPNN_v_48_020",
+          "regime": "invfold_T0.1_rec_lt0.90",
+          "len_range": [
+            80,
+            480
+          ]
+        },
+        {
+          "cell": "mpnn_fresh_partial50",
+          "model": "ProteinMPNN_v_48_020",
+          "regime": "partial50_fixed_T0.2",
+          "len_range": [
+            80,
+            480
+          ]
+        },
+        {
+          "cell": "esm_if1_fresh_t02",
+          "model": "esm_if1_gvp4_t16_142M_UR50",
+          "regime": "invfold_T0.2_rec_lt0.90",
+          "len_range": [
+            80,
+            480
+          ]
+        }
+      ]
+    },
+    "track3_long_501_950": {
+      "description": "6 fresh >500 aa length-extrapolation cells in [501..950] aa (target N=300/cell), evaluated at BOTH MAX_LEN=512 and MAX_LEN=1022",
+      "target_n_per_cell": 300,
+      "eval_max_lens": [
+        512,
+        1022
+      ],
+      "cells": [
+        {
+          "cell": "long_progen3_762m",
+          "model": "Profluent-Bio/progen3-762m",
+          "regime": "uncond_T1.0_p0.95_long",
+          "len_range": [
+            501,
+            950
+          ]
+        },
+        {
+          "cell": "long_progen2_large",
+          "model": "hugohrban/progen2-large",
+          "regime": "uncond_T1.0_p0.95_long",
+          "len_range": [
+            501,
+            950
+          ]
+        },
+        {
+          "cell": "long_protgpt2",
+          "model": "nferruz/ProtGPT2",
+          "regime": "uncond_T1.0_k950_rp1.2_long",
+          "len_range": [
+            501,
+            950
+          ]
+        },
+        {
+          "cell": "long_dplm_650m",
+          "model": "airkingbd/dplm_650m",
+          "regime": "uncond_steps200_long",
+          "len_range": [
+            501,
+            950
+          ]
+        },
+        {
+          "cell": "long_mpnn_struct",
+          "model": "ProteinMPNN_v_48_020",
+          "regime": "invfold_T0.2_0.3_long_rec_lt0.90",
+          "len_range": [
+            501,
+            950
+          ]
+        },
+        {
+          "cell": "long_esm_if1_struct",
+          "model": "esm_if1_gvp4_t16_142M_UR50",
+          "regime": "invfold_T0.3_0.5_long_rec_lt0.90",
+          "len_range": [
+            501,
+            950
+          ]
+        }
+      ]
+    }
+  },
+  "natural_controls": {
+    "nat_inrange_50_500": {
+      "n_total": 3000,
+      "by_stratum": {
+        "Pre2021_InDist": 1000,
+        "Post2021_Temporal": 1000,
+        "DarkMatter_Metagenomic": 1000
+      }
+    },
+    "nat_long_501_1000": {
+      "n_total": 1500,
+      "by_length_bin": {
+        "501_650": 500,
+        "651_800": 500,
+        "801_1000": 500
+      }
+    }
+  },
+  "input_sha256": {
+    "nat_inrange_50_500.fasta": "35f3a86b4b4be2dec7ca830dca40fe282c025e7c2ca1783dd31092907f46e7b7",
+    "nat_long_501_1000.fasta": "98f4b502eb65a8f5042da5394d70518cbb140e580c567389aa99eb05256841e6",
+    "pilot_clean_lt25.fasta": "07fce0d9aa8423c9dc2c89e79a7adf42aeb54067618916803b713d90cc6e4add",
+    "infill_donors_inrange.fasta": "aa9c7722579fbaf27a1c1b9ae48aedef595e059a6006fcae89a0e5c1dc9de744",
+    "afdb_templates_inrange.json": "a34e988c59d4332b01b5b756e3eb62d0affc8b1b67ebbdaf3b702f5581430405",
+    "afdb_templates_long.json": "5ff7e31db0f78580ae3f20f3c1322ade08c671bfd59c22fbc5bef41af408bf65",
+    "lockbox_afdb_pdbs.tar.gz": "1ea97b9b589f018e6aa700dc33bad3c666fa9d5f7cde190f18592b58d8cbb798"
+  }
+}
