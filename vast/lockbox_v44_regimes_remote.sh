@@ -45,7 +45,7 @@ echo "[remote-lockbox] installing unified generator + evaluator packages (pinnin
   "setuptools<81" wheel packaging ninja einops safetensors \
   "transformers>=4.42,<4.49" tokenizers "accelerate<1.16" huggingface_hub \
   scikit-learn scipy pandas biopython click tqdm sentencepiece protobuf \
-  fair-esm "biotite>=1.0.0,<2" omegaconf hydra-core lightning torchmetrics
+  fair-esm "biotite>=1.0.0,<2" peft fairscale omegaconf hydra-core lightning torchmetrics ml-collections dm-tree opt_einsum
 
 "$PY_BIN" -m pip install -q --no-cache-dir -c /tmp/torch_pin.txt \
   torch-geometric torch-scatter -f https://data.pyg.org/whl/torch-2.5.1+cu124.html || \
@@ -58,14 +58,27 @@ echo "[remote-lockbox] installing unified generator + evaluator packages (pinnin
 
 "$PY_BIN" -c "import torch; assert torch.__version__.startswith('2.5.1'), f'torch drifted to {torch.__version__}'"
 
-# Patch fair-esm biotite>=1.0 compatibility for ESM-IF1
+# Patch fair-esm Python 3.11 dataclass default_factory + biotite>=1.0 compatibility (before importing esm.inverse_folding)
 "$PY_BIN" - <<'PY'
-import esm.inverse_folding.util as u, pathlib
-p = pathlib.Path(u.__file__)
-txt = p.read_text()
-if "from biotite.structure import filter_backbone" in txt:
-    p.write_text(txt.replace("from biotite.structure import filter_backbone", "from biotite.structure import filter_peptide_backbone as filter_backbone"))
-    print("[remote-lockbox] patched esm.inverse_folding.util for biotite>=1.0")
+import pathlib, re, esm
+pat_cfg = re.compile(r"^(\s*[A-Za-z_][A-Za-z0-9_]*\s*:\s*[^=\n]+?=\s*)([A-Za-z_][A-Za-z0-9_]*Config)\(\)\s*(#.*)?$", re.MULTILINE)
+patched = 0
+for p in pathlib.Path(esm.__file__).resolve().parent.rglob("*.py"):
+    txt = p.read_text(encoding="utf-8", errors="ignore")
+    new_txt = pat_cfg.sub(lambda m: f"{m.group(1)}field(default_factory={m.group(2)}){m.group(3) or ''}", txt)
+    if "from biotite.structure import filter_backbone" in new_txt:
+        new_txt = new_txt.replace(
+            "from biotite.structure import filter_backbone",
+            "from biotite.structure import filter_peptide_backbone as filter_backbone",
+        )
+    if new_txt != txt:
+        if "field(" in new_txt and "from dataclasses import" in new_txt and re.search(r"from dataclasses import[^\n]*\bfield\b", new_txt) is None:
+            new_txt = re.sub(r"(from dataclasses import[^\n]+)", r"\1, field", new_txt, count=1)
+        p.write_text(new_txt, encoding="utf-8")
+        patched += 1
+print(f"[remote-lockbox] patched {patched} fair-esm files for Python 3.11 + biotite>=1.0")
+import esm.inverse_folding
+print("[remote-lockbox] esm.inverse_folding import OK")
 PY
 
 if [ ! -d /root/progen3 ]; then
