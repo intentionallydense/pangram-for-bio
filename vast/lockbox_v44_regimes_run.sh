@@ -48,7 +48,7 @@ trap cleanup EXIT
 WD_PID=$!
 
 query="rentable=true num_gpus>=${VAST_NUM_GPUS} gpu_ram>=${VAST_MIN_GPU_RAM} cpu_ram>=${VAST_MIN_CPU_RAM} cuda_max_good>=12.1 reliability>${VAST_MIN_RELIABILITY} dph<=${VAST_MAX_DPH} inet_down>=${VAST_MIN_INET_DOWN} disk_space>=${VAST_DISK_GB}"
-SKIP_OFFERS="${VAST_SKIP_OFFERS:-59869102,54822822,48658873,56435404,56435409,56442964,56442966}"
+SKIP_OFFERS="${VAST_SKIP_OFFERS:-59869102,54822822,48658873,56435404,56435409}"
 ssh_ready=0
 for prov_try in 1 2 3 4; do
   echo "[lockbox-run] searching offers (${prov_try}/4): $query"
