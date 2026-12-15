@@ -83,7 +83,9 @@ for o in d:
     if gv < min_vram: continue
     dph = float(o.get("dph_total", o.get("dph_base", 999)) or 999)
     if dph > max_dph: continue
-    rec = (dph, oid, f"{ng}x{gname.replace(\" \",\"_\")}_{gv:.0f}GB@{geo.replace(\" \",\"_\")}")
+    gname_s = gname.replace(" ", "_")
+    geo_s = geo.replace(" ", "_")
+    rec = (dph, oid, f"{ng}x{gname_s}_{gv:.0f}GB@{geo_s}")
     if gpu_filter and gpu_filter in gname.lower(): pref.append(rec)
     else: fb.append(rec)
 cands = sorted(pref) if pref else sorted(fb)
