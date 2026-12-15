@@ -932,7 +932,7 @@ def main() -> None:
                 "cells": [
                     {"cell": "progen3_762m_lowT", "model": "Profluent-Bio/progen3-762m", "regime": "uncond_T0.75_p0.90", "len_range": [50, 500]},
                     {"cell": "progen3_762m_highT", "model": "Profluent-Bio/progen3-762m", "regime": "uncond_T1.15_p0.98", "len_range": [50, 500]},
-                    {"cell": "progen3_762m_infill50", "model": "Profluent-Bio/progen3-762m", "regime": "glm_infill_50pct_T1.0_p0.95", "len_range": [100, 480]},
+                    {"cell": "progen3_762m_prefix50", "model": "Profluent-Bio/progen3-762m", "regime": "clm_prefix_50pct_T1.0_p0.95", "len_range": [100, 480]},
                     {"cell": "progen2_large_lowT", "model": "hugohrban/progen2-large", "regime": "uncond_T0.75_p0.90", "len_range": [50, 500]},
                     {"cell": "progen2_large_highT", "model": "hugohrban/progen2-large", "regime": "uncond_T1.15_p0.98", "len_range": [50, 500]},
                     {"cell": "rita_xl_lowT", "model": "lightonai/RITA_xl", "regime": "uncond_T0.75_p0.90", "len_range": [50, 500]},
@@ -950,7 +950,7 @@ def main() -> None:
                     {"cell": "long_progen3_762m", "model": "Profluent-Bio/progen3-762m", "regime": "uncond_T1.0_p0.95_long", "len_range": [501, 950]},
                     {"cell": "long_progen2_large", "model": "hugohrban/progen2-large", "regime": "uncond_T1.0_p0.95_long", "len_range": [501, 950]},
                     {"cell": "long_protgpt2", "model": "nferruz/ProtGPT2", "regime": "uncond_T1.0_k950_rp1.2_long", "len_range": [501, 950]},
-                    {"cell": "long_dplm_650m", "model": "airkingbd/dplm_650m", "regime": "uncond_steps200_long", "len_range": [501, 950]},
+                    {"cell": "long_dplm_650m", "model": "airkingbd/dplm_650m", "regime": "uncond_steps150_long", "len_range": [501, 950]},
                     {"cell": "long_mpnn_struct", "model": "ProteinMPNN_v_48_020", "regime": "invfold_T0.2_0.3_long_rec_lt0.90", "len_range": [501, 950]},
                     {"cell": "long_esm_if1_struct", "model": "esm_if1_gvp4_t16_142M_UR50", "regime": "invfold_T0.3_0.5_long_rec_lt0.90", "len_range": [501, 950]},
                 ],

@@ -143,9 +143,9 @@
           ]
         },
         {
-          "cell": "progen3_762m_infill50",
+          "cell": "progen3_762m_prefix50",
           "model": "Profluent-Bio/progen3-762m",
-          "regime": "glm_infill_50pct_T1.0_p0.95",
+          "regime": "clm_prefix_50pct_T1.0_p0.95",
           "len_range": [
             100,
             480
@@ -254,7 +254,7 @@
         {
           "cell": "long_dplm_650m",
           "model": "airkingbd/dplm_650m",
-          "regime": "uncond_steps200_long",
+          "regime": "uncond_steps150_long",
           "len_range": [
             501,
             950

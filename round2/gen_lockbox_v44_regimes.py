@@ -5,7 +5,7 @@ Generates 16 fresh held-out synthetic cells (strictly resumable per cell):
   Track 2 — Held-Out Decoding & Conditioning Regimes ([50..500] aa, target N=300/cell):
     1. progen3_762m_lowT       : ProGen3-762M uncond T=0.75, top_p=0.90
     2. progen3_762m_highT      : ProGen3-762M uncond T=1.15, top_p=0.98
-    3. progen3_762m_infill50   : ProGen3-762M 50% GLM middle-span infill on clean <25%-ID donors
+    3. progen3_762m_prefix50   : ProGen3-762M 50% N-terminal CLM continuation on clean <25%-ID donors
     4. progen2_large_lowT      : ProGen2-large uncond T=0.75, top_p=0.90
     5. progen2_large_highT     : ProGen2-large uncond T=1.15, top_p=0.98
     6. rita_xl_lowT            : RITA-XL uncond T=0.75, top_p=0.90
@@ -64,7 +64,7 @@ ALL_CELLS = [
     # Track 2: Held-Out Regimes [50..500]
     "progen3_762m_lowT",
     "progen3_762m_highT",
-    "progen3_762m_infill50",
+    "progen3_762m_prefix50",
     "progen2_large_lowT",
     "progen2_large_highT",
     "rita_xl_lowT",
@@ -121,7 +121,7 @@ def _apply_window_rep_penalty(logits, history, penalty: float = 1.15, window: in
 
 
 # =============================================================================
-# 1. ProGen3-762M (lowT, highT, infill50, long)
+# 1. ProGen3-762M (lowT, highT, prefix50, long)
 # =============================================================================
 
 def run_progen3_cells(
@@ -144,7 +144,7 @@ def run_progen3_cells(
     model_id = "Profluent-Bio/progen3-762m"
     print(f"[ProGen3] Loading {model_id} for {todo}...", flush=True)
     model = ProGen3ForCausalLM.from_pretrained(model_id, torch_dtype=torch.bfloat16).to("cuda:0").eval()
-    generator = ProGen3Generator(model=model, max_batch_tokens=32768, temperature=1.0, top_p=0.95)
+    generator = ProGen3Generator(model=model, max_batch_tokens=65536, temperature=1.0, top_p=0.95)
 
     for cell in todo:
         t0 = time.time()
@@ -153,41 +153,60 @@ def run_progen3_cells(
         rng = random.Random(seed)
         out_fa = raw_dir / f"{cell}.fasta"
 
-        if cell == "progen3_762m_infill50":
+        if cell == "progen3_762m_prefix50":
             donors = list(parse_fasta(lockbox_dir / "infill_donors_inrange.fasta"))
             rng.shuffle(donors)
             candidates: List[Tuple[str, str]] = []
             seen: Set[str] = set()
-            for idx_d, (hdr, seq) in enumerate(donors):
-                acc = hdr.split()[0]
-                L = len(seq)
-                M = max(20, int(round(0.50 * L)))
-                s_pos = (L - M) // 2
-                e_pos = s_pos + M
-                prompt = f"1{seq}[GLM]{s_pos}-{e_pos}-{M}"
-                gc = deepcopy(generator.default_gen_config)
-                gc.temperature = 1.0
-                gc.top_p = 0.95
-                for res in generator.generate(
-                    prompt=prompt,
-                    num_sequences=4,
-                    min_new_tokens=max(10, int(0.8 * M)),
-                    max_new_tokens=int(1.25 * M) + 5,
-                    gen_config=gc,
-                ):
-                    out = res.sequence
-                    if not out or out == seq or not (50 <= len(out) <= 500):
-                        continue
-                    if not is_valid_synthetic_seq(out) or out in seen:
-                        continue
-                    seen.add(out)
-                    meta = f"cell={cell} model=progen3-762m protocol=infill50 src={acc} span={s_pos}:{e_pos} T=1.0 topp=0.95"
-                    candidates.append((meta, out))
+            for pass_idx in (1, 2):
+                if len(candidates) >= target_n:
                     break
-                if (idx_d + 1) % 40 == 0 or len(candidates) >= target_n + 15:
-                    print(f"  [{cell}] donors={idx_d+1}/{len(donors)} valid={len(candidates)} ({time.time()-t0:.1f}s)", flush=True)
-                if len(candidates) >= target_n + 15:
-                    break
+                for idx_d, (hdr, seq) in enumerate(donors):
+                    acc = hdr.split()[0]
+                    L = len(seq)
+                    prefix_len = L // 2
+                    rem_len = L - prefix_len
+                    prefix = seq[:prefix_len]
+                    prompt = f"1{prefix}"
+                    gc = deepcopy(generator.default_gen_config)
+                    gc.temperature = 1.0
+                    gc.top_p = 0.95
+                    min_new = max(20, int(round(0.50 * rem_len)))
+                    max_new = min(500 - prefix_len + 15, int(round(1.60 * rem_len)) + 30)
+                    if max_new < min_new:
+                        max_new = min_new + 10
+                    for res in generator.generate(
+                        prompt=prompt,
+                        num_sequences=8,
+                        min_new_tokens=min_new,
+                        max_new_tokens=max_new,
+                        gen_config=gc,
+                    ):
+                        out = res.sequence
+                        if not out or not out.startswith(prefix) or out == seq:
+                            continue
+                        if not (50 <= len(out) <= 500):
+                            continue
+                        cont_frac = (len(out) - prefix_len) / len(out)
+                        if not (0.30 <= cont_frac <= 0.70):
+                            continue
+                        if not is_valid_synthetic_seq(out, min_len=50, max_len=500) or out in seen:
+                            continue
+                        seen.add(out)
+                        meta = (
+                            f"cell={cell} model=progen3-762m protocol=prefix50 src={acc} "
+                            f"prefix_len={prefix_len} cont_frac={cont_frac:.2f} T=1.0 topp=0.95"
+                        )
+                        candidates.append((meta, out))
+                        break
+                    if pass_idx == 1 and (idx_d + 1) == 40 and len(candidates) == 0:
+                        raise RuntimeError(f"[{cell}] ZERO valid candidates after 40 donors — aborting.")
+                    if (idx_d + 1) % 40 == 0 or len(candidates) >= target_n:
+                        print(f"  [{cell}] pass={pass_idx} donors={idx_d+1}/{len(donors)} valid={len(candidates)} ({time.time()-t0:.1f}s)", flush=True)
+                    if len(candidates) >= target_n:
+                        break
+            if not candidates:
+                raise RuntimeError(f"[{cell}] produced 0 valid sequences!")
             selected = candidates[:target_n]
             save_fasta(out_fa, cell, selected)
             print(f"[DONE] {cell}: {len(selected)} seqs -> {out_fa} ({time.time()-t0:.1f}s)", flush=True)
@@ -200,12 +219,14 @@ def run_progen3_cells(
         top_p = 0.90 if cell == "progen3_762m_lowT" else (0.98 if cell == "progen3_762m_highT" else 0.95)
         pmf = ql_long if is_long else ql_inrange
         target_lengths = sample_target_lengths(pmf, target_n, seed=seed + 17)
-        goal = int(target_n * 1.45) if is_long else int(target_n * 2.0)
-        per_call = 48 if is_long else 64
-        max_calls = 160 if is_long else 80
+        goal = int(target_n * 1.40) if is_long else int(target_n * 2.0)
+        per_call = 64
+        max_calls = 120 if is_long else 80
 
         candidates = []
         seen = set()
+        n_compiled = 0
+        n_inrange = 0
         for call in range(1, max_calls + 1):
             gc = deepcopy(generator.default_gen_config)
             gc.temperature = temp
@@ -219,18 +240,26 @@ def run_progen3_cells(
                 gen_config=gc,
             ):
                 s = res.sequence
-                if not s or not (min_l <= len(s) <= max_l):
+                if not s:
                     continue
-                if not is_valid_synthetic_seq(s) or s in seen:
+                n_compiled += 1
+                if not (min_l <= len(s) <= max_l):
+                    continue
+                n_inrange += 1
+                if not is_valid_synthetic_seq(s, min_len=min_l, max_len=max_l) or s in seen:
                     continue
                 seen.add(s)
-                meta = f"cell={cell} model=progen3-762m protocol=uncond T={temp} topp={top_p} len={len(s)}"
+                meta = f"cell={cell} model=progen3-762m protocol=uncond T={temp} topp={top_p}"
                 candidates.append((meta, s))
+            if call == 10 and len(candidates) == 0:
+                raise RuntimeError(f"[{cell}] ZERO valid candidates after 10 calls (compiled={n_compiled}, inrange={n_inrange}) — aborting.")
             if call % 5 == 0 or len(candidates) >= goal:
-                print(f"  [{cell}] call={call}/{max_calls} cands={len(candidates)}/{goal} ({time.time()-t0:.1f}s)", flush=True)
+                print(f"  [{cell}] call={call}/{max_calls} cands={len(candidates)}/{goal} (compiled={n_compiled}, inrange={n_inrange}, {time.time()-t0:.1f}s)", flush=True)
             if len(candidates) >= goal:
                 break
 
+        if not candidates:
+            raise RuntimeError(f"[{cell}] produced 0 valid sequences!")
         selected = match_target_lengths(candidates, target_lengths, seed=seed + 9)
         save_fasta(out_fa, cell, selected)
         print(f"[DONE] {cell}: {len(selected)} seqs -> {out_fa} ({time.time()-t0:.1f}s)", flush=True)
@@ -292,14 +321,14 @@ def run_progen2_cells(
         max_steps = 970 if is_long else 520
         temp = 0.75 if cell == "progen2_large_lowT" else (1.15 if cell == "progen2_large_highT" else 1.0)
         top_p = 0.90 if cell == "progen2_large_lowT" else (0.98 if cell == "progen2_large_highT" else 0.95)
-        rep_pen = 1.15
+        rep_pen = 1.0 if is_long else 1.15
         log_rep = math.log(max(1.0, rep_pen)) * 2.5
 
         pmf = ql_long if is_long else ql_inrange
         target_lengths = sample_target_lengths(pmf, target_n, seed=seed + 17)
-        batch_size = 32 if is_long else 48
-        goal = int(target_n * 1.4) if is_long else int(target_n * 1.8)
-        max_batches = 90 if is_long else 45
+        batch_size = 64 if is_long else 96
+        goal = int(target_n * 1.40) if is_long else int(target_n * 1.45)
+        max_batches = 180 if is_long else 240
 
         inv_freq = 1.0 / (10000 ** (torch.arange(0, rot_dim, 2, device="cuda", dtype=torch.float32) / rot_dim))
         t_pos = torch.arange(max_steps + 16, device="cuda", dtype=torch.float32)
@@ -312,6 +341,8 @@ def run_progen2_cells(
 
         candidates: List[Tuple[str, str]] = []
         seen: Set[str] = set()
+        n_eos = 0
+        n_inrange = 0
         for b_idx in range(1, max_batches + 1):
             curr = torch.full((batch_size, 1), bos_id, dtype=torch.long, device="cuda")
             finished = torch.zeros(batch_size, dtype=torch.bool, device="cuda")
@@ -353,9 +384,9 @@ def run_progen2_cells(
                     logits = model.lm_head(x[:, -1, :]).float()
                     if log_rep > 0.0 and curr.shape[1] > 1:
                         recent = curr[:, 1:][:, -40:]
-                        for bi in range(batch_size):
-                            u = torch.unique(recent[bi])
-                            logits[bi, u] -= log_rep
+                        seen_mask = torch.zeros_like(logits, dtype=torch.bool)
+                        seen_mask.scatter_(1, recent, True)
+                        logits.sub_(seen_mask.to(logits.dtype) * log_rep)
                     logits = logits / temp
                     mask = torch.full_like(logits, float("-inf"))
                     mask[:, canonical_ids] = logits[:, canonical_ids]
@@ -372,21 +403,27 @@ def run_progen2_cells(
                 stop_pos = next((i for i, t in enumerate(row) if t in (eos_id, bos_id)), None)
                 if stop_pos is None:
                     continue
+                n_eos += 1
                 raw = "".join(id_to_aa[t] for t in row[:stop_pos] if t in id_to_aa)
                 if not (min_l <= len(raw) <= max_l):
                     continue
-                if not is_valid_synthetic_seq(raw) or raw in seen:
+                n_inrange += 1
+                if not is_valid_synthetic_seq(raw, min_len=min_l, max_len=max_l) or raw in seen:
                     continue
                 seen.add(raw)
-                meta = f"cell={cell} model=progen2-large protocol=uncond T={temp} topp={top_p} rep={rep_pen} len={len(raw)}"
+                meta = f"cell={cell} model=progen2-large protocol=uncond T={temp} topp={top_p} rep={rep_pen}"
                 candidates.append((meta, raw))
 
+            if b_idx == 10 and len(candidates) == 0:
+                raise RuntimeError(f"[{cell}] ZERO valid candidates after 10 batches (eos={n_eos}, inrange={n_inrange}) — aborting.")
             if b_idx % 5 == 0 or len(candidates) >= goal:
-                print(f"  [{cell}] batch={b_idx}/{max_batches} cands={len(candidates)}/{goal} ({time.time()-t0:.1f}s)", flush=True)
+                print(f"  [{cell}] batch={b_idx}/{max_batches} cands={len(candidates)}/{goal} (eos={n_eos}, inrange={n_inrange}, {time.time()-t0:.1f}s)", flush=True)
             if len(candidates) >= goal:
                 break
 
         del k_caches, v_caches
+        if not candidates:
+            raise RuntimeError(f"[{cell}] produced 0 valid sequences!")
         selected = match_target_lengths(candidates, target_lengths, seed=seed + 9)
         save_fasta(out_fa, cell, selected)
         print(f"[DONE] {cell}: {len(selected)} seqs -> {out_fa} ({time.time()-t0:.1f}s)", flush=True)
@@ -495,10 +532,10 @@ def run_rita_cell(raw_dir: Path, ql_inrange: Dict[int, float], target_n: int) ->
             raw = "".join(id_to_tok.get(t, "") for t in row[:stop_pos])
             if not (50 <= len(raw) <= 500) or any(c not in CANONICAL_AA for c in raw):
                 continue
-            if not is_valid_synthetic_seq(raw) or raw in seen:
+            if not is_valid_synthetic_seq(raw, min_len=50, max_len=500) or raw in seen:
                 continue
             seen.add(raw)
-            meta = f"cell={cell} model=RITA_xl protocol=uncond T={temp} topp={top_p} rep={rep_pen} len={len(raw)}"
+            meta = f"cell={cell} model=RITA_xl protocol=uncond T={temp} topp={top_p} rep={rep_pen}"
             candidates.append((meta, raw))
 
         if b_idx % 4 == 0 or len(candidates) >= goal:
@@ -541,17 +578,20 @@ def run_protgpt2_long(raw_dir: Path, ql_long: Dict[int, float], target_n: int) -
     attn_mask = torch.ones_like(prompt_ids)
 
     target_lengths = sample_target_lengths(ql_long, target_n, seed=seed + 17)
-    goal = int(target_n * 1.4)
+    goal = int(target_n * 1.40)
     candidates: List[Tuple[str, str]] = []
     seen: Set[str] = set()
+    n_eos = 0
+    n_inrange = 0
+    max_batches = 180
 
-    for b_idx in range(1, 140):
+    for b_idx in range(1, max_batches + 1):
         with torch.no_grad():
             outputs = model.generate(
                 prompt_ids,
                 attention_mask=attn_mask,
                 min_new_tokens=15,
-                max_new_tokens=340,  # ~340 BPE tokens covers up to ~1200 aa with natural EOS
+                max_new_tokens=360,  # ~360 BPE tokens covers up to ~1250 aa with natural EOS
                 do_sample=True,
                 top_k=950,
                 temperature=1.0,
@@ -563,20 +603,26 @@ def run_protgpt2_long(raw_dir: Path, ql_long: Dict[int, float], target_n: int) -
             gen_ids = row_t[prompt_len:].tolist()
             if eos_id not in gen_ids:
                 continue
+            n_eos += 1
             stop_pos = gen_ids.index(eos_id)
             raw = tok.decode(gen_ids[:stop_pos], skip_special_tokens=True).replace("\n", "").replace(" ", "").replace("\r", "").upper()
             if not (501 <= len(raw) <= 950) or any(c not in CANONICAL_AA for c in raw):
                 continue
-            if not is_valid_synthetic_seq(raw, max_run=9) or raw in seen:
+            n_inrange += 1
+            if not is_valid_synthetic_seq(raw, min_len=501, max_len=950, max_run=9) or raw in seen:
                 continue
             seen.add(raw)
-            meta = f"cell={cell} model=ProtGPT2_738M protocol=uncond_long T=1.0 topk=950 rep=1.2 len={len(raw)}"
+            meta = f"cell={cell} model=ProtGPT2_738M protocol=uncond_long T=1.0 topk=950 rep=1.2"
             candidates.append((meta, raw))
+        if b_idx == 10 and len(candidates) == 0:
+            raise RuntimeError(f"[{cell}] ZERO valid candidates after 10 batches (eos={n_eos}, inrange={n_inrange}) — aborting.")
         if b_idx % 5 == 0 or len(candidates) >= goal:
-            print(f"  [{cell}] batch={b_idx} cands={len(candidates)}/{goal} ({time.time()-t0:.1f}s)", flush=True)
+            print(f"  [{cell}] batch={b_idx}/{max_batches} cands={len(candidates)}/{goal} (eos={n_eos}, inrange={n_inrange}, {time.time()-t0:.1f}s)", flush=True)
         if len(candidates) >= goal:
             break
 
+    if not candidates:
+        raise RuntimeError(f"[{cell}] produced 0 valid sequences!")
     selected = match_target_lengths(candidates, target_lengths, seed=seed + 9)
     save_fasta(out_fa, cell, selected)
     print(f"[DONE] {cell}: {len(selected)} seqs -> {out_fa} ({time.time()-t0:.1f}s)", flush=True)
@@ -694,6 +740,7 @@ def run_dplm_cells(
         out_fa = raw_dir / f"{cell}.fasta"
 
         is_long = cell == "long_dplm_650m"
+        min_l, max_l = (501, 950) if is_long else (50, 500)
         steps = 150 if is_long else 25
         pmf = ql_long if is_long else ql_inrange
         pending = sorted(sample_target_lengths(pmf, target_n, seed=seed + 17))
@@ -739,7 +786,7 @@ def run_dplm_cells(
                         raw = "".join(d.split())
                         if len(raw) != req_L or any(c not in CANONICAL_AA for c in raw):
                             continue
-                        if not is_valid_synthetic_seq(raw, max_run=9, min_entropy=2.85) or raw in seen:
+                        if not is_valid_synthetic_seq(raw, min_len=min_l, max_len=max_l, max_run=9, min_entropy=2.85) or raw in seen:
                             continue
                         seen.add(raw)
                         meta = f"cell={cell} model=dplm_650m steps={steps} T=1.0 target_L={req_L}"
@@ -750,7 +797,11 @@ def run_dplm_cells(
                         still_needed.append(req_L)
                 print(f"  [{cell}] wave={wave} accepted={len(accepted)}/{target_n} ({time.time()-t0:.1f}s)", flush=True)
             pending = still_needed
+            if wave == 1 and len(accepted) == 0:
+                raise RuntimeError(f"[{cell}] ZERO accepted sequences after wave 1 — aborting.")
 
+        if not accepted:
+            raise RuntimeError(f"[{cell}] produced 0 valid sequences!")
         rng.shuffle(accepted)
         save_fasta(out_fa, cell, accepted[:target_n])
         print(f"[DONE] {cell}: {len(accepted[:target_n])} seqs -> {out_fa} ({time.time()-t0:.1f}s)", flush=True)
@@ -782,9 +833,10 @@ def run_mpnn_cells(
         out_fa = raw_dir / f"{cell}.fasta"
 
         is_long = cell == "long_mpnn_struct"
+        min_l, max_l = (501, 950) if is_long else (50, 500)
         is_partial = cell == "mpnn_fresh_partial50"
         sampling_temp = "0.2 0.3" if is_long else ("0.2" if is_partial else "0.1")
-        rec_ceiling = 1.01 if is_partial else 0.90
+        rec_ceiling = 0.999 if is_partial else 0.90
 
         meta_json = lockbox_dir / ("afdb_templates_long.json" if is_long else "afdb_templates_inrange.json")
         pool = json.loads(meta_json.read_text())
@@ -856,7 +908,7 @@ def run_mpnn_cells(
                 for i in range(2, len(lines) - 1, 2):
                     hdr = lines[i][1:]
                     seq = lines[i + 1]
-                    if "/" in seq or len(seq) != exp_L or not is_valid_synthetic_seq(seq):
+                    if "/" in seq or len(seq) != exp_L or not is_valid_synthetic_seq(seq, min_len=min_l, max_len=max_l):
                         continue
                     m_t = re.search(r"T=([0-9.]+)", hdr)
                     m_rec = re.search(r"seq_recovery=([0-9.]+)", hdr)
@@ -876,6 +928,8 @@ def run_mpnn_cells(
                             candidates.append((meta, s))
                             break
 
+        if not candidates:
+            raise RuntimeError(f"[{cell}] produced 0 valid sequences!")
         rng.shuffle(candidates)
         save_fasta(out_fa, cell, candidates[:target_n])
         print(f"[DONE] {cell}: {len(candidates[:target_n])} seqs -> {out_fa} ({time.time()-t0:.1f}s)", flush=True)
@@ -919,11 +973,13 @@ def run_esm_if1_cells(
         out_fa = raw_dir / f"{cell}.fasta"
 
         is_long = cell == "long_esm_if1_struct"
+        min_l, max_l = (501, 950) if is_long else (50, 500)
         temps = [0.3, 0.5] if is_long else [0.2]
         meta_json = lockbox_dir / ("afdb_templates_long.json" if is_long else "afdb_templates_inrange.json")
         pool = json.loads(meta_json.read_text())
 
         loaded = []
+        load_errors = 0
         for e in pool:
             pdb_p = lockbox_dir / e["pdb_rel"]
             if not pdb_p.is_file():
@@ -933,8 +989,13 @@ def run_esm_if1_cells(
                 coords, native_seq = esm.inverse_folding.util.extract_coords_from_structure(struct)
                 if len(coords) == int(e["len"]):
                     loaded.append((e["acc"], coords, native_seq))
-            except Exception:
+            except Exception as exc:
+                load_errors += 1
+                if load_errors <= 3:
+                    print(f"  [{cell}] WARN failed loading {e.get('acc')}: {exc}", file=sys.stderr, flush=True)
                 continue
+        if not loaded:
+            raise RuntimeError(f"[{cell}] loaded 0 valid PDB structures out of {len(pool)} (errors={load_errors})!")
         loaded = window_sort(loaded, key=lambda x: len(x[1]), window_size=48, rng=rng)
         print(f"  [{cell}] loaded {len(loaded)} PDB structures (temps={temps})", flush=True)
 
@@ -951,12 +1012,13 @@ def run_esm_if1_cells(
             batch_coords, confidence, _, _, padding_mask = batch_converter(
                 [(c[1], None, None) for c in chunk], device="cuda"
             )
+            with torch.no_grad():
+                enc_out = model.encoder(batch_coords, padding_mask, confidence)
             for _attempt in range(4):
                 sampled = torch.full((B, 1 + max_L), mask_idx, dtype=torch.long, device="cuda")
                 sampled[:, 0] = cath_idx
                 inc_state: Dict = {}
                 with torch.no_grad():
-                    enc_out = model.encoder(batch_coords, padding_mask, confidence)
                     for i in range(1, max_L + 1):
                         logits, _ = model.decoder(sampled[:, :i], enc_out, incremental_state=inc_state)
                         step_logits = logits[:, :, -1].float() / batch_temps.unsqueeze(-1)
@@ -972,7 +1034,7 @@ def run_esm_if1_cells(
                     Lb = len(coords)
                     seq_str = "".join(dictionary.get_tok(tid) for tid in rows[bi][:Lb])
                     rec = sum(a == b for a, b in zip(seq_str, native_seq)) / Lb
-                    if len(seq_str) == Lb and rec < 0.90 and is_valid_synthetic_seq(seq_str) and seq_str not in seen:
+                    if len(seq_str) == Lb and rec < 0.90 and is_valid_synthetic_seq(seq_str, min_len=min_l, max_len=max_l) and seq_str not in seen:
                         seen.add(seq_str)
                         accepted_accs.add(acc)
                         meta = f"cell={cell} model=esm_if1_142M pdb=AF-{acc} T={float(batch_temps[bi]):.1f} rec={rec:.2f}"
@@ -984,6 +1046,8 @@ def run_esm_if1_cells(
             if (start // batch_size + 1) % 6 == 0 or start + batch_size >= len(loaded):
                 print(f"  [{cell}] progress {len(candidates)}/{len(loaded)} ({time.time()-t0:.1f}s)", flush=True)
 
+        if not candidates:
+            raise RuntimeError(f"[{cell}] produced 0 valid sequences!")
         rng.shuffle(candidates)
         save_fasta(out_fa, cell, candidates[:target_n])
         print(f"[DONE] {cell}: {len(candidates[:target_n])} seqs -> {out_fa} ({time.time()-t0:.1f}s)", flush=True)
@@ -1082,6 +1146,9 @@ def run_post_gen_hygiene(
 
     (clean_dir.parent / "gen_hygiene_summary.json").write_text(json.dumps(summary, indent=2))
     print(f"[hygiene] DONE: {summary['totals']}", flush=True)
+    empty_cells = [c for c in cells if summary["per_cell"].get(c, {}).get("clean", 0) == 0]
+    if empty_cells:
+        raise RuntimeError(f"[hygiene] Empty cells after post-gen hygiene: {empty_cells}")
     return summary
 
 

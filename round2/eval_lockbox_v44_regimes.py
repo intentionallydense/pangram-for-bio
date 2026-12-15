@@ -54,7 +54,7 @@ TRACK2_DECODING_CELLS = [
     "esm_if1_fresh_t02",
 ]
 TRACK2_HYBRID_CELLS = [
-    "progen3_762m_infill50",
+    "progen3_762m_prefix50",
     "mpnn_fresh_partial50",
 ]
 TRACK3_LONG_CELLS = [
@@ -165,6 +165,16 @@ def _load_module(name: str, py_path: Path):
 # 1. Exact Per-Fold & 5-Fold Scoring Wrappers (Reusing Shipped Release Modules)
 # =============================================================================
 
+def _manifest_sha256(records: Sequence[Tuple[str, str]]) -> str:
+    h = hashlib.sha256()
+    for sid, seq in records:
+        h.update(sid.encode("utf-8"))
+        h.update(b"\t")
+        h.update(seq.encode("utf-8"))
+        h.update(b"\n")
+    return h.hexdigest()
+
+
 def score_esm_or_esmc_backbone(
     backbone_tag: str,
     release_dir: Path,
@@ -180,9 +190,11 @@ def score_esm_or_esmc_backbone(
     device: str,
     cache_path: Path,
 ) -> Dict[str, np.ndarray]:
+    msha = _manifest_sha256(records)
     if cache_path.is_file():
-        d = dict(np.load(cache_path))
-        if d[f"{arm_fr_name}_z"].shape == (5, len(records)):
+        d = dict(np.load(cache_path, allow_pickle=False))
+        cached_sha = str(d["manifest_sha256"].item()) if "manifest_sha256" in d else ""
+        if d[f"{arm_fr_name}_z"].shape == (5, len(records)) and cached_sha == msha:
             print(f"  [cache hit] {backbone_tag} max_len={max_len} ({len(records):,} seqs)", flush=True)
             return d
 
@@ -225,6 +237,7 @@ def score_esm_or_esmc_backbone(
         lo_z[fi] = ((lo_r - float(cal_l["oob_nat_mean"])) / (float(cal_l["oob_nat_std"]) + 1e-8)).astype(np.float32)
 
     out = {
+        "manifest_sha256": np.array(msha),
         f"{arm_fr_name}_raw": fr_raw,
         f"{arm_fr_name}_z": fr_z,
         f"{arm_lo_name}_raw": lo_raw,
@@ -249,9 +262,11 @@ def score_progen3_backbone(
     device: str,
     cache_path: Path,
 ) -> Dict[str, np.ndarray]:
+    msha = _manifest_sha256(records)
     if cache_path.is_file():
-        d = dict(np.load(cache_path))
-        if d["progen3_3b_fr_z"].shape == (5, len(records)):
+        d = dict(np.load(cache_path, allow_pickle=False))
+        cached_sha = str(d["manifest_sha256"].item()) if "manifest_sha256" in d else ""
+        if d["progen3_3b_fr_z"].shape == (5, len(records)) and cached_sha == msha:
             print(f"  [cache hit] progen3_3b max_len={max_len} ({len(records):,} seqs)", flush=True)
             return d
 
@@ -308,7 +323,7 @@ def score_progen3_backbone(
                 fr_raw[fi, st:en] = raw_b.astype(np.float32)
                 fr_z[fi, st:en] = ((raw_b - float(c["oob_nat_mean"])) / max(float(c["oob_nat_std"]), 1e-8)).astype(np.float32)
 
-    out = {"progen3_3b_fr_raw": fr_raw, "progen3_3b_fr_z": fr_z}
+    out = {"manifest_sha256": np.array(msha), "progen3_3b_fr_raw": fr_raw, "progen3_3b_fr_z": fr_z}
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(cache_path, **out)
     print(f"[eval] Saved progen3_3b max_len={max_len} in {time.time() - t0:.1f}s -> {cache_path}", flush=True)
@@ -430,20 +445,15 @@ def assemble_manifest(lockbox_dir: Path, include_inrange: bool = True) -> List[D
             if sid in seen_ids:
                 sid = f"{sid}_{idx}"
             seen_ids.add(sid)
-            # Parse cell= or stratum= from header if present
+            # Parse cell= or stratum= or orig_cell= from header (prefer stratum > orig_cell > cell)
             cell = cell_override
             if cell is None:
+                kv = {}
                 for tok in hdr.split()[1:]:
-                    if tok.startswith("stratum="):
-                        cell = tok.split("=", 1)[1]
-                        break
-                    if tok.startswith("orig_cell="):
-                        cell = tok.split("=", 1)[1]
-                        break
-                    if tok.startswith("cell="):
-                        cell = tok.split("=", 1)[1]
-                        break
-                cell = cell or path.stem
+                    if "=" in tok:
+                        k, v = tok.split("=", 1)
+                        kv.setdefault(k, v)
+                cell = kv.get("stratum") or kv.get("orig_cell") or kv.get("cell") or path.stem
             rows.append({
                 "seq_id": sid,
                 "track": track,
@@ -590,6 +600,9 @@ def format_report(summary: Dict[str, Any]) -> str:
         lines.append("  " + "-" * 76)
         for arm in ARM_ORDER:
             m = ev["tracks"][tr][arm]
+            if m["macro_pauc2_ens5"] is None:
+                lines.append(f"  {arm:18s} | {'N/A':>13s} | {'N/A':>13s} | {'N/A':>10s} | {'N/A':>10s}")
+                continue
             lines.append(
                 f"  {arm:18s} | {m['macro_pauc2_ens5']:13.4f} | {m['macro_pauc2_1fold_mean']:13.4f} | "
                 f"{100*m['macro_tpr1_lockbox_ens5']:9.2f}% | {100*m['macro_tpr_at_v44_q99_ens5']:9.2f}%"
@@ -703,10 +716,11 @@ def main() -> None:
     # Verify input SHA-256 provenance before scoring
     for fname, expected_sha in spec["input_sha256"].items():
         fpath = args.lockbox_dir / fname
-        if fpath.is_file():
-            got = sha256_file(fpath)
-            if got != expected_sha:
-                raise RuntimeError(f"SHA-256 mismatch on {fname}: expected {expected_sha}, got {got}")
+        if not fpath.is_file():
+            raise FileNotFoundError(f"Missing pre-registered input: {fpath}")
+        got = sha256_file(fpath)
+        if got != expected_sha:
+            raise RuntimeError(f"SHA-256 mismatch on {fname}: expected {expected_sha}, got {got}")
     print(f"[eval] Pre-registered spec SHA-256 provenance VERIFIED ({spec['spec_version']})", flush=True)
 
     rows_512 = assemble_manifest(args.lockbox_dir, include_inrange=True)

@@ -19,7 +19,7 @@ Natural evaluation sets and structure/infill template pools are internally `<30%
 - **Track 1 (`$0` existing):** `pilot_clean_lt25.fasta` — strict `<25%`-ID non-viral subset of the 19 untouched Round-2 `sequences_pilot/` ablation cells
 - **Track 2 (10 fresh `[50..500]` aa regime cells, `N=300`/cell):**
   - Unseen decoding (`8`): `progen3_762m_{lowT,highT}`, `progen2_large_{lowT,highT}`, `rita_xl_lowT`, `dplm_650m_fewsteps`, `mpnn_fresh_t01`, `esm_if1_fresh_t02`
-  - 50% hybrid / partial redesign (`2`): `progen3_762m_infill50`, `mpnn_fresh_partial50`
+  - 50% hybrid / partial redesign (`2`): `progen3_762m_prefix50`, `mpnn_fresh_partial50`
 - **Track 3 (6 fresh `>500 aa` cells in `[501..950]` aa, `N=300`/cell):**
   - `long_progen3_762m`, `long_progen2_large`, `long_protgpt2`, `long_dplm_650m`, `long_mpnn_struct`, `long_esm_if1_struct`
   - Evaluated under BOTH shipped **`MAX_LEN=512`** truncation AND un-truncated **`MAX_LEN=1022`** full-length RoPE pooling

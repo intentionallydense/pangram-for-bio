@@ -45,7 +45,7 @@ echo "[remote-lockbox] installing unified generator + evaluator packages (pinnin
   "setuptools<81" wheel packaging ninja einops safetensors \
   "transformers>=4.42,<4.49" tokenizers "accelerate<1.16" huggingface_hub \
   scikit-learn scipy pandas biopython click tqdm sentencepiece protobuf \
-  fair-esm "biotite>=1.0.0,<2" peft fairscale omegaconf hydra-core lightning torchmetrics ml-collections dm-tree opt_einsum
+  fair-esm "biotite>=1.0.0,<2" peft fairscale omegaconf hydra-core pytorch-lightning torchmetrics ml-collections dm-tree opt_einsum rich wandb
 
 "$PY_BIN" -m pip install -q --no-cache-dir -c /tmp/torch_pin.txt \
   torch-geometric torch-scatter -f https://data.pyg.org/whl/torch-2.5.1+cu124.html || \
@@ -90,12 +90,86 @@ if [ ! -d /root/ProteinMPNN ]; then
   git clone --depth 1 https://github.com/dauparas/ProteinMPNN.git /root/ProteinMPNN
 fi
 
-# Unpack AFDB monomer PDBs
+# Unpack AFDB monomer PDBs BEFORE smoke gate so Biotite PDB loading is tested up front
 LOCKBOX_DIR="/root/plm_lockbox/round2/lockbox_v44_regimes"
 if [ -f "${LOCKBOX_DIR}/lockbox_afdb_pdbs.tar.gz" ] && [ ! -d "${LOCKBOX_DIR}/pdbs/inrange" ]; then
   echo "[remote-lockbox] extracting lockbox_afdb_pdbs.tar.gz..."
   tar -xzf "${LOCKBOX_DIR}/lockbox_afdb_pdbs.tar.gz" -C "${LOCKBOX_DIR}"
 fi
+
+# Patch vendored byprot for Python 3.11 dataclass default_factory + pytorch-lightning>=2.0 isolate_rng
+"$PY_BIN" - <<'PY'
+import pathlib, re
+
+byprot_root = pathlib.Path("/root/plm_lockbox/round2/repos_cache/dplm/src/byprot")
+pat_field = re.compile(r"field\(\s*default\s*=\s*([A-Za-z_][A-Za-z0-9_]*Config)\(\)\s*\)")
+pat_direct = re.compile(r"^(\s*[A-Za-z_][A-Za-z0-9_]*\s*:\s*[^=\n]+?=\s*)([A-Za-z_][A-Za-z0-9_]*Config)\(\)\s*(#.*)?$", re.MULTILINE)
+patched = 0
+for p in byprot_root.rglob("*.py"):
+    txt = p.read_text(encoding="utf-8", errors="ignore")
+    new_txt = pat_field.sub(r"field(default_factory=\1)", txt)
+    new_txt = pat_direct.sub(lambda m: f"{m.group(1)}field(default_factory={m.group(2)}){m.group(3) or ''}", new_txt)
+    if "from pytorch_lightning.utilities.seed import isolate_rng" in new_txt:
+        new_txt = new_txt.replace(
+            "from pytorch_lightning.utilities.seed import isolate_rng",
+            "try:\n    from pytorch_lightning.utilities.seed import isolate_rng\nexcept ImportError:\n    from lightning_fabric.utilities.seed import isolate_rng",
+        )
+    if new_txt != txt:
+        if "field(" in new_txt and "from dataclasses import" in new_txt and re.search(r"from dataclasses import[^\n]*\bfield\b", new_txt) is None:
+            new_txt = re.sub(r"(from dataclasses import[^\n]+)", r"\1, field", new_txt, count=1)
+        p.write_text(new_txt, encoding="utf-8")
+        patched += 1
+print(f"[remote-lockbox] patched {patched} byprot files for Python 3.11 + pytorch-lightning>=2.0")
+PY
+
+echo "[remote-lockbox] running Phase 1 smoke-import + PDB-load gate across ALL generators + evaluators..."
+"$PY_BIN" - <<'PY'
+import glob, py_compile, sys
+from pathlib import Path
+
+# 1. Core + ProGen3 + fair-esm inverse folding + DPLM + PyG + FlashAttn + MegaBlocks
+import torch, transformers, peft, safetensors, flash_attn, megablocks, rich, wandb, pytorch_lightning
+import torch_geometric, torch_scatter
+import esm, esm.inverse_folding
+from progen3.generator import ProGen3Generator
+from progen3.modeling import ProGen3ForCausalLM
+from progen3.batch_preparer import ProGen3BatchPreparer
+
+sys.path.insert(0, "/root/plm_lockbox/round2/repos_cache/dplm/src")
+import transformers.models.esm.modeling_esm as esm_mod
+import byprot.models.dplm.modules.dplm_modeling_esm as dplm_esm
+for k in dir(esm_mod):
+    if not k.startswith("_"):
+        setattr(dplm_esm, k, getattr(esm_mod, k))
+from byprot.models.dplm.dplm import DiffusionProteinLanguageModel
+
+# 2. Verify Biotite>=1.0 + fair-esm load_structure & extract_coords_from_structure on a real staged PDB
+sample_pdbs = sorted(glob.glob("/root/plm_lockbox/round2/lockbox_v44_regimes/pdbs/inrange/*.pdb"))
+assert sample_pdbs, "No staged inrange PDBs found!"
+struct = esm.inverse_folding.util.load_structure(sample_pdbs[0])
+coords, native_seq = esm.inverse_folding.util.extract_coords_from_structure(struct)
+assert len(coords) == len(native_seq) >= 50, f"Bad PDB parse on {sample_pdbs[0]}: {len(coords)} vs {len(native_seq)}"
+print(f"[remote-lockbox] Biotite + esm.inverse_folding PDB smoke OK ({Path(sample_pdbs[0]).name}, L={len(native_seq)})")
+
+# 3. ProteinMPNN helper scripts
+for p in ("/root/ProteinMPNN/protein_mpnn_run.py", "/root/ProteinMPNN/helper_scripts/parse_multiple_chains.py"):
+    assert Path(p).is_file(), f"Missing {p}"
+    py_compile.compile(p, doraise=True)
+
+# 4. Lockbox generator/evaluator + all 4 release inference scripts
+for p in (
+    "/root/plm_lockbox/round2/gen_lockbox_v44_regimes.py",
+    "/root/plm_lockbox/round2/eval_lockbox_v44_regimes.py",
+    "/root/plm_lockbox/releases/proteinlens-esm2-3b-v44/infer_proteinlens_esm2_3b.py",
+    "/root/plm_lockbox/releases/proteinlens-esmc-600m-v44/infer_proteinlens_esmc.py",
+    "/root/plm_lockbox/releases/proteinlens-esm2-650m-v44/infer_proteinlens.py",
+    "/root/plm_lockbox/releases/proteinlens-progen3-3b-v44/infer_proteinlens_progen3.py",
+):
+    assert Path(p).is_file(), f"Missing {p}"
+    py_compile.compile(p, doraise=True)
+
+print("[remote-lockbox] Phase 1 smoke-import + PDB-load gate PASSED (all 7 generators + 4 evaluators ready)")
+PY
 
 # Build temporary v4.4 active FASTA for post-generation MMseqs2 screening
 V4_REF_FA="/tmp/v44_all_active_ref.fasta"

@@ -12,7 +12,7 @@ VAST_IMAGE="pytorch/pytorch:2.5.1-cuda12.4-cudnn9-devel"
 VAST_DISK_GB="140"
 VAST_LABEL="plm-lockbox-v44-regimes"
 
-VAST_DEADLINE_MIN="${VAST_DEADLINE_MIN:-300}"  # 5-hr hard cap (~1.5-2.0 hrs expected on 1x H100)
+VAST_DEADLINE_MIN="${VAST_DEADLINE_MIN:-360}"  # 6-hr hard cap (~2.0-2.5 hrs expected on 1x H100)
 VAST_SSH_WAIT_MIN="12"
 
 LOCKBOX_TARGET_N="${LOCKBOX_TARGET_N:-300}"

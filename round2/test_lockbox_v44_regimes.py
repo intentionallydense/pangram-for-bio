@@ -2,10 +2,12 @@
 """Local unit, leakage, and parity tests for ProteinLens v4.4 Option-3 Lockbox."""
 from __future__ import annotations
 
+import ast
 import collections
 import hashlib
 import importlib.util
 import json
+import subprocess
 import sys
 import tarfile
 from pathlib import Path
@@ -18,7 +20,9 @@ PROJECT_DIR = ROUND2_DIR.parent
 sys.path.insert(0, str(ROUND2_DIR))
 
 import eval_lockbox_v44_regimes as ev  # noqa: E402
+import gen_lockbox_v44_regimes as gen  # noqa: E402
 from build_lockbox_v44_regimes_inputs import iter_fasta, norm_trim_sha, sha256_file, sha256_str  # noqa: E402
+from common import is_valid_synthetic_seq  # noqa: E402
 
 
 def test_lockbox_inputs_and_zero_overlap() -> None:
@@ -166,7 +170,72 @@ def test_preprocess_and_metric_parity() -> None:
     print("[PASS] 7. End-to-end evaluate_slice + format_report smoke test passed")
 
 
+def test_generator_long_lengths_and_consistency() -> None:
+    # 8. Verify >500 aa validation works and EVERY is_valid_synthetic_seq call passes explicit min_len & max_len
+    long_seq = "ACDEFGHIKLMNPQRSTVWY" * 35  # 700 aa, high entropy, no runs
+    assert not is_valid_synthetic_seq(long_seq), "Default max_len=500 should reject 700 aa"
+    assert is_valid_synthetic_seq(long_seq, min_len=501, max_len=950), "Explicit max_len=950 must accept 700 aa"
+    assert is_valid_synthetic_seq(long_seq[:950], min_len=501, max_len=950), "Explicit max_len=950 must accept 950 aa"
+    assert not is_valid_synthetic_seq(long_seq[:500], min_len=501, max_len=950), "min_len=501 must reject 500 aa"
+
+    gen_src = (ROUND2_DIR / "gen_lockbox_v44_regimes.py").read_text(encoding="utf-8")
+    tree = ast.parse(gen_src)
+    calls = 0
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            fn = node.func
+            name = fn.id if isinstance(fn, ast.Name) else (fn.attr if isinstance(fn, ast.Attribute) else "")
+            if name == "is_valid_synthetic_seq":
+                calls += 1
+                kw_names = {kw.arg for kw in node.keywords}
+                assert "min_len" in kw_names and "max_len" in kw_names, (
+                    f"is_valid_synthetic_seq call at line {node.lineno} missing explicit min_len/max_len: {kw_names}"
+                )
+    assert calls >= 7, f"Expected >=7 is_valid_synthetic_seq calls, found {calls}"
+    print(f"[PASS] 8. All {calls} is_valid_synthetic_seq() calls in gen_lockbox_v44_regimes.py pass explicit min_len & max_len")
+
+    # 9. Exact 16-cell consistency across generator, evaluator, and preregistered_spec.json
+    lb = ROUND2_DIR / "lockbox_v44_regimes"
+    spec = json.loads((lb / "preregistered_spec.json").read_text())
+    spec_t2 = [c["cell"] for c in spec["tracks"]["track2_fresh_regimes_50_500"]["cells"]]
+    spec_t3 = [c["cell"] for c in spec["tracks"]["track3_long_501_950"]["cells"]]
+    eval_cells = ev.TRACK2_DECODING_CELLS + ev.TRACK2_HYBRID_CELLS + ev.TRACK3_LONG_CELLS
+    assert set(gen.ALL_CELLS) == set(eval_cells) == set(spec_t2 + spec_t3), (
+        f"Cell mismatch: gen={gen.ALL_CELLS}, eval={eval_cells}, spec={spec_t2 + spec_t3}"
+    )
+    assert len(gen.ALL_CELLS) == 16 and len(eval_cells) == 16
+    print("[PASS] 9. Exact 16-cell alignment across generator, evaluator, and preregistered_spec.json")
+
+    # 10. progen3_762m_prefix50 donor geometry bounds on all 320 donors
+    donors = list(iter_fasta(lb / "infill_donors_inrange.fasta"))
+    for hdr, seq in donors:
+        L = len(seq)
+        prefix_len = L // 2
+        rem_len = L - prefix_len
+        min_new = max(20, int(round(0.50 * rem_len)))
+        max_new = min(500 - prefix_len + 15, int(round(1.60 * rem_len)) + 30)
+        assert prefix_len >= 50, f"Short prefix on {hdr}: {prefix_len}"
+        assert min_new <= max_new, f"Bad token bounds on {hdr}: {min_new} > {max_new}"
+        # Ensure a natural continuation of length ~rem_len satisfies [50..500] and [0.30..0.70]
+        cont_frac = rem_len / (prefix_len + rem_len)
+        assert 0.30 <= cont_frac <= 0.70 and 50 <= L <= 500
+    print(f"[PASS] 10. progen3_762m_prefix50 bounds verified across all {len(donors)} donors")
+
+    # 11. Verify assemble_manifest extracts exact orig_cell names for Track 1 pilot & strata for naturals
+    manifest_rows = ev.assemble_manifest(lb, include_inrange=True)
+    pilot_cells_got = {r["cell_or_stratum"] for r in manifest_rows if r["track"] == "track1_pilot"}
+    pilot_cells_exp = set(spec["tracks"]["track1_pilot_clean_lt25"]["per_cell_counts"].keys())
+    assert pilot_cells_got == pilot_cells_exp, f"Track 1 pilot cell mismatch: {pilot_cells_got} != {pilot_cells_exp}"
+    print(f"[PASS] 11. assemble_manifest parses all {len(pilot_cells_got)} Track-1 pilot orig_cell names identically to spec")
+
+    # 12. Shell syntax check on all Vast runner scripts
+    for sh in sorted((PROJECT_DIR / "vast").glob("lockbox_v44_regimes_*.sh")):
+        subprocess.run(["bash", "-n", str(sh)], check=True)
+    print("[PASS] 12. bash -n syntax check passed on all vast/lockbox_v44_regimes_*.sh scripts")
+
+
 if __name__ == "__main__":
     test_lockbox_inputs_and_zero_overlap()
     test_preprocess_and_metric_parity()
-    print("\nALL 7 LOCKBOX TESTS PASSED!")
+    test_generator_long_lengths_and_consistency()
+    print("\nALL 12 LOCKBOX TESTS PASSED!")
