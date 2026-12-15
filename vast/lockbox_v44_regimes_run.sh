@@ -48,7 +48,7 @@ trap cleanup EXIT
 WD_PID=$!
 
 query="rentable=true num_gpus>=${VAST_NUM_GPUS} gpu_ram>=${VAST_MIN_GPU_RAM} cpu_ram>=${VAST_MIN_CPU_RAM} cuda_max_good>=12.1 reliability>${VAST_MIN_RELIABILITY} dph<=${VAST_MAX_DPH} inet_down>=${VAST_MIN_INET_DOWN} disk_space>=${VAST_DISK_GB}"
-SKIP_OFFERS="${VAST_SKIP_OFFERS:-59869102,54822822,48658873,56435404,56435409}"
+SKIP_OFFERS="${VAST_SKIP_OFFERS:-59869102,54822822,48658873,56435404,56435409,56442964,56442966}"
 ssh_ready=0
 for prov_try in 1 2 3 4; do
   echo "[lockbox-run] searching offers (${prov_try}/4): $query"
@@ -118,7 +118,7 @@ elif d.get("ssh_port"):
 print(st, h, p)
 ' 2>/dev/null || echo "err - -")
     if [ "$st" = "running" ] && [ "$h" != "-" ] && [ "$p" != "-" ]; then
-      RSH="ssh -i ${SSH_KEY} -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=15 -p ${p}"
+      RSH="ssh -i ${SSH_KEY} -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=15 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -p ${p}"
       if $RSH "root@${h}" "nvidia-smi -L" >/dev/null 2>&1; then
         host="$h"; port="$p"; ssh_ready=1; break
       fi
@@ -167,7 +167,7 @@ done
 rsync -az -e "$RSH" "${PROJECT_DIR}/vast/lockbox_v44_regimes_remote.sh" "root@${host}:${REMOTE_ROOT}/"
 
 echo "[lockbox-run] launching detached remote job at $(date -u +%FT%TZ)..."
-$RSH "root@${host}" "chmod +x ${REMOTE_ROOT}/lockbox_v44_regimes_remote.sh && nohup env LOCKBOX_TARGET_N=${LOCKBOX_TARGET_N} LOCKBOX_CELLS=${LOCKBOX_CELLS} bash ${REMOTE_ROOT}/lockbox_v44_regimes_remote.sh > ${REMOTE_ROOT}/remote.log 2>&1 < /dev/null &"
+$RSH -n "root@${host}" "chmod +x ${REMOTE_ROOT}/lockbox_v44_regimes_remote.sh && setsid env LOCKBOX_TARGET_N=${LOCKBOX_TARGET_N} LOCKBOX_CELLS=${LOCKBOX_CELLS} bash ${REMOTE_ROOT}/lockbox_v44_regimes_remote.sh > ${REMOTE_ROOT}/remote.log 2>&1 < /dev/null &"
 
 ssh_fail_streak=0
 tick=0
