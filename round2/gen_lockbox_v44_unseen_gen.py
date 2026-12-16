@@ -612,8 +612,22 @@ def run_proteinglm_cell(
         print(f"[{cell}] Already complete ({count_fasta(out_fa)} seqs).", flush=True)
         return
 
+    import types
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    # modeling_proteinglm.py imports `deepspeed` solely to check `deepspeed.checkpointing.is_configured()`
+    # during training; stub it cleanly when absent so inference works without compiling DeepSpeed.
+    if "deepspeed" not in sys.modules:
+        try:
+            import deepspeed  # noqa: F401
+        except ImportError:
+            ds_mod = types.ModuleType("deepspeed")
+            ds_ckpt = types.ModuleType("deepspeed.checkpointing")
+            ds_ckpt.is_configured = lambda: False  # type: ignore[attr-defined]
+            ds_mod.checkpointing = ds_ckpt  # type: ignore[attr-defined]
+            sys.modules["deepspeed"] = ds_mod
+            sys.modules["deepspeed.checkpointing"] = ds_ckpt
 
     t0 = time.time()
     seed = cell_seed(cell)
@@ -629,95 +643,89 @@ def run_proteinglm_cell(
     candidates: List[Tuple[str, str]] = []
     seen: Set[str] = set()
 
-    # Build base unconditional prompt identically to modeling_proteinglm.py chat()
+    # Build base unconditional prompt identically to modeling_proteinglm.py chat(): "<gmask><sop><eos>"
     vocab = tok.get_vocab() if hasattr(tok, "get_vocab") else {}
-    eos_ids: List[int] = []
+    eos_ids: Set[int] = set()
     if tok.eos_token_id is not None:
-        eos_ids.append(int(tok.eos_token_id))
+        eos_ids.add(int(tok.eos_token_id))
     if "<eop>" in vocab:
         eop_id = tok.convert_tokens_to_ids("<eop>")
-        if eop_id is not None and eop_id != tok.unk_token_id and int(eop_id) not in eos_ids:
-            eos_ids.append(int(eop_id))
+        if eop_id is not None and eop_id != tok.unk_token_id:
+            eos_ids.add(int(eop_id))
 
-    use_batched = True
-    use_cache_flag = True
-    base_inp = None
-    prompt_len = 0
-    try:
-        base_inp = tok.apply_chat_template("", add_generation_prompt=True, tokenize=True, return_tensors="pt", return_dict=True)
-        prompt_len = int(base_inp["input_ids"].shape[1])
-    except Exception as exc:
-        print(f"  [{cell}] apply_chat_template unavailable ({exc}); falling back to model.chat() loop...", flush=True)
-        use_batched = False
+    base_inp = tok.apply_chat_template("", add_generation_prompt=True, tokenize=True, return_tensors="pt", return_dict=True)
+    base_ids = base_inp["input_ids"].to(model.device)
+    rotary_2d = bool(getattr(model.config, "rotary_embedding_2d", False))
 
+    def _sample_top_p(logits: torch.Tensor, temp: float = 0.95, top_p: float = 0.95) -> torch.Tensor:
+        logits = logits.float()
+        bad = torch.isnan(logits) | torch.isinf(logits)
+        if bad.any():
+            logits = torch.where(bad, torch.full_like(logits, -1e9), logits)
+        logits = logits / temp
+        sorted_logits, sorted_idx = torch.sort(logits, descending=True, dim=-1)
+        probs = torch.softmax(sorted_logits, dim=-1)
+        cumprobs = torch.cumsum(probs, dim=-1)
+        remove = cumprobs > top_p
+        remove[..., 1:] = remove[..., :-1].clone()
+        remove[..., 0] = False
+        sorted_logits = sorted_logits.masked_fill(remove, -1e9)
+        probs = torch.softmax(sorted_logits, dim=-1)
+        next_sorted = torch.multinomial(probs, num_samples=1)
+        return sorted_idx.gather(-1, next_sorted)  # [B, 1]
+
+    # Native KV-cached batched autoregressive loop matching modeling_proteinglm.py exactly
+    # (avoids transformers>=4.45 generate() _extract_past_from_model_output / DynamicCache breaks)
     batch_size = 32
     max_iters = 70
+    eos_list = sorted(eos_ids)
 
     for it in range(1, max_iters + 1):
-        batch_seqs: List[str] = []
-        if use_batched and base_inp is not None:
-            try:
-                inp = {k: v.repeat(batch_size, 1).to(model.device) for k, v in base_inp.items()}
-                if hasattr(model, "get_position_ids"):
-                    inp["position_ids"] = model.get_position_ids(inp["input_ids"], device=model.device)
-                with torch.inference_mode():
-                    try:
-                        outs = model.generate(
-                            **inp,
-                            max_new_tokens=515,
-                            min_new_tokens=50,
-                            do_sample=True,
-                            top_p=0.95,
-                            temperature=0.95,
-                            eos_token_id=eos_ids if eos_ids else None,
-                            use_cache=use_cache_flag,
-                        )
-                    except (AttributeError, TypeError) as cache_exc:
-                        if not use_cache_flag:
-                            raise
-                        print(f"  [{cell}] use_cache=True failed ({cache_exc}); retrying with use_cache=False...", flush=True)
-                        use_cache_flag = False
-                        outs = model.generate(
-                            **inp,
-                            max_new_tokens=515,
-                            min_new_tokens=50,
-                            do_sample=True,
-                            top_p=0.95,
-                            temperature=0.95,
-                            eos_token_id=eos_ids if eos_ids else None,
-                            use_cache=False,
-                        )
-                for row in outs.tolist():
-                    gen_ids = row[prompt_len:]
-                    # Require natural EOS/EOP termination
-                    stop_pos = next((i for i, tid in enumerate(gen_ids) if tid in eos_ids), None)
-                    if stop_pos is None:
-                        continue
-                    dec = tok.decode(gen_ids[:stop_pos], skip_special_tokens=True)
-                    raw = "".join(ch for ch in dec.upper() if ch.isalpha())
-                    batch_seqs.append(raw)
-            except Exception as exc:
-                print(f"  [{cell}] Batched generate failed ({exc}); falling back to model.chat() loop...", flush=True)
-                use_batched = False
+        cur_ids = base_ids.repeat(batch_size, 1)
+        cur_pos = model.get_position_ids(cur_ids, device=model.device)
+        past_kv = None
+        finished = torch.zeros(batch_size, dtype=torch.bool, device=model.device)
+        gen_rows: List[List[int]] = [[] for _ in range(batch_size)]
 
-        if not use_batched:
-            for _ in range(16):
-                try:
-                    dec = model.chat(
-                        tok, "", max_length=515, num_beams=1, do_sample=True,
-                        top_p=0.95, temperature=0.95, use_cache=use_cache_flag,
-                    )
-                except (AttributeError, TypeError):
-                    use_cache_flag = False
-                    dec = model.chat(
-                        tok, "", max_length=515, num_beams=1, do_sample=True,
-                        top_p=0.95, temperature=0.95, use_cache=False,
-                    )
-                raw = "".join(ch for ch in str(dec).upper() if ch.isalpha())
-                if len(raw) < 510:  # didn't hit max_length truncation
-                    batch_seqs.append(raw)
+        with torch.inference_mode():
+            for step in range(515):
+                out = model(
+                    input_ids=cur_ids,
+                    position_ids=cur_pos,
+                    past_key_values=past_kv,
+                    use_cache=True,
+                    return_last_logit=True,
+                )
+                logits = out.logits[:, -1, :]
+                if step < 50 and eos_list:
+                    logits[:, eos_list] = -1e9
+                next_tok = _sample_top_p(logits, temp=0.95, top_p=0.95)
+                past_kv = out.past_key_values
 
-        for raw in batch_seqs:
+                toks_cpu = next_tok.squeeze(-1).tolist()
+                for bi, tid in enumerate(toks_cpu):
+                    if not finished[bi].item():
+                        if tid in eos_ids:
+                            finished[bi] = True
+                        else:
+                            gen_rows[bi].append(int(tid))
+
+                if bool(finished.all().item()):
+                    break
+
+                cur_ids = next_tok
+                new_pos = cur_pos[..., -1:].clone()
+                if rotary_2d:
+                    new_pos[:, 1] += 1
+                else:
+                    new_pos += 1
+                cur_pos = new_pos
+
+        for bi in range(batch_size):
+            if not bool(finished[bi].item()):
+                continue  # require natural EOS/EOP termination
+            dec = tok.decode(gen_rows[bi], skip_special_tokens=True)
+            raw = "".join(ch for ch in dec.upper() if ch.isalpha())
             if not (50 <= len(raw) <= 500):
                 continue
             if not is_valid_synthetic_seq(raw, min_len=50, max_len=500) or raw in seen:
@@ -729,7 +737,7 @@ def run_proteinglm_cell(
         if it == 8 and len(candidates) == 0:
             raise RuntimeError(f"[{cell}] ZERO valid candidates after 8 iterations — aborting.")
         if it % 4 == 0 or len(candidates) >= goal:
-            print(f"  [{cell}] iter={it}/{max_iters} cands={len(candidates)}/{goal} (batched={use_batched}, {time.time()-t0:.1f}s)", flush=True)
+            print(f"  [{cell}] iter={it}/{max_iters} cands={len(candidates)}/{goal} ({time.time()-t0:.1f}s)", flush=True)
         if len(candidates) >= goal:
             break
 
@@ -791,10 +799,11 @@ def run_boltzgen_cell(
     seen: Set[str] = set()
 
     # Sample across 3 length bands matching Q(L) bulk [60..350 aa]
+    # Note: BoltzGen forbids YAML filenames ending in _\d+\.yaml (reserved for internal indexing).
     bands = [
-        ("short_60_140", "60..140", max(10, int(round(target_n * 0.45)))),
-        ("mid_141_240", "141..240", max(10, int(round(target_n * 0.40)))),
-        ("long_241_350", "241..350", max(10, int(round(target_n * 0.30)))),
+        ("band_short", "60..140", max(10, int(round(target_n * 0.45)))),
+        ("band_mid", "141..240", max(10, int(round(target_n * 0.40)))),
+        ("band_long", "241..350", max(10, int(round(target_n * 0.30)))),
     ]
 
     with tempfile.TemporaryDirectory(prefix="boltzgen_run_") as td:
@@ -1068,10 +1077,11 @@ def main() -> None:
             if not args.allow_partial:
                 raise
 
-    (args.unseen_dir / "gen_errors.json").write_text(json.dumps({"succeeded": succeeded, "failed": errors}, indent=2) + "\n")
-    print(f"[gen] Completed {len(succeeded)}/{len(cells)} unseen generators (failed={list(errors.keys())})", flush=True)
-    if not succeeded:
-        raise RuntimeError("ZERO unseen generators succeeded!")
+    all_present = [c for c in ALL_CELLS if count_fasta(raw_dir / f"{c}.fasta") > 0]
+    (args.unseen_dir / "gen_errors.json").write_text(json.dumps({"succeeded": all_present, "failed": errors}, indent=2) + "\n")
+    print(f"[gen] Run succeeded={len(succeeded)}/{len(cells)} (total present={len(all_present)}/{len(ALL_CELLS)}, failed={list(errors.keys())})", flush=True)
+    if not all_present:
+        raise RuntimeError("ZERO unseen generators present!")
 
     if not args.skip_post_filter:
         hygiene_cells = [c for c in ALL_CELLS if count_fasta(raw_dir / f"{c}.fasta") > 0]
