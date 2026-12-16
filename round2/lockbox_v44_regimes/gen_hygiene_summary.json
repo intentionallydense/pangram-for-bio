@@ -1,0 +1,74 @@
+{
+  "per_cell": {
+    "progen3_762m_lowT": {
+      "raw": 300,
+      "clean": 116
+    },
+    "progen3_762m_highT": {
+      "raw": 300,
+      "clean": 257
+    },
+    "progen3_762m_prefix50": {
+      "raw": 300,
+      "clean": 277
+    },
+    "progen2_large_lowT": {
+      "raw": 300,
+      "clean": 41
+    },
+    "progen2_large_highT": {
+      "raw": 300,
+      "clean": 185
+    },
+    "rita_xl_lowT": {
+      "raw": 300,
+      "clean": 114
+    },
+    "dplm_650m_fewsteps": {
+      "raw": 300,
+      "clean": 269
+    },
+    "mpnn_fresh_t01": {
+      "raw": 289,
+      "clean": 226
+    },
+    "mpnn_fresh_partial50": {
+      "raw": 300,
+      "clean": 254
+    },
+    "esm_if1_fresh_t02": {
+      "raw": 300,
+      "clean": 227
+    },
+    "long_progen3_762m": {
+      "raw": 300,
+      "clean": 196
+    },
+    "long_progen2_large": {
+      "raw": 217,
+      "clean": 53
+    },
+    "long_protgpt2": {
+      "raw": 300,
+      "clean": 171
+    },
+    "long_dplm_650m": {
+      "raw": 300,
+      "clean": 293
+    },
+    "long_mpnn_struct": {
+      "raw": 300,
+      "clean": 225
+    },
+    "long_esm_if1_struct": {
+      "raw": 271,
+      "clean": 208
+    }
+  },
+  "totals": {
+    "raw": 4677,
+    "dropped_v44": 1316,
+    "dropped_viral": 249,
+    "clean": 3112
+  }
+}
