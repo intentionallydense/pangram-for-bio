@@ -58,6 +58,7 @@ round2/esm2_3b_v44_lora/lora/.claims/
 releases/*/eval/*.tsv
 releases/proteinlens-v44-eval/all_arms_oof_v44.tsv
 releases/proteinlens-v44-eval/arms/
+releases/proteinlens-v44-eval/lockbox/
 **/_pending_jobs.json
 sequences_wave*_filtered/.esmfold_qc_cache*.json
 round2/ablation_*/*.log

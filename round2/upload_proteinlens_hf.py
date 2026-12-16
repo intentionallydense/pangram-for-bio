@@ -32,7 +32,7 @@ UPLOAD_TARGETS: List[Tuple[str, str, Path, str]] = [
         "sylvestris/proteinlens-v44-eval",
         "dataset",
         RELEASES / "proteinlens-v44-eval",
-        "Upload unified ProteinLens v4.4 evaluation scores & OOF predictions across all classifiers",
+        "Update ProteinLens v4.4 eval archive with Option-1 (8/8 unseen generators) & Option-3 lockbox evaluations",
     ),
 ]
 
@@ -56,10 +56,19 @@ def main() -> None:
     ap.add_argument("--dry-run", action="store_true", help="Verify local release dirs and print planned actions only.")
     ap.add_argument("--public", action="store_true", help="Create repos/collection as public instead of private.")
     ap.add_argument("--collection-only", action="store_true", help="Skip folder uploads and only create/update the HF Collection.")
+    ap.add_argument("--targets", type=str, default="all", help="Comma-separated substring filter on repo_id (e.g. 'eval' or 'all').")
     args = ap.parse_args()
     is_private = not args.public
 
-    for repo_id, repo_type, local_dir, _msg in UPLOAD_TARGETS:
+    if args.targets.strip().lower() == "all":
+        selected_targets = list(UPLOAD_TARGETS)
+    else:
+        want = [t.strip().lower() for t in args.targets.split(",") if t.strip()]
+        selected_targets = [t for t in UPLOAD_TARGETS if any(w in t[0].lower() for w in want)]
+        if not selected_targets:
+            raise ValueError(f"No UPLOAD_TARGETS matched --targets={args.targets!r}")
+
+    for repo_id, repo_type, local_dir, _msg in selected_targets:
         if not local_dir.is_dir():
             raise FileNotFoundError(f"Missing release directory: {local_dir}")
         n_files = sum(1 for p in local_dir.rglob("*") if p.is_file())
@@ -80,7 +89,7 @@ def main() -> None:
 
     api = HfApi(token=token)
     if not args.collection_only:
-        for repo_id, repo_type, local_dir, commit_msg in UPLOAD_TARGETS:
+        for repo_id, repo_type, local_dir, commit_msg in selected_targets:
             print(f"[upload] ensuring {repo_type} repo {repo_id} (private={is_private})...", flush=True)
             api.create_repo(repo_id=repo_id, repo_type=repo_type, private=is_private, exist_ok=True)
             print(f"[upload] uploading {local_dir.name} -> {repo_id}...", flush=True)
