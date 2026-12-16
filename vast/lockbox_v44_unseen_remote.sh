@@ -79,6 +79,19 @@ fi
 if [ ! -d /root/LigandMPNN ]; then
   git clone --depth 1 https://github.com/dauparas/LigandMPNN.git /root/LigandMPNN
 fi
+# Patch legacy NumPy<1.24 aliases (np.int/np.object/np.bool) in bundled openfold helpers
+"$PY_BIN" - <<'PY'
+import re
+from pathlib import Path
+for rel, (old, new) in [
+    ("openfold/np/residue_constants.py", (r"\bnp\.int\b", "int")),
+    ("openfold/data/templates.py", (r"\bnp\.object\b", "object")),
+    ("openfold/np/relax/utils.py", (r"\bnp\.bool\b", "bool")),
+]:
+    p = Path("/root/LigandMPNN") / rel
+    if p.is_file():
+        p.write_text(re.sub(old, new, p.read_text(encoding="utf-8")), encoding="utf-8")
+PY
 mkdir -p /root/LigandMPNN/model_params
 for wf in solublempnn_v_48_020.pt ligandmpnn_v_32_010_25.pt; do
   if [ ! -s "/root/LigandMPNN/model_params/${wf}" ]; then
