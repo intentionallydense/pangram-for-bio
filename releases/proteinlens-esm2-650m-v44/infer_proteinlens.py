@@ -21,6 +21,7 @@ import argparse
 import json
 import math
 import re
+import types
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -91,7 +92,127 @@ def prepare_esm_input(
 
 
 # =============================================================================
-# 2. Model Architectures (Exact Parity With v4.4 Checkpoints)
+# 2. ESM-2 SDPA + FP32-RoPE Patch (Exact v4.4 Training Parity)
+# =============================================================================
+
+def _sdpa_self_attn_forward(
+    self: nn.Module,
+    query: torch.Tensor,
+    key: Optional[torch.Tensor] = None,
+    value: Optional[torch.Tensor] = None,
+    key_padding_mask: Optional[torch.Tensor] = None,
+    incremental_state: Optional[Dict[str, Any]] = None,
+    need_weights: bool = False,
+    static_kv: bool = False,
+    attn_mask: Optional[torch.Tensor] = None,
+    before_softmax: bool = False,
+    need_head_weights: bool = False,
+) -> Tuple[torch.Tensor, Optional[torch.Tensor]]:
+    if (
+        need_weights
+        or need_head_weights
+        or before_softmax
+        or incremental_state is not None
+        or static_kv
+        or attn_mask is not None
+        or (key is not None and key is not query)
+        or (value is not None and value is not query)
+    ):
+        return self._orig_mha_forward(
+            query=query, key=key, value=value, key_padding_mask=key_padding_mask,
+            incremental_state=incremental_state, need_weights=need_weights,
+            static_kv=static_kv, attn_mask=attn_mask, before_softmax=before_softmax,
+            need_head_weights=need_head_weights,
+        )
+
+    tgt_len, bsz, embed_dim = query.size()
+    H, D = self.num_heads, self.head_dim
+    q = self.q_proj(query) * self.scaling
+    k = self.k_proj(query)
+    v = self.v_proj(query)
+
+    q = q.contiguous().view(tgt_len, bsz * H, D).transpose(0, 1)
+    k = k.contiguous().view(tgt_len, bsz * H, D).transpose(0, 1)
+    v = v.contiguous().view(tgt_len, bsz * H, D).transpose(0, 1)
+
+    if self.rot_emb is not None:
+        # Execute RoPE strictly in FP32 so positions >= 257 never suffer 7-bit bfloat16 rounding collisions
+        with torch.amp.autocast(device_type=q.device.type, enabled=False):
+            q, k = self.rot_emb(q.float(), k.float())
+        if q.dtype != v.dtype:
+            q = q.to(v.dtype)
+        if k.dtype != v.dtype:
+            k = k.to(v.dtype)
+
+    q4, k4, v4 = q.view(bsz, H, tgt_len, D), k.view(bsz, H, tgt_len, D), v.view(bsz, H, tgt_len, D)
+    sdpa_mask = (~key_padding_mask.to(torch.bool)[:, None, None, :]) if (key_padding_mask is not None and key_padding_mask.dim() > 0) else None
+    attn_out = F.scaled_dot_product_attention(q4, k4, v4, attn_mask=sdpa_mask, dropout_p=0.0, is_causal=False, scale=1.0)
+    attn_out = attn_out.permute(2, 0, 1, 3).contiguous().view(tgt_len, bsz, embed_dim)
+    return self.out_proj(attn_out), None
+
+
+def _fast_transformer_layer_forward(
+    self: nn.Module,
+    x: torch.Tensor,
+    self_attn_mask: Optional[torch.Tensor] = None,
+    self_attn_padding_mask: Optional[torch.Tensor] = None,
+    need_head_weights: bool = False,
+) -> Tuple[torch.Tensor, Optional[torch.Tensor]]:
+    residual = x
+    x = self.self_attn_layer_norm(x)
+    x, attn = self.self_attn(
+        query=x, key=x, value=x, key_padding_mask=self_attn_padding_mask,
+        need_weights=need_head_weights, need_head_weights=need_head_weights, attn_mask=self_attn_mask,
+    )
+    x = residual + x
+    residual = x
+    x = self.final_layer_norm(x)
+    x = F.gelu(self.fc1(x), approximate="none") if not hasattr(self, "_esm_gelu") else self._esm_gelu(self.fc1(x))
+    return residual + self.fc2(x), attn
+
+
+def patch_esm2_sdpa(esm_model: nn.Module) -> nn.Module:
+    try:
+        from esm.modules import gelu as esm_gelu
+    except ImportError:
+        esm_gelu = None
+    for layer in esm_model.layers:
+        if esm_gelu is not None:
+            layer._esm_gelu = esm_gelu
+        if not hasattr(layer, "_orig_layer_forward"):
+            layer._orig_layer_forward = layer.forward
+            layer.forward = types.MethodType(_fast_transformer_layer_forward, layer)
+        mha = layer.self_attn
+        mha.enable_torch_version = False
+        if not hasattr(mha, "_orig_mha_forward"):
+            mha._orig_mha_forward = mha.forward
+            mha.forward = types.MethodType(_sdpa_self_attn_forward, mha)
+    return esm_model
+
+
+def cast_esm_backbone_keep_fp32_rope(
+    esm_model: nn.Module,
+    device: torch.device,
+    target_dtype: Optional[torch.dtype],
+) -> nn.Module:
+    esm_model = esm_model.eval().to(device)
+    if target_dtype is not None:
+        saved_inv = {
+            mod: mod.inv_freq.detach().clone().to(device=device, dtype=torch.float32)
+            for mod in esm_model.modules()
+            if hasattr(mod, "inv_freq") and isinstance(mod.inv_freq, torch.Tensor)
+        }
+        esm_model = esm_model.to(target_dtype)
+        for mod, inv in saved_inv.items():
+            mod.inv_freq = inv
+            for attr in ("_seq_len_cached", "_cos_cached", "_sin_cached"):
+                if hasattr(mod, attr):
+                    setattr(mod, attr, None)
+    return esm_model
+
+
+# =============================================================================
+# 3. Model Architectures (Exact Parity With v4.4 Checkpoints)
 # =============================================================================
 
 class V27CleanPerTokenDetector(nn.Module):
@@ -381,7 +502,7 @@ class ProteinLensESM2:
         model.eval()
         for p in model.parameters():
             p.requires_grad_(False)
-        model = model.to(device=self.device, dtype=self.dtype)
+        model = cast_esm_backbone_keep_fp32_rope(patch_esm2_sdpa(model), self.device, self.dtype)
         self._esm_model = model
         self._alphabet = alphabet
         self._batch_converter = alphabet.get_batch_converter()
@@ -420,12 +541,14 @@ class ProteinLensESM2:
             heads_by_fold[fi] = hlist
 
         out_by_fold: Dict[int, np.ndarray] = {fi: np.zeros(N, dtype=np.float64) for fi in self.folds}
+        amp_enabled = bool(self.device.type == "cuda" and self.dtype == torch.bfloat16)
         for st in range(0, N, batch_size):
             en = min(N, st + batch_size)
             batch_pairs = [(str(i), specs[i][0]) for i in range(st, en)]
             _, _, toks = bc(batch_pairs)
             toks = toks.to(self.device)
-            res = model(toks, repr_layers=req_layers, return_contacts=False)
+            with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=amp_enabled):
+                res = model(toks, repr_layers=req_layers, return_contacts=False)
             logits_20 = res["logits"][:, :, aa20_idx].float()
             lp20_all = F.log_softmax(logits_20, dim=-1)
             reps = res["representations"]
@@ -481,6 +604,7 @@ class ProteinLensESM2:
                 lora_modules[f"layers.{li}.self_attn.{pname}"] = cur
 
         out_by_fold: Dict[int, np.ndarray] = {fi: np.zeros(N, dtype=np.float64) for fi in self.folds}
+        amp_enabled = bool(self.device.type == "cuda" and self.dtype == torch.bfloat16)
         try:
             for fi, ck in self.lora_ckpts.items():
                 st_dict = ck["bestep_state"]
@@ -504,7 +628,8 @@ class ProteinLensESM2:
                     batch_pairs = [(str(i), specs[i][0]) for i in range(st, en)]
                     _, _, toks = bc(batch_pairs)
                     toks = toks.to(self.device)
-                    res = model(toks, repr_layers=[n_layers], return_contacts=False)
+                    with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=amp_enabled):
+                        res = model(toks, repr_layers=[n_layers], return_contacts=False)
                     h_last = res["representations"][n_layers]
                     lens = [len(specs[i][1]) for i in range(st, en)]
                     max_L = max(lens)
