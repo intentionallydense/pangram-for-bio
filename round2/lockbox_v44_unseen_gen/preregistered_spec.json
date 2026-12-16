@@ -1,0 +1,162 @@
+{
+  "spec_version": "lockbox_v44_unseen_gen_v1",
+  "created_utc": "2026-12-16T02:22:22Z",
+  "v44_split_sha256": "cbdd01a5dedb3ea1af9c770485ee83ab41ca97f992ef5ba0ae4eac469720715d",
+  "evaluation_views": [
+    "raw_nonviral_dedup (all valid non-viral generated sequences; zero <25%-ID survivorship bias)",
+    "clean_lt25 (strict <25%-ID to all 107,331 v4.4 sequences; zero remote-homolog overlap)"
+  ],
+  "frozen_ensembles": {
+    "sota_5way_z": {
+      "esm2_3b_fr_z": 0.2,
+      "esm2_3b_lora4_z": 0.25,
+      "progen3_3b_fr_z": 0.15,
+      "esmc_600m_fr_z": 0.2,
+      "esmc_600m_lora8_z": 0.2
+    }
+  },
+  "frozen_v44_oof_thresholds": {
+    "esm2_3b_fr_z": {
+      "v44_oof_bal_q99": 2.898394,
+      "v44_oof_bal_q98": 2.494289,
+      "v44_per_fold_q99_mean": 2.883104,
+      "v44_per_fold_q99_std": 0.110775,
+      "n_v44_oof_bg_nat": 33712
+    },
+    "esm2_3b_lora4_z": {
+      "v44_oof_bal_q99": 2.304401,
+      "v44_oof_bal_q98": 2.002089,
+      "v44_per_fold_q99_mean": 2.304254,
+      "v44_per_fold_q99_std": 0.058259,
+      "n_v44_oof_bg_nat": 33712
+    },
+    "esmc_600m_fr_z": {
+      "v44_oof_bal_q99": 2.937049,
+      "v44_oof_bal_q98": 2.495492,
+      "v44_per_fold_q99_mean": 2.927148,
+      "v44_per_fold_q99_std": 0.064207,
+      "n_v44_oof_bg_nat": 33712
+    },
+    "esmc_600m_lora8_z": {
+      "v44_oof_bal_q99": 2.358734,
+      "v44_oof_bal_q98": 2.071677,
+      "v44_per_fold_q99_mean": 2.354841,
+      "v44_per_fold_q99_std": 0.035053,
+      "n_v44_oof_bg_nat": 33712
+    },
+    "progen3_3b_fr_z": {
+      "v44_oof_bal_q99": 2.577725,
+      "v44_oof_bal_q98": 2.184507,
+      "v44_per_fold_q99_mean": 2.585791,
+      "v44_per_fold_q99_std": 0.10944,
+      "n_v44_oof_bg_nat": 33712
+    },
+    "sota_5way_z": {
+      "v44_oof_bal_q99": 2.116277,
+      "v44_oof_bal_q98": 1.823502,
+      "v44_per_fold_q99_mean": 2.105198,
+      "v44_per_fold_q99_std": 0.075641,
+      "n_v44_oof_bg_nat": 33712
+    }
+  },
+  "natural_controls": {
+    "n_total": 3000,
+    "by_stratum": {
+      "Pre2021_InDist": 1000,
+      "Post2021_Temporal": 1000,
+      "DarkMatter_Metagenomic": 1000
+    }
+  },
+  "nat_inrange_manifest_sha256": "11c3e3584b1ffe0d1bb91e44893ad1f5c34e15b6d0fcdf9d05987dfacf224bd4",
+  "target_n_per_cell": 300,
+  "unseen_generators": [
+    {
+      "cell": "boltzgen_denovo",
+      "model": "boltzgen/boltzgen-1 (diverse+ifold)",
+      "paradigm": "all_atom_codiffusion_pairformer_if",
+      "conditioning": "uncond_denovo_60_350",
+      "len_range": [
+        60,
+        350
+      ]
+    },
+    {
+      "cell": "soluble_mpnn",
+      "model": "dauparas/LigandMPNN (solublempnn_v_48_020)",
+      "paradigm": "soluble_inverse_folding",
+      "conditioning": "afdb_struct_T0.2",
+      "len_range": [
+        80,
+        480
+      ]
+    },
+    {
+      "cell": "ligand_mpnn",
+      "model": "dauparas/LigandMPNN (ligandmpnn_v_32_010_25)",
+      "paradigm": "all_atom_inverse_folding",
+      "conditioning": "afdb_struct_T0.2",
+      "len_range": [
+        80,
+        480
+      ]
+    },
+    {
+      "cell": "frame2seq",
+      "model": "dakpinaroglu/Frame2seq",
+      "paradigm": "oneshot_invariant_mlm_if",
+      "conditioning": "afdb_struct_T0.5",
+      "len_range": [
+        80,
+        480
+      ]
+    },
+    {
+      "cell": "prostt5_invfold",
+      "model": "Rostlab/ProstT5",
+      "paradigm": "t5_seq2seq_3di_to_aa",
+      "conditioning": "afdb_foldseek_3di_T1.2",
+      "len_range": [
+        80,
+        480
+      ]
+    },
+    {
+      "cell": "proteinglm_3b_clm",
+      "model": "proteinglm/proteinglm-3b-clm",
+      "paradigm": "glm_3b_autoregressive",
+      "conditioning": "uncond_T0.95_p0.95",
+      "len_range": [
+        50,
+        500
+      ]
+    },
+    {
+      "cell": "profam_1_homolog",
+      "model": "judewells/ProFam-1",
+      "paradigm": "llama_family_lm_homolog",
+      "conditioning": "heldout_lt25_sprot_families",
+      "len_range": [
+        50,
+        500
+      ]
+    },
+    {
+      "cell": "progen3_3b",
+      "model": "Profluent-Bio/progen3-3b",
+      "paradigm": "moe_3b_autoregressive_self_family",
+      "conditioning": "uncond_T1.0_p0.95",
+      "len_range": [
+        50,
+        500
+      ]
+    }
+  ],
+  "input_sha256": {
+    "nat_inrange_sota_5fold.npz": "6b6fdd120fc11219c8088b8f99f9b70230b468ddf40ef3b05bbd19a28e476463",
+    "profam_families_lt25.json": "325e9736cde4c9602f90f454fb201c4b9051e7733f48ada82482540821a32f90",
+    "regimes_ref/nat_inrange_50_500.fasta": "35f3a86b4b4be2dec7ca830dca40fe282c025e7c2ca1783dd31092907f46e7b7",
+    "regimes_ref/afdb_templates_inrange.json": "a34e988c59d4332b01b5b756e3eb62d0affc8b1b67ebbdaf3b702f5581430405",
+    "regimes_ref/lockbox_afdb_pdbs.tar.gz": "1ea97b9b589f018e6aa700dc33bad3c666fa9d5f7cde190f18592b58d8cbb798",
+    "regimes_ref/lockbox_ql_pmf_inrange.json": "bbee4d0b00adfbec43ebdfab495a2d27ec9ab28d866987bdc9c51933df13c1f7"
+  }
+}
