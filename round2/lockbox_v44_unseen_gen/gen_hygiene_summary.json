@@ -59,16 +59,36 @@
       "hit_v44_syn_only": 1,
       "hit_v44_both": 0,
       "clean_lt25": 178
+    },
+    "proteinglm_3b_clm": {
+      "raw": 300,
+      "dropped_viral": 26,
+      "dropped_dup": 0,
+      "raw_nonviral": 274,
+      "hit_v44_nat_only": 0,
+      "hit_v44_syn_only": 29,
+      "hit_v44_both": 30,
+      "clean_lt25": 215
+    },
+    "boltzgen_denovo": {
+      "raw": 191,
+      "dropped_viral": 69,
+      "dropped_dup": 0,
+      "raw_nonviral": 122,
+      "hit_v44_nat_only": 0,
+      "hit_v44_syn_only": 20,
+      "hit_v44_both": 5,
+      "clean_lt25": 97
     }
   },
   "totals": {
-    "raw": 1797,
-    "dropped_viral": 255,
+    "raw": 2288,
+    "dropped_viral": 350,
     "dropped_dup": 0,
-    "raw_nonviral": 1542,
+    "raw_nonviral": 1938,
     "hit_v44_nat_only": 58,
-    "hit_v44_syn_only": 140,
-    "hit_v44_both": 65,
-    "clean_lt25": 1279
+    "hit_v44_syn_only": 189,
+    "hit_v44_both": 100,
+    "clean_lt25": 1591
   }
 }
