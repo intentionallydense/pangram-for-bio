@@ -72,5 +72,5 @@ Unified, zero-leakage evaluation archive for the **ProteinLens `v4.4`** syntheti
 | `>500 aa` length extrapolation (`max_len=512` shipped) | 6 | **`0.9448`** | `90.27%` | `87.25%` | `0.53%` (`1,500` Swiss-Prot long)* |
 | `>500 aa` length extrapolation (`max_len=1022` full) | 6 | **`0.9692`** | `94.69%` | `91.67%` | `0.40%` (`1,500` Swiss-Prot long)* |
 
-*\*Note on `>500 aa` controls:* Long natural controls (`[501..1000 aa]`) are Swiss-Prot only (no `DarkMatter` metagenomic stratum), which explains the lower `0.40–0.53%` FPR relative to the 3-stratum in-range panel. Note also that the legacy `esm2-650m` release exhibits elevated FPR on `>500 aa` sequences (`9.7–37.7%`) due to a `bfloat16` RoPE inference mismatch; the flagship `5-Way SOTA` (`ESM-2 3B + ESMC-600M + ProGen3-3B`) is completely unaffected (`0.40–0.53%` FPR).
+*\*Note on `>500 aa` controls:* Long natural controls (`[501..1000 aa]`) are Swiss-Prot only (no `DarkMatter` metagenomic stratum), which explains the lower `0.40–0.53%` FPR relative to the 3-stratum in-range panel. With FP32 RoPE enabled across all ESM-2 backbones (including the patched `esm2-650m` release), every arm stays well-calibrated at `>500 aa` (`0.20–0.87%` FPR at `max_len=1022`; `esm2_650m` `0.9227–0.9338` pA2, `old_5way` `0.9512`, `sota_5way` `0.9692`).
 

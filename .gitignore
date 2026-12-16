@@ -90,7 +90,7 @@ round2/lockbox_v44_regimes/pdbs/
 round2/lockbox_v44_regimes/lockbox_afdb_pdbs.tar.gz
 round2/lockbox_v44_regimes/generated_raw/
 round2/lockbox_v44_regimes/scores_cache/
-round2/lockbox_v44_regimes/*.log
+round2/lockbox_v44_regimes/*.log*
 round2/lockbox_v44_unseen_gen/generated_raw/
 round2/lockbox_v44_unseen_gen/scores_cache/
 round2/lockbox_v44_unseen_gen/*.log*
