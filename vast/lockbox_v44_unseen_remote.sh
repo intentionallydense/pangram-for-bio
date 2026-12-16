@@ -47,16 +47,19 @@ foldseek version || true
 PY_BIN="$(command -v python3)"
 TORCH_VER="$("$PY_BIN" -c 'import torch; assert torch.cuda.is_available(); print(torch.__version__)')"
 echo "[remote-unseen] python=${PY_BIN} torch=${TORCH_VER}"
-printf 'torch==%s\nnumpy<2\n' "${TORCH_VER}" > /tmp/torch_pin.txt
+printf 'torch==%s\nnumpy<2\nsetuptools<81\n' "${TORCH_VER}" > /tmp/torch_pin.txt
 
-echo "[remote-unseen] installing unified generator + SOTA evaluator packages (pinning torch==${TORCH_VER}, numpy<2)..."
+echo "[remote-unseen] installing unified generator + SOTA evaluator packages (pinning torch==${TORCH_VER}, numpy<2, setuptools<81)..."
 "$PY_BIN" -m pip install -q --no-cache-dir -c /tmp/torch_pin.txt \
   "setuptools<81" wheel packaging ninja einops safetensors "numpy<2" \
   "transformers>=4.42,<4.49" tokenizers "accelerate<1.16" huggingface_hub \
   scikit-learn scipy pandas biopython click tqdm sentencepiece protobuf \
   fair-esm "biotite>=1.0.0,<2" peft omegaconf hydra-core "lightning>=2.1" pytorch-lightning torchmetrics \
-  "ProDy==2.4.1" ml-collections pyparsing \
+  ml-collections "pyparsing<=3.1.1" \
   dm-tree rich wandb numba matplotlib python-dotenv typer pyyaml requests
+
+# Build ProDy 2.6.1 against the exact installed numpy<2 & setuptools<81 (no isolated build env ABI drift)
+"$PY_BIN" -m pip install -q --no-cache-dir -c /tmp/torch_pin.txt --no-build-isolation "ProDy==2.6.1"
 
 "$PY_BIN" -m pip install -q --no-cache-dir -c /tmp/torch_pin.txt --no-build-isolation "megablocks[gg]==0.7.0"
 "$PY_BIN" -m pip install -q --no-cache-dir --no-deps \
