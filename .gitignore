@@ -92,4 +92,4 @@ round2/lockbox_v44_regimes/scores_cache/
 round2/lockbox_v44_regimes/*.log
 round2/lockbox_v44_unseen_gen/generated_raw/
 round2/lockbox_v44_unseen_gen/scores_cache/
-round2/lockbox_v44_unseen_gen/*.log
+round2/lockbox_v44_unseen_gen/*.log*

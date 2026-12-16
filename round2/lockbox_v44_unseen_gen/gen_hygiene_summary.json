@@ -1,0 +1,74 @@
+{
+  "per_cell": {
+    "soluble_mpnn": {
+      "raw": 300,
+      "dropped_viral": 22,
+      "dropped_dup": 0,
+      "raw_nonviral": 278,
+      "hit_v44_nat_only": 11,
+      "hit_v44_syn_only": 39,
+      "hit_v44_both": 3,
+      "clean_lt25": 225
+    },
+    "ligand_mpnn": {
+      "raw": 297,
+      "dropped_viral": 16,
+      "dropped_dup": 0,
+      "raw_nonviral": 281,
+      "hit_v44_nat_only": 6,
+      "hit_v44_syn_only": 33,
+      "hit_v44_both": 5,
+      "clean_lt25": 237
+    },
+    "frame2seq": {
+      "raw": 300,
+      "dropped_viral": 16,
+      "dropped_dup": 0,
+      "raw_nonviral": 284,
+      "hit_v44_nat_only": 10,
+      "hit_v44_syn_only": 18,
+      "hit_v44_both": 4,
+      "clean_lt25": 252
+    },
+    "prostt5_invfold": {
+      "raw": 300,
+      "dropped_viral": 31,
+      "dropped_dup": 0,
+      "raw_nonviral": 269,
+      "hit_v44_nat_only": 22,
+      "hit_v44_syn_only": 22,
+      "hit_v44_both": 15,
+      "clean_lt25": 210
+    },
+    "progen3_3b": {
+      "raw": 300,
+      "dropped_viral": 51,
+      "dropped_dup": 0,
+      "raw_nonviral": 249,
+      "hit_v44_nat_only": 7,
+      "hit_v44_syn_only": 27,
+      "hit_v44_both": 38,
+      "clean_lt25": 177
+    },
+    "profam_1_homolog": {
+      "raw": 300,
+      "dropped_viral": 119,
+      "dropped_dup": 0,
+      "raw_nonviral": 181,
+      "hit_v44_nat_only": 2,
+      "hit_v44_syn_only": 1,
+      "hit_v44_both": 0,
+      "clean_lt25": 178
+    }
+  },
+  "totals": {
+    "raw": 1797,
+    "dropped_viral": 255,
+    "dropped_dup": 0,
+    "raw_nonviral": 1542,
+    "hit_v44_nat_only": 58,
+    "hit_v44_syn_only": 140,
+    "hit_v44_both": 65,
+    "clean_lt25": 1279
+  }
+}

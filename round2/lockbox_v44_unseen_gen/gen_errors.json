@@ -1,0 +1,14 @@
+{
+  "succeeded": [
+    "soluble_mpnn",
+    "ligand_mpnn",
+    "frame2seq",
+    "prostt5_invfold",
+    "progen3_3b",
+    "profam_1_homolog"
+  ],
+  "failed": {
+    "proteinglm_3b_clm": "ModuleNotFoundError: No module named 'deepspeed'",
+    "boltzgen_denovo": "RuntimeError: [boltzgen_denovo] produced 0 valid sequences!"
+  }
+}
