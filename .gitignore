@@ -94,3 +94,15 @@ round2/lockbox_v44_regimes/*.log*
 round2/lockbox_v44_unseen_gen/generated_raw/
 round2/lockbox_v44_unseen_gen/scores_cache/
 round2/lockbox_v44_unseen_gen/*.log*
+
+# Wet-lab LLM eval raw parquet downloads, score caches, and runner logs
+round2/eval_wetlab_llm_v44/raw_parquet/
+round2/eval_wetlab_llm_v44/scores_cache/
+round2/eval_wetlab_llm_v44/*.log*
+
+# LaTeX build intermediates
+report/**/*.aux
+report/**/*.bbl
+report/**/*.blg
+report/**/*.log
+report/**/*.out

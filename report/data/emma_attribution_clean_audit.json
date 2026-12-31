@@ -1,0 +1,157 @@
+{
+  "stage1_8m_baseline": {
+    "auroc_all": 0.8123,
+    "tpr@1%fpr_all": 0.2942,
+    "tpr@1%fpr_clean10": 0.1775
+  },
+  "full_12_plms": {
+    "label": "full_12_plms",
+    "n_rows": 11280,
+    "n_classes": 12,
+    "chance": 0.0833,
+    "accuracy": 0.5474,
+    "mean_class_recall": 0.5257,
+    "per_class": {
+      "DPLM-150M": {
+        "n": 1000,
+        "recall": 0.753
+      },
+      "ESM-IF1": {
+        "n": 1000,
+        "recall": 0.333
+      },
+      "ESM3-open": {
+        "n": 1000,
+        "recall": 0.827
+      },
+      "EvoDiff_OA_DM_38M": {
+        "n": 1000,
+        "recall": 0.503
+      },
+      "ProGen2-small": {
+        "n": 1000,
+        "recall": 0.656
+      },
+      "ProtGPT2": {
+        "n": 1000,
+        "recall": 0.608
+      },
+      "ProtMamba-Long-foundation": {
+        "n": 1000,
+        "recall": 0.238
+      },
+      "ProteinMPNN-v_48_020": {
+        "n": 1000,
+        "recall": 0.833
+      },
+      "RITA-L": {
+        "n": 1000,
+        "recall": 0.131
+      },
+      "RITA-s": {
+        "n": 1000,
+        "recall": 0.245
+      },
+      "SaProt-IF-650M": {
+        "n": 1000,
+        "recall": 0.996
+      },
+      "ZymCTRL": {
+        "n": 280,
+        "recall": 0.1857
+      }
+    }
+  },
+  "excl_saprot_esm3_10_plms": {
+    "label": "excl_saprot_esm3_10_plms",
+    "n_rows": 9280,
+    "n_classes": 10,
+    "chance": 0.1,
+    "accuracy": 0.469,
+    "mean_class_recall": 0.4486,
+    "per_class": {
+      "DPLM-150M": {
+        "n": 1000,
+        "recall": 0.753
+      },
+      "ESM-IF1": {
+        "n": 1000,
+        "recall": 0.333
+      },
+      "EvoDiff_OA_DM_38M": {
+        "n": 1000,
+        "recall": 0.503
+      },
+      "ProGen2-small": {
+        "n": 1000,
+        "recall": 0.656
+      },
+      "ProtGPT2": {
+        "n": 1000,
+        "recall": 0.608
+      },
+      "ProtMamba-Long-foundation": {
+        "n": 1000,
+        "recall": 0.238
+      },
+      "ProteinMPNN-v_48_020": {
+        "n": 1000,
+        "recall": 0.833
+      },
+      "RITA-L": {
+        "n": 1000,
+        "recall": 0.131
+      },
+      "RITA-s": {
+        "n": 1000,
+        "recall": 0.245
+      },
+      "ZymCTRL": {
+        "n": 280,
+        "recall": 0.1857
+      }
+    }
+  },
+  "quality_pass_ge50_excl_esm3": {
+    "label": "quality_pass_ge50_excl_esm3",
+    "n_rows": 1874,
+    "n_classes": 8,
+    "chance": 0.125,
+    "accuracy": 0.42,
+    "mean_class_recall": 0.3369,
+    "per_class": {
+      "DPLM-150M": {
+        "n": 149,
+        "recall": 0.604
+      },
+      "ESM-IF1": {
+        "n": 434,
+        "recall": 0.3525
+      },
+      "ProGen2-small": {
+        "n": 88,
+        "recall": 0.1932
+      },
+      "ProtMamba-Long-foundation": {
+        "n": 351,
+        "recall": 0.1909
+      },
+      "ProteinMPNN-v_48_020": {
+        "n": 457,
+        "recall": 0.86
+      },
+      "RITA-L": {
+        "n": 164,
+        "recall": 0.0793
+      },
+      "RITA-s": {
+        "n": 77,
+        "recall": 0.1299
+      },
+      "ZymCTRL": {
+        "n": 154,
+        "recall": 0.2857
+      }
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "created_utc": "2026-12-18T14:26:08Z",
+  "n_total_valid": 5718,
+  "n_skipped": 2,
+  "skipped_examples": [
+    {
+      "source": "proteinbase",
+      "id": "scarlet-raven-snow",
+      "reason": "non_aa20_or_multichain"
+    },
+    {
+      "source": "proteinbase",
+      "id": "radiant-shark-iron",
+      "reason": "non_aa20_or_multichain"
+    }
+  ],
+  "overlap_pb_with_anthropic": 0,
+  "by_cohort": {
+    "anthropic_claude_binders": 1440,
+    "pb_llm_anthropic": 211,
+    "pb_human_bdt": 2556,
+    "pb_untagged_or_control": 1467,
+    "pb_llm_community_method": 9,
+    "pb_llm_multi_agents": 35
+  },
+  "by_is_llm_orchestrated": {
+    "1": 1695,
+    "0": 4023
+  },
+  "by_len_bucket": {
+    "50_120": 3898,
+    "121_500": 1542,
+    "<50": 278
+  },
+  "sha256": {
+    "anthropic_design_summary.parquet": "3e796869b8dc0c90d7ab0e12daf25308c0cf272d04c6a5e27281f903ecd18744",
+    "anthropic_provenance_summary.parquet": "6b7e754e531e6ca9ae2167c819167e50f7d53a01bbb7f28ecb6849b211ccc783",
+    "proteinbase_proteins.parquet": "ce1b897c90024dbf44b2a9e86507dca28575387ae6b146fce90eac0495ce840b",
+    "wetlab_llm_manifest.tsv": "6f253333d6ba30978a835af5389ae173ec47260b411dacd9308dd63d9e2dc6e4",
+    "wetlab_llm_sequences.fasta": "fa2c5427b31e1a3943e4a03aee9273a0286b08dcd9766112a4a3d11e50730c77"
+  }
+}

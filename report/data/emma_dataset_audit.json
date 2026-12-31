@@ -1,0 +1,852 @@
+{
+  "n_rows": 12280,
+  "n_models": 13,
+  "models": {
+    "DPLM-150M": {
+      "n": 1000,
+      "n_unique": 1000,
+      "len_min": 80,
+      "len_med": 194.5,
+      "len_max": 927,
+      "len_match_frac": 1.0,
+      "prefix_len_med": 31.0,
+      "starts_with_M_frac": 0.328,
+      "same_first20_as_target_frac": 1.0,
+      "exact_wt_copy": 0,
+      "same_len_wt_id_med": 0.2181,
+      "entropy_med": 3.835,
+      "entropy_p10": 3.143,
+      "max_aa_gt30_frac": 0.0,
+      "max_aa_gt50_frac": 0.0,
+      "hpoly_ge8_frac": 0.118,
+      "hpoly_max": 133,
+      "non_canonical_seqs": 0,
+      "esmfold_plddt_med": 70.77,
+      "tm_med": 0.273,
+      "quality_subset_pass_frac": 0.149,
+      "v44_exact_seq_overlap": 0,
+      "top3_aa": [
+        [
+          "E",
+          0.093
+        ],
+        [
+          "K",
+          0.084
+        ],
+        [
+          "L",
+          0.083
+        ]
+      ],
+      "conditioning_protocol": [
+        [
+          "",
+          1000
+        ]
+      ],
+      "generation_class": [
+        [
+          "discrete-diffusion sequence inpainting",
+          1000
+        ]
+      ],
+      "sampling": [
+        [
+          "gumbel_argmax; max_iter=500; exact target length",
+          235
+        ],
+        [
+          "gumbel_argmax; max_iter=500; exact target length; same-length batch of 1",
+          158
+        ]
+      ]
+    },
+    "ESM-IF1": {
+      "n": 1000,
+      "n_unique": 1000,
+      "len_min": 80,
+      "len_med": 194.5,
+      "len_max": 927,
+      "len_match_frac": 1.0,
+      "prefix_len_med": 0.0,
+      "starts_with_M_frac": 0.177,
+      "same_first20_as_target_frac": 0.0,
+      "exact_wt_copy": 0,
+      "same_len_wt_id_med": 0.5214,
+      "entropy_med": 4.055,
+      "entropy_p10": 3.888,
+      "max_aa_gt30_frac": 0.0,
+      "max_aa_gt50_frac": 0.0,
+      "hpoly_ge8_frac": 0.002,
+      "hpoly_max": 9,
+      "non_canonical_seqs": 0,
+      "esmfold_plddt_med": 67.29,
+      "tm_med": 0.86,
+      "quality_subset_pass_frac": 0.434,
+      "v44_exact_seq_overlap": 0,
+      "top3_aa": [
+        [
+          "A",
+          0.093
+        ],
+        [
+          "L",
+          0.09
+        ],
+        [
+          "G",
+          0.089
+        ]
+      ],
+      "conditioning_protocol": [
+        [
+          "",
+          1000
+        ]
+      ],
+      "generation_class": [
+        [
+          "structure-conditioned inverse folding",
+          1000
+        ]
+      ],
+      "sampling": [
+        [
+          "temperature=1.0; autoregressive decoder; paired AFDB chain A",
+          1000
+        ]
+      ]
+    },
+    "ESM3-open": {
+      "n": 1000,
+      "n_unique": 1000,
+      "len_min": 80,
+      "len_med": 194.5,
+      "len_max": 927,
+      "len_match_frac": 1.0,
+      "prefix_len_med": 31.0,
+      "starts_with_M_frac": 0.328,
+      "same_first20_as_target_frac": 1.0,
+      "exact_wt_copy": 0,
+      "same_len_wt_id_med": 0.2374,
+      "entropy_med": 2.016,
+      "entropy_p10": 1.277,
+      "max_aa_gt30_frac": 0.858,
+      "max_aa_gt50_frac": 0.665,
+      "hpoly_ge8_frac": 0.779,
+      "hpoly_max": 125,
+      "non_canonical_seqs": 0,
+      "esmfold_plddt_med": 52.09,
+      "tm_med": 0.264,
+      "quality_subset_pass_frac": 0.108,
+      "v44_exact_seq_overlap": 0,
+      "top3_aa": [
+        [
+          "A",
+          0.385
+        ],
+        [
+          "L",
+          0.176
+        ],
+        [
+          "G",
+          0.095
+        ]
+      ],
+      "conditioning_protocol": [
+        [
+          "",
+          1000
+        ]
+      ],
+      "generation_class": [
+        [
+          "sequence-track masked inpainting",
+          1000
+        ]
+      ],
+      "sampling": [
+        [
+          "8 iterative sequence-track steps; temperature=0.7; exact target length",
+          1000
+        ]
+      ]
+    },
+    "EvoDiff_OA_DM_38M": {
+      "n": 1000,
+      "n_unique": 1000,
+      "len_min": 80,
+      "len_med": 194.5,
+      "len_max": 927,
+      "len_match_frac": 1.0,
+      "prefix_len_med": 31.0,
+      "starts_with_M_frac": 0.328,
+      "same_first20_as_target_frac": 1.0,
+      "exact_wt_copy": 0,
+      "same_len_wt_id_med": 0.2123,
+      "entropy_med": 4.063,
+      "entropy_p10": 3.887,
+      "max_aa_gt30_frac": 0.0,
+      "max_aa_gt50_frac": 0.0,
+      "hpoly_ge8_frac": 0.005,
+      "hpoly_max": 14,
+      "non_canonical_seqs": 0,
+      "esmfold_plddt_med": 34.3,
+      "tm_med": 0.286,
+      "quality_subset_pass_frac": 0.008,
+      "v44_exact_seq_overlap": 0,
+      "top3_aa": [
+        [
+          "L",
+          0.093
+        ],
+        [
+          "A",
+          0.082
+        ],
+        [
+          "G",
+          0.074
+        ]
+      ],
+      "conditioning_protocol": [
+        [
+          "",
+          1000
+        ]
+      ],
+      "generation_class": [
+        [
+          "order-agnostic discrete diffusion completion",
+          1000
+        ]
+      ],
+      "sampling": [
+        [
+          "random-order unmasking; residue multinomial; exact target length",
+          1000
+        ]
+      ]
+    },
+    "ProGen2-small": {
+      "n": 1000,
+      "n_unique": 1000,
+      "len_min": 80,
+      "len_med": 194.5,
+      "len_max": 927,
+      "len_match_frac": 1.0,
+      "prefix_len_med": 31.0,
+      "starts_with_M_frac": 0.328,
+      "same_first20_as_target_frac": 1.0,
+      "exact_wt_copy": 0,
+      "same_len_wt_id_med": 0.2367,
+      "entropy_med": 3.27,
+      "entropy_p10": 2.588,
+      "max_aa_gt30_frac": 0.25,
+      "max_aa_gt50_frac": 0.017,
+      "hpoly_ge8_frac": 0.114,
+      "hpoly_max": 352,
+      "non_canonical_seqs": 0,
+      "esmfold_plddt_med": 49.13,
+      "tm_med": 0.279,
+      "quality_subset_pass_frac": 0.088,
+      "v44_exact_seq_overlap": 0,
+      "top3_aa": [
+        [
+          "A",
+          0.169
+        ],
+        [
+          "G",
+          0.109
+        ],
+        [
+          "L",
+          0.089
+        ]
+      ],
+      "conditioning_protocol": [
+        [
+          "",
+          1000
+        ]
+      ],
+      "generation_class": [
+        [
+          "autoregressive prefix continuation",
+          1000
+        ]
+      ],
+      "sampling": [
+        [
+          "temperature=1; top_k=50 for ProtGPT2, 5 otherwise; target exact length",
+          996
+        ],
+        [
+          "temperature 1; top_k 50 for ProtGPT2, 5 otherwise; exact target length",
+          4
+        ]
+      ]
+    },
+    "ProtGPT2": {
+      "n": 1000,
+      "n_unique": 1000,
+      "len_min": 80,
+      "len_med": 194.5,
+      "len_max": 927,
+      "len_match_frac": 1.0,
+      "prefix_len_med": 31.0,
+      "starts_with_M_frac": 0.328,
+      "same_first20_as_target_frac": 1.0,
+      "exact_wt_copy": 0,
+      "same_len_wt_id_med": 0.2259,
+      "entropy_med": 3.822,
+      "entropy_p10": 3.175,
+      "max_aa_gt30_frac": 0.092,
+      "max_aa_gt50_frac": 0.014,
+      "hpoly_ge8_frac": 0.047,
+      "hpoly_max": 39,
+      "non_canonical_seqs": 0,
+      "esmfold_plddt_med": 42.47,
+      "tm_med": 0.297,
+      "quality_subset_pass_frac": 0.011,
+      "v44_exact_seq_overlap": 0,
+      "top3_aa": [
+        [
+          "L",
+          0.098
+        ],
+        [
+          "A",
+          0.094
+        ],
+        [
+          "G",
+          0.084
+        ]
+      ],
+      "conditioning_protocol": [
+        [
+          "",
+          1000
+        ]
+      ],
+      "generation_class": [
+        [
+          "autoregressive prefix continuation",
+          1000
+        ]
+      ],
+      "sampling": [
+        [
+          "temperature=1; top_k=50 for ProtGPT2, 5 otherwise; target exact length",
+          996
+        ],
+        [
+          "temperature 1; top_k 50 for ProtGPT2, 5 otherwise; exact target length",
+          4
+        ]
+      ]
+    },
+    "ProtMamba-Long-foundation": {
+      "n": 1000,
+      "n_unique": 1000,
+      "len_min": 80,
+      "len_med": 194.5,
+      "len_max": 927,
+      "len_match_frac": 1.0,
+      "prefix_len_med": 31.0,
+      "starts_with_M_frac": 0.328,
+      "same_first20_as_target_frac": 1.0,
+      "exact_wt_copy": 3,
+      "same_len_wt_id_med": 0.6171,
+      "entropy_med": 4.031,
+      "entropy_p10": 3.761,
+      "max_aa_gt30_frac": 0.039,
+      "max_aa_gt50_frac": 0.011,
+      "hpoly_ge8_frac": 0.037,
+      "hpoly_max": 105,
+      "non_canonical_seqs": 0,
+      "esmfold_plddt_med": 64.86,
+      "tm_med": 0.803,
+      "quality_subset_pass_frac": 0.351,
+      "v44_exact_seq_overlap": 0,
+      "top3_aa": [
+        [
+          "A",
+          0.098
+        ],
+        [
+          "G",
+          0.094
+        ],
+        [
+          "L",
+          0.083
+        ]
+      ],
+      "conditioning_protocol": [
+        [
+          "",
+          1000
+        ]
+      ],
+      "generation_class": [
+        [
+          "homolog-context autoregressive generation",
+          1000
+        ]
+      ],
+      "sampling": [
+        [
+          "temperature=1; top_k=3 over canonical amino acid tokens; top_p=0; fixed-length continuation; eos disabled",
+          1000
+        ]
+      ]
+    },
+    "ProteinMPNN-v_48_020": {
+      "n": 1000,
+      "n_unique": 1000,
+      "len_min": 80,
+      "len_med": 194.5,
+      "len_max": 927,
+      "len_match_frac": 1.0,
+      "prefix_len_med": 0.0,
+      "starts_with_M_frac": 0.146,
+      "same_first20_as_target_frac": 0.0,
+      "exact_wt_copy": 0,
+      "same_len_wt_id_med": 0.3886,
+      "entropy_med": 3.839,
+      "entropy_p10": 3.573,
+      "max_aa_gt30_frac": 0.032,
+      "max_aa_gt50_frac": 0.005,
+      "hpoly_ge8_frac": 0.032,
+      "hpoly_max": 28,
+      "non_canonical_seqs": 0,
+      "esmfold_plddt_med": 67.95,
+      "tm_med": 0.821,
+      "quality_subset_pass_frac": 0.457,
+      "v44_exact_seq_overlap": 0,
+      "top3_aa": [
+        [
+          "A",
+          0.116
+        ],
+        [
+          "L",
+          0.114
+        ],
+        [
+          "G",
+          0.082
+        ]
+      ],
+      "conditioning_protocol": [
+        [
+          "",
+          1000
+        ]
+      ],
+      "generation_class": [
+        [
+          "structure-conditioned inverse folding",
+          1000
+        ]
+      ],
+      "sampling": [
+        [
+          "temperature=0.1; one sample; ProteinMPNN v_48_020; paired AFDB backbone",
+          1000
+        ]
+      ]
+    },
+    "RITA-L": {
+      "n": 1000,
+      "n_unique": 1000,
+      "len_min": 80,
+      "len_med": 194.5,
+      "len_max": 927,
+      "len_match_frac": 1.0,
+      "prefix_len_med": 31.0,
+      "starts_with_M_frac": 0.328,
+      "same_first20_as_target_frac": 1.0,
+      "exact_wt_copy": 0,
+      "same_len_wt_id_med": 0.2867,
+      "entropy_med": 4.051,
+      "entropy_p10": 3.871,
+      "max_aa_gt30_frac": 0.001,
+      "max_aa_gt50_frac": 0.0,
+      "hpoly_ge8_frac": 0.007,
+      "hpoly_max": 14,
+      "non_canonical_seqs": 0,
+      "esmfold_plddt_med": 42.62,
+      "tm_med": 0.361,
+      "quality_subset_pass_frac": 0.164,
+      "v44_exact_seq_overlap": 0,
+      "top3_aa": [
+        [
+          "L",
+          0.091
+        ],
+        [
+          "A",
+          0.085
+        ],
+        [
+          "G",
+          0.081
+        ]
+      ],
+      "conditioning_protocol": [
+        [
+          "",
+          1000
+        ]
+      ],
+      "generation_class": [
+        [
+          "autoregressive prefix continuation",
+          1000
+        ]
+      ],
+      "sampling": [
+        [
+          "temperature=1; multinomial over canonical amino-acid tokens; exact fixed-length continuation",
+          1000
+        ]
+      ]
+    },
+    "RITA-s": {
+      "n": 1000,
+      "n_unique": 1000,
+      "len_min": 80,
+      "len_med": 194.5,
+      "len_max": 927,
+      "len_match_frac": 1.0,
+      "prefix_len_med": 31.0,
+      "starts_with_M_frac": 0.328,
+      "same_first20_as_target_frac": 1.0,
+      "exact_wt_copy": 0,
+      "same_len_wt_id_med": 0.2312,
+      "entropy_med": 4.035,
+      "entropy_p10": 3.849,
+      "max_aa_gt30_frac": 0.001,
+      "max_aa_gt50_frac": 0.0,
+      "hpoly_ge8_frac": 0.007,
+      "hpoly_max": 14,
+      "non_canonical_seqs": 0,
+      "esmfold_plddt_med": 37.63,
+      "tm_med": 0.298,
+      "quality_subset_pass_frac": 0.077,
+      "v44_exact_seq_overlap": 0,
+      "top3_aa": [
+        [
+          "L",
+          0.092
+        ],
+        [
+          "A",
+          0.087
+        ],
+        [
+          "G",
+          0.077
+        ]
+      ],
+      "conditioning_protocol": [
+        [
+          "",
+          1000
+        ]
+      ],
+      "generation_class": [
+        [
+          "autoregressive prefix continuation",
+          1000
+        ]
+      ],
+      "sampling": [
+        [
+          "temperature=1; multinomial over canonical amino-acid tokens; exact fixed-length continuation",
+          1000
+        ]
+      ]
+    },
+    "SaProt-IF-650M": {
+      "n": 1000,
+      "n_unique": 1000,
+      "len_min": 80,
+      "len_med": 194.5,
+      "len_max": 927,
+      "len_match_frac": 1.0,
+      "prefix_len_med": 0.0,
+      "starts_with_M_frac": 0.476,
+      "same_first20_as_target_frac": 0.0,
+      "exact_wt_copy": 0,
+      "same_len_wt_id_med": 0.0568,
+      "entropy_med": 3.504,
+      "entropy_p10": 3.018,
+      "max_aa_gt30_frac": 0.183,
+      "max_aa_gt50_frac": 0.017,
+      "hpoly_ge8_frac": 0.189,
+      "hpoly_max": 127,
+      "non_canonical_seqs": 0,
+      "esmfold_plddt_med": 34.28,
+      "tm_med": 0.264,
+      "quality_subset_pass_frac": 0.0,
+      "v44_exact_seq_overlap": 0,
+      "top3_aa": [
+        [
+          "V",
+          0.206
+        ],
+        [
+          "D",
+          0.128
+        ],
+        [
+          "L",
+          0.09
+        ]
+      ],
+      "conditioning_protocol": [
+        [
+          "",
+          1000
+        ]
+      ],
+      "generation_class": [
+        [
+          "structure-token-conditioned inverse folding",
+          1000
+        ]
+      ],
+      "sampling": [
+        [
+          "independent masked-residue multinomial sampling; one sequence",
+          1000
+        ]
+      ]
+    },
+    "ZymCTRL": {
+      "n": 280,
+      "n_unique": 279,
+      "len_min": 82,
+      "len_med": 251.5,
+      "len_max": 927,
+      "len_match_frac": 1.0,
+      "prefix_len_med": 31.0,
+      "starts_with_M_frac": 0.4786,
+      "same_first20_as_target_frac": 1.0,
+      "exact_wt_copy": 1,
+      "same_len_wt_id_med": 0.4039,
+      "entropy_med": 4.034,
+      "entropy_p10": 3.787,
+      "max_aa_gt30_frac": 0.0107,
+      "max_aa_gt50_frac": 0.0,
+      "hpoly_ge8_frac": 0.0214,
+      "hpoly_max": 28,
+      "non_canonical_seqs": 0,
+      "esmfold_plddt_med": 72.82,
+      "tm_med": 0.874,
+      "quality_subset_pass_frac": 0.55,
+      "v44_exact_seq_overlap": 0,
+      "top3_aa": [
+        [
+          "A",
+          0.096
+        ],
+        [
+          "G",
+          0.09
+        ],
+        [
+          "L",
+          0.085
+        ]
+      ],
+      "conditioning_protocol": [
+        [
+          "",
+          280
+        ]
+      ],
+      "generation_class": [
+        [
+          "EC-conditioned autoregressive generation",
+          280
+        ]
+      ],
+      "sampling": [
+        [
+          "temperature=1; top_k=50 for ProtGPT2, 5 otherwise; target exact length",
+          277
+        ],
+        [
+          "temperature 1; top_k 50 for ProtGPT2, 5 otherwise; exact target length",
+          3
+        ]
+      ]
+    },
+    "natural": {
+      "n": 1000,
+      "n_unique": 1000,
+      "len_min": 80,
+      "len_med": 194.5,
+      "len_max": 927,
+      "len_match_frac": 1.0,
+      "prefix_len_med": 0.0,
+      "starts_with_M_frac": 0.328,
+      "same_first20_as_target_frac": 1.0,
+      "exact_wt_copy": 1000,
+      "same_len_wt_id_med": 1.0,
+      "entropy_med": 4.071,
+      "entropy_p10": 3.923,
+      "max_aa_gt30_frac": 0.0,
+      "max_aa_gt50_frac": 0.0,
+      "hpoly_ge8_frac": 0.0,
+      "hpoly_max": 5,
+      "non_canonical_seqs": 0,
+      "esmfold_plddt_med": null,
+      "tm_med": null,
+      "quality_subset_pass_frac": 1.0,
+      "v44_exact_seq_overlap": 0,
+      "top3_aa": [
+        [
+          "G",
+          0.089
+        ],
+        [
+          "A",
+          0.087
+        ],
+        [
+          "L",
+          0.084
+        ]
+      ],
+      "conditioning_protocol": [
+        [
+          "",
+          1000
+        ]
+      ],
+      "generation_class": [
+        [
+          "natural control",
+          1000
+        ]
+      ],
+      "sampling": [
+        [
+          "",
+          1000
+        ]
+      ]
+    }
+  },
+  "natural_targets": {
+    "n": 1000,
+    "n_unique_seqs": 1000,
+    "n_homology_clusters": 343,
+    "exact_seq_overlap_with_v44": 0,
+    "accession_overlap_with_v44": 0,
+    "top_organisms": [
+      [
+        "uncultured organism",
+        52
+      ],
+      [
+        "uncultured methanogenic archaeon",
+        51
+      ],
+      [
+        "uncultured prokaryote",
+        50
+      ],
+      [
+        "uncultured eukaryote",
+        50
+      ],
+      [
+        "uncultured nitrogen-fixing bacterium",
+        45
+      ],
+      [
+        "uncultured cyanobacterium",
+        43
+      ],
+      [
+        "uncultured soil bacterium",
+        43
+      ],
+      [
+        "uncultured sulfate-reducing bacterium",
+        42
+      ]
+    ]
+  },
+  "oof_columns": [
+    "target_id",
+    "target_accession",
+    "model",
+    "checkpoint",
+    "revision",
+    "sequence",
+    "sequence_length",
+    "target_length",
+    "origin",
+    "condition_type",
+    "prefix",
+    "ec_number",
+    "seed",
+    "sampling",
+    "mean_plddt",
+    "fraction_residues_plddt_ge70",
+    "backbone_cif_url",
+    "backbone_pdb_url",
+    "organism",
+    "organism_taxid",
+    "checkpoint_revision",
+    "checkpoint_revision_type",
+    "weights_sha256",
+    "conditioning_protocol",
+    "target_protein_name",
+    "target_organism",
+    "target_organism_taxid",
+    "target_ec_number",
+    "target_mean_plddt",
+    "target_afdb_model_id",
+    "target_afdb_version",
+    "target_backbone_pdb_url",
+    "target_backbone_cif_url",
+    "target_structure_source",
+    "target_family_annotation",
+    "family_annotation_status",
+    "target_ec_class",
+    "output_matches_target_length",
+    "prefix_length",
+    "checkpoint_id",
+    "generation_class",
+    "structure_conditioning",
+    "tm_score_target_normalized",
+    "esmfold_mean_plddt",
+    "fold_match_tm_ge_0_5",
+    "confidence_plddt_ge_70",
+    "status",
+    "quality_subset_pass",
+    "target_group_id",
+    "homology_cluster_id",
+    "homology_cluster_rule",
+    "outer_fold",
+    "stage1_p_ai_oof",
+    "stage1_prediction_oof",
+    "stage2_source_prediction_oof",
+    "cascade_prediction_oof",
+    "stage1_correct_oof",
+    "stage2_correct_given_ai_oof",
+    "cascade_correct_oof"
+  ]
+}

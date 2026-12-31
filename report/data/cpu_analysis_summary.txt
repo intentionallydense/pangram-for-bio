@@ -1,0 +1,73 @@
+PROTEINLENS v4.4 — CPU MULTI-FPR & COMPLEMENTARITY SUMMARY
+================================================================================================
+
+1. 5-FOLD CV MULTI-OPERATING-POINT TABLE (cell-balanced, stratum-balanced):
+Arm                   AUROC  pAUC@2%  TPR@0.1%  TPR@0.5%    TPR@1%    TPR@2%    TPR@5%
+progen3_3b_fr        0.8933   0.6788    20.18%    31.86%    38.65%    46.63%    58.80%
+esm2_650m_fr         0.9257   0.7292    28.44%    42.48%    49.21%    56.33%    67.78%
+esm2_650m_lora       0.9234   0.7316    29.06%    41.97%    49.53%    57.44%    69.11%
+esm2_3b_fr           0.9388   0.7416    29.54%    43.72%    51.86%    60.15%    72.13%
+esmc_600m_fr         0.9319   0.7449    30.33%    45.06%    52.01%    60.06%    70.94%
+esmc_600m_lora8      0.9307   0.7472    32.25%    46.02%    51.98%    60.09%    71.34%
+esm2_3b_lora4        0.9403   0.7554    31.28%    46.67%    53.96%    63.01%    74.50%
+old_5way             0.9455   0.7823    40.93%    52.60%    59.49%    65.83%    76.41%
+sota_5way            0.9531   0.7972    43.50%    55.66%    62.35%    69.21%    79.45%
+
+2. OPTION-1 UNSEEN-GENERATOR LOCKBOX (5-Way SOTA, RAW vs 3-Stratum Naturals):
+Generator               N   AUROC   pAUC2   @0.1%   @0.5%   @1.0%   @2.0%   @5.0%
+boltzgen_denovo       122  0.9997  0.9949   98.4%   99.2%   99.2%   99.2%  100.0%
+soluble_mpnn          278  0.9973  0.9741   86.7%   95.0%   96.0%   97.8%   98.9%
+ligand_mpnn           281  0.9949  0.9542   77.9%   91.1%   92.9%   94.7%   97.2%
+frame2seq             284  0.9733  0.8411   50.4%   66.5%   70.1%   78.5%   87.3%
+progen3_3b            249  0.9273  0.7651   31.3%   49.8%   57.0%   64.3%   75.5%
+prostt5_invfold       269  0.9272  0.7319   21.2%   47.2%   50.9%   56.9%   68.4%
+proteinglm_3b_clm     274  0.9470  0.7233   23.7%   41.2%   47.4%   58.0%   71.9%
+profam_1_homolog      181  0.5174  0.5175    2.2%    3.9%    5.0%    5.5%    8.3%
+Macro (all 8)           -  0.9105  0.8128   49.0%   61.7%   64.8%   69.4%   75.9%
+Macro (7 non-hom)       -  0.9667  0.8549   55.7%   70.0%   73.4%   78.5%   85.6%
+
+3. FROZEN v4.4 THRESHOLD TRANSFER ON 3,000 LOCKBOX NATURALS (5-Way SOTA):
+  target_0.1%  thr=+2.8239 -> LB bal FPR=0.17%  {'DarkMatter_Metagenomic': 0.003, 'Post2021_Temporal': 0.001, 'Pre2021_InDist': 0.001}
+  target_0.5%  thr=+2.3893 -> LB bal FPR=0.40%  {'DarkMatter_Metagenomic': 0.007, 'Post2021_Temporal': 0.003, 'Pre2021_InDist': 0.002}
+  target_1%    thr=+2.1163 -> LB bal FPR=0.97%  {'DarkMatter_Metagenomic': 0.02, 'Post2021_Temporal': 0.004, 'Pre2021_InDist': 0.005}
+  target_2%    thr=+1.8235 -> LB bal FPR=2.27%  {'DarkMatter_Metagenomic': 0.052, 'Post2021_Temporal': 0.009, 'Pre2021_InDist': 0.007}
+  target_5%    thr=+1.3667 -> LB bal FPR=6.80%  {'DarkMatter_Metagenomic': 0.139, 'Post2021_Temporal': 0.031, 'Pre2021_InDist': 0.034}
+
+4. LEAVE-ONE-ARM-OUT ENSEMBLE ABLATION:
+  full_5way              CV pA2=0.7969 TPR1=62.17% | Opt1 pA2=0.8128 TPR1=64.82%
+  drop_esm2_3b_fr        CV pA2=0.7925 TPR1=60.78% | Opt1 pA2=0.8092 TPR1=65.76%
+  drop_esm2_3b_lora4     CV pA2=0.7899 TPR1=60.55% | Opt1 pA2=0.8127 TPR1=65.56%
+  drop_progen3_3b_fr     CV pA2=0.7929 TPR1=61.46% | Opt1 pA2=0.8125 TPR1=64.82%
+  drop_esmc_600m_fr      CV pA2=0.7950 TPR1=61.77% | Opt1 pA2=0.8065 TPR1=63.95%
+  drop_esmc_600m_lora8   CV pA2=0.7943 TPR1=61.51% | Opt1 pA2=0.8099 TPR1=63.67%
+
+5. NATURAL FP FORENSICS (v4.4 OOF @ q99):
+{
+  "flagged_q99": {
+    "n": 455,
+    "len_med": 200.0,
+    "entropy_med": 3.94,
+    "hpoly_ge6_frac": 0.0308,
+    "max_aa_med": 0.1337
+  },
+  "unflagged": {
+    "n": 33257,
+    "len_med": 229.0,
+    "entropy_med": 4.012,
+    "hpoly_ge6_frac": 0.0343,
+    "max_aa_med": 0.125
+  },
+  "per_stratum_fpr_at_q99": {
+    "DarkMatter_Metagenomic": 0.02506,
+    "Excised_Domains": 0.00376,
+    "Post2021_Temporal": 0.00534,
+    "Pre2021_InDist": 0.00585
+  }
+}
+
+6. OPERATIONAL BASE-RATE TRIAGE MATH:
+  Synthesis screening (10k orders/mo, 1% AI-designed): TPR=73.4%, expTP=73.37, expFP=99.0, PPV=42.56%
+  Synthesis screening (10k orders/mo, 1% AI-designed, strict 0.1% FPR): TPR=55.6%, expTP=55.65, expFP=9.9, PPV=84.90%
+  Synthesis screening (10k orders/mo, 0.1% malicious/novel, MPNN-like @ 0.1% FPR): TPR=86.7%, expTP=8.67, expFP=10.0, PPV=46.46%
+  Synthesis screening (10k orders/mo, 0.1% malicious/novel, BoltzGen @ 0.1% FPR): TPR=98.4%, expTP=9.84, expFP=10.0, PPV=49.61%
+  Wastewater metagenomics (1M novel ORFs, 1e-5 AI, DarkMatter 2.0% FPR): TPR=73.4%, expTP=7.34, expFP=19999.8, PPV=0.04%

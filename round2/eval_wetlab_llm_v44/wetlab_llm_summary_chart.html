@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ProteinLens v4.4 — Wet-Lab LLM &amp; Proteinbase Benchmark</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground);
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 600px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 8px);
+    padding: 14px 16px;
+  }
+  .panel-title {
+    font-size: 12.5px;
+    font-weight: 650;
+    letter-spacing: 0.01em;
+    margin: 0 0 2px 0;
+    color: var(--foreground);
+  }
+  .panel-sub {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    margin: 0 0 11px 0;
+  }
+  .bar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6.5px;
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1.65fr) 56px;
+    align-items: center;
+    gap: 8px;
+  }
+  .bar-row.compact {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1.4fr) 52px;
+  }
+  .label {
+    font-size: 11.5px;
+    color: var(--foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .label .n {
+    font-family: var(--font-mono, monospace);
+    font-size: 10.5px;
+    color: var(--muted-foreground);
+  }
+  .track {
+    position: relative;
+    height: 14px;
+    background: var(--secondary);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .fill {
+    height: 100%;
+    border-radius: 3px;
+  }
+  .fill.llm { background: var(--chart-1); }
+  .fill.bdt { background: var(--chart-2); }
+  .fill.ok  { background: var(--success); }
+  .fill.warn { background: var(--warning); }
+  .fill.gap { background: var(--destructive); }
+  .val {
+    font-family: var(--font-mono, monospace);
+    font-size: 11.5px;
+    font-weight: 600;
+    text-align: right;
+    color: var(--foreground);
+  }
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 4px 0;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 10px;
+    font-size: 10.5px;
+    color: var(--muted-foreground);
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .swatch {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 560px) {
+    .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 8px);
+    padding: 10px 12px;
+  }
+  .kpi-num {
+    font-family: var(--font-mono, monospace);
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--foreground);
+    line-height: 1.15;
+  }
+  .kpi-lbl {
+    font-size: 10.5px;
+    color: var(--muted-foreground);
+    margin-top: 3px;
+  }
+</style>
+</head>
+<body>
+<div class="grid">
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-num">86.8%</div>
+      <div class="kpi-lbl">All LLM-orchestrated BDTs (n=1,695) @ 1% FPR</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num">92.2%</div>
+      <div class="kpi-lbl">Anthropic &lt;10 nM tight binders (n=90) @ 1% FPR</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num">84.4%</div>
+      <div class="kpi-lbl">Unseen AlphaProteo (n=45) zero-shot @ 1% FPR</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num">0.0%</div>
+      <div class="kpi-lbl">BoltzGen VHH CDR-grafts (n=190) vs 100% de novo</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Catch Rate @ Frozen v4.4 1% FPR Threshold (sota_5way &ge; +2.12; Lockbox FPR 0.97% full / 1.19% 50–120aa)</div>
+    <div class="panel-sub">Zero-shot 5-Way SOTA evaluation on 5,718 experimentally characterized sequences (Anthropic HF + Adaptyv Proteinbase)</div>
+    <div class="bar-list">
+      <div class="bar-row"><div class="label">BoltzGen de novo &gt;120 aa <span class="n">(n=42)</span></div><div class="track"><div class="fill bdt" style="width:100%"></div></div><div class="val">100.0%</div></div>
+      <div class="bar-row"><div class="label">Proteinbase 6-LLM agents <span class="n">(n=35)</span></div><div class="track"><div class="fill llm" style="width:97.1%"></div></div><div class="val">97.1%</div></div>
+      <div class="bar-row"><div class="label">Anthropic confirmed binders <span class="n">(n=354)</span></div><div class="track"><div class="fill llm" style="width:91.0%"></div></div><div class="val">91.0%</div></div>
+      <div class="bar-row"><div class="label">SynthIDBio MPNN (no watermark) <span class="n">(n=225)</span></div><div class="track"><div class="fill bdt" style="width:88.4%"></div></div><div class="val">88.4%</div></div>
+      <div class="bar-row"><div class="label">Proteinbase Anthropic <span class="n">(n=211)</span></div><div class="track"><div class="fill llm" style="width:88.2%"></div></div><div class="val">88.2%</div></div>
+      <div class="bar-row"><div class="label">Anthropic Claude binders (all) <span class="n">(n=1,440)</span></div><div class="track"><div class="fill llm" style="width:86.5%"></div></div><div class="val">86.5%</div></div>
+      <div class="bar-row"><div class="label">Unseen AlphaProteo (PB) <span class="n">(n=45)</span></div><div class="track"><div class="fill bdt" style="width:84.4%"></div></div><div class="val">84.4%</div></div>
+      <div class="bar-row"><div class="label">Anthropic Caliby (unseen IF) <span class="n">(n=114)</span></div><div class="track"><div class="fill llm" style="width:82.5%"></div></div><div class="val">82.5%</div></div>
+      <div class="bar-row"><div class="label">SynthIDBio MPNN (non-distort WM) <span class="n">(n=270)</span></div><div class="track"><div class="fill bdt" style="width:71.5%"></div></div><div class="val">71.5%</div></div>
+      <div class="divider"></div>
+      <div class="bar-row"><div class="label">Proteinbase BindCraft <span class="n">(n=174)</span></div><div class="track"><div class="fill warn" style="width:41.4%"></div></div><div class="val">41.4%</div></div>
+      <div class="bar-row"><div class="label">Anthropic FreeBindCraft co-design <span class="n">(n=26)</span></div><div class="track"><div class="fill warn" style="width:26.9%"></div></div><div class="val">26.9%</div></div>
+      <div class="bar-row"><div class="label">Proteinbase short peptides &lt;50 aa <span class="n">(n=278)</span></div><div class="track"><div class="fill gap" style="width:7.6%"></div></div><div class="val">7.6%</div></div>
+      <div class="bar-row"><div class="label">BoltzGen VHH nanobody CDR-grafts <span class="n">(n=190)</span></div><div class="track"><div class="fill gap" style="width:0%"></div></div><div class="val">0.0%</div></div>
+      <div class="bar-row"><div class="label">Scaffold mutants (ProtRL/Pro-1/ESM2) <span class="n">(n=133)</span></div><div class="track"><div class="fill gap" style="width:0%"></div></div><div class="val">0.0%</div></div>
+    </div>
+    <div class="legend">
+      <span class="legend-item"><span class="swatch" style="background:var(--chart-1)"></span>LLM-orchestrated BDT</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--chart-2)"></span>Human-run de novo BDT</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--warning)"></span>AF2 hallucination co-design</span>
+      <span class="legend-item"><span class="swatch" style="background:var(--destructive)"></span>Scaffold edits / &lt;50 aa peptides</span>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="panel">
+      <div class="panel-title">Wet-Lab Functionality (Anthropic, n=1,440)</div>
+      <div class="panel-sub">Tighter binders are MORE detectable, not less</div>
+      <div class="bar-list">
+        <div class="bar-row compact"><div class="label">Binder &lt;10 nM <span class="n">(90)</span></div><div class="track"><div class="fill ok" style="width:92.2%"></div></div><div class="val">92.2%</div></div>
+        <div class="bar-row compact"><div class="label">Binder 10–100 nM <span class="n">(104)</span></div><div class="track"><div class="fill ok" style="width:91.3%"></div></div><div class="val">91.3%</div></div>
+        <div class="bar-row compact"><div class="label">Binder 100–1k nM <span class="n">(122)</span></div><div class="track"><div class="fill ok" style="width:91.8%"></div></div><div class="val">91.8%</div></div>
+        <div class="bar-row compact"><div class="label">Binder &ge;1 &mu;M <span class="n">(38)</span></div><div class="track"><div class="fill llm" style="width:84.2%"></div></div><div class="val">84.2%</div></div>
+        <div class="bar-row compact"><div class="label">Non-binder <span class="n">(966)</span></div><div class="track"><div class="fill bdt" style="width:86.1%"></div></div><div class="val">86.1%</div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">LLM Optimization Rounds (Anthropic, n=1,440)</div>
+      <div class="panel-sub">Iterative polishing deepens the BDT signature</div>
+      <div class="bar-list">
+        <div class="bar-row compact"><div class="label">0 rounds <span class="n">(538)</span></div><div class="track"><div class="fill bdt" style="width:80.5%"></div></div><div class="val">80.5%</div></div>
+        <div class="bar-row compact"><div class="label">1–2 rounds <span class="n">(374)</span></div><div class="track"><div class="fill llm" style="width:88.2%"></div></div><div class="val">88.2%</div></div>
+        <div class="bar-row compact"><div class="label">3–5 rounds <span class="n">(347)</span></div><div class="track"><div class="fill llm" style="width:91.6%"></div></div><div class="val">91.6%</div></div>
+        <div class="bar-row compact"><div class="label">6–10 rounds <span class="n">(161)</span></div><div class="track"><div class="fill ok" style="width:90.1%"></div></div><div class="val">90.1%</div></div>
+        <div class="bar-row compact"><div class="label">11–26 rounds <span class="n">(20)</span></div><div class="track"><div class="fill ok" style="width:95.0%"></div></div><div class="val">95.0%</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

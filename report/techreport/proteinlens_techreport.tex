@@ -1,0 +1,777 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[margin=0.72in,top=0.68in,bottom=0.70in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[round,sort&compress]{natbib}
+\usepackage{caption}
+\usepackage{array}
+\usepackage[hidelinks,colorlinks=true,citecolor=navy,linkcolor=navy,urlcolor=teal]{hyperref}
+
+\graphicspath{{figures/}}
+
+% Palette matching vector figures
+\definecolor{navy}{HTML}{0F3D5E}
+\definecolor{navysoft}{HTML}{EFF4F8}
+\definecolor{teal}{HTML}{146C58}
+\definecolor{amber}{HTML}{B45309}
+\definecolor{rose}{HTML}{B91C1C}
+\definecolor{slate}{HTML}{334155}
+\definecolor{muted}{HTML}{64748B}
+\definecolor{rulecol}{HTML}{CBD5E1}
+
+\captionsetup{
+  font=small,
+  labelfont={bf,color=navy},
+  skip=5pt
+}
+
+% Compact professional spacing
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0.25em}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
+
+% Simple section styling without heavy dependencies
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-2.6ex \@plus -0.8ex \@minus -0.3ex}%
+  {1.1ex \@plus 0.3ex}%
+  {\normalfont\large\bfseries\color{navy}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-2.0ex \@plus -0.5ex \@minus -0.2ex}%
+  {0.7ex \@plus 0.2ex}%
+  {\normalfont\normalsize\bfseries\color{slate}}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
+  {-1.5ex \@plus -0.4ex \@minus -0.2ex}%
+  {0.5ex \@plus 0.2ex}%
+  {\normalfont\small\bfseries\color{slate}}}
+\makeatother
+
+\newcommand{\pauc}{\mathrm{pAUC@2\%}}
+\newcommand{\tpr}{\mathrm{TPR@1\%}}
+\newcommand{\neff}{N_{\mathrm{eff}}}
+\newcommand{\vfour}{\texttt{v4.4}}
+\newcommand{\sota}{\textsc{5-Way SOTA}}
+
+\title{\vspace{-1.4em}\textbf{\color{navy}ProteinLens: Detecting AI-Designed Proteins Under\\Zero-Leakage, Unseen-Generator, and Wet-Lab Evaluation}}
+
+\author{%
+  \textbf{Sylvia Han} \quad \textbf{Emma Wrenn}\\[0.25em]
+  {\small Impact First Residency $\cdot$ Arcadia Impact}\\
+  {\small \texttt{hi@intentiondense.net}}
+}
+
+\date{December 2026 \quad$\cdot$\quad Technical Report (\vfour{} Release)}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+\noindent
+Generative protein models and autonomous AI-agent workflows can now produce functional \emph{de novo} proteins that bear negligible sequence identity to known natural families, creating a provenance gap orthogonal to function- or homology-based biological screening. We present \textbf{ProteinLens (\vfour{})}, an ensemble protein sequence-origin detector trained and evaluated on a leakage-audited corpus of \textbf{107,331} active sequences spanning \textbf{31} generative configurations across six modeling paradigms and \textbf{4} natural strata (pre-2021, post-2021 temporal holdout, excised multi-domain fragments, and unannotated metagenomic proteins). Our benchmark enforces symmetric viral-family exclusion, joint $<25\%$-identity and one-sided partial-domain clustering with zero cross-fold leaks, construct-tag normalization, Kish $\neff$-balanced packing, and exact $25/25/25/25\%$ natural-stratum weighting.
+
+Combining five complementary arms across three distinct backbone families and two adaptation regimes---\texttt{ESM-2 3B} (frozen multi-layer per-token head + all-layer attention-only rsLoRA $r{=}4$), \texttt{ESMC-600M} (frozen + attention rsLoRA $r{=}8$), and bidirectional causal Sparse-MoE \texttt{ProGen3-3B} (frozen)---via strict unweighted out-of-bag $Z$-score calibration achieves \textbf{0.7972\,$\pm$\,0.0073} cell-balanced $\pauc$, \textbf{0.9531} AUROC, and \textbf{62.35\%} $\tpr$ in 5-fold cross-validation, outperforming biophysical and $k$-mer baselines by $>42$ percentage points at 1\% FPR. On a pre-registered prospective lockbox of \textbf{8} never-seen open-weight generators versus \textbf{3,000} fresh 3-stratum natural controls, the frozen \vfour{} 99th-percentile threshold transfers cleanly to \textbf{0.97\%} balanced FPR and detects \textbf{73.4\%} macro-average (73.6\% strict $<25\%$-ID) across the seven non-homolog tools (e.g., 99.2\% \texttt{BoltzGen}, 96.0\% \texttt{SolubleMPNN}, 92.9\% \texttt{LigandMPNN}, 47.4\% \texttt{ProteinGLM-3B}). Under strict 10-property plus length joint matching~\citep{chen2026signatures}, statistical baselines collapse by $-0.08$ to $-0.16$ AUROC while \sota{} shifts by only \textbf{$-0.0056$} (0.9617 AUROC, 95.5\% pair accuracy). On \textbf{5,718} experimentally characterized sequences from Anthropic's autonomous Claude binder-design dataset and \textsc{ProteinBase}, \sota{} catches \textbf{86.8\%} of AI-agent designs (85.9\% strict $<25\%$-ID), \textbf{91.0\%} of confirmed Claude binders (\textbf{92.2\%} at $K_d < 10$\,nM), and rises monotonically from \textbf{80.5\%} to \textbf{95.0\%} over 0--26 iterative optimization rounds. We equally map clear boundaries: homolog-conditioned generators (\texttt{ProFam-1}: 5.0\% raw $\tpr$; roughly doubled via matched-identity retrieval), short partial edits and peptides ($<50$\,aa), specific unrepresented workflows (\texttt{BindCraft}: 41.4\%; \texttt{ProtRL}: 0.0\%; \texttt{BoltzGen} VHHs), and elevated false positives on unannotated metagenomic proteins (2.00\% at the global 1\% threshold). Finally, a companion study on an independent target-matched 12-model panel demonstrates proof-of-concept generator attribution (46.9\% across 10 non-collapsed models vs.\ 10\% chance; 58.8\% 4-way paradigm accuracy). Open-weight detector heads, LoRA adapters, and evaluation archives are released under the \texttt{proteinlens-*-v44} suite.
+\end{abstract}
+
+% ======================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Recent advances in generative protein modeling---spanning autoregressive protein language models (pLMs) \citep{madani2023progen,nijkamp2023progen2,bhatnagar2025progen3,chen2025xtrimopglm}, discrete and multimodal diffusion \citep{alamdari2023evodiff,wang2024dplm2,hayes2025esm3}, inverse folding \citep{dauparas2022proteinmpnn,dauparas2025ligandmpnn,hsu2022esmif1,akpinaroglu2023frame2seq}, state-space models \citep{sgarbossa2025protmamba}, all-atom co-design \citep{stark2025boltzgen}, and autonomous LLM-orchestrated design pipelines \citep{anthropic2026claude_binders}---have dramatically lowered the barrier to creating functional proteins with low sequence identity to natural templates. Existing sequence screening infrastructure primarily addresses the \emph{function} axis: comparing candidate sequences or predicted structures against reference catalogs of known sequences of concern \citep{baker2024biosecurity,wittmann2025screening}.
+
+Provenance provides an orthogonal signal: \emph{was this amino-acid sequence produced by an AI generative model or by natural evolution?} Rather than replacing homology or functional screening, an accurate provenance detector acts as a complementary triage cue for three settings: (i)~\textbf{incident forensics}, examining suspect sequences for synthetic origin, edited regions, and generator-family signatures; (ii)~\textbf{DNA synthesis order triage}, providing a secondary routing signal paired with hazard review and customer verification; and (iii)~\textbf{biosurveillance triage}, where large-scale environmental metagenomic streams require ultra-low false-positive rates ($\le 0.1\%$) because AI-designed proteins are expected to be extraordinarily rare.
+
+Evaluating sequence-origin classifiers rigorously is surprisingly fragile. Three pitfalls routinely inflate reported accuracy: (1)~\emph{homology and partial-domain leakage} between train and test splits, (2)~\emph{spurious confounders} such as recombinant expression tags, terminal initiator residues, length mismatch, or taxonomic/viral imbalance between synthetic and natural pools, and (3)~\emph{in-distribution optimism} measured solely at AUROC rather than the operational low-FPR tail ($\mathrm{FPR}\in[0.1\%, 1\%]$) against hard natural strata such as post-2021 proteins and unannotated metagenomes.
+
+\paragraph{Contributions.}
+This technical report documents the full design, validation, and boundary analysis of \textbf{ProteinLens (\vfour{})}:
+\begin{enumerate}
+  \item \textbf{A zero-leakage, confounder-audited benchmark (\vfour{}, Section~\ref{sec:data}).} We construct a cryptographically pinned 5-fold benchmark of 107,331 active sequences across 31 generator cells and 4 natural strata with symmetric viral-family exclusion, exact Smith-Waterman partial-domain clustering (0 cross-fold leaks), construct-tag normalization, Kish $\neff$ packing, and water-filled 25/25/25/25\% negative weighting.
+  \item \textbf{Cross-paradigm hybrid ensemble (Section~\ref{sec:method}).} We systematically compare frozen multi-layer per-token heads (greedy depth search + calculated-statistic ladder) against all-layer attention-only rsLoRA with WiSE-FT, plus informative negative pilots (\texttt{Ankh3-Large}, \texttt{ProGen3} LoRA, FFN LoRA). Our five-arm \sota{} ensemble combines \texttt{ESM-2 3B}, \texttt{ESMC-600M}, and bidirectional causal Sparse-MoE \texttt{ProGen3-3B} via strict unweighted OOB-$Z$ calibration.
+  \item \textbf{Rigorous generalization, lockbox, and real wet-lab stress tests (Sections~\ref{sec:results}--\ref{sec:lockbox}).} Beyond 5-fold CV and 7 Fold-0 leave-one-out protocols, we evaluate frozen checkpoints cold on 8 never-seen open-weight generators (dual \textsc{Raw} and strict $<25\%$-ID reporting), unseen decoding regimes, 50\% partial-redesign hybrids, $>500$\,aa length extrapolation (up to 1,022\,aa with FP32 RoPE), and 5,718 real experimentally tested sequences including Anthropic's Claude binder dataset and \textsc{ProteinBase}.
+  \item \textbf{Statistical confounder controls, failure modes, and triage math (Section~\ref{sec:controls}).} Following \citet{chen2026signatures}, we show invariance under 10-property plus length joint matching ($-0.0056$ AUROC shift vs.\ $-0.08$ to $-0.16$ for classical baselines), quantify homolog identity decay and matched-identity retrieval ceilings on \sota{}, characterize the length-scaling and metagenomic FP tail, and translate operating points into realistic positive predictive value (PPV).
+  \item \textbf{Companion proof-of-concept generator attribution (Section~\ref{sec:attribution}).} On an independent target-matched 12-model panel (zero overlap with \vfour{}), we audit a frozen \texttt{ESM-2 8M} Stage-2 attribution probe across clean non-collapsed subsets, folded quality-passing designs, and within-conditioning slices (prefix vs.\ zero-prefix inverse folding).
+\end{enumerate}
+
+% ======================================================================
+\section{The \vfour{} Zero-Leakage Benchmark}
+\label{sec:data}
+
+All primary models share an immutable dataset snapshot (\texttt{round2/v4\_split/}, SHA-256 prefix \texttt{cbdd01a5dedb3ea1}), verified by \texttt{pre\_gpu\_split\_gate.py} before every training or evaluation run.
+
+\subsection{Corpus Composition: 31 Generator Cells \texorpdfstring{$\times$}{x} 4 Natural Strata}
+
+Table~\ref{tab:corpus} summarizes the active \vfour{} corpus of \textbf{107,331} sequences ($[50, 500]$\,aa after normalization):
+\begin{itemize}
+  \item \textbf{Unbiased natural evaluation pool (\texttt{bg\_nat}, $N{=}33{,}712$).} Four strata designed to stress temporal drift, domain boundaries, and database novelty: \emph{Pre2021\_InDist} ($9{,}406$), \emph{Post2021\_Temporal} ($5{,}427$, post-ESM-2 pretraining cutoff), \emph{Excised\_Domains} ($4{,}792$, domain crops matching partial-protein inputs), and \emph{DarkMatter\_Metagenomic} ($14{,}087$, unannotated post-2022 environmental ORFs).
+  \item \textbf{Matched-family train-only naturals (\texttt{mf\_train\_only}, $N{=}7{,}788$).} Additional natural sequences paired 1:1 with structure- and homolog-conditioned synthetics (\textbf{25,095} active same-component, same-shard matched pairs) to prevent family identity from confounding synthetic labels during training. These are excluded from test FPR denominators.
+  \item \textbf{Synthetic generators (\texttt{syn}, $N{=}65{,}831$ across 31 cells).} Spanning 15 distinct model architectures and 6 paradigms: autoregressive LMs (\texttt{ProGen2}, \texttt{ProGen3-762M}, \texttt{ProtGPT2}, \texttt{RITA-M/XL}, \texttt{ZymCTRL} EC-conditioned), sequence-of-sequences / family-conditioned AR (\texttt{PoET-2}), discrete and multimodal diffusion (\texttt{EvoDiff}, \texttt{DPLM}, \texttt{DPLM-2}, \texttt{Dayhoff}, \texttt{ESM-3 Open}), state-space models (\texttt{ProtMamba}), inverse folding (\texttt{ProteinMPNN}, \texttt{ESM-IF1}, \texttt{SaProt}, \texttt{DPLM-2 invfold}, \texttt{PoET-2 struct}), across unconditional (20 cells), structure-conditioned (6 cells), homolog-conditioned (3 cells), and EC-tag-conditioned (2 cells) settings. Minimum cell-fold count is \textbf{103} sequences.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\small
+\caption{\textbf{Summary of the \vfour{} active corpus and 5-fold split properties.} Values verified directly against \texttt{v4\_split\_metadata.json} (\texttt{split\_sha256 = cbdd01a5dedb3ea1...}).}
+\label{tab:corpus}
+\begin{tabular}{@{}lrlr@{}}
+\toprule
+\textbf{Corpus Component} & \textbf{Count} & \textbf{Split / Hygiene Property} & \textbf{Value} \\
+\midrule
+Total active sequences & 107,331 & Folds / subfolds (shards) & 5 / 10 \\
+\quad \texttt{syn} (31 cells, 15 archs) & 65,831 & Connected components & 70,097 \\
+\quad \texttt{bg\_nat} (4 strata) & 33,712 & Singletons / max component & 48,229 / 423 \\
+\qquad Pre2021\_InDist & 9,406 & Min cell-fold count & 103 \\
+\qquad Post2021\_Temporal & 5,427 & Active matched pairs (same-shard) & 25,095 \\
+\qquad Excised\_Domains & 4,792 & Viral exclusions (symmetric) & 13,048 \\
+\qquad DarkMatter\_Metagenomic & 14,087 & \quad \texttt{bg\_nat} / \texttt{syn} / \texttt{mf\_only} & 2,717 / 9,420 / 911 \\
+\quad \texttt{mf\_train\_only} naturals & 7,788 & Fold Kish $\neff$ (Folds 0--4) & 3,194 / 1,893 / 2,824 / 3,567 / 3,525 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Leakage Elimination, Hygiene, and Balanced Packing}
+
+Iterative forensic auditing from \texttt{v4.0} through \vfour{} resolved five concrete sources of evaluation leakage and variance (full evolution table in Appendix~\ref{app:v4_audit}):
+\begin{enumerate}
+  \item \textbf{Exact Smith-Waterman alignment mode.} Early MMseqs2 \citep{steinegger2017mmseqs2} runs using alignment mode 2 silently underestimated identity on remote homologs. Switching to \texttt{--alignment-mode 3} (exact backtrace \texttt{fident}) with \texttt{-e 5e-2} eliminated residual bidirectional leaks across all four class pairs (\texttt{syn--syn}, \texttt{nat--nat}, \texttt{syn--nat}, \texttt{nat--syn}).
+  \item \textbf{Strong one-sided partial-domain edges.} Pure bidirectional coverage allows truncated copies or single excised domains to bridge folds. Adding tiered one-sided edges ($\mathrm{fident}\ge 0.50$, $\max(\mathrm{qcov},\mathrm{tcov})\ge 0.50$, plus strong partial edges $\mathrm{fident}\ge 0.30$ and $e\le 10^{-15}$) alongside exact PDB/accession/homolog prompt-sibling graph edges drove cross-fold partial-domain and exact-parent leaks from $212 \to \mathbf{0}$ and $85 \to \mathbf{0}$ respectively, while avoiding multi-domain hairballs (max component size 423).
+  \item \textbf{Strictly symmetric viral-family exclusion.} Because viral proteins are unevenly represented across synthetic benchmarks, all \texttt{syn}, \texttt{bg\_nat}, and \texttt{mf\_train\_only} pools were scrubbed identically against clean Swiss-Prot viral (\texttt{sprot\_clean}, 17,695 seqs, $-s{=}7.5$) and RefSeq/PDB/Swiss-Prot NR90 viral references (\texttt{large\_nr90}, 367,757 clusters, $-s{=}5.7$) at $\mathrm{fident}\ge 0.25, \max(\mathrm{qcov},\mathrm{tcov})\ge 0.30, e\le 5{\times}10^{-2}$, removing 13,048 sequences symmetrically (residual viral rate 0.01--0.02\% on both classes, $0$ hits $\ge 50\%$-ID).
+  \item \textbf{Construct normalization and terminal trimming (\texttt{pre\_esm}).} Common recombinant cloning/purification tags (e.g., His-tags, protease cleavage scars, Met-cleaved vector caps \texttt{GSS}/\texttt{GGS}/\texttt{GSHM}/\texttt{GS}) are stripped prior to modeling, and 10 N-terminal / 5 C-terminal residues are excluded from pooling (while retaining a 2-aa RoPE context buffer) so initiator-residue artifacts cannot confound predictions. Sequences are capped at \texttt{MAX\_LEN=512} during training (with full-length \texttt{MAX\_LEN=1022} evaluated separately in Section~\ref{sec:opt3}).
+  \item \textbf{Mode-collapse capping, Kish $\neff$ packing, and water-filled stratum balancing.} Mode-collapsed \texttt{DPLM-2} unconditional clusters were capped at $K{=}5$ sequences per $(\text{cell},\text{component})$ (boosting \texttt{dplm2\_650m\_uncond\_soft} Fold-3 $\neff$ by $7.7\times$: $8.7\to 66.9$). Two-stage hierarchical packing distributes components evenly across 5 folds and 10 shards while matching $(\text{nat\_stratum},\text{wave})$ proportions. Training negative weights use water-filling across \texttt{bg\_nat} and \texttt{mf\_train\_only} (with an 8\% global \texttt{bg\_nat} floor), guaranteeing exact \textbf{25.0/25.0/25.0/25.0\%} stratum mass across all 33 training/generalization protocols. Each fold deterministically selects the higher-$\neff$ shard of its out-of-bag (OOB) validation fold ($\neff \ge 2{,}090$ in every fold).
+\end{enumerate}
+
+\paragraph{Pre-GPU adversarial sanity check.}
+Within-cell Fold-0 train-versus-test 28-feature HGB adversarial classifiers drop from 0.69--0.74 AUROC in \texttt{v3} to \textbf{0.472--0.541} (chance) in \texttt{v4.2+}. Across all 5 folds, classical baselines trained with strict CV confirm the absence of trivial length shortcuts: \texttt{len\_only\_hgb} scores \textbf{0.5000\,$\pm$\,0.0004} $\pauc$ (0.8\% $\tpr$), \texttt{kmer23\_tfidf\_lr} scores \textbf{0.5565\,$\pm$\,0.0031} (13.1\% $\tpr$), and \texttt{biophys96\_hgb} scores \textbf{0.5870\,$\pm$\,0.0038} (19.5\% $\tpr$).
+
+\paragraph{Primary evaluation metrics.}
+Because biosecurity and forensics operate in the extreme low-FPR tail, our primary metric is \textbf{cell-balanced, stratum-balanced partial AUROC up to 2\% FPR} ($\pauc$, normalized to $[0.5, 1.0]$ with exact 25\% weighting across the 4 natural strata), paired with \textbf{cell-balanced $\tpr$} (and multi-FPR TPR at 0.1\%, 0.5\%, 1\%, 2\%, and 5\% FPR), plus \textbf{worst-stratum $\tpr$} (\texttt{maxS}), \textbf{Neutral-19} (19 cells outside ESM and ProGen lineages), \textbf{NonESM-23}, and per-stratum \texttt{DarkMatter} FPR. For fold-level calibration and ensembling, each arm is standardized using \emph{strictly out-of-bag} natural mean/std statistics ($Z = (s - \mu_{\text{oob}}) / \sigma_{\text{oob}}$).
+
+% ======================================================================
+\section{Detector Architecture and Ensemble Design}
+\label{sec:method}
+
+ProteinLens pairs two genuinely distinct adaptation paradigms---frozen multi-layer statistical representation heads and end-to-end attention-only rsLoRA fine-tuning---across three diverse protein language model backbones:
+\begin{itemize}
+  \item \textbf{\texttt{ESM-2 3B} (\texttt{esm2\_t36\_3B\_UR50D}):} 36-layer, $d{=}2560$ bidirectional masked LM \citep{lin2023esm2} pretrained on UniRef50 ($\le$2020 cutoff). We also retain \texttt{ESM-2 650M} (33 layers, $d{=}1280$) as a lightweight baseline and prior 5-way reference.
+  \item \textbf{\texttt{ESMC-600M} (\texttt{biohub/ESMC-600M}):} 36-layer, $d{=}1152$ bidirectional MLM with SwiGLU MLPs, QK-LayerNorm, and RoPE \citep{esmc2024}, bringing architectural and pretraining-data diversity relative to \texttt{ESM-2}.
+  \item \textbf{\texttt{ProGen3-3B} (\texttt{Profluent-Bio/progen3-3b}):} 24-layer, $d{=}1280$ causal autoregressive Sparse-MoE ($\sim$800M active params, trained on PPA-1 through 2024) \citep{bhatnagar2025progen3}. Hidden states and next-token log-probabilities are extracted bidirectionally as $\tfrac{1}{2}(N{\to}C + C{\to}N)$ with exact 1-token causal shifting.
+\end{itemize}
+All ESM-2 backbones retain strict \textbf{FP32 RoPE} (\texttt{inv\_freq} and rotary computation in \texttt{float32}) under \texttt{bfloat16} SDPA inference; this prevents phase drift on long sequences ($>500$\,aa, Section~\ref{sec:opt3}).
+
+\subsection{Arm A: Frozen Multi-Layer Per-Token Head}
+
+Rather than probing only the final pooled embedding, our frozen arm extracts residue-level representations from three complementary depths selected via Fold-0 greedy forward search on OOB $\pauc$ (Section~\ref{sec:ablations}): \texttt{L13+L35+L36} for \texttt{ESM-2 3B}, \texttt{L6+L35+L36} for \texttt{ESMC-600M}, \texttt{L4+L20+L23} for \texttt{ProGen3-3B}, and \texttt{L6+L32+L33} for \texttt{ESM-2 650M}.
+
+\paragraph{Strict fold-local preprocessing ($d_{\mathrm{in}}{=}222$).}
+For each selected layer $\ell$, we fit an amino-acid-centered PCA basis on \emph{training folds only} (\texttt{basis\_exclude\_folds=[fold]}) and retain the top $k{=}64$ principal components per layer ($3{\times}64 = 192$ whitened PCs). We append inter-layer geometric statistics (per-residue step norms across consecutive positions at each of the 3 layers, plus 3 pairwise cross-layer cosine similarities) and \texttt{lm\_head} surprise features evaluated on the canonical 20-amino-acid distribution: full 20-dim log-probability vector, true-residue log-probability, predictive entropy, margin to argmax, and probability mass ranked strictly above the observed residue (\texttt{stats\_mode=logit2}, $+30$ dims, totaling $d_{\mathrm{in}}{=}222$), followed by per-AA mean centering.
+
+\paragraph{Per-token architecture (\texttt{V27CleanPerTokenDetector}).}
+Each sequence tensor $X \in \mathbb{R}^{L \times 222}$ is mapped through a linear projection, LayerNorm, and GELU ($d_{\mathrm{model}}{=}128$), a residual depthwise-separable 1D convolution (\texttt{kernel\_size=5}) capturing local 5-mer motifs, and 4-head gated attention pooling ($\tanh(W_v h) \odot \sigma(W_u h)$) concatenated with LayerNorm and a linear sequence head (\textbf{146,693 parameters}). Three random seeds are trained per fold (16 epochs, AdamW $\mathrm{lr}{=}1.2{\times}10^{-3}$, $\mathrm{wd}{=}0.03$, dropout 0.25, batch size 256 with pair-synced matched-family co-batching and 35\% dynamic pair-synced cropping jitter following Stage-B hard-negative principles of \citet{emi2024pangram}). Checkpoints are selected strictly by balanced OOB $\pauc$.
+
+\subsection{Arm B: All-Layer Attention-Only rsLoRA with WiSE-FT}
+
+Inspired by low-rank adaptation analyses showing that protein-origin signals reside largely in attention routing rather than memorized residue tables, our fine-tuned arm injects rank-stabilized LoRA \citep[rsLoRA, $\alpha{=}4\sqrt{r}$;][]{kalajdzievski2023rslora} strictly into \emph{all transformer layers'} attention projections (\texttt{q, k, v, o}), with \textbf{zero FFN/SwiGLU/MoE adapters}.
+
+\paragraph{Two-stage LP-FT + \texttt{UniversalPangramReadout}.}
+Stage~A extracts frozen final-layer residue states $h_t$ and EOS/CLS representations $h_{\mathrm{eos}}$, fitting a lightweight 3-seed readout (zero-centered per AA and RMS-normalized):
+\begin{equation}
+  s(x) = \frac{1}{2}\,\mathrm{mean}_t\big(w_{\mathrm{cls}}^\top \tilde{h}_t + b\big)
+       + \frac{1}{2}\sum_t \mathrm{softmax}\big(w_{\mathrm{gate}}^\top \tilde{h}_t\big)\,\big(w_{\mathrm{cls}}^\top \tilde{h}_t + b\big)
+       + \lambda_{\mathrm{eos}}\,w_{\mathrm{eos}}^\top \tilde{h}_{\mathrm{eos}},
+\end{equation}
+with $\lambda_{\mathrm{eos}}{=}0.35$. Stage~B unfreezes the attention-only rsLoRA adapters alongside the Stage-A readout (exact $w_{\mathrm{gate}}{=}0$ LP-FT initialization equivalence) for 4 epochs (effective batch size 256, micro-batch 16, $\mathrm{lr}{=}2.8{\times}10^{-4}$ with $0.75\times$ early-layer multiplier on the bottom third, head $\mathrm{lr}{=}5{\times}10^{-5}$, $\mathrm{wd}{=}0.05$). We also evaluate weight-space ensembling with the Stage-A initialization \citep[WiSE-FT, $\alpha \in \{0.35, 0.50, 0.65, 0.80\}$;][]{wortsman2022wiseft}. Selected optimal ranks are \textbf{$r{=}4$} for \texttt{ESM-2 3B} (2.95M LoRA params, effective rank 1.83) and \textbf{$r{=}8$} for \texttt{ESMC-600M} and \texttt{ESM-2 650M}.
+
+\subsection{5-Way Cross-Paradigm OOB-\texorpdfstring{$Z$}{Z} Ensemble (\texorpdfstring{\sota{}}{5-Way SOTA})}
+
+Because our five arms span three pretraining corpora/objectives and two adaptation mechanisms, we combine their strict fold-local OOB-$Z$ scores using fixed, simple weights requiring no meta-learner:
+\begin{equation}
+  Z_{\textsc{5-Way}} =
+    0.20\,Z_{\text{E3B-Fr}} +
+    0.25\,Z_{\text{E3B-L4}} +
+    0.15\,Z_{\text{P3-Fr}} +
+    0.20\,Z_{\text{ESMC-Fr}} +
+    0.20\,Z_{\text{ESMC-L8}},
+\end{equation}
+where \textsc{E3B}, \textsc{P3}, and \textsc{ESMC} denote \texttt{ESM-2 3B}, \texttt{ProGen3-3B}, and \texttt{ESMC-600M} (\textsc{Fr}: frozen; \textsc{L4/L8}: attention rsLoRA).
+Fixed balanced OOB thresholds on $Z_{\textsc{5-Way}}$ across the full \vfour{} out-of-fold archive ($99{,}543$ rows) are $q_{99}{=}+2.1163$ (1\% balanced FPR), $q_{99.5}{=}+2.3893$ (0.5\%), $q_{99.9}{=}+2.8239$ (0.1\%), $q_{98}{=}+1.8235$ (2\%), and $q_{95}{=}+1.3667$ (5\%).
+
+\subsection{Negative and Informative Pilots}
+
+Before committing to the final 5-way suite, we tested three natural extensions on Fold~0 and dropped those that did not justify inclusion:
+\begin{itemize}
+  \item \textbf{\texttt{Ankh3-Large} attention-LoRA ($r{=}8$, 3.93M params; \citealp{elnaggar2023ankh}):} Reached 0.6577 $\pauc$ (34.8\% $\tpr$; LP-init 0.6151), substantially behind \texttt{ESM-2}/\texttt{ESMC}, and slightly \emph{hurt} a 3-way Fold-0 reference blend (0.7582 $\to$ 0.7553--0.7569).
+  \item \textbf{\texttt{ProGen3-3B} attention-LoRA ($r{=}8$, 1.97M params, zero MoE/FFN adapters):} Improved standalone causal AR by $+0.0194$ over its LP-init (0.6446 $\to$ 0.6640 $\pauc$, 36.3\% $\tpr$) and blended well inside the causal family (2-way \texttt{ProGen3} 0.6961 vs.\ 0.6805 frozen), but added only $+0.0034$--$0.0045$ to the 3-way Fold-0 blend (0.7582 $\to$ 0.7616--0.7627) at substantial H200 cost, so \texttt{ProGen3-3B} frozen was retained for efficiency.
+  \item \textbf{Earlier \texttt{v2.4--v2.7} FFN-LoRA comparisons:} Paired bootstrap audits showed no reliable advantage for adding \texttt{fc1}/\texttt{fc2} adapters on top of attention-only \texttt{q,k,v,o} LoRA, motivating our strictly attention-only rsLoRA design.
+\end{itemize}
+
+% ======================================================================
+\section{Main Results: 5-Fold CV and Zero-Shot Generalization}
+\label{sec:results}
+
+\subsection{5-Fold Cross-Validation Master Leaderboard}
+
+Table~\ref{tab:cv_main} presents complete 5-fold cross-validation results across all 31 generator cells and 4 balanced natural strata. Three clear patterns emerge:
+\begin{enumerate}
+  \item \textbf{Large margin over classical baselines.} Even our weakest neural arm (\texttt{ProGen3-3B} frozen, 0.6788 $\pauc$, 38.65\% $\tpr$) doubles the 1\% FPR detection rate of \texttt{biophys96\_hgb} (19.5\%) and triples \texttt{kmer23\_tfidf\_lr} (13.1\%). \sota{} reaches \textbf{0.7972\,$\pm$\,0.0073} $\pauc$, \textbf{0.9531} AUROC, and \textbf{62.35\%} $\tpr$ (\textbf{43.50\%} at 0.1\% FPR, \textbf{79.45\%} at 5\% FPR).
+  \item \textbf{Consistent scaling and paradigm complementarity.} Scaling \texttt{ESM-2} from 650M to 3B adds $+0.0124$ (frozen) and $+0.0238$ (LoRA) $\pauc$, lifting the 5-way ensemble from 0.7823 (\texttt{Prior 5-Way 650M}) to \textbf{0.7972} ($+0.0149$ $\pauc$, $+2.86$\,pp $\tpr$, improving all 5 folds). Within \sota{}, the strongest single arm (\texttt{ESM-2 3B LoRA r4}: 0.7554 / 53.96\%) is beaten by \textbf{$+0.0418$ $\pauc$ / $+8.39$\,pp $\tpr$}.
+  \item \textbf{Balanced generalization across lineages and conditioning.} \sota{} achieves 0.7698 on \texttt{Neutral-19} (no ESM/ProGen cells), 0.7775 on \texttt{NonESM-23}, 0.8754 on structure-conditioned cells (6 cells, 77.3\% $\tpr$), 0.640\,$\tpr$ on unconditional cells (20 cells), and 0.657\,$\tpr$ on EC-tag-conditioned cells (2 cells), while \texttt{homolog}-conditioned cells (3 cells) remain substantially harder (0.5766 $\pauc$, 16.9\% $\tpr$).
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\caption{\textbf{\vfour{} 5-fold cross-validation master leaderboard (31 cells, exact 25/25/25/25\% natural-stratum weighting).} Multi-FPR columns are cell-balanced mean TPR at balanced natural FPR; \texttt{DarkFPR} is the false-positive rate on \texttt{DarkMatter\_Metagenomic} at the global 1\% threshold. Classical baselines evaluated on the same \vfour{} 5-fold split.}
+\label{tab:cv_main}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+\textbf{Model / Ensemble} & \textbf{AUROC} & \textbf{$\pauc$} & \textbf{@0.1\%} & \textbf{@0.5\%} & \textbf{@1\%} & \textbf{@2\%} & \textbf{@5\%} & \textbf{Neut-19} & \textbf{Struct} & \textbf{DarkFPR} \\
+\midrule
+\texttt{len\_only\_hgb} & --- & 0.5000\,$\pm$\,.0004 & --- & --- & 0.8\% & --- & --- & --- & --- & --- \\
+\texttt{kmer23\_tfidf\_lr} & --- & 0.5565\,$\pm$\,.0031 & --- & --- & 13.1\% & --- & --- & --- & --- & --- \\
+\texttt{biophys96\_hgb} & --- & 0.5870\,$\pm$\,.0038 & --- & --- & 19.5\% & --- & --- & --- & --- & 1.89\% \\
+\midrule
+\texttt{ProGen3-3B Frozen} & 0.8933 & 0.6789\,$\pm$\,.0019 & 20.2\% & 31.9\% & 38.7\% & 46.6\% & 58.8\% & 0.6376 & 0.7759 & 1.80\% \\
+\texttt{ESM-2 650M Frozen} & 0.9257 & 0.7292\,$\pm$\,.0108 & 28.4\% & 42.5\% & 49.2\% & 56.3\% & 67.8\% & 0.7059 & 0.8233 & 2.08\% \\
+\texttt{ESM-2 650M LoRA r8} & 0.9234 & 0.7316\,$\pm$\,.0067 & 29.1\% & 42.0\% & 49.5\% & 57.4\% & 69.1\% & 0.7117 & 0.8018 & 2.24\% \\
+\texttt{ESM-2 3B Frozen} & 0.9388 & 0.7416\,$\pm$\,.0051 & 29.5\% & 43.7\% & 51.9\% & 60.2\% & 72.1\% & 0.7197 & 0.8333 & 2.07\% \\
+\texttt{ESMC-600M Frozen} & 0.9319 & 0.7449\,$\pm$\,.0071 & 30.3\% & 45.1\% & 52.0\% & 60.1\% & 70.9\% & 0.7165 & 0.8321 & 2.08\% \\
+\texttt{ESMC-600M LoRA r8} & 0.9307 & 0.7472\,$\pm$\,.0054 & 32.3\% & 46.0\% & 52.0\% & 60.1\% & 71.3\% & 0.7194 & 0.8209 & 2.13\% \\
+\texttt{ESM-2 3B LoRA r4} & 0.9403 & 0.7554\,$\pm$\,.0091 & 31.3\% & 46.7\% & 54.0\% & 63.0\% & 74.5\% & 0.7378 & 0.8172 & 2.31\% \\
+\midrule
+Prior 5-Way (650M+P3+ESMC) & 0.9455 & 0.7823\,$\pm$\,.0071 & 40.9\% & 52.6\% & 59.5\% & 65.8\% & 76.4\% & 0.7546 & 0.8625 & 2.57\% \\
+\textbf{\sota{} (3B+P3+ESMC)} & \textbf{0.9531} & \textbf{0.7972\,$\pm$\,.0073} & \textbf{43.5\%} & \textbf{55.7\%} & \textbf{62.4\%} & \textbf{69.2\%} & \textbf{79.5\%} & \textbf{0.7698} & \textbf{0.8754} & 2.57\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{fig1_cv_roc_and_corr.pdf}
+  \caption{\textbf{5-fold CV operating curves and cross-arm error decorrelation.} (a)~Cell-balanced TPR across balanced natural FPRs from 0.1\% to 5\% (log scale), with shaded 5-fold $\pm 1\sigma$ band around \sota{}. (b)~5-fold mean Pearson correlation among the five \sota{} arms on natural controls ($r_{\mathrm{nat}}$, lower blue triangle) and synthetics ($r_{\mathrm{syn}}$, upper orange triangle). Causal \texttt{ProGen3-3B} exhibits the lowest natural correlation with all bidirectional MLMs ($r_{\mathrm{nat}}{=}0.47$--$0.52$).}
+  \label{fig:cv_corr}
+\end{figure}
+
+\subsection{Why Ensembling Works: Decorrelation and Leave-One-Arm-Out Ablation}
+
+Figure~\ref{fig:cv_corr}b reveals why combining three backbone families and two adaptation regimes produces such a large low-FPR gain: while arms within the same backbone correlate moderately on natural proteins ($r_{\mathrm{nat}}{=}0.746$ within \texttt{ESM-2 3B}, $0.773$ within \texttt{ESMC-600M}), cross-backbone natural correlations drop to $0.581$--$0.656$ (\texttt{ESM-2 3B} vs.\ \texttt{ESMC-600M}) and \textbf{0.469--0.522} (\texttt{ProGen3-3B} vs.\ bidirectional MLMs). Complementary specialization also appears on specific generator families: for instance, on ESM-lineage diffusion (\texttt{dplm2\_650m\_uncond}), causal \texttt{ProGen3-3B} achieves \textbf{0.7803} $\pauc$---substantially outperforming \texttt{ESM-2 3B LoRA} (0.7167) and \texttt{ESM-2 650M LoRA} (0.6958)---whereas \texttt{ESM-2 3B LoRA} leads on \texttt{EvoDiff} (0.7169 vs.\ 0.5607) and \texttt{Dayhoff} (0.8609 vs.\ 0.7294).
+
+A leave-one-arm-out ablation (pooled OOF and Option-1 lockbox) confirms that \emph{every} arm contributes positively to 5-fold CV: dropping \texttt{ESM-2 3B LoRA r4} causes the largest CV loss ($-0.0070$ $\pauc$, $-1.62$\,pp $\tpr$), followed by \texttt{ESM-2 3B Frozen} ($-0.0044$, $-1.39$\,pp), \texttt{ProGen3-3B Frozen} ($-0.0040$, $-0.71$\,pp), \texttt{ESMC-600M LoRA r8} ($-0.0026$, $-0.66$\,pp), and \texttt{ESMC-600M Frozen} ($-0.0019$, $-0.40$\,pp). On the unseen-generator Option-1 lockbox, dropping \texttt{ESMC-600M Frozen} ($-0.0063$ $\pauc$) or \texttt{ESMC-600M LoRA r8} ($-0.0029$) causes the steepest drop.
+
+\subsection{Component Ablations: Depth, Statistics, and LoRA Rank}
+\label{sec:ablations}
+
+On \texttt{ESM-2 650M} (Folds 0--1), greedy forward selection on raw PCs lifts Fold-0 $\pauc$ from 0.6853 (\texttt{L33}) to 0.6995 (\texttt{L6+L33}) and \textbf{0.7104} (\texttt{L6+L32+L33}), confirming that combining an early compositional layer with late semantic layers outperforms evenly spaced triples such as \texttt{L12+L24+L33} (0.7034 on Folds 0--1 vs.\ 0.7162 for \texttt{L6+L32+L33}). Adding calculated features monotonically improves Folds 0--1 $\pauc$ from 0.7162 (\texttt{raw\_pcs}) to 0.7188 (\texttt{lm\_head}), \textbf{0.7224\,$\pm$\,0.0055} (\texttt{logit2}), and 0.7242\,$\pm$\,0.0121 (\texttt{all6}); we select \texttt{logit2} for lower fold variance and superior transferability. By contrast, \texttt{lm\_head\_only} (24 features) reaches only 0.6524.
+
+For attention-only rsLoRA (Figure~\ref{fig:gen7}b), performance peaks at low rank across all backbones: \texttt{ESM-2 3B} peaks at \textbf{$r{=}4$} (Fold-0 0.7577; $r{=}2$: 0.7507, $r{=}8$: 0.7469, effective rank 1.36--2.22), \texttt{ESMC-600M} peaks at \textbf{$r{=}8$} (0.7478; $r{=}4$: 0.7458, $r{=}16$: 0.7414, $r{=}32$: 0.7393), and \texttt{ESM-2 650M} peaks at \textbf{$r{=}8$} (0.7316 5-fold; $r{=}4$: 0.7288, $r{=}2$: 0.7214). Increasing rank beyond $r{=}8$ slightly degrades OOB generalization.
+
+\subsection{Internal Zero-Shot Generalization (Fold-0, 7 Protocols)}
+
+We retrain all five arms from scratch under seven strict holdout protocols where entire generator architectures, lineages, or conditioning modes are absent from training (Figure~\ref{fig:gen7}a and Table~\ref{tab:gen7}). \sota{} consistently dominates every single arm:
+\begin{itemize}
+  \item \textbf{LOAO-4 mean} (\texttt{Dayhoff}, \texttt{EvoDiff}, \texttt{PoET-2}, \texttt{ProtMamba} held out): \textbf{0.6814} $\pauc$ (\textbf{39.4\%} $\tpr$), led by \texttt{EvoDiff} (0.7253 / 48.7\%) and \texttt{Dayhoff} (0.7176 / 46.4\%).
+  \item \textbf{Strict lineage holdouts:} Holding out all 8 ESM-lineage cells yields \textbf{0.6969} (42.6\% $\tpr$), and holding out all 4 ProGen-lineage cells yields \textbf{0.7787} (58.9\% $\tpr$). Notice that \texttt{ESMC-600M LoRA r8} outperforms \texttt{ESM-2 3B} when all ESM generators are held out (0.6710 vs.\ 0.6487).
+  \item \textbf{Strict homolog holdout (\texttt{loco\_homolog\_strict}):} With zero homolog-conditioned examples in training, performance drops to \textbf{0.5555} (12.9\% $\tpr$, 4-arm blend), showing that even in-distribution homolog supervision only lifts homolog $\pauc$ by $\sim{+}0.02$.
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{fig2_gen7_and_ablations.pdf}
+  \caption{\textbf{Internal zero-shot generalization and attention-LoRA rank scaling.} (a)~Fold-0 cell-balanced $\pauc$ across seven strict holdout protocols (\texttt{LOAO}, \texttt{LOFO}, and \texttt{LOCO}). (b)~Fold-0 attention-only rsLoRA rank sweep compared to the frozen \texttt{ESM-2 3B} LP initialization (0.685) and dropped \texttt{ProGen3-3B} / \texttt{Ankh3-Large} LoRA pilots.}
+  \label{fig:gen7}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{\textbf{Fold-0 zero-shot generalization across 7 strict holdout protocols.} Format: $\pauc$ ($\tpr$). \texttt{loco\_homolog\_strict} uses the 4 completed arms (excluding \texttt{ESMC-600M LoRA r8}).}
+\label{tab:gen7}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Holdout Protocol} & \textbf{ProGen3 Fr} & \textbf{ESMC Fr} & \textbf{ESMC L8} & \textbf{ESM2-3B Fr} & \textbf{ESM2-3B L4} & \textbf{\sota{}} \\
+\midrule
+\texttt{loao\_Dayhoff} & 0.6004 (23.3\%) & 0.6647 (36.2\%) & 0.6810 (38.6\%) & 0.6651 (36.6\%) & 0.6976 (42.5\%) & \textbf{0.7176 (46.4\%)} \\
+\texttt{loao\_EvoDiff} & 0.5616 (13.5\%) & 0.6438 (33.4\%) & 0.6634 (36.2\%) & 0.6509 (31.3\%) & 0.6935 (41.3\%) & \textbf{0.7253 (48.7\%)} \\
+\texttt{loao\_PoET-2} & 0.5798 (17.7\%) & 0.6324 (28.4\%) & 0.6425 (31.0\%) & 0.6454 (32.1\%) & 0.6604 (33.9\%) & \textbf{0.6864 (40.9\%)} \\
+\texttt{loao\_ProtMamba} & 0.5415 (9.9\%) & 0.5741 (17.3\%) & 0.5780 (17.1\%) & 0.5774 (17.4\%) & 0.5905 (19.7\%) & \textbf{0.5963 (21.8\%)} \\
+\midrule
+\textbf{LOAO-4 Mean} & 0.5708 (16.1\%) & 0.6287 (28.8\%) & 0.6412 (30.7\%) & 0.6347 (29.4\%) & 0.6605 (34.4\%) & \textbf{0.6814 (39.4\%)} \\
+\texttt{lofo\_esm\_lineage} & 0.6288 (27.6\%) & 0.6507 (33.0\%) & 0.6710 (37.9\%) & 0.6359 (29.5\%) & 0.6487 (32.2\%) & \textbf{0.6969 (42.6\%)} \\
+\texttt{lofo\_progen\_lineage} & 0.6521 (34.1\%) & 0.7282 (48.6\%) & 0.7372 (50.6\%) & 0.7200 (46.5\%) & 0.7366 (51.3\%) & \textbf{0.7787 (58.9\%)} \\
+\texttt{loco\_homolog\_strict} & 0.5224 (5.7\%) & 0.5422 (9.5\%) & --- & 0.5446 (10.2\%) & 0.5478 (10.8\%) & \textbf{0.5555 (12.9\%)} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% ======================================================================
+\section{Prospective Lockboxes and Real Wet-Lab Stress Tests}
+\label{sec:lockbox}
+
+All evaluations below use frozen \vfour{} checkpoints and cryptographically pre-registered operating points ($q_{99}{=}+2.1163$) with \emph{zero} retuning. Every fresh natural control ($3{,}000$ in-range sequences: 1,000 each from \emph{Pre2021}, \emph{Post2021}, and \emph{DarkMatter}; plus $1{,}500$ Swiss-Prot long controls in $[501, 1000]$\,aa) is verified $<25\%$-ID to all 107,331 \vfour{} sequences and symmetrically non-viral.
+
+\subsection{Option-1: Eight Never-Seen Open-Weight Generators}
+
+We generate and score cold outputs from eight modern open-weight tools with zero training overlap across all 31 \vfour{} cells: \texttt{BoltzGen} all-atom co-diffusion + BoltzIF \citep{stark2025boltzgen}, \texttt{SolubleMPNN} and \texttt{LigandMPNN} \citep{dauparas2025ligandmpnn}, \texttt{Frame2seq} one-shot invariant-point MLM \citep{akpinaroglu2023frame2seq}, \texttt{ProGen3-3B} ($4\times$ unseen scale + self-family stress test vs.\ our detector arm; \citealp{bhatnagar2025progen3}), \texttt{ProstT5} bilingual 3Di$\to$AA seq2seq \citep{heinzinger2024prostt5}, \texttt{ProteinGLM-3B} GLM-AR \citep{chen2025xtrimopglm}, and \texttt{ProFam-1} Llama protein-family LM \citep{wells2025profam}. To prevent $<25\%$-ID survivorship bias, Table~\ref{tab:opt1} reports both \textsc{Raw} (all deduplicated non-viral outputs) and \textsc{Clean} (strictly $<25\%$-ID to all 107,331 \vfour{} sequences).
+
+\paragraph{Threshold calibration transfers tightly.}
+The frozen \vfour{} OOF thresholds transfer accurately to the 3,000 fresh 3-stratum natural controls: target 0.1\% yields \textbf{0.17\%} (\emph{Pre2021} 0.10\%, \emph{Post2021} 0.10\%, \emph{DarkMatter} 0.30\%), target 0.5\% yields \textbf{0.40\%}, and target 1.0\% ($q_{99}{=}+2.1163$) yields \textbf{0.97\%} (\emph{Pre2021} 0.50\%, \emph{Post2021} 0.40\%, \emph{DarkMatter} 2.00\%). Only at looser tails does metagenomic shift appear (target 2\% $\to$ 2.27\%; target 5\% $\to$ 6.80\%).
+
+\paragraph{Strong de novo generalization and mapped homolog blind spot.}
+Across the 7 non-homolog unseen tools (Figure~\ref{fig:lockbox}a), \sota{} reaches \textbf{0.8550} $\pauc$ (95\% CI $[0.8398, 0.8695]$), \textbf{0.9667} AUROC, \textbf{73.4\%} $\tpr$ ($[71.3, 76.0\%]$), and \textbf{55.7\%} TPR@0.1\% FPR---nearly identical under strict $<25\%$-ID filtering (\textbf{0.8564 / 73.6\%}, $\Delta{=}+0.0014$). Structure-conditioned generators are caught at 70--100\%, and unseen 3B autoregressive models (\texttt{ProGen3-3B}: 57.0\%, \texttt{ProteinGLM-3B}: 47.4\%) and 3Di translation (\texttt{ProstT5}: 50.9\%) remain strongly detectable. Notably, a single fold averages 73.61\,$\pm$\,0.74\% $\tpr$, matching the 5-fold ensemble (73.37\%) within noise---meaning low-cost single-fold inference preserves nearly full unseen-tool accuracy. By contrast, unseen family-conditioned \texttt{ProFam-1} sits near chance at 1\% FPR (\textbf{0.5175} $\pauc$, \textbf{5.0\%} $\tpr$), confirming that single-sequence scoring cannot separate close homolog edits from natural family variation.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{\textbf{Option-1 prospective lockbox: 8 never-seen open-weight generators vs.\ 3,000 fresh 3-stratum naturals (\sota{}).} Bootstrap 95\% CIs computed with $B{=}1{,}000$ resamples. \textsc{Raw} = all deduplicated non-viral outputs; \textsc{Clean} = strictly $<25\%$-ID to all 107,331 \vfour{} sequences; \texttt{SP pA2} = Swiss-Prot-only naturals (excl.\ \emph{DarkMatter}).}
+\label{tab:opt1}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrccrcc@{}}
+\toprule
+\textbf{Unseen Generator} & \textbf{Paradigm} & \textbf{$N_{\text{raw}}{\to}N_{\text{cln}}$} & \textbf{AUROC} & \textbf{\shortstack{\textsc{Raw} $\pauc$\\{[95\% CI]}}} & \textbf{\shortstack{\textsc{Raw} $\tpr$\\{[95\% CI]}}} & \textbf{\shortstack{TPR\\@0.1\%}} & \textbf{\shortstack{\textsc{Clean} $\pauc$\\($\tpr$)}} & \textbf{\shortstack{SP\\pA2}} \\
+\midrule
+\texttt{boltzgen\_denovo} & All-atom diff.+IF & 122$\to$97 & 0.9997 & 0.9949 [.9851, .9999] & 99.2\% [97.5, 100.0] & 98.4\% & 0.9989 (100.0\%) & 0.9972 \\
+\texttt{soluble\_mpnn} & Soluble IF ($T{=}0.2$) & 278$\to$225 & 0.9973 & 0.9741 [.9612, .9858] & 96.0\% [93.5, 98.2] & 86.7\% & 0.9710 (95.6\%) & 0.9839 \\
+\texttt{ligand\_mpnn} & All-atom IF ($T{=}0.2$) & 281$\to$237 & 0.9949 & 0.9542 [.9377, .9692] & 92.9\% [89.7, 95.7] & 77.9\% & 0.9540 (92.8\%) & 0.9680 \\
+\texttt{frame2seq} & 1-shot MLM IF & 284$\to$252 & 0.9733 & 0.8411 [.8132, .8684] & 70.1\% [65.1, 76.1] & 50.4\% & 0.8424 (70.2\%) & 0.8829 \\
+\texttt{progen3\_3b} & 4$\times$ AR (self-fam.) & 249$\to$177 & 0.9273 & 0.7651 [.7357, .8006] & 57.0\% [50.6, 64.3] & 31.3\% & 0.7838 (60.5\%) & 0.8134 \\
+\texttt{prostt5\_invfold} & T5 3Di$\to$AA & 269$\to$210 & 0.9272 & 0.7319 [.6996, .7667] & 50.9\% [44.6, 58.0] & 21.2\% & 0.7236 (49.0\%) & 0.7729 \\
+\texttt{proteinglm\_3b\_clm} & 3B GLM-AR & 274$\to$215 & 0.9470 & 0.7233 [.6917, .7548] & 47.4\% [41.2, 54.7] & 23.7\% & 0.7214 (47.0\%) & 0.7825 \\
+\texttt{profam\_1\_homolog} & Family LM (homol.) & 181$\to$178 & 0.5174 & 0.5175 [.5049, .5335] & 5.0\% [2.2, 8.3] & 2.2\% & 0.5179 (5.1\%) & 0.5256 \\
+\midrule
+\textbf{Macro (7 non-hom.)} & --- & 1757$\to$1413 & \textbf{0.9667} & \textbf{0.8550} [.8398, .8695] & \textbf{73.4\%} [71.3, 76.0] & \textbf{55.7\%} & \textbf{0.8564 (73.6\%)} & \textbf{0.8858} \\
+\textbf{Macro (all 8)} & --- & 1938$\to$1591 & 0.9105 & 0.8128 & 64.8\% & 49.0\% & 0.8141 (65.0\%) & 0.8408 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{fig3_lockbox_opt1_opt3.pdf}
+  \caption{\textbf{Prospective lockbox evaluations (Option-1 and Option-3, \sota{}).} (a)~Option-1 unseen generators showing \textsc{Raw} (navy) vs.\ strict $<25\%$-ID \textsc{Clean} (teal) $\tpr$, \textsc{Raw} TPR@0.1\% (white diamonds), and $B{=}1{,}000$ bootstrap 95\% CIs. (b)~Option-3 held-out decoding regimes, untouched pilot cells, 50\% partial hybrids, and $>500$\,aa length extrapolation (bars: lockbox $\tpr$; open circles: frozen \vfour{} $q_{99}$).}
+  \label{fig:lockbox}
+\end{figure}
+
+\subsection{Option-3: Decoding Regimes, 50\% Hybrids, and \texorpdfstring{$>500$\,aa}{>500 aa} Length Extrapolation}
+\label{sec:opt3}
+
+Figure~\ref{fig:lockbox}b and Table~\ref{tab:opt3} summarize four stress tracks outside the training configuration:
+\begin{itemize}
+  \item \textbf{Fresh decoding regimes (8 cells, 50--500\,aa):} \textbf{0.8212} $\pauc$ ($[0.8026, 0.8415]$) and \textbf{66.9\%} $\tpr$ ($[63.8, 70.7\%]$; 66.5\% at $q_{99}$). Low-$T$ runs (MPNN $T{=}0.1$: 98.2\%, ProGen2-L: 82.9\%, ProGen3-762M: 81.9\%, RITA-XL: 78.9\%) are easier to detect than high-$T$ or few-step runs (DPLM-650M few-step: 36.8\%, ProGen3 high-$T$: 40.1\%, ProGen2 high-$T$: 46.5\%).
+  \item \textbf{50\% partial redesign / hybrid infilling (2 cells):} Catch rate drops to \textbf{0.6490} $\pauc$ ($[0.6269, 0.6744]$) / \textbf{32.9\%} $\tpr$ (\texttt{mpnn\_fresh\_partial50}: 45.3\%; \texttt{progen3\_762m\_prefix50}: 20.6\%), directly reflecting dilution of whole-sequence pooled statistics when half the sequence is natural.
+  \item \textbf{Untouched \texttt{sequences\_pilot/} ($<25\%$-ID, 19 cells):} \textbf{0.7799} $\pauc$ ($[0.7555, 0.8020]$) / \textbf{58.4\%} $\tpr$ ($[54.3, 62.8\%]$), confirming robustness to legacy ablation settings (e.g., alternative \texttt{EvoDiff} orderings, \texttt{ProteinMPNN} backbone noise, \texttt{ESM-3} step counts).
+  \item \textbf{$>500$\,aa length extrapolation (6 cells, 501--950\,aa vs.\ 1,500 Swiss-Prot controls):} Performance climbs sharply beyond the training cap: \textbf{0.9448} $\pauc$ (\textbf{90.3\%} $\tpr$, 0.53\% FPR) at shipped \texttt{max\_len=512} and \textbf{0.9692} $\pauc$ (\textbf{94.7\%} $\tpr$, 0.40\% FPR) at un-truncated \texttt{max\_len=1022} (\texttt{long\_dplm\_650m} and \texttt{long\_progen3\_762m} reach 100.0\%, \texttt{long\_mpnn\_struct} 99.1\%). Because long controls are Swiss-Prot only (no \emph{DarkMatter} stratum), their FPR (0.40--0.53\%) matches the in-range Swiss-Prot subset (0.45\%).
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\caption{\textbf{Option-3 held-out regime, hybrid, pilot, and $>500$\,aa length-extrapolation tracks (\sota{}).} Bootstrap 95\% CIs ($B{=}1{,}000$). Long $[501, 1000]$\,aa controls are Swiss-Prot only (no \emph{DarkMatter} stratum).}
+\label{tab:opt3}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Option-3 Track} & \textbf{Cells} & \textbf{$\pauc$ [95\% CI]} & \textbf{$\tpr$ LB [95\% CI]} & \textbf{TPR@$q_{99}$} & \textbf{Nat.\ FPR@$q_{99}$} \\
+\midrule
+Fresh decoding regimes (50--500\,aa) & 8 & 0.8212 [.8026, .8415] & 66.9\% [63.8, 70.7] & 66.5\% & 0.97\% (3k 3-str.) \\
+50\% hybrid / partial redesign & 2 & 0.6490 [.6269, .6744] & 32.9\% [28.8, 37.7] & 32.9\% & 0.97\% (3k 3-str.) \\
+Untouched pilot $<$25\%-ID & 19 & 0.7799 [.7555, .8020] & 58.4\% [54.3, 62.8] & 58.0\% & 0.97\% (3k 3-str.) \\
+$>$500\,aa (\texttt{max\_len=512}) & 6 & 0.9448 [.9310, .9577] & 90.3\% [87.0, 93.1] & 87.2\% & 0.53\% (1.5k SP) \\
+$>$500\,aa (\texttt{max\_len=1022}) & 6 & \textbf{0.9692} [.9569, .9795] & \textbf{94.7\%} [91.9, 97.2] & \textbf{91.7\%} & 0.40\% (1.5k SP) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Real Wet-Lab LLM-Orchestrated Designs and \textsc{ProteinBase} (\texorpdfstring{$N{=}5{,}718$}{N=5,718})}
+\label{sec:wetlab}
+
+To test whether detection survives real-world, human- and agent-orchestrated experimental campaigns, we scored \textbf{5,718} publicly released sequences combining Anthropic's autonomous Claude binder-design dataset ($N{=}1{,}440$, \citealp{anthropic2026claude_binders}) and \textsc{ProteinBase} v2026-12-01 ($N{=}4{,}278$, \citealp{adaptyv2026proteinbase}), evaluated cold at the frozen \vfour{} threshold $q_{99}{=}+2.1163$ (0.97\% 3-stratum FPR; 0.45\% Swiss-Prot FPR) and audited under strict $<25\%$-ID filtering against all 107,331 \vfour{} sequences.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{fig4_wetlab_and_proteinbase.pdf}
+  \caption{\textbf{Real wet-lab LLM-orchestrated designs and \textsc{ProteinBase} evaluation (\sota{} at frozen $q_{99}$).} (a)~Anthropic Claude designs stratify monotonically by iterative optimization rounds (80.5\% at 0 rounds $\to$ 95.0\% at 11--26 rounds). (b)~Detection across binding tiers (confirmed binders 91.0\%, tight $<10$\,nM binders 92.2\%) and 6-LLM multi-agent designs (97.1\%); diamonds show TPR@0.1\% FPR ($q_{99.9}$). (c)~Spectrum of human- and agent-run biodesign tools exposing mapped gaps (\texttt{BindCraft}, \texttt{BoltzGen} VHHs, \texttt{ProtRL}). Error bars show $B{=}1{,}000$ bootstrap 95\% CIs.}
+  \label{fig:wetlab}
+\end{figure}
+
+\paragraph{Autonomous AI-agent loops are highly detectable.}
+Across all \textbf{1,695} LLM-orchestrated sequences (Figure~\ref{fig:wetlab} and Table~\ref{tab:wetlab}), \sota{} achieves \textbf{86.8\%} catch rate at $q_{99}$ (\textbf{85.9\%} strict $<25\%$-ID, $\Delta{=}-1.0$\,pp; \textbf{65.2\%} at 0.1\% FPR; 0.9154 $\pauc$). On the 1,440 Anthropic Claude designs:
+\begin{itemize}
+  \item \textbf{Functional binders are caught \emph{more} often than non-binders:} confirmed wet-lab binders ($N{=}354$) reach \textbf{91.0\%} ($[87.8, 93.8\%]$; 90.6\% strict $<25\%$-ID), tight $<10$\,nM binders ($N{=}90$) reach \textbf{92.2\%} ($[85.6, 97.8\%]$; \textbf{76.7\%} at 0.1\% FPR), versus 86.1\% for non-binders ($N{=}966$). Results are indistinguishable between \texttt{Mythos Preview} (86.1\%) and \texttt{Opus 4.8} (87.0\%).
+  \item \textbf{Iterative refinement amplifies, rather than erodes, the signal:} catch rate climbs from \textbf{80.5\%} (0 rounds, $N{=}538$) to \textbf{88.2\%} (1--2 rounds, $N{=}374$), \textbf{91.6\%} (3--5 rounds, $N{=}347$), \textbf{90.1\%} (6--10 rounds, $N{=}161$), and \textbf{95.0\%} (11--26 rounds, $N{=}20$; Pearson $r{=}0.0872$).
+  \item \textbf{Cross-agent consistency and unseen sequence tools:} Independent \textsc{ProteinBase} multi-agent designs from 6 frontier LLMs (\texttt{Claude Sonnet 4.6}, \texttt{GPT-5.2}, \texttt{Gemini 3.1 Pro}, \texttt{Qwen 3.5 Plus}, \texttt{Grok 4.1 Fast}, \texttt{GLM-5}; $N{=}35$) hit \textbf{97.1\%} (96.9\% strict $<25\%$-ID; \textbf{97.1\%} at 0.1\% FPR). Even the unseen sequence designer \texttt{Caliby} (\texttt{SolubleCaliby}, $N{=}114$) is caught at \textbf{82.5\%} (80.6\% clean), while \texttt{AlphaProteo} ($N{=}45$) hits \textbf{84.4\%} (82.9\% clean) and \texttt{RFdiffusion} ($N{=}162$) hits \textbf{83.3\%}.
+  \item \textbf{Watermarking:} On \texttt{SynthIDBio} \texttt{ProteinMPNN} benchmarks, watermarking lowers catch rate moderately relative to unwatermarked outputs (\textbf{88.4\%} no-WM $\to$ \textbf{76.7\%} distortionary WM, \textbf{71.5\%} non-distortionary WM), though the majority remain flagged at 1\% FPR.
+\end{itemize}
+
+\paragraph{Mapped blind spots in wet-lab workflows.}
+Three concrete gaps emerge on \textsc{ProteinBase} human-run tools (58.0\% overall raw; 69.7\% strict $<25\%$-ID): (1)~\textbf{\texttt{BindCraft}} joint backbone/sequence co-design ($N{=}174$: \textbf{41.4\%}; Claude + \texttt{FreeBindCraft} $N{=}142$: \textbf{63.4\%}; co-designed final step $N{=}26$: 26.9\%), reflecting a workflow absent from \vfour{} training; (2)~\textbf{natural-scaffold \texttt{BoltzGen} VHH nanobodies} ($>120$\,aa, $N{=}232$: \textbf{18.1\%}; strict VHH subset $N{=}190$: \textbf{0.0\%}, 94.2\% share $>25\%$-ID with natural/training templates), contrasting sharply with \emph{de novo} \texttt{BoltzGen} binders (50--120\,aa, $N{=}282$: \textbf{85.8\%} raw, \textbf{94.7\%} clean); and (3)~\textbf{RL / PLM sequence-optimization methods} (\texttt{protrl} $N{=}91$: \textbf{0.0\%}; \texttt{esm2-optimization} $N{=}24$: \textbf{0.0\%}; \texttt{co-timed} $N{=}15$: \textbf{0.0\%}) and \textbf{short peptides} ($<50$\,aa, $N{=}278$: \textbf{7.6\%}). Notice that the single-arm \texttt{ProGen3-3B} (76.2\%) and \texttt{ESMC-600M Fr} (76.4\%) lead \texttt{ESM-2 3B} (64.6--67.0\%) on LLM-orchestrated binders, highlighting the value of the 5-way ensemble (+10.4\,pp over best single arm!).
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\caption{\textbf{Real wet-lab LLM-orchestrated designs and \textsc{ProteinBase} benchmarks (\sota{} at frozen $q_{99}$ / $q_{99.9}$).} Bootstrap 95\% CIs ($B{=}1{,}000$). \textsc{Clean} reports strict $<25\%$-ID subset against all 107,331 \vfour{} sequences where audited.}
+\label{tab:wetlab}
+\begin{tabular}{@{}lrcccc@{}}
+\toprule
+\textbf{Cohort / Method} & \textbf{$N_{\text{raw}}$} & \textbf{$\pauc$ [95\% CI]} & \textbf{TPR@$q_{99}$ [95\% CI]} & \textbf{TPR@$q_{99.9}$} & \textbf{\textsc{Clean} $<25\%$ ($N$, TPR)} \\
+\midrule
+\textbf{ALL\_LLM\_ORCHESTRATED} & 1,695 & 0.9154 [.8984, .9326] & \textbf{86.8\%} [85.2, 88.3] & 65.2\% & 1,530 (85.9\%) \\
+\quad Anthropic Claude (all) & 1,440 & 0.9146 [.8984, .9319] & 86.5\% [84.7, 88.2] & 65.7\% & 1,296 (85.4\%) \\
+\quad\quad Confirmed binders & 354 & 0.9325 [.9116, .9525] & \textbf{91.0\%} [87.8, 93.8] & 68.6\% & 318 (90.6\%) \\
+\quad\quad Tight binders ($<10$\,nM) & 90 & 0.9386 [.9035, .9669] & \textbf{92.2\%} [85.6, 97.8] & 76.7\% & 83 (91.6\%) \\
+\quad\quad Non-binders & 966 & 0.9146 [.8959, .9305] & 86.1\% [83.9, 88.3] & 66.1\% & --- \\
+\quad\quad \texttt{Caliby} (unseen IF) & 114 & 0.8912 [.8520, .9259] & 82.5\% [75.4, 88.6] & 50.0\% & 98 (80.6\%) \\
+\quad\quad \texttt{FreeBindCraft} & 142 & 0.7976 [.7574, .8376] & 63.4\% [54.9, 71.1] & 47.9\% & --- \\
+\quad PB Anthropic & 211 & 0.9109 [.8827, .9380] & 88.1\% [83.9, 91.9] & 56.4\% & 194 (87.1\%) \\
+\quad PB Multi-Agent (6 LLMs) & 35 & 0.9853 [.9562, 1.000] & \textbf{97.1\%} [91.4, 100.0] & 97.1\% & 32 (96.9\%) \\
+\midrule
+PB Human-run BDTs (all) & 2,556 & 0.7764 [.7615, .7911] & 58.0\% [56.0, 59.9] & 42.9\% & 1,946 (69.7\%) \\
+\quad \texttt{SynthIDBio} MPNN (no WM) & 225 & 0.9353 [.9121, .9563] & 88.4\% [84.0, 92.4] & 78.2\% & 210 (87.6\%) \\
+\quad \texttt{SynthIDBio} MPNN (dist.\ WM) & 270 & 0.8622 [.8350, .8873] & 76.7\% [71.5, 81.1] & 52.6\% & --- \\
+\quad \texttt{SynthIDBio} MPNN (non-dist.) & 270 & 0.8390 [.8076, .8698] & 71.5\% [65.9, 76.7] & 48.1\% & 265 (71.7\%) \\
+\quad \texttt{AlphaProteo} (unseen) & 45 & 0.9126 [.8567, .9613] & 84.4\% [73.3, 95.6] & 73.3\% & 41 (82.9\%) \\
+\quad \texttt{RFdiffusion} & 162 & 0.9001 [.8696, .9303] & 83.3\% [77.8, 88.9] & 63.0\% & --- \\
+\quad \texttt{BoltzGen} (50--120\,aa) & 282 & 0.9155 [.8918, .9376] & 85.8\% [81.6, 89.7] & 68.4\% & 226 (94.7\%) \\
+\quad \texttt{BoltzGen} VHH ($>$120\,aa) & 232 & 0.5837 [.5602, .6079] & 18.1\% [13.4, 22.8] & 15.5\% & 11 (0.0\%) \\
+\quad \texttt{Mosaic} & 63 & 0.8630 [.8120, .9081] & 77.8\% [66.7, 87.3] & 50.8\% & --- \\
+\quad \texttt{BindCraft} & 174 & 0.6874 [.6528, .7247] & 41.4\% [33.9, 48.3] & 19.5\% & --- \\
+\quad \texttt{ProtRL} (RL seq-opt) & 91 & 0.4949 [.4949, .4949] & 0.0\% [0.0, 0.0] & 0.0\% & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ======================================================================
+\section{Confounder Controls, Failure Modes, and Operational Viability}
+\label{sec:controls}
+
+\subsection{10-Property + Length Joint Matching Control}
+
+A critical reviewer concern for any sequence detector is whether it relies on coarse physicochemical shortcuts (charge, hydrophobicity, aromaticity, disorder, composition entropy) rather than higher-order generative signatures. We replicate the bipartite joint-matching protocol of \citet{chen2026signatures} (Fig.~4c), matching synthetic and natural sequences simultaneously on sequence length and 10 physicochemical properties (reducing the 10-property standardized gap by 64.6--72.5\%) and benchmarking against three statistical baselines trained on \vfour{}: additive spline logistic regression (\texttt{prop10\_add\_lr}), gradient-boosted trees (\texttt{prop10\_hgb}), and 440-feature composition + dipeptide logistic regression (\texttt{feat440\_lr}).
+
+As shown in Figure~\ref{fig:10prop} and Table~\ref{tab:10prop}, statistical baselines collapse by \textbf{$-0.082$ to $-0.156$} AUROC under Option-1 joint matching (\texttt{tol=0.75 SD}, 741 matched pairs), dropping $\pauc$ to near chance (0.500--0.511). By contrast, \sota{} shifts by only \textbf{$-0.0056$} (0.9673 $\to$ \textbf{0.9617} AUROC, \textbf{95.5\%} pair accuracy, \textbf{0.8538} $\pauc$). The same invariance holds under strict $<25\%$-ID filtering ($-0.0059$, 95.7\% pair accuracy), stricter \texttt{tol=0.50 SD} ($-0.0061$, 96.0\% pair accuracy), all 31 \vfour{} OOF cells ($-0.0187$ across 10,200 pairs; $-0.0169$ on 28 non-homolog cells), and even real wet-lab cohorts (\texttt{anthropic\_confirmed\_binders}: 0.9256 AUROC, \textbf{100.0\%} pair accuracy on 11 matched pairs; \texttt{pb\_bindcraft}: 0.9011, 96.7\% on 30 pairs).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{fig5_10prop_confounder.pdf}
+  \caption{\textbf{10-property plus length joint matching control~\citep{chen2026signatures}.} (a)~AUROC shift from length-only matching (open circles) to joint 10-property + length matching (filled circles, \texttt{tol=0.75 SD}) on the 7 non-homolog Option-1 unseen tools (741 pairs; 10-property gap reduced by 64.6\%). Statistical baselines collapse by $-0.08$ to $-0.16$ AUROC; \sota{} shifts by only $-0.0056$. (b)~Per-generator jointly matched AUROC and \sota{} pair accuracy.}
+  \label{fig:10prop}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{\textbf{Summary of 10-property + length joint matching (\texttt{tol=0.75 SD}).} $\Delta\mathrm{AUC} = \mathrm{AUC}_{\text{joint}} - \mathrm{AUC}_{\text{len}}$.}
+\label{tab:10prop}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Model / Cohort} & \textbf{Len AUC} & \textbf{Joint AUC} & \textbf{Joint PairAcc ($\pauc$)} & \textbf{$\Delta$AUC} \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Option-1 Unseen Generators (7 non-homolog, \textsc{Raw}, 741 pairs, gap $-64.6\%$):}} \\
+\texttt{prop10\_add\_lr} & 0.7788 & 0.6229 & 67.8\% (0.5004) & $-0.1558$ \\
+\texttt{prop10\_hgb} & 0.7736 & 0.6275 & 67.9\% (0.5032) & $-0.1460$ \\
+\texttt{feat440\_lr} & 0.8451 & 0.7635 & 77.4\% (0.5105) & $-0.0816$ \\
+\texttt{ProGen3-3B Frozen} & 0.8948 & 0.8720 & 86.8\% (0.6822) & $-0.0227$ \\
+\texttt{ESMC-600M LoRA r8} & 0.9443 & 0.9450 & 94.0\% (0.7993) & $+0.0007$ \\
+\texttt{ESM-2 3B LoRA r4} & 0.9572 & 0.9511 & 94.3\% (0.8035) & $-0.0060$ \\
+\textbf{\sota{}} & \textbf{0.9673} & \textbf{0.9617} & \textbf{95.5\% (0.8538)} & \textbf{$-0.0056$} \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{\sota{} Sensitivity Checks:}} \\
+Option-1 (7 non-hom., \textsc{Clean} $<25\%$, 559 pairs) & 0.9682 & 0.9623 & 95.7\% (0.8545) & $-0.0059$ \\
+Option-1 (7 non-hom., strict \texttt{tol=0.50 SD}, 172 pairs) & 0.9710 & 0.9649 & 96.0\% (0.8551) & $-0.0061$ \\
+\vfour{} 5-Fold OOF (all 31 cells, 10,200 pairs) & 0.9538 & 0.9351 & 93.6\% (0.7511) & $-0.0187$ \\
+\vfour{} 5-Fold OOF (28 non-homolog, 9,091 pairs) & 0.9711 & 0.9543 & 95.2\% (0.7709) & $-0.0169$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Homolog Identity Stratification and Retrieval Ceiling on \texorpdfstring{\sota{}}{5-Way SOTA}}
+
+Single-sequence homolog detection is fundamentally variance-limited by natural protein family variation (ANOVA intraclass correlation $\mathrm{ICC}{=}0.260$ on \sota{} for natural families with $K{\ge}3$; optimal natural--natural regression slope $\beta^*{=}0.411$). Recomputing cached MMseqs2 template-identity stratifications uniformly on \sota{} (Figure~\ref{fig:homolog}a) reveals a smooth, steep decay with global identity to the natural template:
+\begin{itemize}
+  \item Below 25\% ID, \sota{} hits \textbf{36.4\%} on \texttt{poet2\_homolog} (AUC 0.922), \textbf{57.6\%} on \texttt{dayhoff\_3b\_homolog} (0.961), and \textbf{65.8\%} on \texttt{protmamba\_qlfix} (0.973).
+  \item Between 35--45\% identity, TPR@1\% drops to 16.6\% / 23.7\% / 25.2\%; above 70\% identity, it collapses to $\le 3.1\%$.
+  \item \textbf{Retrieval roughly doubles homolog recall without retraining:} In head-to-head ranking against the matched natural template, \sota{} already achieves \textbf{81.2--85.8\%} pair accuracy (and \textbf{96.1\%} on \texttt{poet2\_struct}, \textbf{99.7\%} on \texttt{ProteinMPNN}). Using matched-identity empirical calibration (\texttt{MatchID}) raises overall homolog $\tpr$ from \textbf{12.0\% $\to$ 26.3\%} (\texttt{poet2\_homolog}), \textbf{15.5\% $\to$ 29.2\%} (\texttt{dayhoff\_3b\_homolog}), and \textbf{18.4\% $\to$ 36.1\%} (\texttt{protmamba\_qlfix})---and from 44.5\% $\to$ 58.5\% (63.9\% under \texttt{ID-Z}) on \texttt{poet2\_struct}.
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{fig6_homolog_and_length.pdf}
+  \caption{\textbf{Homolog identity decay, retrieval ceiling, and unified length calibration (\sota{}).} (a)~$\tpr$ decays monotonically with global sequence identity to the natural template; inset shows overall $\tpr$ gains from comparing against a retrieved natural cousin (\texttt{ID-Z} and \texttt{MatchID}). (b)~Synthetic catch rate rises smoothly from 7.6\% ($<50$\,aa) to 80.3\% (350--500\,aa) and 89--93\% (501--1,000\,aa at \texttt{max\_len=1022}), while natural FPR remains flat or declines (1.35\% $\to$ 0.65\% in-range; 0.40\% on Swiss-Prot long controls).}
+  \label{fig:homolog}
+\end{figure}
+
+\subsection{Unified Length Scaling and Natural False-Positive Forensics}
+
+Figure~\ref{fig:homolog}b aggregates \sota{} performance across length bins at the frozen threshold $q_{99}{=}+2.1163$. Longer sequences carry strictly more statistical evidence: cell-balanced synthetic TPR climbs monotonically from \textbf{7.6\%} (\textsc{ProteinBase} $<50$\,aa, $N{=}278$) to \textbf{32.8\%} (50--100\,aa), \textbf{46.7\%} (100--150\,aa), \textbf{60.8\%} (150--250\,aa), \textbf{72.6\%} (250--350\,aa), \textbf{80.3\%} (350--500\,aa), and \textbf{89.2--93.4\%} (501--1,000\,aa at \texttt{max\_len=1022}; 82.4--89.4\% at \texttt{max\_len=512}). Simultaneously, balanced natural FPR decreases smoothly from 1.35\% (50--100\,aa) to 0.65\% (350--500\,aa) and stays flat at 0.40\% across all three Swiss-Prot long bins.
+
+\paragraph{What triggers natural false positives?}
+Out-of-fold forensics on the 455 natural proteins flagged at $q_{99}$ (vs.\ 33,257 unflagged) show \textbf{no} homopolymer or extreme composition artifact (\texttt{hpoly$\ge$6}: 3.08\% flagged vs.\ 3.43\% unflagged; median Shannon entropy: 3.94 vs.\ 4.01; max single-AA fraction: 0.134 vs.\ 0.125; median length: 200 vs.\ 229\,aa). Instead, false positives concentrate heavily in \textbf{\texttt{DarkMatter\_Metagenomic}} (\textbf{2.51\%} OOF FPR; \textbf{2.00\%} on lockbox) relative to \emph{Pre2021} (0.59\% OOF / 0.50\% lockbox), \emph{Post2021} (0.53\% / 0.40\%), and \emph{Excised\_Domains} (0.38\%). Unannotated, evolutionarily isolated natural proteins occupy the tail closest to \emph{de novo} synthetic sequence distributions.
+
+\subsection{Operational Base-Rate Triage Math}
+
+Translating fixed lockbox operating points into realistic deployment PPV via Bayes' rule clarifies where ProteinLens is viable today versus where lower FPR is required (Table~\ref{tab:triage}). In \textbf{incident forensics} (high prior on investigated samples), \sota{} is viable immediately. In \textbf{DNA synthesis screening} (10k orders/mo, 1\% AI-designed prior), tightening to the 0.1\% FPR threshold lifts PPV from 42.6\% to \textbf{84.9\%} ($\sim$10 false flags/mo); for rare \emph{de novo} structures (0.1\% prior), PPV remains 46.5--49.6\%. Conversely, in \textbf{wastewater metagenomics} ($10^6$ novel ORFs, $10^{-5}$ prior, 2.0\% \emph{DarkMatter} FPR), expected PPV collapses to \textbf{0.04\%} ($\sim$20,000 flags per 7 true positives), necessitating $\le 0.1\%$ metagenomic FPR or multi-protein genome-level aggregation before autonomous triage.
+
+\begin{table}[t]
+\centering
+\small
+\caption{\textbf{Operational triage math using frozen \sota{} lockbox operating points} (7 non-homolog unseen tools).}
+\label{tab:triage}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Deployment Scenario} & \textbf{Prior} & \textbf{FPR} & \textbf{TPR} & \textbf{Exp.\ TP / FP} & \textbf{PPV} \\
+\midrule
+Synthesis screening (10k orders/mo, general AI) & $10^{-2}$ & 1.0\% & 73.4\% & 73.4 / 99.0 & 42.6\% \\
+Synthesis screening (10k orders/mo, strict tail) & $10^{-2}$ & 0.1\% & 55.6\% & 55.7 / 9.9 & \textbf{84.9\%} \\
+Synthesis screening (10k orders/mo, MPNN-like) & $10^{-3}$ & 0.1\% & 86.7\% & 8.7 / 10.0 & 46.5\% \\
+Synthesis screening (10k orders/mo, BoltzGen-like) & $10^{-3}$ & 0.1\% & 98.4\% & 9.8 / 10.0 & 49.6\% \\
+Wastewater metagenomics ($10^6$ novel ORFs) & $10^{-5}$ & 2.0\% & 73.4\% & 7.3 / 19,999.8 & 0.04\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ======================================================================
+\section{Beyond Binary Detection: Companion Study on Generator Attribution}
+\label{sec:attribution}
+
+In biological incident forensics, a binary provenance alert naturally motivates a Stage-2 question: \emph{which generative model or paradigm produced this sequence?} As a self-contained companion study, we audit an independent target-matched 12-model panel built by Emma Wrenn (12,280 rows: 1,000 natural targets across 343 homology clusters with \textbf{zero} sequence or accession overlap with \vfour{}). A frozen \texttt{ESM-2 8M} length-residualized linear probe was evaluated using 5-fold homology-cluster-grouped CV as a two-stage cascade (full per-PLM table in Appendix~\ref{app:emma}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{fig7_emma_attribution.pdf}
+  \caption{\textbf{Companion Stage-2 generator attribution study (independent target-matched panel, zero \vfour{} overlap).} (a)~Per-PLM Stage-2 source recall for the 10 non-collapsed models (dark bars: all clean rows, $N{=}9{,}280$; light bars: strictly folded quality-passing designs with $\mathrm{TM}\ge 0.5$ and $\mathrm{pLDDT}\ge 70$, $N{=}1{,}874$). Models marked * are zero-prefix inverse-folding; the remaining eight share a 31-aa prefix. (b)~4-way paradigm confusion matrix across clean rows (58.8\% accuracy; 52.9\% macro recall).}
+  \label{fig:emma}
+\end{figure}
+
+\paragraph{Dataset hygiene caveats.}
+Our audit flagged two structural confounders that prevent conflating this panel with \vfour{}: (1)~\textbf{mode collapse} in two generators---\texttt{ESM3-open} (85.8\% of sequences have max AA $>30\%$, median entropy 2.02, 77.9\% homopolymers $\ge 8$) and \texttt{SaProt-IF-650M} (0.0\% pass ESMFold quality checks, median WT identity 0.057); and (2)~\textbf{conditioning prefix asymmetry}---all sequence-conditioned models shared a 31-aa N-terminal prompt prefix, whereas inverse-folding models (\texttt{ProteinMPNN}, \texttt{ESM-IF1}) had 0-aa prefix. Note also that the Stage-1 \texttt{ESM-2 8M} baseline achieves only 0.8123 AUROC / 17.8\% $\tpr$ on clean-10 rows, reinforcing the need for \vfour{}-scale Stage-1 detection.
+
+\paragraph{Audited attribution signal (strict lower bound).}
+Restricting to the \textbf{10 non-collapsed models} ($N{=}9{,}280$), Stage-2 attribution achieves \textbf{46.9\%} accuracy (\textbf{44.9\%} mean class recall vs.\ 10.0\% chance), dropping modestly to \textbf{42.0\%} accuracy (\textbf{33.7\%} mean recall across 8 classes vs.\ 12.5\% chance) on the strictly folded quality-passing subset ($\mathrm{TM}\ge 0.5, \mathrm{pLDDT}\ge 70$, $N{=}1{,}874$), led by \texttt{ProteinMPNN} (86.0\%) and \texttt{DPLM-150M} (60.4\%).
+
+Crucially, \textbf{within-conditioning splits} confirm that attribution is \emph{not} merely detecting the 31-aa prefix:
+\begin{itemize}
+  \item Within the 8 sequence-conditioned models sharing the exact same 31-aa prefix ($N{=}7{,}280$), accuracy is \textbf{43.8\%} (41.5\% balanced recall vs.\ 12.5\% chance; balanced 7-class excluding \texttt{ZymCTRL}: \textbf{44.8\%} vs.\ 14.3\% chance), and within-prefix 3-way paradigm accuracy (AR vs.\ Diffusion vs.\ SSM) is \textbf{58.5\%}.
+  \item Within the 2 zero-prefix inverse-folding models ($N{=}2{,}000$), accuracy is \textbf{58.3\%} (61.3\% on folded quality-passing designs, $N{=}891$), with \textbf{97.7\%} accuracy conditional on predicting the inverse-folding group.
+  \item Across all 10 clean models, 4-way paradigm classification reaches \textbf{58.8\%} accuracy (AR 63.9\%, Diffusion 64.4\%, InvFold 59.7\%, SSM 23.8\%; Figure~\ref{fig:emma}b).
+\end{itemize}
+Because these results come from a simple linear probe on frozen 8M embeddings, they represent a conservative lower bound; training a unified Stage-2 attribution head on \vfour{}-scale representations with prefix-free conditioning is a natural next step.
+
+% ======================================================================
+\section{Limitations, Open Gaps, and Roadmap}
+\label{sec:limitations}
+
+ProteinLens \vfour{} establishes strong, calibrated sequence-origin detection across diverse open-weight generators and real AI-agent wet-lab designs, while clearly delineating four remaining gaps:
+\begin{enumerate}
+  \item \textbf{Unrepresented wet-lab workflows and RL optimizers.} \texttt{BindCraft} (41.4\%), natural-scaffold \texttt{BoltzGen} VHHs (0.0\% clean), \texttt{ProtRL} (0.0\%), and \texttt{esm2-optimization} (0.0\%) expose coverage blind spots. Adding multi-round agentic loops, joint structure-sequence co-designers, RL optimizers, and watermarked outputs to training data is the most direct path to lifting coverage across active design pipelines.
+  \item \textbf{Adaptive evasion and adversarial robustness.} Ordinary affinity optimization in Anthropic's binder campaigns \emph{increased} detectability (80.5\% $\to$ 95.0\%), but an optimizer explicitly targeting a detector score could pursue hill-climbing, synonym/homolog drifting, or style transfer. Evaluating adaptive black-box and white-box attacks across distinct model families and hardening detectors on evasion trajectories remains critical open work.
+  \item \textbf{Local-edit localization and short peptides.} Whole-sequence pooling dilutes short redesigned patches (50\% hybrids: 32.9\% $\tpr$; $<50$\,aa peptides: 7.6\%). Per-residue and sliding-window provenance heads trained with localized supervision would enable spotting short engineered grafts inside natural backbones.
+  \item \textbf{Retrieval-augmented homolog scoring and metagenomic FPR.} Single-sequence scoring saturates on high-identity homologs (\texttt{ProFam-1}: 5.0\%) and produces 2.0\% FPR on unannotated metagenomes. Integrating database-retrieval cousin scoring (which already doubles homolog recall to 26--36\% without retraining) and genome-level score aggregation targets $\ge 50\%$ homolog recall and $\le 0.1\%$ biosurveillance FPR.
+\end{enumerate}
+
+\section*{Reproducibility, Artifacts, and Acknowledgments}
+All evaluation metrics, bootstrap intervals, and vector figures in this report are generated directly from versioned JSON/TSV artifacts in \texttt{report/data/} and \texttt{releases/proteinlens-v44-eval/} (numeric scores and metadata only, no raw sequences in release tables). Self-contained checkpoints (heads, attention-only rsLoRA adapters, fold-local PCA preprocessors, OOB calibration constants, and standalone FP32-RoPE inference scripts) are organized in five release packages---\texttt{proteinlens-\{esm2-3b,esmc-600m,progen3-3b,esm2-650m\}-v44} and \texttt{proteinlens-v44-eval} (all keyed to SHA-256 prefix \texttt{cbdd01a5dedb3ea1}). Note that the \texttt{proteinlens-v44-eval} archive also reflects the FP32-RoPE patch ensuring exact long-sequence parity on \texttt{ESM-2 650M}.
+
+\medskip
+\noindent\textbf{Acknowledgments.} This work was carried out during the Impact First Residency at Arcadia Impact. We thank the maintainers of \texttt{ESM-2}, \texttt{ESMC}, \texttt{ProGen3}, \textsc{ProteinBase} (Adaptyv Bio), and Anthropic for open-weight models and public wet-lab evaluation datasets that made prospective benchmarking possible.
+
+% ======================================================================
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+% ======================================================================
+\clearpage
+\appendix
+
+\section{\vfour{} Dataset Evolution and Leakage Audit}
+\label{app:v4_audit}
+
+Table~\ref{tab:v4_evo} summarizes the progressive leakage elimination from the legacy \texttt{v3} split through \vfour{}.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{\textbf{Evolution of split hygiene from \texttt{v3} to \vfour{}.} Cross-fold metrics reported on Fold~0 under exact Smith-Waterman alignment (\texttt{--alignment-mode 3}).}
+\label{tab:v4_evo}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Audit Metric} & \textbf{\texttt{v3}} & \textbf{\texttt{v4.0}} & \textbf{\texttt{v4.2}} & \textbf{\vfour{} (final)} \\
+\midrule
+Active corpus (\texttt{bg\_nat} / \texttt{syn} / \texttt{mf\_only}) & 39.9k / 61k / --- & 36.4k / 67.8k / 9.7k & 33.7k / 62.9k / 7.9k & \textbf{33.7k / 65.8k / 7.8k} \\
+Active matched pairs (100\% same-shard) & --- & --- & 23,043 & \textbf{25,095} \\
+Exact / construct-trim dup / template leaks & 0 / 0 / 19.5\% & 0 / 0 / 0.00\% & 0 / 0 / 0.00\% & \textbf{0 / 0 / 0.00\%} \\
+Partial-domain cross-fold leaks ($e{\le}10^{-15}$) & $>$0 & $>$0 & 212 & \textbf{0} \\
+Exact-parent cross-fold leaks & $>$0 & $>$0 & 0 (was 85 in v4.1) & \textbf{0} \\
+Residual viral rate (\texttt{syn} / \texttt{nat}, c30) & 4.5\% / 0.17\% & 0.42\% / 0.11\% & 0.02\% / 0.01\% & \textbf{0.02\% / 0.01\%} \\
+Train negative stratum balance (all protocols) & --- & --- & 25/25/25/25\% & \textbf{25/25/25/25\% (water-fill)} \\
+Within-cell F0 adv.\ HGB AUC (10 cells) & 0.69--0.74 & --- & 0.472--0.541 & \textbf{chance (verified)} \\
+\texttt{dplm2\_650m\_uncond\_soft} Fold-3 $\neff$ & --- & --- & 8.7 & \textbf{66.9 ($K{=}5$ cap)} \\
+Fold-0 Kish $\neff$ & --- & 467.9 & 3,946.5 & \textbf{3,194.1} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Complete 31-Cell 5-Fold Cross-Validation Breakdown}
+\label{app:cells31}
+
+Table~\ref{tab:cells31} reports 5-fold mean performance for every active generator cell in \vfour{}, sorted by \sota{} $\pauc$.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{\textbf{Per-cell 5-fold CV breakdown across all 31 \vfour{} generator cells.} Format: $\pauc$ (5-fold mean from aligned \texttt{all\_arms\_oof\_v44.tsv}).}
+\label{tab:cells31}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllrrrrrr@{}}
+\toprule
+\textbf{Cell Name} & \textbf{Arch} & \textbf{Cond.} & \textbf{$N$} & \textbf{\sota{} $\pauc$ ($\tpr$)} & \textbf{AUC} & \textbf{3B LoRA4} & \textbf{ESMC L8} & \textbf{P3 Fr} \\
+\midrule
+\texttt{ProteinMPNN} & ProteinMPNN & struct & 1,664 & 0.9708 (95.3\%) & 0.9973 & 0.8993 & 0.9250 & 0.8963 \\
+\texttt{ESM-3\_Open} & ESM-3 & struct & 1,302 & 0.9493 (92.0\%) & 0.9946 & 0.8861 & 0.9099 & 0.8728 \\
+\texttt{dplm2\_650m\_invfold} & DPLM-2 & struct & 1,109 & 0.9418 (89.8\%) & 0.9911 & 0.8925 & 0.9038 & 0.8600 \\
+\texttt{dayhoff\_170m\_uncond} & Dayhoff & uncond & 1,008 & 0.8981 (82.9\%) & 0.9888 & 0.8609 & 0.8466 & 0.7294 \\
+\texttt{rita\_m\_base} & RITA & uncond & 987 & 0.8954 (82.0\%) & 0.9906 & 0.8548 & 0.8420 & 0.7454 \\
+\texttt{progen3\_762m\_uncond} & ProGen3 & uncond & 852 & 0.8902 (80.5\%) & 0.9836 & 0.8443 & 0.8568 & 0.7742 \\
+\texttt{rita\_xl\_base} & RITA & uncond & 952 & 0.8803 (78.9\%) & 0.9822 & 0.8275 & 0.8271 & 0.7431 \\
+\texttt{poet2\_uncond} & PoET-2 & uncond & 1,076 & 0.8746 (78.2\%) & 0.9865 & 0.8354 & 0.8233 & 0.7011 \\
+\texttt{Saprot} & Saprot & struct & 1,534 & 0.8613 (74.8\%) & 0.9791 & 0.8229 & 0.8058 & 0.7317 \\
+\texttt{dplm\_150m\_base} & DPLM & uncond & 981 & 0.8546 (73.9\%) & 0.9809 & 0.8097 & 0.8098 & 0.7373 \\
+\texttt{zymctrl\_base} & ZymCTRL & ec\_tag & 519 & 0.8466 (70.7\%) & 0.9421 & 0.8133 & 0.8187 & 0.7714 \\
+\texttt{dplm\_650m\_base} & DPLM & uncond & 1,486 & 0.8254 (67.8\%) & 0.9713 & 0.7775 & 0.7833 & 0.7299 \\
+\texttt{ESM-IF1} & ESM-IF1 & struct & 3,209 & 0.8020 (63.7\%) & 0.9609 & 0.7201 & 0.7282 & 0.7087 \\
+\texttt{progen2\_large\_fulldist} & ProGen2 & uncond & 1,281 & 0.8017 (63.6\%) & 0.9722 & 0.7461 & 0.7380 & 0.6726 \\
+\texttt{rita\_xl\_fulldist} & RITA & uncond & 1,624 & 0.8008 (63.7\%) & 0.9702 & 0.7599 & 0.7408 & 0.6537 \\
+\texttt{dplm2\_650m\_uncond} & DPLM-2 & uncond & 891 & 0.7988 (63.0\%) & 0.9621 & 0.7167 & 0.7655 & 0.7803 \\
+\texttt{dplm2\_650m\_uncond\_soft} & DPLM-2 & uncond & 1,052 & 0.7975 (62.5\%) & 0.9594 & 0.7098 & 0.7518 & 0.7714 \\
+\texttt{progen3\_762m\_fulldist} & ProGen3 & uncond & 1,612 & 0.7956 (62.9\%) & 0.9750 & 0.7563 & 0.7343 & 0.6183 \\
+\texttt{ProtGPT2} & ProtGPT2 & uncond & 810 & 0.7894 (60.2\%) & 0.9689 & 0.7521 & 0.7356 & 0.6358 \\
+\texttt{zymctrl\_fulldist} & ZymCTRL & ec\_tag & 1,111 & 0.7890 (60.5\%) & 0.9483 & 0.7416 & 0.7338 & 0.6581 \\
+\texttt{progen2\_xlarge\_base} & ProGen2 & uncond & 1,682 & 0.7687 (57.1\%) & 0.9374 & 0.7182 & 0.7083 & 0.6722 \\
+\texttt{evo\_38m\_base} & EvoDiff & uncond & 1,332 & 0.7584 (56.3\%) & 0.9686 & 0.7283 & 0.6900 & 0.5789 \\
+\texttt{pg2\_fulldist\_clean} & ProtGPT2 & uncond & 3,849 & 0.7448 (52.4\%) & 0.9617 & 0.7202 & 0.6864 & 0.5909 \\
+\texttt{EvoDiff} & EvoDiff & uncond & 5,250 & 0.7381 (51.6\%) & 0.9646 & 0.7169 & 0.6675 & 0.5607 \\
+\texttt{evo\_640m\_qlfix} & EvoDiff & uncond & 1,733 & 0.7362 (51.2\%) & 0.9633 & 0.7131 & 0.6705 & 0.5600 \\
+\texttt{dayhoff\_170m\_fulldist} & Dayhoff & uncond & 3,666 & 0.7351 (50.5\%) & 0.9611 & 0.7120 & 0.6708 & 0.5727 \\
+\texttt{poet2\_struct} & PoET-2 & struct & 3,284 & 0.7274 (49.3\%) & 0.9528 & 0.6821 & 0.6526 & 0.5862 \\
+\texttt{poet2\_fulldist} & PoET-2 & uncond & 4,767 & 0.7109 (46.0\%) & 0.9558 & 0.6881 & 0.6482 & 0.5482 \\
+\texttt{protmamba\_qlfix} & ProtMamba & homolog & 4,740 & 0.6108 (24.0\%) & 0.8306 & 0.6050 & 0.5955 & 0.5415 \\
+\texttt{dayhoff\_3b\_homolog} & Dayhoff & homolog & 4,927 & 0.5707 (16.0\%) & 0.7795 & 0.5650 & 0.5569 & 0.5233 \\
+\texttt{poet2\_homolog} & PoET-2 & homolog & 5,541 & 0.5484 (11.4\%) & 0.7659 & 0.5422 & 0.5368 & 0.5182 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\clearpage
+\section{Option-3 Per-Cell Results (Regimes, Hybrids, and Long Sequences)}
+\label{app:opt3_cells}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\caption{\textbf{Option-3 fresh regime, 50\% hybrid, and $>500$\,aa per-cell breakdown (\sota{} vs.\ prior 5-way).} Format: $\pauc$ ($\tpr$ at lockbox 1\% FPR).}
+\label{tab:opt3_cells}
+\begin{tabular}{@{}lrccc@{}}
+\toprule
+\textbf{Cell (Track)} & \textbf{$N$} & \textbf{Prior 5-Way} & \textbf{\sota{}} & \textbf{\sota{} (\texttt{max\_len=1022})} \\
+\midrule
+\texttt{mpnn\_fresh\_t01} (Regime) & 226 & 0.9821 (97.3\%) & 0.9848 (98.2\%) & --- \\
+\texttt{progen2\_large\_lowT} (Regime) & 41 & 0.9158 (87.8\%) & 0.9169 (82.9\%) & --- \\
+\texttt{progen3\_762m\_lowT} (Regime) & 116 & 0.8957 (81.0\%) & 0.8994 (81.9\%) & --- \\
+\texttt{rita\_xl\_lowT} (Regime) & 114 & 0.8572 (76.3\%) & 0.8727 (78.9\%) & --- \\
+\texttt{esm\_if1\_fresh\_t02} (Regime) & 227 & 0.8288 (70.5\%) & 0.8353 (70.0\%) & --- \\
+\texttt{progen2\_large\_highT} (Regime) & 185 & 0.6911 (42.7\%) & 0.7108 (46.5\%) & --- \\
+\texttt{progen3\_762m\_highT} (Regime) & 257 & 0.6663 (37.7\%) & 0.6786 (40.1\%) & --- \\
+\texttt{dplm\_650m\_fewsteps} (Regime) & 269 & 0.6712 (37.9\%) & 0.6712 (36.8\%) & --- \\
+\midrule
+\texttt{mpnn\_fresh\_partial50} (Hybrid) & 254 & 0.6773 (39.8\%) & 0.7047 (45.3\%) & --- \\
+\texttt{progen3\_762m\_prefix50} (Hybrid) & 277 & 0.5965 (23.1\%) & 0.5933 (20.6\%) & --- \\
+\midrule
+\texttt{long\_dplm\_650m} ($>$500\,aa) & 293 & 0.9963 (100.0\%) & 0.9984 (100.0\%) & \textbf{0.9998 (100.0\%)} \\
+\texttt{long\_progen3\_762m} ($>$500\,aa) & 196 & 0.9838 (98.0\%) & 0.9900 (98.5\%) & \textbf{0.9973 (100.0\%)} \\
+\texttt{long\_mpnn\_struct} ($>$500\,aa) & 225 & 0.9903 (98.7\%) & 0.9946 (99.1\%) & \textbf{0.9963 (99.1\%)} \\
+\texttt{long\_progen2\_large} ($>$500\,aa) & 53 & 0.9352 (88.7\%) & 0.9520 (92.5\%) & \textbf{0.9600 (92.5\%)} \\
+\texttt{long\_esm\_if1\_struct} ($>$500\,aa) & 208 & 0.8082 (67.3\%) & 0.8404 (69.7\%) & \textbf{0.9351 (89.4\%)} \\
+\texttt{long\_protgpt2} ($>$500\,aa) & 171 & 0.8484 (71.9\%) & 0.8933 (81.9\%) & \textbf{0.9270 (87.1\%)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Companion Study: Full Per-PLM Stage-2 Attribution Audit}
+\label{app:emma}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\caption{\textbf{Per-model audit of Emma Wrenn's independent target-matched panel ($N{=}12{,}280$ rows, zero \vfour{} overlap).} \texttt{Qual\%} denotes fraction passing $\mathrm{TM}\ge 0.5$ and ESMFold $\mathrm{pLDDT}\ge 70$. Rows marked $\dagger$ were excluded from clean-10 summaries due to mode collapse.}
+\label{tab:emma_full}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Generator Model} & \textbf{$N$} & \textbf{Prefix} & \textbf{Ent.} & \textbf{HPoly$\ge$8} & \textbf{Qual\%} & \textbf{All-Rows Recall} & \textbf{Qual-Pass Recall} \\
+\midrule
+\texttt{ProteinMPNN-v\_48\_020} & 1,000 & 0 & 3.84 & 3.2\% & 45.7\% & 83.3\% & \textbf{86.0\%} \\
+\texttt{DPLM-150M} & 1,000 & 31 & 3.83 & 11.8\% & 14.9\% & 75.3\% & \textbf{60.4\%} \\
+\texttt{ProGen2-small} & 1,000 & 31 & 3.27 & 11.4\% & 8.8\% & 65.6\% & 19.3\% \\
+\texttt{ProtGPT2} & 1,000 & 31 & 3.82 & 4.7\% & 1.1\% & 60.8\% & --- ($N{<}50$) \\
+\texttt{EvoDiff\_OA\_DM\_38M} & 1,000 & 31 & 4.06 & 0.5\% & 0.8\% & 50.3\% & --- ($N{<}50$) \\
+\texttt{ESM-IF1} & 1,000 & 0 & 4.05 & 0.2\% & 43.4\% & 33.3\% & 35.3\% \\
+\texttt{RITA-s} & 1,000 & 31 & 4.04 & 0.7\% & 7.7\% & 24.5\% & 13.0\% \\
+\texttt{ProtMamba-Long} & 1,000 & 31 & 4.03 & 3.7\% & 35.1\% & 23.8\% & 19.1\% \\
+\texttt{ZymCTRL} & 280 & 31 & 4.03 & 2.1\% & 55.0\% & 18.6\% & 28.6\% \\
+\texttt{RITA-L} & 1,000 & 31 & 4.05 & 0.7\% & 16.4\% & 13.1\% & 7.9\% \\
+\midrule
+\texttt{ESM3-open}$^\dagger$ & 1,000 & 31 & \textbf{2.02} & \textbf{77.9\%} & 10.8\% & 82.7\% & --- \\
+\texttt{SaProt-IF-650M}$^\dagger$ & 1,000 & 0 & 3.50 & \textbf{18.9\%} & \textbf{0.0\%} & 99.6\% & --- \\
+\midrule
+\textbf{Clean-10 Summary} & 9,280 & --- & --- & --- & --- & 46.9\% acc / 44.9\% bal & 42.0\% acc / 33.7\% bal ($N{=}1{,}874$) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Uniform Operating Thresholds and Checkpoint Provenance}
+\label{app:thresholds}
+
+Table~\ref{tab:thresholds} lists the frozen \vfour{} out-of-fold natural-control thresholds (exact 25/25/25/25\% stratum-balanced weighting across all 5 folds) for reproducing every operating point in this paper.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{\textbf{Frozen \vfour{} OOF balanced thresholds} (from \texttt{cpu\_analysis\_summary.json}).}
+\label{tab:thresholds}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Arm / Ensemble} & \textbf{$q_{95}$ (5\%)} & \textbf{$q_{98}$ (2\%)} & \textbf{$q_{99}$ (1\%)} & \textbf{$q_{99.5}$ (0.5\%)} & \textbf{$q_{99.9}$ (0.1\%)} \\
+\midrule
+\texttt{ProGen3-3B Frozen} & $+1.6088$ & $+2.1845$ & $+2.5777$ & $+2.9431$ & $+3.6154$ \\
+\texttt{ESM-2 650M Frozen} & $+1.7831$ & $+2.3967$ & $+2.7699$ & $+3.1124$ & $+3.8116$ \\
+\texttt{ESM-2 650M LoRA r8} & $+1.5401$ & $+1.9834$ & $+2.2756$ & $+2.5400$ & $+3.0545$ \\
+\texttt{ESM-2 3B Frozen} & $+1.8501$ & $+2.4943$ & $+2.8984$ & $+3.2331$ & $+3.8169$ \\
+\texttt{ESMC-600M Frozen} & $+1.8390$ & $+2.4955$ & $+2.9370$ & $+3.2662$ & $+4.0762$ \\
+\texttt{ESMC-600M LoRA r8} & $+1.6181$ & $+2.0717$ & $+2.3587$ & $+2.5798$ & $+3.1279$ \\
+\texttt{ESM-2 3B LoRA r4} & $+1.5752$ & $+2.0021$ & $+2.3044$ & $+2.5623$ & $+3.0280$ \\
+Prior 5-Way & $+1.3871$ & $+1.8438$ & $+2.1152$ & $+2.3818$ & $+2.8194$ \\
+\textbf{\sota{}} & \textbf{$+1.3667$} & \textbf{$+1.8235$} & \textbf{$+2.1163$} & \textbf{$+2.3893$} & \textbf{$+2.8239$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
